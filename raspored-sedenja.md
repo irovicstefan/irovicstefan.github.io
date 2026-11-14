@@ -300,7 +300,7 @@
 |---:|---|---|
 | 1 | Gordana Lazarević | |
 | 2 | Saša Lazarević | |
-| 3 | Jelena Lazarević | |
+| 3 | Jelena Lazarević | vegetarijanac |
 | 4 | Ana Lazarević | |
 | 5 | Dragoljub Novaković | |
 | 6 | Mirjana Novaković | |

@@ -239,7 +239,7 @@ window.RASPORED = {
       "gosti": [
         "Gordana Lazarević",
         "Saša Lazarević",
-        "Jelena Lazarević",
+        { "ime": "Jelena Lazarević", "napomena": "vegetarijanac" },
         "Ana Lazarević",
         "Dragoljub Novaković",
         "Mirjana Novaković",
