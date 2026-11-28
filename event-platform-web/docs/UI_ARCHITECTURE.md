@@ -180,7 +180,9 @@ AppShellComponent
 ```
 
 - At 960px and wider: persistent navigation (240px) that collapses to a 64px icon rail; the choice is remembered.
+- The header toggle and all navigation icons share one vertical axis: the middle of the collapsed rail (`--ep-sidebar-collapsed-width / 2`). Icons line up with the header icon and do not shift when the navigation collapses; section headings start where the icons start.
 - Below 960px: overlay drawer opened by the menu button, closed after navigating.
+- With the persistent navigation (expanded or rail), the header's brand area is always as wide as the expanded navigation: the short divider sits right above the navigation's edge, with the product name right-aligned before it and the portal name after it (12px gap on both sides). The header looks the same in both states, so nothing in it moves when the navigation is toggled. On a phone, the divider follows the product name.
 - Header below 768px hides the language label; below 480px it hides the portal name.
 - Navigation items have an icon and a label, `aria-current="page"` when active, tooltips in rail mode, and labels that stay available to screen readers.
 - Show only navigation for features that exist in the current phase (plan 14.2); event navigation will follow the event's enabled modules.

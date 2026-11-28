@@ -1,22 +1,23 @@
-<header *transloco="let t" class="app-header">
+<header *transloco="let t" class="app-header" [class.is-aligned]="!compact()">
   <div class="header-start">
-    <button
-      matIconButton
-      type="button"
-      aria-controls="primary-navigation"
-      [attr.aria-expanded]="navigationExpanded()"
-      [attr.aria-label]="t(toggleLabelKey())"
-      (click)="navigationToggle.emit()"
-    >
-      <mat-icon aria-hidden="true">{{ toggleIcon() }}</mat-icon>
-    </button>
+    <div class="header-brand">
+      <button
+        matIconButton
+        type="button"
+        aria-controls="primary-navigation"
+        [attr.aria-expanded]="navigationExpanded()"
+        [attr.aria-label]="t(toggleLabelKey())"
+        (click)="navigationToggle.emit()"
+      >
+        <mat-icon aria-hidden="true">{{ toggleIcon() }}</mat-icon>
+      </button>
 
-    <a class="brand" routerLink="/" [attr.aria-label]="t('header.home')">
-      <mat-icon class="brand-icon" aria-hidden="true">celebration</mat-icon>
-      <span class="brand-name">{{ t('app.name') }}</span>
-    </a>
+      <a class="brand" routerLink="/" [attr.aria-label]="t('header.home')">
+        <mat-icon class="brand-icon" aria-hidden="true">celebration</mat-icon>
+        <span class="brand-name">{{ t('app.name') }}</span>
+      </a>
+    </div>
 
-    <span class="portal-divider" aria-hidden="true"></span>
     <span class="portal-title">{{ t(portalTitleKey()) }}</span>
   </div>
 

@@ -6,19 +6,27 @@
 }
 
 .app-header {
+  // The navigation toggle is centered on the same axis as the navigation icons (the middle of the
+  // collapsed rail), so the header icon lines up with them in both states.
+  --header-padding-start: calc(var(--ep-sidebar-collapsed-width) / 2 - var(--ep-control-height) / 2);
+
   display: flex;
   height: var(--ep-header-height);
   align-items: center;
   justify-content: space-between;
   gap: var(--ep-space-sm);
-  // The navigation toggle is centered on the same axis as the navigation icons (the middle of the
-  // collapsed rail), so the header icon lines up with them in both states.
-  padding-inline: calc(var(--ep-sidebar-collapsed-width) / 2 - var(--ep-control-height) / 2) var(--ep-space-md);
+  padding-inline: var(--header-padding-start) var(--ep-space-md);
   border-bottom: 1px solid var(--ep-color-border);
   background: var(--ep-color-surface);
 }
 
-.header-start,
+.header-start {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.header-brand,
 .header-end {
   display: flex;
   min-width: 0;
@@ -57,15 +65,36 @@
   white-space: nowrap;
 }
 
-.portal-divider {
-  width: 1px;
-  height: 1.5rem;
-  flex: none;
-  background: var(--ep-color-border-strong);
+// Phone (no persistent navigation): a short divider right after the product name.
+.portal-title {
+  margin-inline-start: var(--ep-space-sm);
+  padding-inline-start: var(--ep-space-sm);
+  border-inline-start: 1px solid var(--ep-color-border-strong);
+  color: var(--ep-color-text-muted);
+  line-height: 1.5rem;
 }
 
-.portal-title {
-  color: var(--ep-color-text-muted);
+// Persistent navigation (expanded or rail): the brand area is always as wide as the expanded
+// navigation, so the short divider sits on its edge and the portal name lines up with the page
+// content when expanded. The layout is the same in both states, so nothing in the header moves
+// when the navigation is toggled.
+.app-header.is-aligned {
+  // The navigation's 1px edge is its last pixel, so the divider takes that same pixel.
+  // The brand sits at the end of its area, so the divider has the same small gap on both sides
+  // (the brand link already has --ep-space-xs padding of its own).
+  .header-brand {
+    flex: 0 0 calc(var(--ep-sidebar-width) - var(--header-padding-start) - 1px);
+    padding-inline-end: calc(var(--ep-space-mid) - var(--ep-space-xs));
+  }
+
+  .brand {
+    margin-inline-start: auto;
+  }
+
+  .portal-title {
+    margin-inline-start: 0;
+    padding-inline-start: var(--ep-space-mid);
+  }
 }
 
 .language-button mat-icon {
@@ -101,7 +130,6 @@
 }
 
 @media (max-width: 29.99rem) {
-  .portal-divider,
   .portal-title {
     display: none;
   }
