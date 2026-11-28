@@ -1,0 +1,98 @@
+import { Component, computed, linkedSignal, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatTableModule } from '@angular/material/table';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
+import { StatusBadgeComponent, StatusBadgeTone } from '../../../../shared/ui/status-badge/status-badge.component';
+import { matchesSearch } from '../../../../shared/text/search-text';
+import { DsExampleComponent } from '../../components/ds-example/ds-example.component';
+import { DsSectionComponent } from '../../components/ds-section/ds-section.component';
+
+type MealCode = 'standard' | 'vegetarian' | 'vegan' | 'child';
+type GuestStatus = 'confirmed' | 'pending' | 'declined';
+
+interface SampleGuest {
+  readonly id: number;
+  readonly name: string;
+  readonly group: string;
+  readonly table: number | null;
+  readonly meal: MealCode;
+  readonly status: GuestStatus;
+}
+
+// Synthetic sample data; never use real guest data on this page.
+const sampleGuests: readonly SampleGuest[] = [
+  { id: 1, name: 'Jelena Marković', group: 'Porodica', table: 1, meal: 'standard', status: 'confirmed' },
+  { id: 2, name: 'Nikola Đorđević', group: 'Porodica', table: 1, meal: 'vegetarian', status: 'confirmed' },
+  { id: 3, name: 'Milica Stojanović', group: 'Prijatelji', table: 4, meal: 'vegan', status: 'pending' },
+  { id: 4, name: 'Luka Stojanović', group: 'Prijatelji', table: 4, meal: 'child', status: 'pending' },
+  { id: 5, name: 'Ivana Pavlović', group: 'Kolege', table: null, meal: 'standard', status: 'pending' },
+  { id: 6, name: 'Dragan Ilić', group: 'Komšije', table: null, meal: 'standard', status: 'declined' },
+  { id: 7, name: 'Ana Popović', group: 'Kumovi', table: 2, meal: 'standard', status: 'confirmed' },
+  { id: 8, name: 'Marko Nikolić', group: 'Kumovi', table: 2, meal: 'vegetarian', status: 'confirmed' },
+  { id: 9, name: 'Teodora Lazić', group: 'Prijatelji', table: 5, meal: 'standard', status: 'confirmed' },
+  { id: 10, name: 'Vuk Petrović', group: 'Kolege', table: 6, meal: 'standard', status: 'pending' },
+  { id: 11, name: 'Sara Kovačević', group: 'Kolege', table: 6, meal: 'vegan', status: 'confirmed' },
+  { id: 12, name: 'Filip Tomić', group: 'Porodica', table: 3, meal: 'child', status: 'confirmed' },
+  { id: 13, name: 'Mina Ristić', group: 'Komšije', table: null, meal: 'standard', status: 'pending' },
+  { id: 14, name: 'Ognjen Savić', group: 'Prijatelji', table: 5, meal: 'standard', status: 'declined' },
+];
+
+@Component({
+  selector: 'app-data-section',
+  imports: [
+    DsExampleComponent,
+    DsSectionComponent,
+    EmptyStateComponent,
+    MatButtonModule,
+    MatDividerModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatMenuModule,
+    MatPaginatorModule,
+    MatTableModule,
+    ReactiveFormsModule,
+    StatusBadgeComponent,
+    TranslocoDirective,
+  ],
+  templateUrl: './data-section.component.html',
+})
+export class DataSectionComponent {
+  protected readonly columns = ['name', 'group', 'table', 'meal', 'status', 'actions'];
+  protected readonly search = new FormControl('', { nonNullable: true });
+  private readonly query = toSignal(this.search.valueChanges, { initialValue: '' });
+  protected readonly guests = computed(() => sampleGuests.filter((guest) => matchesSearch(this.query(), guest.name, guest.group)));
+
+  protected readonly pageSizeOptions = [5, 10, 20];
+  protected readonly pageSize = signal(5);
+  // A new search always starts on the first page.
+  protected readonly pageIndex = linkedSignal({ source: this.query, computation: () => 0 });
+  protected readonly pagedGuests = computed(() => {
+    const start = this.pageIndex() * this.pageSize();
+    return this.guests().slice(start, start + this.pageSize());
+  });
+
+  protected changePage({ pageIndex, pageSize }: PageEvent): void {
+    this.pageSize.set(pageSize);
+    this.pageIndex.set(pageIndex);
+  }
+
+  protected statusTone(status: GuestStatus): StatusBadgeTone {
+    return statusTones[status];
+  }
+}
+
+const statusTones: Record<GuestStatus, StatusBadgeTone> = {
+  confirmed: 'success',
+  pending: 'warning',
+  declined: 'neutral',
+};

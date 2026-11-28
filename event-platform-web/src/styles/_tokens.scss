@@ -1,0 +1,120 @@
+// Semantic design tokens. Reference these through var(--ep-*) instead of hardcoded values.
+// Sizing targets non-technical organizers and venue staff on desktop, tablet and phone:
+// 15px body text and one 40px height for every interactive row (buttons, fields, options,
+// menu items, tabs, navigation). 44px is reserved for primary actions on the guest page.
+
+$ep-font-sans:
+  -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji',
+  'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+$ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+:root {
+  color-scheme: light dark;
+
+  // Color
+  --ep-color-primary: light-dark(#4338ca, #a5b4fc);
+  --ep-color-primary-hover: light-dark(#3730a3, #c7d2fe);
+  --ep-color-primary-pressed: light-dark(#312e81, #e0e7ff);
+  --ep-color-on-primary: light-dark(#ffffff, #1e1b4b);
+  --ep-color-canvas: light-dark(#ffffff, #121318);
+  --ep-color-surface: light-dark(#ffffff, #1a1c22);
+  --ep-color-surface-subtle: light-dark(#f6f6f8, #23252c);
+  --ep-color-text: light-dark(#16171d, #e6e7eb);
+  --ep-color-text-muted: light-dark(#5f6170, #aeb1bc);
+  --ep-color-text-disabled: light-dark(#a0a2ad, #6f7280);
+  --ep-color-icon: light-dark(#4c4e5a, #c4c6cf);
+  --ep-color-border: light-dark(#e6e6ea, #30323a);
+  --ep-color-border-strong: light-dark(#cfd0d7, #464954);
+  --ep-color-border-accessible: light-dark(#6b6d7a, #9396a3);
+  --ep-color-focus: light-dark(#4338ca, #a5b4fc);
+  --ep-color-danger: light-dark(#b42318, #ffb4ab);
+  --ep-color-danger-border: light-dark(#fecdca, #7f3a35);
+  --ep-color-danger-surface: light-dark(#fef3f2, #331d1c);
+  --ep-color-on-danger: light-dark(#ffffff, #690005);
+  --ep-color-success: light-dark(#067647, #89d185);
+  --ep-color-success-border: light-dark(#abefc6, #315a35);
+  --ep-color-success-surface: light-dark(#ecfdf3, #172b1a);
+  --ep-color-warning: light-dark(#b54708, #f4bf75);
+  --ep-color-warning-border: light-dark(#fedf89, #6b512d);
+  --ep-color-warning-surface: light-dark(#fffaeb, #302510);
+  --ep-color-info: light-dark(#175cd3, #abc7ff);
+  --ep-color-info-border: light-dark(#b2ddff, #3c5f8f);
+  --ep-color-info-surface: light-dark(#eff8ff, #18263c);
+  --ep-color-action-hover: light-dark(rgb(67 56 202 / 7%), rgb(165 180 252 / 12%));
+  --ep-color-action-pressed: light-dark(rgb(67 56 202 / 14%), rgb(165 180 252 / 20%));
+  --ep-color-navigation-selected: var(--ep-color-action-hover);
+
+  // Radius
+  --ep-radius-0: 0;
+  --ep-radius-sm: 0.375rem;
+  --ep-radius-md: 0.75rem;
+  --ep-radius-lg: 1rem;
+  --ep-radius-xl: 1.5rem;
+  --ep-radius-full: 999px;
+
+  // Spacing
+  --ep-space-2xs: 0.125rem;
+  --ep-space-xs: 0.25rem;
+  --ep-space-sm: 0.5rem;
+  --ep-space-mid: 0.75rem;
+  --ep-space-md: 1rem;
+  --ep-space-lg: 1.5rem;
+  --ep-space-xl: 2rem;
+  --ep-space-2xl: 3rem;
+
+  // Controls
+  --ep-control-height-sm: 2rem;
+  --ep-control-height: 2.5rem;
+  --ep-touch-target: 2.75rem;
+  --ep-form-field-height: var(--ep-control-height);
+  --ep-form-field-action-size: calc(var(--ep-form-field-height) - var(--ep-space-sm));
+  --ep-table-row-height: 3rem;
+  --ep-navigation-item-height: 2.5rem;
+
+  // Icons
+  --ep-icon-size-sm: 1.125rem;
+  --ep-icon-size-md: 1.25rem;
+  --ep-icon-size-lg: 1.5rem;
+  --ep-icon-font-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  --ep-avatar-size: 2rem;
+
+  // Typography
+  --ep-font-size-caption: 0.75rem;
+  --ep-font-size-small: 0.8125rem;
+  --ep-font-size-body: 0.9375rem;
+  --ep-font-size-section: 1.125rem;
+  --ep-font-size-title: 1.5rem;
+  --ep-font-size-display: 2rem;
+  --ep-line-height-caption: 1rem;
+  --ep-line-height-small: 1.125rem;
+  --ep-line-height-body: 1.375rem;
+  --ep-line-height-section: 1.625rem;
+  --ep-line-height-title: 2rem;
+  --ep-line-height-display: 2.5rem;
+  --ep-font-weight-regular: 400;
+  --ep-font-weight-medium: 500;
+  --ep-font-weight-semibold: 600;
+  --ep-font-weight-bold: 700;
+  --ep-font-sans: #{$ep-font-sans};
+  --ep-font-mono: #{$ep-font-mono};
+
+  // Elevation and motion
+  --ep-shadow-focus: 0 0 0 0.1875rem light-dark(rgb(67 56 202 / 12%), rgb(165 180 252 / 18%));
+  --ep-shadow-overlay: 0 0.25rem 1rem light-dark(rgb(22 23 29 / 12%), rgb(0 0 0 / 40%));
+  --ep-motion-duration-fast: 120ms;
+  --ep-motion-duration-loading: 1.2s;
+
+  // Layout
+  --ep-sidebar-width: 15rem;
+  --ep-sidebar-collapsed-width: 4rem;
+  --ep-header-height: 3.5rem;
+  --ep-content-max-width: 80rem;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

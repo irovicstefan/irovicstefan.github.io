@@ -1,0 +1,24 @@
+// Presentation of CDK/Material overlay content (menus, options), which renders outside the component tree.
+@use '@angular/material' as mat;
+
+// Material hardcodes `min-height: 48px` on options and menu items (no token or density support).
+// Element + attribute selectors on our own markup outrank Material's single class without
+// touching its internal class names.
+mat-option[role='option'] {
+  min-height: var(--ep-control-height);
+
+  @include mat.pseudo-checkbox-legacy-size();
+}
+
+:is(button, a)[mat-menu-item] {
+  min-height: var(--ep-control-height);
+}
+
+.ep-menu-item-danger {
+  @include mat.menu-overrides(
+    (
+      item-icon-color: var(--ep-color-danger),
+      item-label-text-color: var(--ep-color-danger),
+    )
+  );
+}

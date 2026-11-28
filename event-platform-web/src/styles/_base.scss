@@ -1,0 +1,68 @@
+// Document defaults, typography and focus behavior.
+
+html,
+body {
+  height: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ep-color-canvas);
+  color: var(--ep-color-text);
+  font-family: var(--ep-font-sans);
+  font-size: var(--ep-font-size-body);
+  line-height: var(--ep-line-height-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--ep-font-mono);
+}
+
+strong,
+b {
+  font-weight: var(--ep-font-weight-semibold);
+}
+
+// Every clickable element shows the pointer. Tailwind 4's preflight leaves buttons at the browser
+// default, Material does not set it on text/filled buttons, and Material list items (the side
+// navigation links) reset it to `default`. Disabled controls keep the default cursor.
+:is(button, [role='button'], [role='tab'], summary, label[for]):not(:disabled, [aria-disabled='true']),
+a[mat-list-item][href] {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--ep-color-action-pressed);
+}
+
+:focus-visible:not(input):not(select):not(textarea):not(mat-select) {
+  outline: 2px solid var(--ep-color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

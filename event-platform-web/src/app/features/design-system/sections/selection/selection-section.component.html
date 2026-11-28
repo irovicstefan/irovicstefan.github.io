@@ -1,0 +1,36 @@
+<ng-container *transloco="let t">
+  <app-ds-section [heading]="t('designSystem.selection.title')" [hint]="t('designSystem.selection.hint')">
+    <div class="grid gap-x-6 gap-y-6 md:grid-cols-2">
+      <app-ds-example [label]="t('designSystem.selection.checkbox')">
+        <div class="flex flex-col items-start">
+          <mat-checkbox [checked]="true">{{ t('designSystem.selection.kidsMenu') }}</mat-checkbox>
+          <mat-checkbox>{{ t('designSystem.selection.highChair') }}</mat-checkbox>
+          <mat-checkbox [checked]="true" disabled>{{ t('designSystem.selection.lockedOption') }}</mat-checkbox>
+        </div>
+      </app-ds-example>
+
+      <app-ds-example [label]="t('designSystem.selection.radio')">
+        <span class="ep-field-label" id="ds-seating-label">{{ t('designSystem.selection.seating') }}</span>
+        <mat-radio-group class="flex flex-col items-start" value="assigned" aria-labelledby="ds-seating-label">
+          <mat-radio-button value="assigned">{{ t('designSystem.selection.assignedSeating') }}</mat-radio-button>
+          <mat-radio-button value="free">{{ t('designSystem.selection.freeSeating') }}</mat-radio-button>
+        </mat-radio-group>
+      </app-ds-example>
+
+      <app-ds-example [label]="t('designSystem.selection.toggle')">
+        <div>
+          <mat-slide-toggle [checked]="true">{{ t('designSystem.selection.showSchedule') }}</mat-slide-toggle>
+        </div>
+      </app-ds-example>
+
+      <app-ds-example [label]="t('designSystem.selection.buttonToggle')">
+        <div>
+          <mat-button-toggle-group value="list" [attr.aria-label]="t('designSystem.selection.view')">
+            <mat-button-toggle value="list">{{ t('designSystem.selection.listView') }}</mat-button-toggle>
+            <mat-button-toggle value="map">{{ t('designSystem.selection.mapView') }}</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+      </app-ds-example>
+    </div>
+  </app-ds-section>
+</ng-container>

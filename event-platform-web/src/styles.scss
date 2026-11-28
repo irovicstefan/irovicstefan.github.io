@@ -1,0 +1,9 @@
+// Global style entrypoint. Keep rules in the focused partials under ./styles.
+@use 'material-symbols/outlined.css';
+@use 'tailwindcss';
+
+@use './styles/tokens';
+@use './styles/material';
+@use './styles/overlays';
+@use './styles/patterns';
+@use './styles/base';

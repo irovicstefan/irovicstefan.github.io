@@ -1,0 +1,39 @@
+# Root .gitignore. event-platform-web has its own Angular .gitignore as well.
+
+# .NET build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+TestResults/
+*.trx
+*.coverage
+coverage/
+
+# Visual Studio / Rider
+.vs/
+.idea/
+*.sln.iml
+
+# Node (fallback for any folder without its own .gitignore)
+node_modules/
+npm-debug.log*
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+*.pfx
+*.key
+
+# Docker local data
+docker-data/
+
+# macOS / Windows
+.DS_Store
+Thumbs.db

@@ -1,0 +1,209 @@
+# UI Architecture
+
+The visual system of the Event Platform web app and how to use it. The binding rules are in `../AGENTS.md`. The living reference is the `/design-system` page: every shared component is shown there, and each global pattern is added when a page first uses it.
+
+## Direction
+
+The users are organizers without technical background, venue coordinators and staff, and guests. The UI should feel calm, clear and trustworthy, closer to a well-made consumer app than to a dense enterprise console:
+
+- one obvious primary action per area, clear hierarchy, plain language
+- comfortable sizes for tablets and phones, not only desktop
+- restrained color; status shown with text plus color
+- errors that say what went wrong and how to fix it (plan 14.1)
+
+Angular Material provides behavior and accessibility. The visual identity comes from our tokens, not from default Material styling.
+
+## Tokens
+
+All visual values live in `src/styles/_tokens.scss` as `--ep-*` custom properties. Colors use `light-dark()`, so one token serves both themes.
+
+| Group | Tokens | Notes |
+|---|---|---|
+| Brand | `--ep-color-primary`, `-hover`, `-pressed`, `-on-primary` | indigo; change it here only |
+| Surfaces | `--ep-color-canvas`, `-surface`, `-surface-subtle` | page, cards, secondary areas |
+| Text and icons | `--ep-color-text`, `-text-muted`, `-text-disabled`, `-icon` | |
+| Borders | `--ep-color-border`, `-border-strong`, `-border-accessible` | `accessible` meets 3:1 for control outlines |
+| Status | `--ep-color-{success,warning,danger,info}` with `-surface` and `-border` | always paired with text |
+| Interaction | `--ep-color-action-hover`, `-action-pressed`, `--ep-color-focus` | |
+| Spacing | `--ep-space-2xs` … `--ep-space-2xl` (2, 4, 8, 12, 16, 24, 32, 48 px) | Tailwind spacing is fine for layout |
+| Radius | `--ep-radius-sm` 6px, `-md` 12px, `-lg` 16px, `-xl` 24px, `-full` | controls use `sm`, cards `md` |
+| Sizes | `--ep-control-height` 40px, `-sm` 32px, `--ep-touch-target` 44px, `--ep-table-row-height` 48px | see "Heights" below |
+| Layout | `--ep-header-height` 56px, `--ep-sidebar-width` 240px, `-collapsed-width` 64px, `--ep-content-max-width` 1280px | |
+
+### Heights
+
+One height for every interactive row keeps the UI calm and aligned:
+
+| Element | Height | Set in |
+|---|---|---|
+| Buttons, icon buttons, button toggles, form fields (input, select, autocomplete, date, time), tabs, side navigation items | 40px | `_material.scss`, side navigation |
+| Options in select / autocomplete / timepicker lists, menu items | 40px | `_overlays.scss` |
+| Small buttons (`.ep-button-sm`) | 32px | `_material.scss` |
+| Table rows and toolbar | 48px | `_material.scss`, `_patterns.scss` |
+| Header | 56px | app header |
+| Primary actions on the guest page | 44px (`--ep-touch-target`) | guest page (planned) |
+
+Material hardcodes 48px for options and menu items without a token, so `_overlays.scss` sets them with element + attribute selectors on our markup (`mat-option[role='option']`, `button[mat-menu-item]`). The select field gets slightly less vertical padding because its trigger is as tall as its 24px arrow. Never adjust heights per component; change the token.
+
+### Typography
+
+System font stack (`--ep-font-sans`), no web fonts: fast, native and allowed by the plan (no slow external font services).
+
+| Role | Size / line height | Weight |
+|---|---|---|
+| Caption | 12 / 16 | 400–600 |
+| Small (metadata, hints, badges) | 13 / 18 | 400–500 |
+| Body | 15 / 22 | 400 |
+| Section heading | 18 / 26 | 600 |
+| Page title | 24 / 32 | 600 |
+| Display (guest page headings) | 32 / 40 | 600–700 |
+
+Use weights 400, 500, 600 and 700 only. Build hierarchy with size steps and spacing, not many font sizes.
+
+## Styling Responsibilities
+
+| Concern | Where |
+|---|---|
+| Layout, flex/grid, spacing, responsive composition | Tailwind utilities in templates |
+| Design tokens and themes | `styles/_tokens.scss` |
+| Document defaults, focus ring, reduced motion | `styles/_base.scss` |
+| Material theme and global overrides, `.ep-button-*` | `styles/_material.scss` |
+| Content rendered in CDK overlays (menus, options) | `styles/_overlays.scss` |
+| Reusable application patterns (`.ep-*`) | `styles/_patterns.scss` |
+| Local, complex presentation | component `.scss` |
+
+`styles.scss` is only the entry point. Use the narrowest scope that works: component, then feature, then `shared/ui`, then a global pattern. Do not rebuild Material controls with Tailwind.
+
+## Angular Material
+
+Customization order: theming API (`mat.theme`), `mat.theme-overrides`, component `mat.*-overrides` mixins, application tokens, component SCSS. Never target `.mat-mdc-*` / `.mdc-*` classes or Material's internal DOM.
+
+Already configured globally: buttons, icon buttons, button toggles, form fields, select, autocomplete, options, checkbox, radio, slide toggle, menu, dialog, tabs, tooltip, snackbar, datepicker, timepicker, table, sort, paginator.
+
+| Need | Use |
+|---|---|
+| Primary action | `matButton="filled"` (one per area) |
+| Secondary action | `matButton="outlined"` |
+| Tertiary / cancel | `matButton="text"` |
+| Destructive action | `matButton="filled" class="ep-button-danger"` |
+| Dense toolbar or table row | add `class="ep-button-sm"` |
+| Icon-only action | `matIconButton` with a translated `aria-label` |
+| Choice between a few options | `mat-button-toggle-group` |
+
+Async action:
+
+```html
+<button matButton="filled" type="button" [showProgress]="saving()" [disabled]="saving()" (click)="save()">
+  {{ t('guests.save') }}
+  <mat-spinner progressIndicator diameter="16" [attr.aria-label]="t('guests.saving')" />
+</button>
+```
+
+Form fields use the outline appearance and dynamic subscript sizing (from `provideMaterialDefaults()`). Do not use floating `mat-label`. Data-entry fields get a visible label above the field (`.ep-field`); a placeholder shows an example or prompt. Search and filter fields in toolbars may use a placeholder plus matching `aria-label` instead. Validation messages use `mat-error`; hints use `mat-hint`.
+
+```html
+<div class="ep-field">
+  <label class="ep-field-label" for="guest-name">
+    {{ t('guests.name') }}<span class="ep-field-required" aria-hidden="true">*</span>
+  </label>
+  <mat-form-field>
+    <input id="guest-name" matInput formControlName="name" required [placeholder]="t('guests.namePlaceholder')" />
+    @if (form.controls.name.hasError('required')) {
+      <mat-error>{{ t('guests.nameRequired') }}</mat-error>
+    }
+  </mat-form-field>
+</div>
+```
+
+For controls that are not native inputs (`mat-select`, `mat-radio-group`, `mat-slide-toggle`), give the label an `id` and set `aria-labelledby` on the control.
+
+Datepicker and timepicker use the native date adapter from `provideMaterialDefaults()`; month names, date format and the first day of the week follow the active UI language. Typed date input relies on the browser's parser; switch to a dedicated adapter (e.g. date-fns) if a form needs reliable typed dates.
+
+## Global Patterns
+
+| Pattern | Purpose |
+|---|---|
+| `.ep-page`, `.ep-page-header`, `.ep-page-actions` | page container with max width, title, description and actions |
+| `.ep-surface-shell`, `.ep-surface-header`, `.ep-surface-body` | bordered card with a header row (title, hint `<p>`, action) and padded body |
+| `.ep-table-shell`, `.ep-table-toolbar`, `.ep-table-scroll`, `.ep-table`, `.ep-table-number`, `.ep-table-nowrap`, `.ep-table-actions`, `.ep-row-actions`, `.ep-table-state` | Material tables; an `app-empty-state` directly inside the shell loses its own border |
+| `.ep-table-paginator` | `mat-paginator` as the table footer (last child of `.ep-table-shell`); labels are translated globally by `TranslatedPaginatorIntl` |
+| `.ep-search-field` | 18rem search field in a toolbar |
+| `.ep-field`, `.ep-field-label`, `.ep-field-required` | labeled form control |
+| `.ep-text-muted` | secondary text (counts, metadata, "not assigned") |
+| `.ep-dialog-description`, `.ep-dialog-fields`, `.ep-dialog-error` | dialog forms |
+| `.ep-setting-fields`, `.ep-setting-field`, `.ep-setting-field-copy` | label-and-control rows on settings pages |
+| `.ep-form-field-prefix`, `.ep-form-field-icon`, `.ep-form-field-action` | icon prefix and trailing clear button in a form field |
+| `.ep-form-error` | form-level error text |
+| `.ep-snackbar--{success,info,warning,error}` | snackbar `panelClass` |
+| `.ep-menu-item-danger` | destructive menu item |
+
+Page structure:
+
+```html
+<div *transloco="let t" class="ep-page">
+  <header class="ep-page-header">
+    <div>
+      <h1>{{ t('guests.title') }}</h1>
+      <p>{{ t('guests.description') }}</p>
+    </div>
+    <div class="ep-page-actions">…</div>
+  </header>
+  …
+</div>
+```
+
+## Shared UI
+
+| Component | Use for |
+|---|---|
+| `<app-loading-state [label]>` | loading a whole collection or region; appears after 300 ms so fast loads do not flicker |
+| `<app-empty-state icon title description>` + projected action | collection or section without content; project the next step (e.g. "Add guest") |
+| `<app-error-state title description [traceId]>` + projected action | failed load; project "Try again" |
+| `<app-status-badge tone dot>Text</app-status-badge>` | statuses (`neutral`, `info`, `success`, `warning`, `error`) |
+| `ConfirmationDialogService.confirm({ title, message, confirmLabel, tone })` | confirming an action; emits `true` only when confirmed |
+| `NotificationService.success / info / warning / error(message)` | short feedback after an action; errors stay until dismissed and are announced assertively |
+| `matchesSearch(query, ...texts)` (`shared/text`) | client-side search that ignores case and diacritics, including "đ" / "dj" |
+
+For a quick local refresh use a small inline spinner; for actions use the async button. A failure that blocks a page is an `app-error-state`, not a notification.
+
+The `/design-system` page is split into one component per area (`features/design-system/sections/`), each framed by `app-ds-section` and `app-ds-example`. Add new shared components and patterns to the matching section.
+
+## Layout
+
+```text
+AppShellComponent
+├── skip link
+├── AppHeaderComponent       toggle · product · portal name ········· theme · language
+└── mat-sidenav-container
+    ├── SideNavigationComponent   sections, footer items, rail mode
+    └── <main id="main-content">  routed page
+```
+
+- At 960px and wider: persistent navigation (240px) that collapses to a 64px icon rail; the choice is remembered.
+- Below 960px: overlay drawer opened by the menu button, closed after navigating.
+- Header below 768px hides the language label; below 480px it hides the portal name.
+- Navigation items have an icon and a label, `aria-current="page"` when active, tooltips in rail mode, and labels that stay available to screen readers.
+- Show only navigation for features that exist in the current phase (plan 14.2); event navigation will follow the event's enabled modules.
+
+The guest page does not use this shell. It gets a mobile-first, minimal layout themed by the event.
+
+## Accessibility
+
+WCAG 2.2 AA minimum:
+
+- accessible names for all controls; decorative icons `aria-hidden="true"`
+- visible focus (2px outline via `_base.scss`), logical tab order, focus trapped and restored by dialogs
+- text contrast 4.5:1, UI component and state contrast 3:1
+- status never by color alone (badges carry text; selected items show a check or weight change)
+- keyboard or menu alternatives for drag and drop and graphic seating maps
+- `role="status"` / `role="alert"` for asynchronous states (built into the shared state components)
+- reduced motion respected globally
+
+## Verification Checklist for UI Changes
+
+- 390px phone width and desktop width, no horizontal page scroll
+- light and dark theme
+- `sr-Latn` and `en` (Serbian text is often longer)
+- keyboard only: reach, operate and leave every control
+- loading, empty and error states render correctly
+- `/design-system` updated when a shared component or pattern changes

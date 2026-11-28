@@ -1,0 +1,78 @@
+<header *transloco="let t" class="app-header">
+  <div class="header-start">
+    <button
+      matIconButton
+      type="button"
+      aria-controls="primary-navigation"
+      [attr.aria-expanded]="navigationExpanded()"
+      [attr.aria-label]="t(toggleLabelKey())"
+      (click)="navigationToggle.emit()"
+    >
+      <mat-icon aria-hidden="true">{{ toggleIcon() }}</mat-icon>
+    </button>
+
+    <a class="brand" routerLink="/" [attr.aria-label]="t('header.home')">
+      <mat-icon class="brand-icon" aria-hidden="true">celebration</mat-icon>
+      <span class="brand-name">{{ t('app.name') }}</span>
+    </a>
+
+    <span class="portal-divider" aria-hidden="true"></span>
+    <span class="portal-title">{{ t(portalTitleKey()) }}</span>
+  </div>
+
+  <div class="header-end">
+    <button matIconButton type="button" [attr.aria-label]="t('header.theme')" [matMenuTriggerFor]="themeMenu">
+      <mat-icon aria-hidden="true">{{ themeIcon() }}</mat-icon>
+    </button>
+
+    <button
+      matButton="text"
+      class="language-button"
+      type="button"
+      [attr.aria-label]="t('header.language') + ': ' + activeLanguageLabel()"
+      [matMenuTriggerFor]="languageMenu"
+    >
+      <mat-icon aria-hidden="true">translate</mat-icon>
+      <span class="language-label">{{ activeLanguageLabel() }}</span>
+    </button>
+  </div>
+
+  <!--
+    Single-choice menus: every item reserves the same leading check slot (Material projects all
+    mat-icons before the label), so labels stay aligned and only the selected item shows the check.
+  -->
+  <mat-menu #themeMenu="matMenu" xPosition="before">
+    @for (option of themeOptions; track option.preference) {
+      @let selected = themePreference() === option.preference;
+      <button
+        mat-menu-item
+        type="button"
+        role="menuitemradio"
+        [class.is-selected]="selected"
+        [attr.aria-checked]="selected"
+        (click)="setTheme(option.preference)"
+      >
+        <mat-icon class="menu-check" [class.invisible]="!selected" aria-hidden="true">check</mat-icon>
+        <span>{{ t(option.labelKey) }}</span>
+      </button>
+    }
+  </mat-menu>
+
+  <mat-menu #languageMenu="matMenu" xPosition="before">
+    @for (language of languages; track language.code) {
+      @let selected = activeLanguage() === language.code;
+      <button
+        mat-menu-item
+        type="button"
+        role="menuitemradio"
+        [attr.lang]="language.code"
+        [class.is-selected]="selected"
+        [attr.aria-checked]="selected"
+        (click)="setLanguage(language.code)"
+      >
+        <mat-icon class="menu-check" [class.invisible]="!selected" aria-hidden="true">check</mat-icon>
+        <span>{{ language.label }}</span>
+      </button>
+    }
+  </mat-menu>
+</header>

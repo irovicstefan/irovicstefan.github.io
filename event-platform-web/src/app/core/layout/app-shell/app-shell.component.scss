@@ -1,0 +1,75 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: var(--ep-space-sm);
+  left: var(--ep-space-sm);
+  padding: var(--ep-space-sm) var(--ep-space-md);
+  border-radius: var(--ep-radius-sm);
+  background: var(--ep-color-surface);
+  box-shadow: var(--ep-shadow-overlay);
+  color: var(--ep-color-primary);
+  font-weight: var(--ep-font-weight-semibold);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.app-shell {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  background: var(--ep-color-canvas);
+}
+
+.app-body {
+  min-height: 0;
+  flex: 1;
+
+  @include mat.sidenav-overrides(
+    (
+      container-background-color: var(--ep-color-surface-subtle),
+      container-text-color: var(--ep-color-text),
+      container-shape: var(--ep-radius-0),
+      container-width: var(--ep-sidebar-width),
+      container-divider-color: var(--ep-color-border),
+      container-elevation-shadow: var(--ep-shadow-overlay),
+      content-background-color: var(--ep-color-canvas),
+      content-text-color: var(--ep-color-text),
+    )
+  );
+}
+
+.app-sidebar {
+  overflow-x: hidden;
+  transition: width var(--ep-motion-duration-fast) ease-out;
+}
+
+.app-body .app-sidebar.is-rail {
+  @include mat.sidenav-overrides(
+    (
+      container-width: var(--ep-sidebar-collapsed-width),
+    )
+  );
+}
+
+.app-content {
+  min-width: 0;
+}
+
+.app-main {
+  min-height: 100%;
+}
+
+.app-main:focus {
+  outline: none;
+}

@@ -1,0 +1,43 @@
+<main *transloco="let t" class="error-page">
+  <div class="brand">
+    <mat-icon class="brand-icon" aria-hidden="true">celebration</mat-icon>
+    <strong>{{ t('app.name') }}</strong>
+  </div>
+
+  <section class="error-panel" aria-labelledby="navigation-error-title">
+    <div class="error-copy">
+      <mat-icon class="error-icon" aria-hidden="true">{{ status() === 404 ? 'travel_explore' : 'error_outline' }}</mat-icon>
+      <h1 id="navigation-error-title">{{ problem?.title ?? t(messageKeys().title) }}</h1>
+      <p>{{ problem?.detail ?? t(messageKeys().description) }}</p>
+    </div>
+
+    @if (problem; as apiProblem) {
+      <dl class="problem-details" [attr.aria-label]="t('navigationError.technicalDetails')">
+        <div>
+          <dt>{{ t('navigationError.status') }}</dt>
+          <dd>{{ apiProblem.status }}</dd>
+        </div>
+        @if (apiProblem.traceId) {
+          <div>
+            <dt>{{ t('common.traceId') }}</dt>
+            <dd>
+              <code>{{ apiProblem.traceId }}</code>
+            </dd>
+          </div>
+        }
+      </dl>
+    }
+
+    <div class="error-actions">
+      @if (canRetry()) {
+        <button matButton="filled" type="button" [disabled]="retrying()" (click)="retry()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          {{ t('common.retry') }}
+        </button>
+        <a matButton="text" routerLink="/">{{ t('navigationError.home') }}</a>
+      } @else {
+        <a matButton="filled" routerLink="/">{{ t('navigationError.home') }}</a>
+      }
+    </div>
+  </section>
+</main>

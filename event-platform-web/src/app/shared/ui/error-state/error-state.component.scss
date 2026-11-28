@@ -1,0 +1,50 @@
+:host {
+  display: flex;
+  min-height: calc(var(--ep-control-height) * 4);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ep-space-xl) var(--ep-space-lg);
+  border: 1px solid var(--ep-color-danger-border);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-danger-surface);
+  text-align: center;
+}
+
+mat-icon {
+  width: var(--ep-icon-size-lg);
+  height: var(--ep-icon-size-lg);
+  margin-bottom: var(--ep-space-sm);
+  color: var(--ep-color-danger);
+  font-size: var(--ep-icon-size-lg);
+  line-height: 1;
+}
+
+strong {
+  font-size: var(--ep-font-size-section);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-section);
+}
+
+p {
+  max-width: 36rem;
+  margin: var(--ep-space-xs) 0 0;
+  color: var(--ep-color-text-muted);
+}
+
+small {
+  max-width: 100%;
+  margin-top: var(--ep-space-sm);
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+  line-height: var(--ep-line-height-small);
+  overflow-wrap: anywhere;
+}
+
+.ep-error-state__action {
+  margin-top: var(--ep-space-md);
+}
+
+.ep-error-state__action:empty {
+  display: none;
+}

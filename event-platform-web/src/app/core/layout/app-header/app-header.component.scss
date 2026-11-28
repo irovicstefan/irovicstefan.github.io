@@ -1,0 +1,108 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  flex: 0 0 var(--ep-header-height);
+}
+
+.app-header {
+  display: flex;
+  height: var(--ep-header-height);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ep-space-sm);
+  // The navigation toggle is centered on the same axis as the navigation icons (the middle of the
+  // collapsed rail), so the header icon lines up with them in both states.
+  padding-inline: calc(var(--ep-sidebar-collapsed-width) / 2 - var(--ep-control-height) / 2) var(--ep-space-md);
+  border-bottom: 1px solid var(--ep-color-border);
+  background: var(--ep-color-surface);
+}
+
+.header-start,
+.header-end {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--ep-space-sm);
+}
+
+.header-end {
+  flex-shrink: 0;
+  gap: var(--ep-space-xs);
+}
+
+.brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--ep-space-sm);
+  padding: var(--ep-space-xs);
+  border-radius: var(--ep-radius-sm);
+  color: var(--ep-color-text);
+  font-size: var(--ep-font-size-section);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-section);
+  text-decoration: none;
+}
+
+.brand-icon {
+  flex: none;
+  color: var(--ep-color-primary);
+}
+
+.brand-name,
+.portal-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portal-divider {
+  width: 1px;
+  height: 1.5rem;
+  flex: none;
+  background: var(--ep-color-border-strong);
+}
+
+.portal-title {
+  color: var(--ep-color-text-muted);
+}
+
+.language-button mat-icon {
+  color: var(--ep-color-icon);
+}
+
+// Selected item of a single-choice menu: primary check plus semibold label, so the choice is not
+// shown by color alone.
+[mat-menu-item].is-selected {
+  font-weight: var(--ep-font-weight-semibold);
+
+  @include mat.menu-overrides(
+    (
+      item-icon-color: var(--ep-color-primary),
+      item-label-text-weight: var(--ep-font-weight-semibold),
+    )
+  );
+}
+
+@media (max-width: 47.99rem) {
+  .language-label {
+    display: none;
+  }
+
+  .language-button {
+    min-width: var(--ep-control-height);
+    padding-inline: 0;
+  }
+
+  .language-button mat-icon {
+    margin: 0;
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .portal-divider,
+  .portal-title {
+    display: none;
+  }
+}

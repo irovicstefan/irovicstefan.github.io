@@ -1,0 +1,11 @@
+<ng-container *transloco="let t">
+  <mat-icon aria-hidden="true">error_outline</mat-icon>
+  <strong>{{ title() }}</strong>
+  <p>{{ description() }}</p>
+  @if (traceId(); as id) {
+    <small>
+      {{ t('common.traceId') }}: <code>{{ id }}</code>
+    </small>
+  }
+  <div class="ep-error-state__action"><ng-content /></div>
+</ng-container>

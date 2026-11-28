@@ -1,0 +1,53 @@
+<div *transloco="let t" class="ep-page">
+  <header class="ep-page-header">
+    <div>
+      <h1>{{ t('designSystem.page.title') }}</h1>
+      <p>{{ t('designSystem.page.intro') }}</p>
+    </div>
+  </header>
+
+  <app-ds-section [heading]="t('designSystem.preferences.title')">
+    <div class="flex flex-wrap items-center gap-6">
+      <mat-button-toggle-group
+        [attr.aria-label]="t('designSystem.preferences.language')"
+        [value]="activeLanguage()"
+        (change)="setLanguage($event.value)"
+      >
+        @for (language of languages; track language.code) {
+          <mat-button-toggle [value]="language.code" [attr.lang]="language.code">{{ language.label }}</mat-button-toggle>
+        }
+      </mat-button-toggle-group>
+
+      <mat-button-toggle-group [attr.aria-label]="t('designSystem.preferences.theme')" [value]="themePreference()" (change)="setTheme($event.value)">
+        <mat-button-toggle value="light">{{ t('designSystem.preferences.light') }}</mat-button-toggle>
+        <mat-button-toggle value="dark">{{ t('designSystem.preferences.dark') }}</mat-button-toggle>
+        <mat-button-toggle value="system">{{ t('designSystem.preferences.system') }}</mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+  </app-ds-section>
+
+  <app-ds-section [heading]="t('designSystem.portals.title')" [hint]="t('designSystem.portals.hint')">
+    <div class="flex flex-wrap items-center gap-3">
+      <a matButton="outlined" routerLink="/admin">
+        <mat-icon aria-hidden="true">admin_panel_settings</mat-icon>
+        {{ t('portal.admin') }}
+      </a>
+      <a matButton="outlined" routerLink="/venues/demo">
+        <mat-icon aria-hidden="true">storefront</mat-icon>
+        {{ t('portal.venue') }}
+      </a>
+      <a matButton="outlined" routerLink="/events/demo">
+        <mat-icon aria-hidden="true">celebration</mat-icon>
+        {{ t('portal.event') }}
+      </a>
+    </div>
+  </app-ds-section>
+
+  <app-buttons-section />
+  <app-form-fields-section />
+  <app-selection-section />
+  <app-navigation-section />
+  <app-data-section />
+  <app-feedback-section />
+  <app-surfaces-section />
+</div>

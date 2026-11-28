@@ -1,0 +1,8 @@
+@if (icon(); as iconName) {
+  <mat-icon aria-hidden="true">{{ iconName }}</mat-icon>
+}
+<strong>{{ title() }}</strong>
+@if (description(); as text) {
+  <p>{{ text }}</p>
+}
+<div class="ep-empty-state__action"><ng-content /></div>

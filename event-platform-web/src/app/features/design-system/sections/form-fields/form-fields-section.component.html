@@ -1,0 +1,114 @@
+<ng-container *transloco="let t">
+  <app-ds-section [heading]="t('designSystem.formFields.title')" [hint]="t('designSystem.formFields.hint')">
+    <form class="grid gap-x-6 gap-y-5 md:grid-cols-2" [formGroup]="form">
+      <div class="ep-field">
+        <label class="ep-field-label" for="ds-guest-name">
+          {{ t('designSystem.formFields.guestName') }}<span class="ep-field-required" aria-hidden="true">*</span>
+        </label>
+        <mat-form-field>
+          <span matPrefix class="ep-form-field-prefix">
+            <mat-icon class="ep-form-field-icon" aria-hidden="true">person</mat-icon>
+          </span>
+          <input
+            id="ds-guest-name"
+            matInput
+            autocomplete="off"
+            formControlName="guestName"
+            required
+            [placeholder]="t('designSystem.formFields.guestNamePlaceholder')"
+          />
+          @if (form.controls.guestName.value) {
+            <button
+              matIconButton
+              matSuffix
+              class="ep-form-field-action"
+              type="button"
+              [attr.aria-label]="t('designSystem.formFields.clear')"
+              (click)="form.controls.guestName.setValue('')"
+            >
+              <mat-icon aria-hidden="true">close</mat-icon>
+            </button>
+          }
+          <mat-hint>{{ t('designSystem.formFields.guestNameHint') }}</mat-hint>
+          @if (form.controls.guestName.hasError('required')) {
+            <mat-error>{{ t('designSystem.formFields.guestNameRequired') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="ep-field">
+        <span class="ep-field-label" id="ds-meal-label">{{ t('designSystem.formFields.meal') }}</span>
+        <mat-form-field>
+          <mat-select formControlName="meal" aria-labelledby="ds-meal-label" [placeholder]="t('designSystem.formFields.mealPlaceholder')">
+            @for (meal of meals; track meal) {
+              <mat-option [value]="meal">{{ t('designSystem.meals.' + meal) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="ep-field">
+        <label class="ep-field-label" for="ds-group">{{ t('designSystem.formFields.group') }}</label>
+        <mat-form-field>
+          <input
+            id="ds-group"
+            matInput
+            autocomplete="off"
+            formControlName="group"
+            [matAutocomplete]="groupAutocomplete"
+            [placeholder]="t('designSystem.formFields.groupPlaceholder')"
+          />
+          <mat-hint>{{ t('designSystem.formFields.groupHint') }}</mat-hint>
+          <mat-autocomplete #groupAutocomplete="matAutocomplete">
+            @for (group of filteredGroups(); track group) {
+              <mat-option [value]="group">{{ group }}</mat-option>
+            }
+          </mat-autocomplete>
+        </mat-form-field>
+      </div>
+
+      <div class="ep-field">
+        <label class="ep-field-label" for="ds-venue-note">{{ t('designSystem.formFields.venueNote') }}</label>
+        <mat-form-field>
+          <textarea
+            id="ds-venue-note"
+            matInput
+            cdkTextareaAutosize
+            cdkAutosizeMinRows="2"
+            cdkAutosizeMaxRows="6"
+            formControlName="venueNote"
+            [maxlength]="venueNoteMaxLength"
+            [placeholder]="t('designSystem.formFields.venueNotePlaceholder')"
+          ></textarea>
+          <mat-hint>{{ t('designSystem.formFields.venueNoteHint') }}</mat-hint>
+          <mat-hint align="end">{{ form.controls.venueNote.value.length }} / {{ venueNoteMaxLength }}</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="ep-field">
+        <label class="ep-field-label" for="ds-event-date">{{ t('designSystem.formFields.eventDate') }}</label>
+        <mat-form-field>
+          <input id="ds-event-date" matInput formControlName="eventDate" [matDatepicker]="eventDatePicker" />
+          <mat-datepicker-toggle matIconSuffix [for]="eventDatePicker" [aria-label]="t('designSystem.formFields.openCalendar')" />
+          <mat-datepicker #eventDatePicker />
+        </mat-form-field>
+      </div>
+
+      <div class="ep-field">
+        <label class="ep-field-label" for="ds-start-time">{{ t('designSystem.formFields.startTime') }}</label>
+        <mat-form-field>
+          <input id="ds-start-time" matInput formControlName="startTime" [matTimepicker]="startTimePicker" />
+          <mat-timepicker-toggle matIconSuffix [for]="startTimePicker" [aria-label]="t('designSystem.formFields.openTimepicker')" />
+          <mat-timepicker #startTimePicker interval="15min" />
+        </mat-form-field>
+      </div>
+
+      <div class="ep-field">
+        <label class="ep-field-label" for="ds-disabled">{{ t('designSystem.formFields.disabled') }}</label>
+        <mat-form-field>
+          <input id="ds-disabled" matInput formControlName="venueManaged" [placeholder]="t('designSystem.formFields.disabledValue')" />
+        </mat-form-field>
+      </div>
+    </form>
+  </app-ds-section>
+</ng-container>

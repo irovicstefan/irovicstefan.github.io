@@ -1,0 +1,9 @@
+<section class="ds-section" [attr.aria-labelledby]="headingId">
+  <header>
+    <h2 [id]="headingId">{{ heading() }}</h2>
+    @if (hint(); as text) {
+      <p>{{ text }}</p>
+    }
+  </header>
+  <ng-content />
+</section>

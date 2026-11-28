@@ -1,0 +1,16 @@
+:host {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--ep-space-sm);
+}
+
+h3 {
+  margin: 0;
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-caption);
+  font-weight: var(--ep-font-weight-semibold);
+  letter-spacing: 0.04em;
+  line-height: var(--ep-line-height-caption);
+  text-transform: uppercase;
+}

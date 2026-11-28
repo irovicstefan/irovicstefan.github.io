@@ -1,0 +1,49 @@
+<ng-container *transloco="let t">
+  <app-ds-section [heading]="t('designSystem.surfaces.title')" [hint]="t('designSystem.surfaces.hint')">
+    <form class="ep-surface-shell" [formGroup]="form">
+      <div class="ep-surface-header">
+        <div>
+          <strong>{{ t('designSystem.surfaces.eventSettings') }}</strong>
+          <p>{{ t('designSystem.surfaces.eventSettingsHint') }}</p>
+        </div>
+        <button matButton="filled" type="button" class="ep-button-sm">{{ t('designSystem.surfaces.save') }}</button>
+      </div>
+
+      <div class="ep-surface-body">
+        <div class="ep-setting-fields">
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <label for="ds-event-name">{{ t('designSystem.surfaces.eventName') }}</label>
+              <span>{{ t('designSystem.surfaces.eventNameHint') }}</span>
+            </div>
+            <mat-form-field>
+              <input id="ds-event-name" matInput autocomplete="off" formControlName="eventName" />
+            </mat-form-field>
+          </div>
+
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <label id="ds-default-language-label">{{ t('designSystem.surfaces.defaultLanguage') }}</label>
+              <span>{{ t('designSystem.surfaces.defaultLanguageHint') }}</span>
+            </div>
+            <mat-form-field>
+              <mat-select formControlName="defaultLanguage" aria-labelledby="ds-default-language-label">
+                @for (language of languages; track language.code) {
+                  <mat-option [value]="language.code" [attr.lang]="language.code">{{ language.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <label id="ds-guest-page-label">{{ t('designSystem.surfaces.guestPage') }}</label>
+              <span>{{ t('designSystem.surfaces.guestPageHint') }}</span>
+            </div>
+            <mat-slide-toggle formControlName="guestPageEnabled" aria-labelledby="ds-guest-page-label" />
+          </div>
+        </div>
+      </div>
+    </form>
+  </app-ds-section>
+</ng-container>

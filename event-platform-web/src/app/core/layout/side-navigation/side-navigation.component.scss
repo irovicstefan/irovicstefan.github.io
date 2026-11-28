@@ -1,0 +1,103 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: block;
+  height: 100%;
+}
+
+.side-navigation {
+  // All navigation icons sit on one vertical axis in the middle of the collapsed rail, shared with
+  // the header toggle, so they line up with it and do not shift when the navigation collapses.
+  --nav-icon-axis: calc(var(--ep-sidebar-collapsed-width) / 2);
+  --nav-icon-start-space: calc(var(--nav-icon-axis) - var(--ep-space-sm) - var(--ep-icon-size-md) / 2);
+
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  padding: var(--ep-space-sm);
+  overflow-y: auto;
+  scrollbar-color: var(--ep-color-border-accessible) transparent;
+  scrollbar-width: thin;
+
+  @include mat.list-overrides(
+    (
+      active-indicator-color: var(--ep-color-navigation-selected),
+      active-indicator-shape: var(--ep-radius-sm),
+      list-item-container-shape: var(--ep-radius-sm),
+      list-item-focus-state-layer-color: var(--ep-color-primary),
+      list-item-focus-state-layer-opacity: 0.08,
+      list-item-hover-state-layer-color: var(--ep-color-primary),
+      list-item-hover-state-layer-opacity: 0.08,
+      list-item-label-text-color: var(--ep-color-text),
+      list-item-leading-icon-color: var(--ep-color-icon),
+      list-item-hover-label-text-color: var(--ep-color-primary-hover),
+      list-item-hover-leading-icon-color: var(--ep-color-primary-hover),
+      list-item-focus-label-text-color: var(--ep-color-primary-hover),
+      list-item-label-text-font: var(--ep-font-sans),
+      list-item-label-text-size: var(--ep-font-size-body),
+      list-item-label-text-line-height: var(--ep-line-height-body),
+      list-item-label-text-tracking: normal,
+      list-item-label-text-weight: var(--ep-font-weight-regular),
+      list-item-leading-icon-size: var(--ep-icon-size-md),
+      list-item-leading-icon-start-space: var(--nav-icon-start-space),
+      list-item-leading-icon-end-space: var(--ep-space-mid),
+      list-item-one-line-container-height: var(--ep-navigation-item-height),
+    )
+  );
+}
+
+// In the collapsed rail the same start space centers the icons; only the label gap goes away.
+.side-navigation.is-rail {
+  @include mat.list-overrides(
+    (
+      list-item-leading-icon-end-space: 0,
+    )
+  );
+}
+
+.nav-list {
+  padding: 0;
+}
+
+.nav-link {
+  margin-bottom: var(--ep-space-2xs);
+}
+
+.nav-link.is-active {
+  .nav-icon,
+  .nav-label {
+    color: var(--ep-color-primary);
+  }
+
+  .nav-label {
+    font-weight: var(--ep-font-weight-semibold);
+  }
+}
+
+.nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-section-heading {
+  margin: var(--ep-space-md) 0 var(--ep-space-xs);
+  // Headings start where the icons start.
+  padding-inline: var(--nav-icon-start-space);
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-small);
+}
+
+.nav-divider {
+  margin: var(--ep-space-sm) var(--ep-space-xs);
+  border: 0;
+  border-top: 1px solid var(--ep-color-border);
+}
+
+.nav-footer {
+  margin-top: auto;
+  padding-top: var(--ep-space-sm);
+  border-top: 1px solid var(--ep-color-border);
+}

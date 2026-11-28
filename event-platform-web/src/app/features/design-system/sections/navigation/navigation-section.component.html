@@ -1,0 +1,55 @@
+<ng-container *transloco="let t">
+  <app-ds-section [heading]="t('designSystem.navigation.title')" [hint]="t('designSystem.navigation.hint')">
+    <app-ds-example [label]="t('designSystem.navigation.tabs')">
+      <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="start">
+        <mat-tab [label]="t('designSystem.navigation.guests')">
+          <p class="mt-4 mb-0">{{ t('designSystem.navigation.guestsContent') }}</p>
+        </mat-tab>
+        <mat-tab [label]="t('designSystem.navigation.tables')">
+          <p class="mt-4 mb-0">{{ t('designSystem.navigation.tablesContent') }}</p>
+        </mat-tab>
+        <mat-tab [label]="t('designSystem.navigation.meals')">
+          <p class="mt-4 mb-0">{{ t('designSystem.navigation.mealsContent') }}</p>
+        </mat-tab>
+      </mat-tab-group>
+    </app-ds-example>
+
+    <div class="grid gap-x-6 gap-y-6 md:grid-cols-2">
+      <app-ds-example [label]="t('designSystem.navigation.menu')">
+        <div>
+          <button matButton="outlined" type="button" [matMenuTriggerFor]="actionsMenu">
+            <mat-icon aria-hidden="true">more_horiz</mat-icon>
+            {{ t('designSystem.navigation.moreActions') }}
+          </button>
+        </div>
+        <mat-menu #actionsMenu="matMenu">
+          <button mat-menu-item type="button">
+            <mat-icon aria-hidden="true">edit</mat-icon>
+            <span>{{ t('designSystem.navigation.edit') }}</span>
+          </button>
+          <button mat-menu-item type="button">
+            <mat-icon aria-hidden="true">content_copy</mat-icon>
+            <span>{{ t('designSystem.navigation.duplicate') }}</span>
+          </button>
+          <button mat-menu-item type="button">
+            <mat-icon aria-hidden="true">table_restaurant</mat-icon>
+            <span>{{ t('designSystem.navigation.moveToTable') }}</span>
+          </button>
+          <mat-divider />
+          <button mat-menu-item type="button" class="ep-menu-item-danger">
+            <mat-icon aria-hidden="true">delete</mat-icon>
+            <span>{{ t('designSystem.navigation.delete') }}</span>
+          </button>
+        </mat-menu>
+      </app-ds-example>
+
+      <app-ds-example [label]="t('designSystem.navigation.tooltip')">
+        <div>
+          <button matIconButton type="button" [attr.aria-label]="t('designSystem.navigation.download')" [matTooltip]="t('designSystem.navigation.download')">
+            <mat-icon aria-hidden="true">download</mat-icon>
+          </button>
+        </div>
+      </app-ds-example>
+    </div>
+  </app-ds-section>
+</ng-container>

@@ -1,0 +1,52 @@
+:host {
+  --ep-status-badge-background: var(--ep-color-surface-subtle);
+  --ep-status-badge-border: var(--ep-color-border-strong);
+  --ep-status-badge-color: var(--ep-color-text-muted);
+
+  display: inline-flex;
+  height: var(--ep-line-height-body);
+  align-items: center;
+  gap: var(--ep-space-xs);
+  padding-inline: var(--ep-space-sm);
+  border: 1px solid var(--ep-status-badge-border);
+  border-radius: var(--ep-radius-full);
+  background: var(--ep-status-badge-background);
+  color: var(--ep-status-badge-color);
+  font-size: var(--ep-font-size-small);
+  font-weight: var(--ep-font-weight-medium);
+  line-height: var(--ep-line-height-small);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+:host([data-tone='info']) {
+  --ep-status-badge-background: var(--ep-color-info-surface);
+  --ep-status-badge-border: var(--ep-color-info-border);
+  --ep-status-badge-color: var(--ep-color-info);
+}
+
+:host([data-tone='success']) {
+  --ep-status-badge-background: var(--ep-color-success-surface);
+  --ep-status-badge-border: var(--ep-color-success-border);
+  --ep-status-badge-color: var(--ep-color-success);
+}
+
+:host([data-tone='warning']) {
+  --ep-status-badge-background: var(--ep-color-warning-surface);
+  --ep-status-badge-border: var(--ep-color-warning-border);
+  --ep-status-badge-color: var(--ep-color-warning);
+}
+
+:host([data-tone='error']) {
+  --ep-status-badge-background: var(--ep-color-danger-surface);
+  --ep-status-badge-border: var(--ep-color-danger-border);
+  --ep-status-badge-color: var(--ep-color-danger);
+}
+
+.ep-status-badge__dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  flex: none;
+  border-radius: var(--ep-radius-full);
+  background: currentColor;
+}

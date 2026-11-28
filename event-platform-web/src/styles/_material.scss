@@ -1,0 +1,404 @@
+// Angular Material theme and supported global overrides. Use Material override mixins, not internal .mat-mdc-* classes.
+@use '@angular/material' as mat;
+@use '@angular/cdk' as cdk;
+@use './tokens' as tokens;
+
+@include cdk.text-field-autosize();
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$violet-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: (
+        plain-family: tokens.$ep-font-sans,
+        brand-family: tokens.$ep-font-sans,
+        regular-weight: 400,
+        medium-weight: 500,
+        bold-weight: 600,
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: var(--ep-color-primary),
+      on-primary: var(--ep-color-on-primary),
+      error: var(--ep-color-danger),
+      on-error: var(--ep-color-on-danger),
+      surface: var(--ep-color-surface),
+      on-surface: var(--ep-color-text),
+      outline: var(--ep-color-border-strong),
+      outline-variant: var(--ep-color-border),
+    )
+  );
+
+  // Focus is shown by the global :focus-visible outline (_base.scss), which browsers display for
+  // keyboard use only. Material's focus state layer would also tint a button focused by code
+  // (e.g. Cancel when a dialog opens, or the trigger after it closes), so it is disabled.
+  @include mat.button-overrides(
+    (
+      filled-focus-state-layer-opacity: 0,
+      outlined-focus-state-layer-opacity: 0,
+      text-focus-state-layer-opacity: 0,
+      tonal-focus-state-layer-opacity: 0,
+      protected-focus-state-layer-opacity: 0,
+      filled-container-height: var(--ep-control-height),
+      filled-container-shape: var(--ep-radius-sm),
+      filled-horizontal-padding: var(--ep-space-md),
+      filled-icon-spacing: var(--ep-space-sm),
+      filled-label-text-size: var(--ep-font-size-body),
+      filled-label-text-weight: var(--ep-font-weight-medium),
+      filled-label-text-tracking: normal,
+      outlined-container-height: var(--ep-control-height),
+      outlined-container-shape: var(--ep-radius-sm),
+      outlined-horizontal-padding: var(--ep-space-md),
+      outlined-icon-spacing: var(--ep-space-sm),
+      outlined-label-text-color: var(--ep-color-text),
+      outlined-label-text-size: var(--ep-font-size-body),
+      outlined-label-text-weight: var(--ep-font-weight-medium),
+      outlined-label-text-tracking: normal,
+      outlined-outline-color: var(--ep-color-border-strong),
+      outlined-state-layer-color: var(--ep-color-text),
+      text-container-height: var(--ep-control-height),
+      text-container-shape: var(--ep-radius-sm),
+      text-horizontal-padding: var(--ep-space-mid),
+      text-icon-spacing: var(--ep-space-sm),
+      text-label-text-size: var(--ep-font-size-body),
+      text-label-text-weight: var(--ep-font-weight-medium),
+      text-label-text-tracking: normal,
+    )
+  );
+
+  @include mat.icon-button-overrides(
+    (
+      container-shape: var(--ep-radius-sm),
+      focus-state-layer-opacity: 0,
+      icon-color: var(--ep-color-icon),
+      icon-size: var(--ep-icon-size-md),
+      state-layer-size: var(--ep-control-height),
+    )
+  );
+
+  @include mat.form-field-overrides(
+    (
+      container-height: var(--ep-form-field-height),
+      container-vertical-padding: calc((var(--ep-form-field-height) - var(--ep-line-height-body)) / 2),
+      container-text-font: var(--ep-font-sans),
+      container-text-line-height: var(--ep-line-height-body),
+      container-text-size: var(--ep-font-size-body),
+      container-text-tracking: normal,
+      focus-state-layer-opacity: 0,
+      hover-state-layer-opacity: 0,
+      leading-icon-color: var(--ep-color-icon),
+      trailing-icon-color: var(--ep-color-icon),
+      outlined-container-shape: var(--ep-radius-sm),
+      outlined-input-text-placeholder-color: var(--ep-color-text-muted),
+      outlined-label-text-font: var(--ep-font-sans),
+      outlined-label-text-size: var(--ep-font-size-body),
+      outlined-label-text-populated-size: var(--ep-font-size-small),
+      outlined-label-text-weight: var(--ep-font-weight-regular),
+      outlined-label-text-tracking: normal,
+      outlined-outline-color: var(--ep-color-border-strong),
+      outlined-hover-outline-color: var(--ep-color-border-accessible),
+      subscript-text-font: var(--ep-font-sans),
+      subscript-text-line-height: var(--ep-line-height-small),
+      subscript-text-size: var(--ep-font-size-small),
+      subscript-text-tracking: normal,
+    )
+  );
+
+  @include mat.button-toggle-overrides(
+    (
+      height: var(--ep-control-height),
+      shape: var(--ep-radius-sm),
+      divider-color: var(--ep-color-border-strong),
+      label-text-font: var(--ep-font-sans),
+      label-text-size: var(--ep-font-size-body),
+      label-text-tracking: normal,
+      label-text-weight: var(--ep-font-weight-medium),
+      selected-state-background-color: var(--ep-color-action-pressed),
+      selected-state-text-color: var(--ep-color-text),
+      text-color: var(--ep-color-text),
+    )
+  );
+
+  @include mat.select-overrides(
+    (
+      container-elevation-shadow: var(--ep-shadow-overlay),
+      panel-background-color: var(--ep-color-surface),
+      placeholder-text-color: var(--ep-color-text-muted),
+      trigger-text-font: var(--ep-font-sans),
+      trigger-text-line-height: var(--ep-line-height-body),
+      trigger-text-size: var(--ep-font-size-body),
+    )
+  );
+
+  @include mat.autocomplete-overrides(
+    (
+      background-color: var(--ep-color-surface),
+      container-elevation-shadow: var(--ep-shadow-overlay),
+      container-shape: var(--ep-radius-sm),
+    )
+  );
+
+  @include mat.option-overrides(
+    (
+      label-text-font: var(--ep-font-sans),
+      label-text-line-height: var(--ep-line-height-body),
+      label-text-size: var(--ep-font-size-body),
+      label-text-weight: var(--ep-font-weight-regular),
+      selected-state-layer-color: var(--ep-color-action-hover),
+    )
+  );
+
+  @include mat.checkbox-overrides(
+    (
+      label-text-color: var(--ep-color-text),
+      label-text-font: var(--ep-font-sans),
+      label-text-line-height: var(--ep-line-height-body),
+      label-text-size: var(--ep-font-size-body),
+      label-text-tracking: normal,
+      label-text-weight: var(--ep-font-weight-regular),
+      selected-icon-color: var(--ep-color-primary),
+      selected-focus-icon-color: var(--ep-color-primary),
+      selected-hover-icon-color: var(--ep-color-primary-hover),
+      selected-pressed-icon-color: var(--ep-color-primary-pressed),
+      unselected-icon-color: var(--ep-color-border-accessible),
+      disabled-label-color: var(--ep-color-text-disabled),
+    )
+  );
+
+  @include mat.radio-overrides(
+    (
+      label-text-color: var(--ep-color-text),
+      label-text-font: var(--ep-font-sans),
+      label-text-line-height: var(--ep-line-height-body),
+      label-text-size: var(--ep-font-size-body),
+      label-text-tracking: normal,
+      label-text-weight: var(--ep-font-weight-regular),
+      selected-icon-color: var(--ep-color-primary),
+      selected-focus-icon-color: var(--ep-color-primary),
+      selected-hover-icon-color: var(--ep-color-primary-hover),
+      selected-pressed-icon-color: var(--ep-color-primary-pressed),
+      unselected-icon-color: var(--ep-color-border-accessible),
+      disabled-label-color: var(--ep-color-text-disabled),
+    )
+  );
+
+  @include mat.slide-toggle-overrides(
+    (
+      label-text-color: var(--ep-color-text),
+      label-text-font: var(--ep-font-sans),
+      label-text-line-height: var(--ep-line-height-body),
+      label-text-size: var(--ep-font-size-body),
+      label-text-tracking: normal,
+      label-text-weight: var(--ep-font-weight-regular),
+      selected-track-color: var(--ep-color-primary),
+      selected-hover-track-color: var(--ep-color-primary-hover),
+      selected-focus-track-color: var(--ep-color-primary),
+      selected-pressed-track-color: var(--ep-color-primary-pressed),
+      disabled-label-text-color: var(--ep-color-text-disabled),
+    )
+  );
+
+  @include mat.menu-overrides(
+    (
+      container-color: var(--ep-color-surface),
+      container-elevation-shadow: var(--ep-shadow-overlay),
+      container-shape: var(--ep-radius-sm),
+      divider-color: var(--ep-color-border),
+      item-focus-state-layer-color: var(--ep-color-action-hover),
+      item-hover-state-layer-color: var(--ep-color-action-hover),
+      item-icon-color: var(--ep-color-icon),
+      item-icon-size: var(--ep-icon-size-md),
+      item-label-text-color: var(--ep-color-text),
+      item-label-text-font: var(--ep-font-sans),
+      item-label-text-line-height: var(--ep-line-height-body),
+      item-label-text-size: var(--ep-font-size-body),
+      item-label-text-tracking: normal,
+      item-label-text-weight: var(--ep-font-weight-regular),
+    )
+  );
+
+  @include mat.dialog-overrides(
+    (
+      actions-padding: var(--ep-space-md) var(--ep-space-lg) var(--ep-space-lg),
+      container-color: var(--ep-color-surface),
+      container-elevation-shadow: var(--ep-shadow-overlay),
+      container-shape: var(--ep-radius-md),
+      content-padding: 0 var(--ep-space-lg),
+      headline-padding: var(--ep-space-lg) var(--ep-space-lg) var(--ep-space-sm),
+      subhead-color: var(--ep-color-text),
+      subhead-font: var(--ep-font-sans),
+      subhead-line-height: var(--ep-line-height-section),
+      subhead-size: var(--ep-font-size-section),
+      subhead-tracking: normal,
+      subhead-weight: var(--ep-font-weight-semibold),
+      supporting-text-color: var(--ep-color-text-muted),
+      supporting-text-font: var(--ep-font-sans),
+      supporting-text-line-height: var(--ep-line-height-body),
+      supporting-text-size: var(--ep-font-size-body),
+      supporting-text-tracking: normal,
+      supporting-text-weight: var(--ep-font-weight-regular),
+      with-actions-content-padding: 0 var(--ep-space-lg),
+    )
+  );
+
+  @include mat.tabs-overrides(
+    (
+      active-indicator-color: var(--ep-color-primary),
+      active-focus-indicator-color: var(--ep-color-primary),
+      active-hover-indicator-color: var(--ep-color-primary-hover),
+      active-label-text-color: var(--ep-color-primary),
+      active-focus-label-text-color: var(--ep-color-primary-hover),
+      active-hover-label-text-color: var(--ep-color-primary-hover),
+      container-height: var(--ep-control-height),
+      divider-color: var(--ep-color-border),
+      inactive-label-text-color: var(--ep-color-text-muted),
+      inactive-focus-label-text-color: var(--ep-color-text),
+      inactive-hover-label-text-color: var(--ep-color-text),
+      label-text-font: var(--ep-font-sans),
+      label-text-line-height: var(--ep-line-height-body),
+      label-text-size: var(--ep-font-size-body),
+      label-text-tracking: normal,
+      label-text-weight: var(--ep-font-weight-medium),
+    )
+  );
+
+  @include mat.tooltip-overrides(
+    (
+      container-color: var(--ep-color-text),
+      container-shape: var(--ep-radius-sm),
+      supporting-text-color: var(--ep-color-surface),
+      supporting-text-font: var(--ep-font-sans),
+      supporting-text-line-height: var(--ep-line-height-small),
+      supporting-text-size: var(--ep-font-size-small),
+      supporting-text-tracking: normal,
+      supporting-text-weight: var(--ep-font-weight-regular),
+    )
+  );
+
+  @include mat.snack-bar-overrides(
+    (
+      container-shape: var(--ep-radius-sm),
+      supporting-text-font: var(--ep-font-sans),
+      supporting-text-line-height: var(--ep-line-height-body),
+      supporting-text-size: var(--ep-font-size-body),
+      supporting-text-weight: var(--ep-font-weight-regular),
+    )
+  );
+
+  @include mat.datepicker-overrides(
+    (
+      calendar-container-background-color: var(--ep-color-surface),
+      calendar-container-elevation-shadow: var(--ep-shadow-overlay),
+      calendar-container-shape: var(--ep-radius-md),
+      calendar-container-text-color: var(--ep-color-text),
+      calendar-date-focus-state-background-color: var(--ep-color-action-hover),
+      calendar-date-hover-state-background-color: var(--ep-color-action-hover),
+      calendar-date-in-range-state-background-color: var(--ep-color-info-surface),
+      calendar-date-selected-state-background-color: var(--ep-color-primary),
+      calendar-date-selected-state-text-color: var(--ep-color-on-primary),
+      calendar-date-text-color: var(--ep-color-text),
+      calendar-date-today-outline-color: var(--ep-color-primary),
+      calendar-text-font: var(--ep-font-sans),
+      calendar-text-size: var(--ep-font-size-body),
+    )
+  );
+
+  @include mat.timepicker-overrides(
+    (
+      container-background-color: var(--ep-color-surface),
+      container-elevation-shadow: var(--ep-shadow-overlay),
+      container-shape: var(--ep-radius-sm),
+    )
+  );
+
+  @include mat.table-overrides(
+    (
+      background-color: var(--ep-color-surface),
+      header-container-height: var(--ep-table-row-height),
+      header-headline-color: var(--ep-color-text-muted),
+      header-headline-font: var(--ep-font-sans),
+      header-headline-line-height: var(--ep-line-height-small),
+      header-headline-size: var(--ep-font-size-small),
+      header-headline-tracking: normal,
+      header-headline-weight: var(--ep-font-weight-semibold),
+      row-item-container-height: var(--ep-table-row-height),
+      row-item-label-text-color: var(--ep-color-text),
+      row-item-label-text-font: var(--ep-font-sans),
+      row-item-label-text-line-height: var(--ep-line-height-body),
+      row-item-label-text-size: var(--ep-font-size-body),
+      row-item-label-text-tracking: normal,
+      row-item-label-text-weight: var(--ep-font-weight-regular),
+      row-item-outline-color: var(--ep-color-border),
+      row-item-outline-width: 1px,
+    )
+  );
+
+  @include mat.sort-overrides(
+    (
+      arrow-color: var(--ep-color-icon),
+    )
+  );
+
+  @include mat.paginator-overrides(
+    (
+      container-background-color: var(--ep-color-surface),
+      container-size: var(--ep-table-row-height),
+      container-text-color: var(--ep-color-text-muted),
+      container-text-font: var(--ep-font-sans),
+      container-text-line-height: var(--ep-line-height-small),
+      container-text-size: var(--ep-font-size-small),
+      container-text-tracking: normal,
+      container-text-weight: var(--ep-font-weight-regular),
+      disabled-icon-color: var(--ep-color-text-disabled),
+      enabled-icon-color: var(--ep-color-icon),
+      form-field-container-height: var(--ep-control-height),
+      form-field-container-vertical-padding: calc((var(--ep-control-height) - 1.5rem) / 2),
+      page-size-select-width: 5.5rem,
+      select-trigger-text-size: var(--ep-font-size-small),
+      touch-target-display: none,
+    )
+  );
+}
+
+// The select trigger is as tall as its 24px arrow (taller than the text line), so it needs less
+// vertical padding to keep the field at exactly --ep-form-field-height.
+mat-form-field:has(mat-select) {
+  @include mat.form-field-overrides(
+    (
+      container-vertical-padding: calc((var(--ep-form-field-height) - 1.5rem) / 2),
+    )
+  );
+}
+
+// Destructive primary action, e.g. the confirm button of a delete dialog.
+.ep-button-danger {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--ep-color-danger),
+      filled-label-text-color: var(--ep-color-on-danger),
+      filled-progress-active-indicator-color: var(--ep-color-on-danger),
+      filled-state-layer-color: var(--ep-color-on-danger),
+    )
+  );
+}
+
+// Smaller button for dense toolbars and table rows.
+.ep-button-sm {
+  @include mat.button-overrides(
+    (
+      filled-container-height: var(--ep-control-height-sm),
+      filled-horizontal-padding: var(--ep-space-mid),
+      outlined-container-height: var(--ep-control-height-sm),
+      outlined-horizontal-padding: var(--ep-space-mid),
+      text-container-height: var(--ep-control-height-sm),
+      text-horizontal-padding: var(--ep-space-sm),
+    )
+  );
+}

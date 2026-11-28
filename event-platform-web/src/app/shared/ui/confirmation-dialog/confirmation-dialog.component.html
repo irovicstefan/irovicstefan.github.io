@@ -1,0 +1,12 @@
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ data.title }}</h2>
+  <mat-dialog-content>{{ data.message }}</mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" [mat-dialog-close]="false">
+      {{ t('common.cancel') }}
+    </button>
+    <button matButton="filled" type="button" [class.ep-button-danger]="data.tone === 'danger'" [mat-dialog-close]="true">
+      {{ data.confirmLabel }}
+    </button>
+  </mat-dialog-actions>
+</ng-container>

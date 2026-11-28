@@ -1,0 +1,57 @@
+<ng-container *transloco="let t">
+  <app-ds-section [heading]="t('designSystem.feedback.title')" [hint]="t('designSystem.feedback.hint')">
+    <app-ds-example [label]="t('designSystem.feedback.states')">
+      <div class="grid gap-4 lg:grid-cols-3">
+        <app-loading-state [label]="t('designSystem.feedback.loadingGuests')" />
+        <app-empty-state icon="group" [title]="t('designSystem.feedback.emptyTitle')" [description]="t('designSystem.feedback.emptyDescription')">
+          <button matButton="filled" type="button">
+            <mat-icon aria-hidden="true">person_add</mat-icon>
+            {{ t('designSystem.feedback.addGuest') }}
+          </button>
+        </app-empty-state>
+        <app-error-state
+          traceId="00-4bf92f3577b34da6-01"
+          [title]="t('designSystem.feedback.errorTitle')"
+          [description]="t('designSystem.feedback.errorDescription')"
+        >
+          <button matButton="outlined" type="button">
+            <mat-icon aria-hidden="true">refresh</mat-icon>
+            {{ t('common.retry') }}
+          </button>
+        </app-error-state>
+      </div>
+    </app-ds-example>
+
+    <div class="grid gap-x-6 gap-y-6 md:grid-cols-2">
+      <app-ds-example [label]="t('designSystem.feedback.dialogs')">
+        <div class="flex flex-wrap items-center gap-3">
+          <button matButton="outlined" type="button" (click)="openDialog('publish')">{{ t('designSystem.feedback.publishConfirm') }}</button>
+          <button matButton="outlined" type="button" (click)="openDialog('delete')">{{ t('designSystem.feedback.deleteConfirm') }}</button>
+        </div>
+        <p class="m-0 flex flex-wrap items-center gap-2 ep-text-muted" aria-live="polite">
+          {{ t('designSystem.feedback.lastResult') }}:
+          @switch (dialogResult()) {
+            @case (true) {
+              <app-status-badge tone="success">{{ t('designSystem.feedback.resultConfirmed') }}</app-status-badge>
+            }
+            @case (false) {
+              <app-status-badge>{{ t('designSystem.feedback.resultCancelled') }}</app-status-badge>
+            }
+            @default {
+              <span>{{ t('designSystem.feedback.resultNone') }}</span>
+            }
+          }
+        </p>
+      </app-ds-example>
+
+      <app-ds-example [label]="t('designSystem.feedback.notifications')">
+        <div class="flex flex-wrap items-center gap-3">
+          <button matButton="outlined" type="button" (click)="notify('success')">{{ t('designSystem.feedback.showSuccess') }}</button>
+          <button matButton="outlined" type="button" (click)="notify('info')">{{ t('designSystem.feedback.showInfo') }}</button>
+          <button matButton="outlined" type="button" (click)="notify('warning')">{{ t('designSystem.feedback.showWarning') }}</button>
+          <button matButton="outlined" type="button" (click)="notify('error')">{{ t('designSystem.feedback.showError') }}</button>
+        </div>
+      </app-ds-example>
+    </div>
+  </app-ds-section>
+</ng-container>

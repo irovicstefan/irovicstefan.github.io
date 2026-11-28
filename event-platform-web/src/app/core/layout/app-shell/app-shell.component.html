@@ -1,0 +1,31 @@
+<ng-container *transloco="let t">
+  <a class="skip-link" href="#main-content" (click)="skipToContent($event)">{{ t('header.skipToContent') }}</a>
+
+  <div class="app-shell">
+    <app-header
+      [compact]="isCompact()"
+      [navigationExpanded]="isCompact() ? sidenav.opened : navigationExpanded()"
+      [portalTitleKey]="navigation().titleKey"
+      (navigationToggle)="toggleNavigation(sidenav)"
+    />
+
+    <mat-sidenav-container class="app-body" autosize>
+      <mat-sidenav
+        #sidenav
+        id="primary-navigation"
+        class="app-sidebar"
+        [class.is-rail]="isRail()"
+        [mode]="isCompact() ? 'over' : 'side'"
+        [opened]="!isCompact()"
+      >
+        <app-side-navigation [navigation]="navigation()" [rail]="isRail()" (navigationSelected)="closeNavigationOnCompact(sidenav)" />
+      </mat-sidenav>
+
+      <mat-sidenav-content class="app-content">
+        <main #main id="main-content" class="app-main" tabindex="-1">
+          <router-outlet />
+        </main>
+      </mat-sidenav-content>
+    </mat-sidenav-container>
+  </div>
+</ng-container>

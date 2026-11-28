@@ -1,0 +1,8 @@
+<div *transloco="let t" class="ep-page">
+  <header class="ep-page-header">
+    @if (titleKey(); as key) {
+      <h1>{{ t(key) }}</h1>
+    }
+  </header>
+  <app-empty-state icon="construction" [title]="t('underConstruction.title')" [description]="t('underConstruction.description')" />
+</div>

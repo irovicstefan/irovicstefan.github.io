@@ -1,0 +1,35 @@
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { supportedLanguages } from '../../../../core/i18n/i18n.config';
+import { DsSectionComponent } from '../../components/ds-section/ds-section.component';
+
+@Component({
+  selector: 'app-surfaces-section',
+  imports: [
+    DsSectionComponent,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatSlideToggleModule,
+    ReactiveFormsModule,
+    TranslocoDirective,
+  ],
+  templateUrl: './surfaces-section.component.html',
+})
+export class SurfacesSectionComponent {
+  protected readonly languages = supportedLanguages;
+
+  // Sample user data: the event name is entered by the organizer and is not translated.
+  protected readonly form = new FormGroup({
+    eventName: new FormControl('Proslava 40. rođendana', { nonNullable: true }),
+    defaultLanguage: new FormControl('sr-Latn', { nonNullable: true }),
+    guestPageEnabled: new FormControl(true, { nonNullable: true }),
+  });
+}

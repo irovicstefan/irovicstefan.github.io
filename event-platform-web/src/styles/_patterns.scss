@@ -1,0 +1,355 @@
+// Reusable application-wide .ep-* patterns. Add a pattern here only after real reuse across features.
+@use '@angular/material' as mat;
+
+// Text
+
+// Secondary text: counts, metadata, "not assigned" values.
+.ep-text-muted {
+  color: var(--ep-color-text-muted);
+}
+
+// Icons
+
+.material-symbols-outlined {
+  font-variation-settings: var(--ep-icon-font-settings);
+}
+
+[matIconButton] > mat-icon,
+[mat-icon-button] > mat-icon {
+  display: block;
+  width: 1em;
+  height: 1em;
+  font-size: inherit;
+  line-height: 1;
+}
+
+// Page structure: <div class="ep-page"><header class="ep-page-header">…</header> content </div>
+
+.ep-page {
+  display: grid;
+  max-width: var(--ep-content-max-width);
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--ep-space-lg);
+  margin-inline: auto;
+  padding: var(--ep-space-lg) var(--ep-space-md);
+}
+
+@media (min-width: 40rem) {
+  .ep-page {
+    padding: var(--ep-space-xl) var(--ep-space-lg);
+  }
+}
+
+.ep-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ep-space-md);
+}
+
+.ep-page-header h1 {
+  margin: 0;
+  font-size: var(--ep-font-size-title);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-title);
+}
+
+.ep-page-header p {
+  max-width: 48rem;
+  margin: var(--ep-space-xs) 0 0;
+  color: var(--ep-color-text-muted);
+}
+
+.ep-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ep-space-sm);
+}
+
+// Surfaces and tables
+
+.ep-surface-shell,
+.ep-table-shell,
+.ep-table-state {
+  overflow: hidden;
+  border: 1px solid var(--ep-color-border-strong);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-surface);
+}
+
+.ep-surface-body {
+  padding: var(--ep-space-md);
+}
+
+@media (min-width: 40rem) {
+  .ep-surface-body {
+    padding: var(--ep-space-lg);
+  }
+}
+
+.ep-surface-header p {
+  margin: var(--ep-space-2xs) 0 0;
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+  line-height: var(--ep-line-height-small);
+}
+
+.ep-surface-header,
+.ep-table-toolbar {
+  display: flex;
+  min-height: var(--ep-table-row-height);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ep-space-sm) var(--ep-space-md);
+  padding: var(--ep-space-sm) var(--ep-space-md);
+  border-bottom: 1px solid var(--ep-color-border);
+}
+
+.ep-table-toolbar strong {
+  font-weight: var(--ep-font-weight-semibold);
+}
+
+.ep-table-scroll {
+  overflow-x: auto;
+}
+
+.ep-table {
+  width: 100%;
+}
+
+.ep-table :is(th[mat-header-cell], td[mat-cell]) {
+  padding-inline: var(--ep-space-md);
+}
+
+.ep-table tr[mat-header-row] {
+  background: var(--ep-color-surface-subtle);
+}
+
+.ep-table tr[mat-row] {
+  transition: background-color var(--ep-motion-duration-fast);
+}
+
+.ep-table tr[mat-row]:hover,
+.ep-table tr[mat-row].is-selected {
+  background: var(--ep-color-action-hover);
+}
+
+.ep-table .ep-table-number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.ep-table-nowrap {
+  white-space: nowrap;
+}
+
+.ep-table :is(th[mat-header-cell], td[mat-cell]).ep-table-actions {
+  width: 1%;
+  padding-inline: var(--ep-space-sm);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.ep-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ep-space-xs);
+}
+
+.ep-table-shell > app-empty-state,
+.ep-table-state app-empty-state {
+  min-height: calc(var(--ep-table-row-height) * 4);
+  border: 0;
+  border-radius: 0;
+}
+
+// Table footer: <mat-paginator class="ep-table-paginator"> as the last child of .ep-table-shell.
+.ep-table-paginator {
+  border-top: 1px solid var(--ep-color-border);
+}
+
+// Search input in a toolbar: <mat-form-field class="ep-search-field"> with a search icon prefix.
+.ep-search-field {
+  width: 18rem;
+  max-width: 100%;
+}
+
+// Notifications
+
+.ep-snackbar--success {
+  @include mat.snack-bar-overrides(
+    (
+      button-color: var(--ep-color-success),
+      container-color: var(--ep-color-success-surface),
+      supporting-text-color: var(--ep-color-success),
+    )
+  );
+}
+
+.ep-snackbar--info {
+  @include mat.snack-bar-overrides(
+    (
+      button-color: var(--ep-color-info),
+      container-color: var(--ep-color-info-surface),
+      supporting-text-color: var(--ep-color-info),
+    )
+  );
+}
+
+.ep-snackbar--warning {
+  @include mat.snack-bar-overrides(
+    (
+      button-color: var(--ep-color-warning),
+      container-color: var(--ep-color-warning-surface),
+      supporting-text-color: var(--ep-color-warning),
+    )
+  );
+}
+
+.ep-snackbar--error {
+  @include mat.snack-bar-overrides(
+    (
+      button-color: var(--ep-color-danger),
+      container-color: var(--ep-color-danger-surface),
+      supporting-text-color: var(--ep-color-danger),
+    )
+  );
+}
+
+// Labeled form control. A visible label above the control is clearer for non-technical users
+// than a floating label:
+//   <div class="ep-field">
+//     <label class="ep-field-label" for="guest-name">Guest name</label>
+//     <mat-form-field><input id="guest-name" matInput … /></mat-form-field>
+//   </div>
+// For mat-select, mat-radio-group and similar, give the label an id and use aria-labelledby.
+
+.ep-field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--ep-space-xs);
+}
+
+.ep-field mat-form-field {
+  width: 100%;
+}
+
+.ep-field-label {
+  color: var(--ep-color-text);
+  font-size: var(--ep-font-size-small);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-small);
+}
+
+.ep-field-required {
+  margin-inline-start: var(--ep-space-2xs);
+  color: var(--ep-color-danger);
+}
+
+// Dialogs and forms
+
+h2[mat-dialog-title]::before {
+  height: var(--ep-line-height-section);
+}
+
+.ep-dialog-description {
+  margin: 0 0 var(--ep-space-md);
+  color: var(--ep-color-text-muted);
+}
+
+.ep-dialog-fields {
+  display: grid;
+  gap: var(--ep-space-md);
+}
+
+.ep-dialog-fields mat-form-field {
+  width: 100%;
+}
+
+.ep-dialog-error,
+.ep-form-error {
+  margin: var(--ep-space-sm) 0 0;
+  color: var(--ep-color-danger);
+  font-size: var(--ep-font-size-small);
+  line-height: var(--ep-line-height-small);
+}
+
+// Label-and-control rows for settings pages (event settings, venue profile).
+.ep-setting-fields {
+  display: grid;
+}
+
+.ep-setting-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 50%);
+  align-items: start;
+  gap: var(--ep-space-lg);
+  padding-block: var(--ep-space-md);
+  border-bottom: 1px solid var(--ep-color-border);
+}
+
+.ep-setting-field:first-child {
+  padding-top: 0;
+}
+
+.ep-setting-field:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.ep-setting-field-copy {
+  display: grid;
+  gap: var(--ep-space-2xs);
+}
+
+.ep-setting-field-copy label {
+  font-weight: var(--ep-font-weight-semibold);
+}
+
+.ep-setting-field-copy span {
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+  line-height: var(--ep-line-height-small);
+}
+
+.ep-setting-field mat-form-field {
+  width: 100%;
+}
+
+@media (max-width: 40rem) {
+  .ep-setting-field {
+    grid-template-columns: 1fr;
+    gap: var(--ep-space-sm);
+  }
+}
+
+// Form field prefix icon and trailing action button (e.g. clear).
+
+.ep-form-field-prefix {
+  display: flex;
+  align-items: center;
+  margin-inline: var(--ep-space-mid) var(--ep-space-sm);
+}
+
+mat-icon.ep-form-field-icon {
+  width: var(--ep-icon-size-sm);
+  height: var(--ep-icon-size-sm);
+  font-size: var(--ep-icon-size-sm);
+  line-height: 1;
+}
+
+.ep-form-field-action {
+  margin-inline-end: var(--ep-space-xs);
+
+  @include mat.icon-button-overrides(
+    (
+      icon-size: var(--ep-icon-size-sm),
+      state-layer-size: var(--ep-form-field-action-size),
+    )
+  );
+}
