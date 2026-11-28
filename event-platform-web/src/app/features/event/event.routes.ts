@@ -9,6 +9,6 @@ export const eventRoutes: Routes = [
     providers: [provideMaterialDefaults()],
     loadComponent: () => import('../../core/layout/app-shell/app-shell.component').then(({ AppShellComponent }) => AppShellComponent),
     data: { navigation: eventNavigation },
-    children: [...underConstructionRoutes(eventNavigation), { path: '**', redirectTo: '' }],
+    children: underConstructionRoutes(eventNavigation),
   },
 ];

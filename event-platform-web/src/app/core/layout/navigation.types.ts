@@ -16,7 +16,7 @@ export interface NavigationSection {
 
 export interface NavigationItem {
   readonly labelKey: string;
-  // Material Symbols ligature name.
+  // Material Symbols icon name, e.g. 'group' (rendered with <mat-icon [svgIcon]>).
   readonly icon: string;
   // Relative to the portal root ('' is the portal start page), or absolute when it starts with '/'.
   readonly path: string;

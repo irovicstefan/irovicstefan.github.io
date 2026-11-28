@@ -7,9 +7,10 @@
         </label>
         <mat-form-field>
           <span matPrefix class="ep-form-field-prefix">
-            <mat-icon class="ep-form-field-icon" aria-hidden="true">person</mat-icon>
+            <mat-icon class="ep-form-field-icon" aria-hidden="true" svgIcon="person"></mat-icon>
           </span>
           <input
+            #guestNameInput
             id="ds-guest-name"
             matInput
             autocomplete="off"
@@ -24,9 +25,9 @@
               class="ep-form-field-action"
               type="button"
               [attr.aria-label]="t('designSystem.formFields.clear')"
-              (click)="form.controls.guestName.setValue('')"
+              (click)="form.controls.guestName.setValue(''); guestNameInput.focus()"
             >
-              <mat-icon aria-hidden="true">close</mat-icon>
+              <mat-icon aria-hidden="true" svgIcon="close"></mat-icon>
             </button>
           }
           <mat-hint>{{ t('designSystem.formFields.guestNameHint') }}</mat-hint>

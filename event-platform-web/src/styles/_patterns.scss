@@ -10,10 +10,6 @@
 
 // Icons
 
-.material-symbols-outlined {
-  font-variation-settings: var(--ep-icon-font-settings);
-}
-
 [matIconButton] > mat-icon,
 [mat-icon-button] > mat-icon {
   display: block;
@@ -71,9 +67,12 @@
 
 // Surfaces and tables
 
+// position: relative keeps absolutely positioned descendants (e.g. a Tailwind sr-only label in a
+// table header) inside the clipped box; otherwise they escape and widen the whole page.
 .ep-surface-shell,
 .ep-table-shell,
 .ep-table-state {
+  position: relative;
   overflow: hidden;
   border: 1px solid var(--ep-color-border-strong);
   border-radius: var(--ep-radius-md);
@@ -114,6 +113,7 @@
 }
 
 .ep-table-scroll {
+  position: relative;
   overflow-x: auto;
 }
 
@@ -133,8 +133,7 @@
   transition: background-color var(--ep-motion-duration-fast);
 }
 
-.ep-table tr[mat-row]:hover,
-.ep-table tr[mat-row].is-selected {
+.ep-table tr[mat-row]:hover {
   background: var(--ep-color-action-hover);
 }
 
@@ -323,7 +322,7 @@ h2[mat-dialog-title]::before {
   width: 100%;
 }
 
-@media (max-width: 40rem) {
+@media (max-width: 39.99rem) {
   .ep-setting-field {
     grid-template-columns: 1fr;
     gap: var(--ep-space-sm);

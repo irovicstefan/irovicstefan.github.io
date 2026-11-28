@@ -9,11 +9,11 @@
         [attr.aria-label]="t(toggleLabelKey())"
         (click)="navigationToggle.emit()"
       >
-        <mat-icon aria-hidden="true">{{ toggleIcon() }}</mat-icon>
+        <mat-icon aria-hidden="true" [svgIcon]="toggleIcon()"></mat-icon>
       </button>
 
       <a class="brand" routerLink="/" [attr.aria-label]="t('header.home')">
-        <mat-icon class="brand-icon" aria-hidden="true">celebration</mat-icon>
+        <mat-icon class="brand-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
         <span class="brand-name">{{ t('app.name') }}</span>
       </a>
     </div>
@@ -23,7 +23,7 @@
 
   <div class="header-end">
     <button matIconButton type="button" [attr.aria-label]="t('header.theme')" [matMenuTriggerFor]="themeMenu">
-      <mat-icon aria-hidden="true">{{ themeIcon() }}</mat-icon>
+      <mat-icon aria-hidden="true" [svgIcon]="themeIcon()"></mat-icon>
     </button>
 
     <button
@@ -33,7 +33,7 @@
       [attr.aria-label]="t('header.language') + ': ' + activeLanguageLabel()"
       [matMenuTriggerFor]="languageMenu"
     >
-      <mat-icon aria-hidden="true">translate</mat-icon>
+      <mat-icon aria-hidden="true" svgIcon="translate"></mat-icon>
       <span class="language-label">{{ activeLanguageLabel() }}</span>
     </button>
   </div>
@@ -53,7 +53,7 @@
         [attr.aria-checked]="selected"
         (click)="setTheme(option.preference)"
       >
-        <mat-icon class="menu-check" [class.invisible]="!selected" aria-hidden="true">check</mat-icon>
+        <mat-icon class="menu-check" [class.invisible]="!selected" aria-hidden="true" svgIcon="check"></mat-icon>
         <span>{{ t(option.labelKey) }}</span>
       </button>
     }
@@ -71,7 +71,7 @@
         [attr.aria-checked]="selected"
         (click)="setLanguage(language.code)"
       >
-        <mat-icon class="menu-check" [class.invisible]="!selected" aria-hidden="true">check</mat-icon>
+        <mat-icon class="menu-check" [class.invisible]="!selected" aria-hidden="true" svgIcon="check"></mat-icon>
         <span>{{ language.label }}</span>
       </button>
     }

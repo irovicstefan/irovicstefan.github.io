@@ -9,6 +9,6 @@ export const venueRoutes: Routes = [
     providers: [provideMaterialDefaults()],
     loadComponent: () => import('../../core/layout/app-shell/app-shell.component').then(({ AppShellComponent }) => AppShellComponent),
     data: { navigation: venueNavigation },
-    children: [...underConstructionRoutes(venueNavigation), { path: '**', redirectTo: '' }],
+    children: underConstructionRoutes(venueNavigation),
   },
 ];

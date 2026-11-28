@@ -57,6 +57,15 @@ a[mat-list-item][href] {
   outline-offset: 2px;
 }
 
+// Checkbox and radio take focus on a visually hidden native input, so the whole control gets
+// the outline (keyboard focus only, like the rule above).
+mat-checkbox:has(input:focus-visible),
+mat-radio-button:has(input:focus-visible) {
+  border-radius: var(--ep-radius-sm);
+  outline: 2px solid var(--ep-color-focus);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

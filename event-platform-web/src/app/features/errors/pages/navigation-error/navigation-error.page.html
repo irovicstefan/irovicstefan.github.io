@@ -1,18 +1,19 @@
 <main *transloco="let t" class="error-page">
   <div class="brand">
-    <mat-icon class="brand-icon" aria-hidden="true">celebration</mat-icon>
+    <mat-icon class="brand-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
     <strong>{{ t('app.name') }}</strong>
   </div>
 
   <section class="error-panel" aria-labelledby="navigation-error-title">
     <div class="error-copy">
-      <mat-icon class="error-icon" aria-hidden="true">{{ status() === 404 ? 'travel_explore' : 'error_outline' }}</mat-icon>
+      <mat-icon class="error-icon" aria-hidden="true" [svgIcon]="status() === 404 ? 'travel_explore' : 'error'"></mat-icon>
       <h1 id="navigation-error-title">{{ t(messageKeys().title) }}</h1>
       <p>{{ t(messageKeys().description) }}</p>
     </div>
 
     @if (problem; as apiProblem) {
-      <dl class="problem-details" [attr.aria-label]="t('navigationError.technicalDetails')">
+      <h2 class="problem-heading" id="problem-details-heading">{{ t('navigationError.technicalDetails') }}</h2>
+      <dl class="problem-details" aria-labelledby="problem-details-heading">
         <div>
           <dt>{{ t('navigationError.status') }}</dt>
           <dd>{{ apiProblem.status }}</dd>
@@ -38,8 +39,8 @@
 
     <div class="error-actions">
       @if (canRetry()) {
-        <button matButton="filled" type="button" [showProgress]="retrying()" [disabled]="retrying()" (click)="retry()">
-          <mat-icon aria-hidden="true">refresh</mat-icon>
+        <button matButton="filled" type="button" disabledInteractive [showProgress]="retrying()" [disabled]="retrying()" (click)="retry()">
+          <mat-icon aria-hidden="true" svgIcon="refresh"></mat-icon>
           {{ t('common.retry') }}
           <mat-spinner progressIndicator diameter="16" [attr.aria-label]="t('common.loading')" />
         </button>

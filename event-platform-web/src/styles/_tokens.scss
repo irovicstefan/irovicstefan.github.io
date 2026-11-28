@@ -25,7 +25,9 @@ $ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberatio
   --ep-color-icon: light-dark(#4c4e5a, #c4c6cf);
   --ep-color-border: light-dark(#e6e6ea, #30323a);
   --ep-color-border-strong: light-dark(#cfd0d7, #464954);
-  --ep-color-border-accessible: light-dark(#6b6d7a, #9396a3);
+  // Boundaries that identify a control (field outlines, unchecked checkbox, toggle track):
+  // at least 3:1 against canvas, surface and subtle surface (WCAG 1.4.11).
+  --ep-color-border-accessible: light-dark(#878995, #70737f);
   --ep-color-focus: light-dark(#4338ca, #a5b4fc);
   --ep-color-danger: light-dark(#b42318, #ffb4ab);
   --ep-color-danger-border: light-dark(#fecdca, #7f3a35);
@@ -75,8 +77,6 @@ $ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberatio
   --ep-icon-size-sm: 1.125rem;
   --ep-icon-size-md: 1.25rem;
   --ep-icon-size-lg: 1.5rem;
-  --ep-icon-font-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-  --ep-avatar-size: 2rem;
 
   // Typography
   --ep-font-size-caption: 0.75rem;
@@ -99,10 +99,8 @@ $ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberatio
   --ep-font-mono: #{$ep-font-mono};
 
   // Elevation and motion
-  --ep-shadow-focus: 0 0 0 0.1875rem light-dark(rgb(67 56 202 / 12%), rgb(165 180 252 / 18%));
   --ep-shadow-overlay: 0 0.25rem 1rem light-dark(rgb(22 23 29 / 12%), rgb(0 0 0 / 40%));
   --ep-motion-duration-fast: 120ms;
-  --ep-motion-duration-loading: 1.2s;
 
   // Layout
   --ep-sidebar-width: 15rem;

@@ -22,12 +22,14 @@ All visual values live in `src/styles/_tokens.scss` as `--ep-*` custom propertie
 | Brand | `--ep-color-primary`, `-hover`, `-pressed`, `-on-primary` | indigo; change it here only |
 | Surfaces | `--ep-color-canvas`, `-surface`, `-surface-subtle` | page, cards, secondary areas |
 | Text and icons | `--ep-color-text`, `-text-muted`, `-text-disabled`, `-icon` | |
-| Borders | `--ep-color-border`, `-border-strong`, `-border-accessible` | `accessible` meets 3:1 for control outlines |
-| Status | `--ep-color-{success,warning,danger,info}` with `-surface` and `-border` | always paired with text |
-| Interaction | `--ep-color-action-hover`, `-action-pressed`, `--ep-color-focus` | |
+| Borders | `--ep-color-border`, `-border-strong`, `-border-accessible` | `border` and `border-strong` are decorative (dividers, cards, outlined buttons); `border-accessible` (at least 3:1) marks control boundaries: field outlines, unchecked checkbox and radio, toggle track |
+| Status | `--ep-color-{success,warning,danger,info}` with `-surface` and `-border`, `--ep-color-on-danger` | always paired with text |
+| Interaction | `--ep-color-action-hover`, `-action-pressed`, `--ep-color-navigation-selected`, `--ep-color-focus` | |
 | Spacing | `--ep-space-2xs` … `--ep-space-2xl` (2, 4, 8, 12, 16, 24, 32, 48 px) | Tailwind spacing is fine for layout |
 | Radius | `--ep-radius-sm` 6px, `-md` 12px, `-lg` 16px, `-xl` 24px, `-full` | controls use `sm`, cards `md` |
-| Sizes | `--ep-control-height` 40px, `-sm` 32px, `--ep-touch-target` 44px, `--ep-table-row-height` 48px | see "Heights" below |
+| Sizes | `--ep-control-height` 40px, `-sm` 32px, `--ep-form-field-height`, `--ep-navigation-item-height`, `--ep-touch-target` 44px, `--ep-table-row-height` 48px | see "Heights" below |
+| Icons | `--ep-icon-size-sm` 18px, `-md` 20px, `-lg` 24px | |
+| Elevation and motion | `--ep-shadow-overlay`, `--ep-motion-duration-fast` 120ms | shadows only for overlays |
 | Layout | `--ep-header-height` 56px, `--ep-sidebar-width` 240px, `-collapsed-width` 64px, `--ep-content-max-width` 1280px | |
 
 ### Heights
@@ -47,7 +49,7 @@ Material hardcodes 48px for options and menu items without a token, so `_overlay
 
 ### Typography
 
-System font stack (`--ep-font-sans`), no web fonts: fast, native and allowed by the plan (no slow external font services).
+System font stack (`--ep-font-sans`), no web fonts: fast, native and allowed by the plan (no slow external font services). Icons are individual SVG files, not an icon font (see Icons).
 
 | Role | Size / line height | Weight |
 |---|---|---|
@@ -59,6 +61,10 @@ System font stack (`--ep-font-sans`), no web fonts: fast, native and allowed by 
 | Display (guest page headings) | 32 / 40 | 600–700 |
 
 Use weights 400, 500, 600 and 700 only. Build hierarchy with size steps and spacing, not many font sizes.
+
+## Icons
+
+Material Symbols, outlined, weight 400, as individual SVG files (`@material-symbols/svg-400`, copied to `/icons` at build time). Use `<mat-icon svgIcon="group" aria-hidden="true">`, or `[svgIcon]` for a dynamic name. Only the icons a page shows are downloaded (about 1 kB each, cached). Browse names at fonts.google.com/icons. There is no icon font and no ligature text in templates.
 
 ## Styling Responsibilities
 
@@ -90,10 +96,10 @@ Already configured globally: buttons, icon buttons, button toggles, form fields,
 | Icon-only action | `matIconButton` with a translated `aria-label` |
 | Choice between a few options | `mat-button-toggle-group` |
 
-Async action:
+Async action (`disabledInteractive` keeps the focused button focusable while it is disabled; the handler ignores repeated clicks because a disabled-interactive button still receives them):
 
 ```html
-<button matButton="filled" type="button" [showProgress]="saving()" [disabled]="saving()" (click)="save()">
+<button matButton="filled" type="button" disabledInteractive [showProgress]="saving()" [disabled]="saving()" (click)="save()">
   {{ t('guests.save') }}
   <mat-spinner progressIndicator diameter="16" [attr.aria-label]="t('guests.saving')" />
 </button>

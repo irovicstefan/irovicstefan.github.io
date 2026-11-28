@@ -18,26 +18,26 @@
       <app-ds-example [label]="t('designSystem.navigation.menu')">
         <div>
           <button matButton="outlined" type="button" [matMenuTriggerFor]="actionsMenu">
-            <mat-icon aria-hidden="true">more_horiz</mat-icon>
+            <mat-icon aria-hidden="true" svgIcon="more_horiz"></mat-icon>
             {{ t('designSystem.navigation.moreActions') }}
           </button>
         </div>
         <mat-menu #actionsMenu="matMenu">
           <button mat-menu-item type="button">
-            <mat-icon aria-hidden="true">edit</mat-icon>
+            <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
             <span>{{ t('designSystem.navigation.edit') }}</span>
           </button>
           <button mat-menu-item type="button">
-            <mat-icon aria-hidden="true">content_copy</mat-icon>
+            <mat-icon aria-hidden="true" svgIcon="content_copy"></mat-icon>
             <span>{{ t('designSystem.navigation.duplicate') }}</span>
           </button>
           <button mat-menu-item type="button">
-            <mat-icon aria-hidden="true">table_restaurant</mat-icon>
+            <mat-icon aria-hidden="true" svgIcon="table_restaurant"></mat-icon>
             <span>{{ t('designSystem.navigation.moveToTable') }}</span>
           </button>
           <mat-divider />
           <button mat-menu-item type="button" class="ep-menu-item-danger">
-            <mat-icon aria-hidden="true">delete</mat-icon>
+            <mat-icon aria-hidden="true" svgIcon="delete"></mat-icon>
             <span>{{ t('designSystem.navigation.delete') }}</span>
           </button>
         </mat-menu>
@@ -51,7 +51,7 @@
             [attr.aria-label]="t('designSystem.navigation.download')"
             [matTooltip]="t('designSystem.navigation.download')"
           >
-            <mat-icon aria-hidden="true">download</mat-icon>
+            <mat-icon aria-hidden="true" svgIcon="download"></mat-icon>
           </button>
         </div>
       </app-ds-example>

@@ -36,7 +36,6 @@ export class FeedbackSectionComponent {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly dialogResult = signal<boolean | null>(null);
-  protected readonly notificationTones: readonly NotificationTone[] = ['success', 'info', 'warning', 'error'];
 
   protected openDialog(kind: DialogKind): void {
     this.confirmation

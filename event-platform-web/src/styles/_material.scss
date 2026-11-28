@@ -31,7 +31,9 @@ html {
       on-error: var(--ep-color-on-danger),
       surface: var(--ep-color-surface),
       on-surface: var(--ep-color-text),
-      outline: var(--ep-color-border-strong),
+      on-surface-variant: var(--ep-color-text-muted),
+      // Material uses `outline` for control boundaries (fields, toggle track), so it needs 3:1.
+      outline: var(--ep-color-border-accessible),
       outline-variant: var(--ep-color-border),
     )
   );
@@ -102,8 +104,8 @@ html {
       outlined-label-text-populated-size: var(--ep-font-size-small),
       outlined-label-text-weight: var(--ep-font-weight-regular),
       outlined-label-text-tracking: normal,
-      outlined-outline-color: var(--ep-color-border-strong),
-      outlined-hover-outline-color: var(--ep-color-border-accessible),
+      outlined-outline-color: var(--ep-color-border-accessible),
+      outlined-hover-outline-color: var(--ep-color-text-muted),
       subscript-text-font: var(--ep-font-sans),
       subscript-text-line-height: var(--ep-line-height-small),
       subscript-text-size: var(--ep-font-size-small),

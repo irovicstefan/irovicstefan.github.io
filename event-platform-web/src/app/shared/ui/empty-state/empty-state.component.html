@@ -1,5 +1,5 @@
 @if (icon(); as iconName) {
-  <mat-icon aria-hidden="true">{{ iconName }}</mat-icon>
+  <mat-icon aria-hidden="true" [svgIcon]="iconName"></mat-icon>
 }
 <strong>{{ title() }}</strong>
 @if (description(); as text) {

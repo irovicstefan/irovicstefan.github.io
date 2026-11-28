@@ -72,7 +72,6 @@ export const eventRoutes: Routes = [
       { path: 'guests', title: 'navigation.guests', loadComponent: () => import('./pages/guests/guests.page').then(({ GuestsPage }) => GuestsPage) },
       // placeholders for the remaining planned pages
       ...underConstructionRoutes(eventNavigation),
-      { path: '**', redirectTo: '' },
     ],
   },
 ];
@@ -80,7 +79,7 @@ export const eventRoutes: Routes = [
 
 - `withComponentInputBinding()` binds route params, query params and `data` to component inputs. The shell receives `navigation` that way; pages can declare `readonly eventId = input.required<string>()`.
 - Route `title` values are translation keys. `TranslatedTitleStrategy` renders "Page · Event Platform" and re-translates on language change.
-- A failed navigation (resolver error, failed lazy chunk) is redirected by `handleNavigationError` to `/error`, with the failure in navigation state, so the URL stays clean. Unknown URLs hit the wildcard route with `data: { status: 404 }`.
+- A failed navigation (resolver error, failed lazy chunk) is redirected by `handleNavigationError` to `/error`, with the failure in navigation state, so the URL stays clean. Unknown URLs, including unknown pages inside a portal (portals have no wildcard of their own), hit the root wildcard route with `data: { status: 404 }`.
 - A missing lazy chunk usually means a new deployment replaced the hashed files of an open tab. The handler then reloads the target URL once (guarded by a 10-second timestamp in `sessionStorage` against loops) instead of showing an error.
 - The error page heading, description and document title are always translated from the status (`navigationErrorTitle` resolver, `getErrorMessageKeys`). Server `status`, `code` and `traceId` appear as technical details. "Try again" performs a full page load.
 
@@ -98,13 +97,15 @@ esbuild cannot split a module: if the root bundle imports anything from a Materi
 
 - `app.config.ts` and `app.routes.ts` never import from `@angular/material`.
 - Material defaults come from `provideMaterialDefaults()`, registered on each top-level lazy route group (portal shells, error page, design system): form-field appearance, translated paginator, date adapter and a route-level `MatDialog`, so dialogs opened from pages see those defaults.
-- The icon font set is set on the root `MatIconRegistry` (from the same function), so icons also render in snackbars and in dialogs opened by root services such as `ConfirmationDialogService`. Those root services cannot see route-level providers; pass their dialog configuration explicitly.
+- Icons are Material Symbols SVG files (`@material-symbols/svg-400`, outlined) copied to `/icons` by `angular.json`. The same function registers an icon resolver on the root `MatIconRegistry`, so `<mat-icon svgIcon="group">` loads `icons/group.svg` on demand (about 1 kB each, cached) and icons also render in snackbars and in dialogs opened by root services. There is no icon font: the variable Material Symbols font is about 4 MB.
+- Root services such as `ConfirmationDialogService` cannot see route-level providers; pass their dialog configuration explicitly.
 
 Keep the production build free of budget warnings (`initial` warns at 500 kB). Check the size report after adding dependencies.
 
 ## HTTP and Data Access
 
-- The API is always same-origin under `/api`. In development `ng serve` proxies `/api` to `http://localhost:5249` (`proxy.conf.json`); in production ASP.NET Core serves the Angular build and the API together. `APP_CONFIG.apiUrl` is `/api`; there are no environment files.
+- The API is always same-origin under `/api`. In development `ng serve` proxies `/api` to `http://localhost:5249` (`proxy.conf.json`, no path rewrite). In production ASP.NET Core will serve the Angular build and the API together (plan 16.6). `APP_CONFIG.apiUrl` is `/api`; there are no environment files.
+- Current API status: the .NET project is still the template. Its endpoints do not use the `/api` prefix yet and it does not serve the Angular build; both are required before the first real data-access service.
 - `acceptLanguageInterceptor` adds the active UI language as `Accept-Language` to API requests only, so server messages and exports follow the UI language.
 - Data access is a plain service per resource:
 
@@ -138,7 +139,7 @@ Transloco loads catalogs at runtime, so the language can change without a reload
 
 | Catalog | Location | Registered by |
 |---|---|---|
-| app-wide (`app`, `common`, `header`, `portal`, `navigation`, `navigationError`, `underConstruction`) | `core/i18n/translations/` | `provideAppI18n()` in `app.config.ts` |
+| app-wide (`app`, `common`, `header`, `portal`, `navigation`, `paginator`, `navigationError`, `underConstruction`) | `core/i18n/translations/` | `provideAppI18n()` in `app.config.ts` |
 | feature | `features/<feature>/i18n/` | `provideFeatureTranslations('<scope>', loaders)` in the feature routes |
 
 ```ts

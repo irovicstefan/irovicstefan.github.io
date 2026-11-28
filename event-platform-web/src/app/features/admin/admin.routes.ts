@@ -9,6 +9,6 @@ export const adminRoutes: Routes = [
     providers: [provideMaterialDefaults()],
     loadComponent: () => import('../../core/layout/app-shell/app-shell.component').then(({ AppShellComponent }) => AppShellComponent),
     data: { navigation: adminNavigation },
-    children: [...underConstructionRoutes(adminNavigation), { path: '**', redirectTo: '' }],
+    children: underConstructionRoutes(adminNavigation),
   },
 ];

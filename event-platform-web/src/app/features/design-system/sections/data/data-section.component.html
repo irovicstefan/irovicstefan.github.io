@@ -20,10 +20,11 @@
           <div class="flex flex-wrap items-center gap-2">
             <mat-form-field class="ep-search-field">
               <span matPrefix class="ep-form-field-prefix">
-                <mat-icon class="ep-form-field-icon" aria-hidden="true">search</mat-icon>
+                <mat-icon class="ep-form-field-icon" aria-hidden="true" svgIcon="search"></mat-icon>
               </span>
               <input
                 matInput
+                #searchInput
                 type="search"
                 autocomplete="off"
                 [formControl]="search"
@@ -37,14 +38,14 @@
                   class="ep-form-field-action"
                   type="button"
                   [attr.aria-label]="t('designSystem.data.clearSearch')"
-                  (click)="search.setValue('')"
+                  (click)="search.setValue(''); searchInput.focus()"
                 >
-                  <mat-icon aria-hidden="true">close</mat-icon>
+                  <mat-icon aria-hidden="true" svgIcon="close"></mat-icon>
                 </button>
               }
             </mat-form-field>
             <button matButton="filled" type="button">
-              <mat-icon aria-hidden="true">person_add</mat-icon>
+              <mat-icon aria-hidden="true" svgIcon="person_add"></mat-icon>
               {{ t('designSystem.data.addGuest') }}
             </button>
           </div>
@@ -99,7 +100,7 @@
                     [attr.aria-label]="t('designSystem.data.actionsFor', { name: guest.name })"
                     [matMenuTriggerFor]="rowMenu"
                   >
-                    <mat-icon aria-hidden="true">more_vert</mat-icon>
+                    <mat-icon aria-hidden="true" svgIcon="more_vert"></mat-icon>
                   </button>
                 </td>
               </ng-container>
@@ -123,23 +124,25 @@
             [title]="t('designSystem.data.noResults')"
             [description]="t('designSystem.data.noResultsHint')"
           >
-            <button matButton="outlined" type="button" (click)="search.setValue('')">{{ t('designSystem.data.clearSearch') }}</button>
+            <button matButton="outlined" type="button" (click)="search.setValue(''); searchInput.focus()">
+              {{ t('designSystem.data.clearSearch') }}
+            </button>
           </app-empty-state>
         }
       </div>
 
       <mat-menu #rowMenu="matMenu" xPosition="before">
         <button mat-menu-item type="button">
-          <mat-icon aria-hidden="true">edit</mat-icon>
+          <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
           <span>{{ t('designSystem.navigation.edit') }}</span>
         </button>
         <button mat-menu-item type="button">
-          <mat-icon aria-hidden="true">table_restaurant</mat-icon>
+          <mat-icon aria-hidden="true" svgIcon="table_restaurant"></mat-icon>
           <span>{{ t('designSystem.navigation.moveToTable') }}</span>
         </button>
         <mat-divider />
         <button mat-menu-item type="button" class="ep-menu-item-danger">
-          <mat-icon aria-hidden="true">delete</mat-icon>
+          <mat-icon aria-hidden="true" svgIcon="delete"></mat-icon>
           <span>{{ t('designSystem.navigation.delete') }}</span>
         </button>
       </mat-menu>

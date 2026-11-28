@@ -33,6 +33,9 @@ export class NavigationErrorPage {
   // A full page load: it also picks up a new deployment when the failure was a missing lazy chunk,
   // and a repeated failure shows a fresh error instead of being ignored as a same-URL navigation.
   protected retry(): void {
+    if (this.retrying()) {
+      return;
+    }
     this.retrying.set(true);
     this.document.location.assign(this.failure.retryUrl);
   }

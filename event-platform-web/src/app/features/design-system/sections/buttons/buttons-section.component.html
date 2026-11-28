@@ -7,11 +7,18 @@
         <button matButton="text" type="button">{{ t('common.cancel') }}</button>
         <button matButton="filled" type="button" class="ep-button-danger">{{ t('designSystem.buttons.delete') }}</button>
         <button matButton="outlined" type="button">
-          <mat-icon aria-hidden="true">table_restaurant</mat-icon>
+          <mat-icon aria-hidden="true" svgIcon="table_restaurant"></mat-icon>
           {{ t('designSystem.buttons.addTable') }}
         </button>
         <button matButton="filled" type="button" disabled>{{ t('designSystem.buttons.unavailable') }}</button>
-        <button matButton="filled" type="button" [showProgress]="publishing()" [disabled]="publishing()" (click)="simulatePublish()">
+        <button
+          matButton="filled"
+          type="button"
+          disabledInteractive
+          [showProgress]="publishing()"
+          [disabled]="publishing()"
+          (click)="simulatePublish()"
+        >
           {{ t('designSystem.buttons.publish') }}
           <mat-spinner progressIndicator diameter="16" [attr.aria-label]="t('designSystem.buttons.publishing')" />
         </button>
@@ -21,7 +28,7 @@
     <app-ds-example [label]="t('designSystem.buttons.compact')">
       <div class="flex flex-wrap items-center gap-3">
         <button matButton="filled" type="button" class="ep-button-sm">
-          <mat-icon aria-hidden="true">person_add</mat-icon>
+          <mat-icon aria-hidden="true" svgIcon="person_add"></mat-icon>
           {{ t('designSystem.buttons.addGuest') }}
         </button>
         <button matButton="outlined" type="button" class="ep-button-sm">{{ t('designSystem.buttons.export') }}</button>
@@ -31,7 +38,7 @@
           [attr.aria-label]="t('designSystem.buttons.print')"
           [matTooltip]="t('designSystem.buttons.print')"
         >
-          <mat-icon aria-hidden="true">print</mat-icon>
+          <mat-icon aria-hidden="true" svgIcon="print"></mat-icon>
         </button>
         <button
           matIconButton
@@ -39,7 +46,7 @@
           [attr.aria-label]="t('designSystem.buttons.deleteGuest')"
           [matTooltip]="t('designSystem.buttons.deleteGuest')"
         >
-          <mat-icon aria-hidden="true">delete</mat-icon>
+          <mat-icon aria-hidden="true" svgIcon="delete"></mat-icon>
         </button>
       </div>
     </app-ds-example>

@@ -35,7 +35,9 @@ export class AppHeaderComponent {
     { preference: 'dark', labelKey: 'header.themeDark', icon: 'dark_mode' },
     { preference: 'system', labelKey: 'header.themeSystem', icon: 'contrast' },
   ] as const satisfies readonly { preference: ThemePreference; labelKey: string; icon: string }[];
-  protected readonly themeIcon = computed(() => this.themeOptions.find(({ preference }) => preference === this.themePreference())?.icon);
+  protected readonly themeIcon = computed(
+    () => this.themeOptions.find(({ preference }) => preference === this.themePreference())?.icon ?? 'contrast',
+  );
 
   protected readonly toggleIcon = computed(() => {
     if (this.compact()) {

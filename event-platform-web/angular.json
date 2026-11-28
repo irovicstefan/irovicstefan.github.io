@@ -3,7 +3,7 @@
   "version": 1,
   "cli": {
     "packageManager": "npm",
-    "analytics": "cd1e4b0f-071c-4f6b-b687-d1b9c882e9d6"
+    "analytics": false
   },
   "newProjectRoot": "projects",
   "projects": {
@@ -50,6 +50,14 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "*.svg",
+                "input": "node_modules/@material-symbols/svg-400/outlined",
+                "output": "icons",
+                "ignore": [
+                  "*-fill.svg"
+                ]
               }
             ],
             "styles": [

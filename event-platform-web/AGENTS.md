@@ -100,7 +100,9 @@ interactive controls                    -> Angular Material
 - Do not wrap Material controls (`AppButton`, `AppInput`) unless the wrapper adds real shared behavior.
 - Use the shared building blocks: `app-loading-state`, `app-empty-state`, `app-error-state`, `app-status-badge`, `ConfirmationDialogService`, `NotificationService`, `matchesSearch()`, and the global patterns (`.ep-page`, `.ep-field`, `.ep-surface-*`, `.ep-table-*`, `.ep-search-field`, `.ep-setting-field`). The catalog is in `docs/UI_ARCHITECTURE.md`.
 - Form fields have a visible label above them (`.ep-field`), never a floating `mat-label`. Toolbar search fields may use placeholder plus `aria-label`.
-- Async actions use the native Material progress button (`[showProgress]` with a projected `mat-spinner progressIndicator`) and are disabled while running.
+- Async actions use the native Material progress button (`[showProgress]` with a projected `mat-spinner progressIndicator`), are disabled while running with `disabledInteractive` (keeps keyboard focus), and the handler returns early while the action runs.
+- Icons: `<mat-icon svgIcon="name">` with a Material Symbols outlined name (bind `[svgIcon]` for dynamic names). Never use ligature text inside `<mat-icon>`; there is no icon font.
+- A clear (×) button inside a field moves focus back to the input, because the button disappears with the value.
 - One filled primary action per area; destructive actions use `.ep-button-danger` and a confirmation that names the action.
 - Build feature UI from these ready-made pieces. When something is missing, add it once globally (token, pattern or `shared/ui` component), show it in the matching `/design-system` section, then use it; do not solve it locally in a feature.
 

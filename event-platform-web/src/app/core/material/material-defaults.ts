@@ -5,8 +5,28 @@ import { MatDialog } from '@angular/material/dialog';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { MatIconRegistry } from '@angular/material/icon';
 import { MatPaginatorIntl } from '@angular/material/paginator';
+import { DomSanitizer } from '@angular/platform-browser';
 import { TranslocoService } from '@jsverse/transloco';
 import { TranslatedPaginatorIntl } from './translated-paginator-intl';
+
+const iconNamePattern = /^[a-z0-9_]+$/;
+const registriesWithIcons = new WeakSet<MatIconRegistry>();
+
+// Icons are Material Symbols (outlined, weight 400) as individual SVG files, copied to /icons by
+// angular.json. <mat-icon svgIcon="group"> loads only the icons a page shows (about 1 kB each,
+// cached by the browser) instead of a multi-megabyte icon font. Registered on the root registry,
+// so icons also render in snackbars and dialogs opened by root services.
+function registerIcons(registry: MatIconRegistry, sanitizer: DomSanitizer): void {
+  if (registriesWithIcons.has(registry)) {
+    return;
+  }
+  registriesWithIcons.add(registry);
+  // MatIconRegistry requires a trusted resource URL. This is safe: the name must match
+  // iconNamePattern, so the URL is always a same-origin file under /icons.
+  registry.addSvgIconResolver((name, namespace) =>
+    !namespace && iconNamePattern.test(name) ? sanitizer.bypassSecurityTrustResourceUrl(`icons/${name}.svg`) : null,
+  );
+}
 
 // Application-wide Angular Material defaults.
 //
@@ -27,9 +47,7 @@ export function provideMaterialDefaults(): (Provider | EnvironmentProviders)[] {
     // pages see the defaults above (outline fields, date adapter, translated paginator).
     MatDialog,
     provideEnvironmentInitializer(() => {
-      // Set on the root registry, so icons also render in content created by root services
-      // (snackbars, dialogs opened by shared services).
-      inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-outlined', 'mat-ligature-font');
+      registerIcons(inject(MatIconRegistry), inject(DomSanitizer));
 
       const dateAdapter = inject(DateAdapter);
       inject(TranslocoService)

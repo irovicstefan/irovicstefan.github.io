@@ -28,6 +28,9 @@ export class ButtonsSectionComponent {
   protected readonly publishing = signal(false);
 
   protected simulatePublish(): void {
+    if (this.publishing()) {
+      return;
+    }
     this.publishing.set(true);
     timer(1500)
       .pipe(takeUntilDestroyed(this.destroyRef))

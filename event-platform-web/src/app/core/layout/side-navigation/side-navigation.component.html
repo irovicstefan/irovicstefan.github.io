@@ -7,7 +7,7 @@
         <h2 class="nav-section-heading">{{ t(section.labelKey) }}</h2>
       }
     }
-    <mat-nav-list class="nav-list">
+    <mat-nav-list class="nav-list" role="none">
       @for (item of section.items; track item.path) {
         <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
       }
@@ -15,7 +15,7 @@
   }
 
   @if (navigation().footerItems; as footerItems) {
-    <mat-nav-list class="nav-list nav-footer">
+    <mat-nav-list class="nav-list nav-footer" role="none">
       @for (item of footerItems; track item.path) {
         <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
       }
@@ -33,10 +33,11 @@
       [routerLinkActiveOptions]="{ exact: item.path === '' }"
       [activated]="active.isActive"
       [matTooltip]="rail() ? t(item.labelKey) : ''"
+      [attr.aria-label]="rail() ? t(item.labelKey) : null"
       matTooltipPosition="right"
       (click)="navigationSelected.emit()"
     >
-      <mat-icon matListItemIcon class="nav-icon" aria-hidden="true">{{ item.icon }}</mat-icon>
+      <mat-icon matListItemIcon class="nav-icon" aria-hidden="true" [svgIcon]="item.icon"></mat-icon>
       <span matListItemTitle class="nav-label" [class.sr-only]="rail()">{{ t(item.labelKey) }}</span>
     </a>
   </ng-template>

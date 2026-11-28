@@ -1,10 +1,10 @@
 # Root .gitignore. event-platform-web has its own Angular .gitignore as well.
 
-# .NET build output
-[Bb]in/
-[Oo]bj/
-[Ll]og/
-[Ll]ogs/
+# .NET build output (scoped to the API so folders such as an Angular `logs/` feature are not ignored)
+event-platform-api/**/[Bb]in/
+event-platform-api/**/[Oo]bj/
+event-platform-api/**/[Ll]og/
+event-platform-api/**/[Ll]ogs/
 *.user
 *.suo
 *.userprefs
