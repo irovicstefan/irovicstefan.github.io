@@ -11,7 +11,15 @@ import { DsSectionComponent } from '../../components/ds-section/ds-section.compo
 
 @Component({
   selector: 'app-buttons-section',
-  imports: [DsExampleComponent, DsSectionComponent, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatTooltipModule, TranslocoDirective],
+  imports: [
+    DsExampleComponent,
+    DsSectionComponent,
+    MatButtonModule,
+    MatIconModule,
+    MatProgressSpinnerModule,
+    MatTooltipModule,
+    TranslocoDirective,
+  ],
   templateUrl: './buttons-section.component.html',
 })
 export class ButtonsSectionComponent {

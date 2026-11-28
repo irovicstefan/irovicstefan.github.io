@@ -7,8 +7,8 @@
   <section class="error-panel" aria-labelledby="navigation-error-title">
     <div class="error-copy">
       <mat-icon class="error-icon" aria-hidden="true">{{ status() === 404 ? 'travel_explore' : 'error_outline' }}</mat-icon>
-      <h1 id="navigation-error-title">{{ problem?.title ?? t(messageKeys().title) }}</h1>
-      <p>{{ problem?.detail ?? t(messageKeys().description) }}</p>
+      <h1 id="navigation-error-title">{{ t(messageKeys().title) }}</h1>
+      <p>{{ t(messageKeys().description) }}</p>
     </div>
 
     @if (problem; as apiProblem) {
@@ -17,6 +17,14 @@
           <dt>{{ t('navigationError.status') }}</dt>
           <dd>{{ apiProblem.status }}</dd>
         </div>
+        @if (apiProblem.code) {
+          <div>
+            <dt>{{ t('navigationError.code') }}</dt>
+            <dd>
+              <code>{{ apiProblem.code }}</code>
+            </dd>
+          </div>
+        }
         @if (apiProblem.traceId) {
           <div>
             <dt>{{ t('common.traceId') }}</dt>
@@ -30,9 +38,10 @@
 
     <div class="error-actions">
       @if (canRetry()) {
-        <button matButton="filled" type="button" [disabled]="retrying()" (click)="retry()">
+        <button matButton="filled" type="button" [showProgress]="retrying()" [disabled]="retrying()" (click)="retry()">
           <mat-icon aria-hidden="true">refresh</mat-icon>
           {{ t('common.retry') }}
+          <mat-spinner progressIndicator diameter="16" [attr.aria-label]="t('common.loading')" />
         </button>
         <a matButton="text" routerLink="/">{{ t('navigationError.home') }}</a>
       } @else {

@@ -2,7 +2,8 @@
 export default {
   page: {
     title: 'Design system',
-    intro: 'Shared building blocks of the application, defined once through tokens and global styles. Reuse them instead of creating new patterns.',
+    intro:
+      'Shared building blocks of the application, defined once through tokens and global styles. Reuse them instead of creating new patterns.',
   },
   portals: {
     title: 'Portals',
@@ -22,7 +23,6 @@ export default {
     variants: 'Variants',
     save: 'Save changes',
     export: 'Export',
-    cancel: 'Cancel',
     delete: 'Delete',
     addTable: 'Add table',
     unavailable: 'Unavailable',

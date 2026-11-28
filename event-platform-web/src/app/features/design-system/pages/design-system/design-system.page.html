@@ -1,4 +1,4 @@
-<div *transloco="let t" class="ep-page">
+<main *transloco="let t" class="ep-page">
   <header class="ep-page-header">
     <div>
       <h1>{{ t('designSystem.page.title') }}</h1>
@@ -18,7 +18,11 @@
         }
       </mat-button-toggle-group>
 
-      <mat-button-toggle-group [attr.aria-label]="t('designSystem.preferences.theme')" [value]="themePreference()" (change)="setTheme($event.value)">
+      <mat-button-toggle-group
+        [attr.aria-label]="t('designSystem.preferences.theme')"
+        [value]="themePreference()"
+        (change)="setTheme($event.value)"
+      >
         <mat-button-toggle value="light">{{ t('designSystem.preferences.light') }}</mat-button-toggle>
         <mat-button-toggle value="dark">{{ t('designSystem.preferences.dark') }}</mat-button-toggle>
         <mat-button-toggle value="system">{{ t('designSystem.preferences.system') }}</mat-button-toggle>
@@ -50,4 +54,4 @@
   <app-data-section />
   <app-feedback-section />
   <app-surfaces-section />
-</div>
+</main>

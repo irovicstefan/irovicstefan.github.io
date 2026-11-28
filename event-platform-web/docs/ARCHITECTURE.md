@@ -81,6 +81,8 @@ export const eventRoutes: Routes = [
 - `withComponentInputBinding()` binds route params, query params and `data` to component inputs. The shell receives `navigation` that way; pages can declare `readonly eventId = input.required<string>()`.
 - Route `title` values are translation keys. `TranslatedTitleStrategy` renders "Page · Event Platform" and re-translates on language change.
 - A failed navigation (resolver error, failed lazy chunk) is redirected by `handleNavigationError` to `/error`, with the failure in navigation state, so the URL stays clean. Unknown URLs hit the wildcard route with `data: { status: 404 }`.
+- A missing lazy chunk usually means a new deployment replaced the hashed files of an open tab. The handler then reloads the target URL once (guarded by a 10-second timestamp in `sessionStorage` against loops) instead of showing an error.
+- The error page heading, description and document title are always translated from the status (`navigationErrorTitle` resolver, `getErrorMessageKeys`). Server `status`, `code` and `traceId` appear as technical details. "Try again" performs a full page load.
 
 ### Adding a portal page
 
@@ -95,8 +97,8 @@ export const eventRoutes: Routes = [
 esbuild cannot split a module: if the root bundle imports anything from a Material entry point (even just an injection token), that entire entry point moves into the initial download as soon as any lazy page uses it. That is why:
 
 - `app.config.ts` and `app.routes.ts` never import from `@angular/material`.
-- Material defaults (form-field appearance, icon font set) come from `provideMaterialDefaults()`, registered on each top-level lazy route group (portal shells, error page, design system).
-- Dialog configuration that must be global is passed by the opening service (`ConfirmationDialogService`), because the root `MatDialog` cannot see route-level providers.
+- Material defaults come from `provideMaterialDefaults()`, registered on each top-level lazy route group (portal shells, error page, design system): form-field appearance, translated paginator, date adapter and a route-level `MatDialog`, so dialogs opened from pages see those defaults.
+- The icon font set is set on the root `MatIconRegistry` (from the same function), so icons also render in snackbars and in dialogs opened by root services such as `ConfirmationDialogService`. Those root services cannot see route-level providers; pass their dialog configuration explicitly.
 
 Keep the production build free of budget warnings (`initial` warns at 500 kB). Check the size report after adding dependencies.
 
@@ -150,16 +152,16 @@ providers: [
 
 Feature keys are used as `t('guests.title')`.
 
-- Initial language: stored choice, else the first matching browser language (Serbian, Croatian, Bosnian and Montenegrin map to `sr-Latn`, English to `en`), else `en`.
+- Initial language: the user's stored choice, else the first matching browser language (Serbian, Croatian, Bosnian and Montenegrin map to `sr-Latn`, English to `en`), else `en`. Only an explicit choice through `LanguageService.select()` is stored; a detected language is not, so it keeps following the browser.
 - `en.ts` is the source; every other catalog ends with `satisfies typeof en`, so missing keys fail the build. Missing keys at runtime fall back to English.
-- `AppComponent` keeps `<html lang>` in sync and stores the choice.
+- `AppComponent` keeps `<html lang>` in sync with the active language.
 - Dates and numbers are formatted per language with `Intl` / Angular pipes. Register Angular locale data for `sr-Latn` when the first page formats dates with Angular pipes. Material datepicker and timepicker already follow the active language through the date adapter in `provideMaterialDefaults()`.
 
 Adding a language: add it to `supportedLanguages` and the loaders in `i18n.config.ts`, add a catalog per scope (the compiler lists every missing key), and decide which browser languages map to it.
 
 ## Theme
 
-`ThemeService` stores `light`, `dark` or `system` and writes `<html data-theme>`. Tokens use `light-dark()`, so `system` follows the operating system. The guest page will use the event's own theme instead.
+`ThemeService` stores `light`, `dark` or `system` and writes `<html data-theme>`. Preferences use `core/storage/preference-storage.ts`, which tolerates blocked `localStorage` instead of breaking startup. Tokens use `light-dark()`, so `system` follows the operating system. The guest page will use the event's own theme instead.
 
 ## Commands
 

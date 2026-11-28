@@ -3,7 +3,8 @@ import type en from './en';
 export default {
   page: {
     title: 'Design system',
-    intro: 'Zajednički gradivni elementi aplikacije, definisani jednom kroz tokene i globalne stilove. Koristite njih umesto pravljenja novih obrazaca.',
+    intro:
+      'Zajednički gradivni elementi aplikacije, definisani jednom kroz tokene i globalne stilove. Koristite njih umesto pravljenja novih obrazaca.',
   },
   portals: {
     title: 'Portali',
@@ -23,7 +24,6 @@ export default {
     variants: 'Varijante',
     save: 'Sačuvaj izmene',
     export: 'Izvezi',
-    cancel: 'Otkaži',
     delete: 'Obriši',
     addTable: 'Dodaj sto',
     unavailable: 'Nedostupno',

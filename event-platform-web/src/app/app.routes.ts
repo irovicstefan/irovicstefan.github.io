@@ -22,14 +22,12 @@ export const routes: Routes = [
   },
   {
     path: 'error',
-    title: 'navigationError.genericTitle',
     loadChildren: () => import('./features/errors/errors.routes').then(({ errorRoutes }) => errorRoutes),
   },
   // Temporary start page until sign-in decides where a user lands.
   { path: '', pathMatch: 'full', redirectTo: 'design-system' },
   {
     path: '**',
-    title: 'navigationError.notFoundTitle',
     data: { status: 404 },
     loadChildren: () => import('./features/errors/errors.routes').then(({ errorRoutes }) => errorRoutes),
   },

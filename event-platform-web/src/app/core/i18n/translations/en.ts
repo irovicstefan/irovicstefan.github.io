@@ -82,5 +82,6 @@ export default {
     home: 'Go to start page',
     technicalDetails: 'Technical details',
     status: 'Status',
+    code: 'Error code',
   },
 };

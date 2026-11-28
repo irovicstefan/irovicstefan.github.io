@@ -4,7 +4,7 @@
       <div class="flex flex-wrap items-center gap-3">
         <button matButton="filled" type="button">{{ t('designSystem.buttons.save') }}</button>
         <button matButton="outlined" type="button">{{ t('designSystem.buttons.export') }}</button>
-        <button matButton="text" type="button">{{ t('designSystem.buttons.cancel') }}</button>
+        <button matButton="text" type="button">{{ t('common.cancel') }}</button>
         <button matButton="filled" type="button" class="ep-button-danger">{{ t('designSystem.buttons.delete') }}</button>
         <button matButton="outlined" type="button">
           <mat-icon aria-hidden="true">table_restaurant</mat-icon>
@@ -25,7 +25,12 @@
           {{ t('designSystem.buttons.addGuest') }}
         </button>
         <button matButton="outlined" type="button" class="ep-button-sm">{{ t('designSystem.buttons.export') }}</button>
-        <button matIconButton type="button" [attr.aria-label]="t('designSystem.buttons.print')" [matTooltip]="t('designSystem.buttons.print')">
+        <button
+          matIconButton
+          type="button"
+          [attr.aria-label]="t('designSystem.buttons.print')"
+          [matTooltip]="t('designSystem.buttons.print')"
+        >
           <mat-icon aria-hidden="true">print</mat-icon>
         </button>
         <button

@@ -1,8 +1,9 @@
 import { DestroyRef, EnvironmentProviders, Provider, inject, provideEnvironmentInitializer } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DateAdapter, provideNativeDateAdapter } from '@angular/material/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
-import { MAT_ICON_DEFAULT_OPTIONS } from '@angular/material/icon';
+import { MatIconRegistry } from '@angular/material/icon';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { TranslocoService } from '@jsverse/transloco';
 import { TranslatedPaginatorIntl } from './translated-paginator-intl';
@@ -18,15 +19,18 @@ export function provideMaterialDefaults(): (Provider | EnvironmentProviders)[] {
       provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
       useValue: { appearance: 'outline', subscriptSizing: 'dynamic' },
     },
-    {
-      provide: MAT_ICON_DEFAULT_OPTIONS,
-      useValue: { fontSet: 'material-symbols-outlined' },
-    },
     { provide: MatPaginatorIntl, useClass: TranslatedPaginatorIntl },
     // Datepicker and timepicker format dates, month names and the first day of the week
     // with Intl in the active UI language.
     provideNativeDateAdapter(),
+    // A route-level MatDialog creates dialog content in this injector, so dialogs opened from
+    // pages see the defaults above (outline fields, date adapter, translated paginator).
+    MatDialog,
     provideEnvironmentInitializer(() => {
+      // Set on the root registry, so icons also render in content created by root services
+      // (snackbars, dialogs opened by shared services).
+      inject(MatIconRegistry).setDefaultFontSetClass('material-symbols-outlined', 'mat-ligature-font');
+
       const dateAdapter = inject(DateAdapter);
       inject(TranslocoService)
         .langChanges$.pipe(takeUntilDestroyed(inject(DestroyRef)))

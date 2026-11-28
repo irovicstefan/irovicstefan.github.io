@@ -1,11 +1,11 @@
 import { Component, computed, inject, input, output } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { AppLanguage, supportedLanguages } from '../../i18n/i18n.config';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { AppLanguage } from '../../i18n/i18n.config';
+import { LanguageService } from '../../i18n/language.service';
 import { ThemePreference, ThemeService } from '../../theme/theme.service';
 
 // Top bar of the portals: navigation toggle, product home link, current portal and the
@@ -18,15 +18,15 @@ import { ThemePreference, ThemeService } from '../../theme/theme.service';
 })
 export class AppHeaderComponent {
   private readonly theme = inject(ThemeService);
-  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
 
   readonly compact = input.required<boolean>();
   readonly navigationExpanded = input.required<boolean>();
   readonly portalTitleKey = input.required<string>();
   readonly navigationToggle = output<void>();
 
-  protected readonly languages = supportedLanguages;
-  protected readonly activeLanguage = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
+  protected readonly languages = this.language.languages;
+  protected readonly activeLanguage = this.language.active;
   protected readonly activeLanguageLabel = computed(() => this.languages.find(({ code }) => code === this.activeLanguage())?.label ?? '');
 
   protected readonly themePreference = this.theme.preference;
@@ -51,7 +51,7 @@ export class AppHeaderComponent {
   });
 
   protected setLanguage(language: AppLanguage): void {
-    this.transloco.setActiveLang(language);
+    this.language.select(language);
   }
 
   protected setTheme(preference: ThemePreference): void {

@@ -1,5 +1,6 @@
 import { isDevMode } from '@angular/core';
 import { TranslocoLoader, Translation, provideTransloco, provideTranslocoScope } from '@jsverse/transloco';
+import { readPreference } from '../storage/preference-storage';
 
 // UI languages. Codes are BCP 47 tags and are also written to <html lang>.
 export const supportedLanguages = [
@@ -43,7 +44,7 @@ export function provideAppI18n() {
 export type FeatureTranslationLoader = Record<AppLanguage, () => Promise<Translation>>;
 
 // Lazily loads a feature's own catalog. Register in the feature's route `providers`;
-// keys are then available as `<scope>.<key>`, e.g. `designSystem.title`.
+// keys are then available as `<scope>.<key>`, e.g. `designSystem.page.title`.
 export function provideFeatureTranslations(scope: string, loader: FeatureTranslationLoader) {
   return provideTranslocoScope({ scope, loader });
 }
@@ -53,7 +54,7 @@ export function isAppLanguage(language: string | null | undefined): language is 
 }
 
 function getInitialLanguage(): AppLanguage {
-  const storedLanguage = localStorage.getItem(languageStorageKey);
+  const storedLanguage = readPreference(languageStorageKey);
   if (isAppLanguage(storedLanguage)) {
     return storedLanguage;
   }

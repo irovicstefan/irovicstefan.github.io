@@ -82,7 +82,9 @@
               <ng-container matColumnDef="status">
                 <th mat-header-cell *matHeaderCellDef>{{ t('designSystem.data.status') }}</th>
                 <td mat-cell *matCellDef="let guest">
-                  <app-status-badge dot [tone]="statusTone(guest.status)">{{ t('designSystem.guestStatus.' + guest.status) }}</app-status-badge>
+                  <app-status-badge dot [tone]="statusTone(guest.status)">{{
+                    t('designSystem.guestStatus.' + guest.status)
+                  }}</app-status-badge>
                 </td>
               </ng-container>
 
@@ -116,7 +118,11 @@
             (page)="changePage($event)"
           />
         } @else {
-          <app-empty-state icon="search_off" [title]="t('designSystem.data.noResults')" [description]="t('designSystem.data.noResultsHint')">
+          <app-empty-state
+            icon="search_off"
+            [title]="t('designSystem.data.noResults')"
+            [description]="t('designSystem.data.noResultsHint')"
+          >
             <button matButton="outlined" type="button" (click)="search.setValue('')">{{ t('designSystem.data.clearSearch') }}</button>
           </app-empty-state>
         }

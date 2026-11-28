@@ -6,6 +6,7 @@ import { RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { map } from 'rxjs';
 import { AppHeaderComponent } from '../app-header/app-header.component';
+import { readPreference, writePreference } from '../../storage/preference-storage';
 import { PortalNavigation } from '../navigation.types';
 import { SideNavigationComponent } from '../side-navigation/side-navigation.component';
 
@@ -15,6 +16,8 @@ const navigationExpandedStorageKey = 'event-platform-navigation-expanded';
 // Layout of the signed-in portals: header, primary navigation and main content.
 // Owns the Material sidenav, the responsive mode and the expanded/collapsed state.
 // Desktop: persistent navigation that collapses to an icon rail. Compact: overlay drawer.
+// The desktop sidenav uses disableClose: Material closes a drawer on Escape in every mode, which
+// would hide the persistent navigation with no way to reopen it.
 @Component({
   selector: 'app-shell',
   imports: [AppHeaderComponent, MatSidenavModule, RouterOutlet, SideNavigationComponent, TranslocoDirective],
@@ -42,7 +45,7 @@ export class AppShellComponent {
 
     const expanded = !this.navigationExpanded();
     this.navigationExpanded.set(expanded);
-    localStorage.setItem(navigationExpandedStorageKey, String(expanded));
+    writePreference(navigationExpandedStorageKey, String(expanded));
   }
 
   protected closeNavigationOnCompact(sidenav: MatSidenav): void {
@@ -59,5 +62,5 @@ export class AppShellComponent {
 }
 
 function readNavigationExpanded(): boolean {
-  return localStorage.getItem(navigationExpandedStorageKey) !== 'false';
+  return readPreference(navigationExpandedStorageKey) !== 'false';
 }

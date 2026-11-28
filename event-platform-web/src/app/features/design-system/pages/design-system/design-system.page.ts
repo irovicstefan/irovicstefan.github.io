@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { AppLanguage, supportedLanguages } from '../../../../core/i18n/i18n.config';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { AppLanguage } from '../../../../core/i18n/i18n.config';
+import { LanguageService } from '../../../../core/i18n/language.service';
 import { ThemePreference, ThemeService } from '../../../../core/theme/theme.service';
 import { DsSectionComponent } from '../../components/ds-section/ds-section.component';
 import { ButtonsSectionComponent } from '../../sections/buttons/buttons-section.component';
@@ -39,14 +39,14 @@ import { SurfacesSectionComponent } from '../../sections/surfaces/surfaces-secti
 })
 export class DesignSystemPage {
   private readonly theme = inject(ThemeService);
-  private readonly transloco = inject(TranslocoService);
+  private readonly language = inject(LanguageService);
 
-  protected readonly languages = supportedLanguages;
+  protected readonly languages = this.language.languages;
   protected readonly themePreference = this.theme.preference;
-  protected readonly activeLanguage = toSignal(this.transloco.langChanges$, { initialValue: this.transloco.getActiveLang() });
+  protected readonly activeLanguage = this.language.active;
 
   protected setLanguage(language: AppLanguage): void {
-    this.transloco.setActiveLang(language);
+    this.language.select(language);
   }
 
   protected setTheme(preference: ThemePreference): void {

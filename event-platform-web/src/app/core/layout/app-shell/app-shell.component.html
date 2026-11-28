@@ -17,6 +17,7 @@
         [class.is-rail]="isRail()"
         [mode]="isCompact() ? 'over' : 'side'"
         [opened]="!isCompact()"
+        [disableClose]="!isCompact()"
       >
         <app-side-navigation [navigation]="navigation()" [rail]="isRail()" (navigationSelected)="closeNavigationOnCompact(sidenav)" />
       </mat-sidenav>

@@ -82,5 +82,6 @@ export default {
     home: 'Idi na početnu stranicu',
     technicalDetails: 'Tehnički detalji',
     status: 'Status',
+    code: 'Kod greške',
   },
 } satisfies typeof en;

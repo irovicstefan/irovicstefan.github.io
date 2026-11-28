@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -8,7 +8,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
   selector: 'app-loading-state',
   imports: [MatProgressSpinnerModule, TranslocoDirective],
   host: {
-    role: 'status',
+    '[attr.role]': "live() ? 'status' : null",
   },
   templateUrl: './loading-state.component.html',
   styleUrl: './loading-state.component.scss',
@@ -16,4 +16,6 @@ import { TranslocoDirective } from '@jsverse/transloco';
 export class LoadingStateComponent {
   // Visible and announced text. Defaults to the generic "Loading…" message.
   readonly label = input<string>();
+  // Announced to screen readers as a live region. Turn off only for static examples.
+  readonly live = input(true, { transform: booleanAttribute });
 }

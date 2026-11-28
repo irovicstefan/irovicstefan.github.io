@@ -2,8 +2,13 @@
   <app-ds-section [heading]="t('designSystem.feedback.title')" [hint]="t('designSystem.feedback.hint')">
     <app-ds-example [label]="t('designSystem.feedback.states')">
       <div class="grid gap-4 lg:grid-cols-3">
-        <app-loading-state [label]="t('designSystem.feedback.loadingGuests')" />
-        <app-empty-state icon="group" [title]="t('designSystem.feedback.emptyTitle')" [description]="t('designSystem.feedback.emptyDescription')">
+        <!-- Static examples are not live regions, so screen readers do not announce them on every page load. -->
+        <app-loading-state [live]="false" [label]="t('designSystem.feedback.loadingGuests')" />
+        <app-empty-state
+          icon="group"
+          [title]="t('designSystem.feedback.emptyTitle')"
+          [description]="t('designSystem.feedback.emptyDescription')"
+        >
           <button matButton="filled" type="button">
             <mat-icon aria-hidden="true">person_add</mat-icon>
             {{ t('designSystem.feedback.addGuest') }}
@@ -11,6 +16,7 @@
         </app-empty-state>
         <app-error-state
           traceId="00-4bf92f3577b34da6-01"
+          [live]="false"
           [title]="t('designSystem.feedback.errorTitle')"
           [description]="t('designSystem.feedback.errorDescription')"
         >
@@ -25,7 +31,9 @@
     <div class="grid gap-x-6 gap-y-6 md:grid-cols-2">
       <app-ds-example [label]="t('designSystem.feedback.dialogs')">
         <div class="flex flex-wrap items-center gap-3">
-          <button matButton="outlined" type="button" (click)="openDialog('publish')">{{ t('designSystem.feedback.publishConfirm') }}</button>
+          <button matButton="outlined" type="button" (click)="openDialog('publish')">
+            {{ t('designSystem.feedback.publishConfirm') }}
+          </button>
           <button matButton="outlined" type="button" (click)="openDialog('delete')">{{ t('designSystem.feedback.deleteConfirm') }}</button>
         </div>
         <p class="m-0 flex flex-wrap items-center gap-2 ep-text-muted" aria-live="polite">

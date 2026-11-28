@@ -156,9 +156,9 @@ Page structure:
 
 | Component | Use for |
 |---|---|
-| `<app-loading-state [label]>` | loading a whole collection or region; appears after 300 ms so fast loads do not flicker |
+| `<app-loading-state [label]>` | loading a whole collection or region; appears after 300 ms so fast loads do not flicker; `role="status"` (set `[live]="false"` only for static examples) |
 | `<app-empty-state icon title description>` + projected action | collection or section without content; project the next step (e.g. "Add guest") |
-| `<app-error-state title description [traceId]>` + projected action | failed load; project "Try again" |
+| `<app-error-state title description [traceId]>` + projected action | failed load; project "Try again"; `role="alert"` (set `[live]="false"` only for static examples) |
 | `<app-status-badge tone dot>Text</app-status-badge>` | statuses (`neutral`, `info`, `success`, `warning`, `error`) |
 | `ConfirmationDialogService.confirm({ title, message, confirmLabel, tone })` | confirming an action; emits `true` only when confirmed |
 | `NotificationService.success / info / warning / error(message)` | short feedback after an action; errors stay until dismissed and are announced assertively |

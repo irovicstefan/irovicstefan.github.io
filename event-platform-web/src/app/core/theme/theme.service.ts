@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { Service, inject, signal } from '@angular/core';
+import { readPreference, writePreference } from '../storage/preference-storage';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 
@@ -21,7 +22,7 @@ export class ThemeService {
   setPreference(preference: ThemePreference): void {
     this.preference.set(preference);
     this.apply(preference);
-    localStorage.setItem(themeStorageKey, preference);
+    writePreference(themeStorageKey, preference);
   }
 
   private apply(preference: ThemePreference): void {
@@ -29,7 +30,7 @@ export class ThemeService {
   }
 
   private getInitialPreference(): ThemePreference {
-    const preference = localStorage.getItem(themeStorageKey);
+    const preference = readPreference(themeStorageKey);
     return themePreferences.includes(preference as ThemePreference) ? (preference as ThemePreference) : 'system';
   }
 }

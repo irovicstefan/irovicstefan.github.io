@@ -9,7 +9,15 @@ import { DsSectionComponent } from '../../components/ds-section/ds-section.compo
 
 @Component({
   selector: 'app-selection-section',
-  imports: [DsExampleComponent, DsSectionComponent, MatButtonToggleModule, MatCheckboxModule, MatRadioModule, MatSlideToggleModule, TranslocoDirective],
+  imports: [
+    DsExampleComponent,
+    DsSectionComponent,
+    MatButtonToggleModule,
+    MatCheckboxModule,
+    MatRadioModule,
+    MatSlideToggleModule,
+    TranslocoDirective,
+  ],
   templateUrl: './selection-section.component.html',
 })
 export class SelectionSectionComponent {}
