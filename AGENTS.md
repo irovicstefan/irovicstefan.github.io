@@ -50,7 +50,7 @@ Do not introduce speculative abstractions, unnecessary layers, brittle workaroun
 
 ## Backend
 
-`event-platform-api/` has no dedicated rules yet. Until it does, follow the plan (chapters 16–18):
+`event-platform-api/` follows [its own AGENTS.md](event-platform-api/AGENTS.md) and the plan (chapters 16–18):
 
 - Modular monolith on .NET 10 with EF Core and PostgreSQL; no microservices.
 - All endpoints live under `/api` (the web dev server proxies `/api`; in production the API and the Angular build share one origin).

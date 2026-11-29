@@ -6,6 +6,7 @@
       [compact]="isCompact()"
       [navigationExpanded]="isCompact() ? sidenav.opened : navigationExpanded()"
       [portalTitleKey]="navigation().titleKey"
+      [portalName]="portalName()"
       (navigationToggle)="toggleNavigation(sidenav)"
     />
 

@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { requireSession } from '../../core/auth/auth.guard';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
 import { provideMaterialDefaults } from '../../core/material/material-defaults';
 
@@ -6,6 +7,7 @@ import { provideMaterialDefaults } from '../../core/material/material-defaults';
 export const homeRoutes: Routes = [
   {
     path: '',
+    canActivateChild: [requireSession],
     providers: [
       provideMaterialDefaults(),
       provideFeatureTranslations('home', {

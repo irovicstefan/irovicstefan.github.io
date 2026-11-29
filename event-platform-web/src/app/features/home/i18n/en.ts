@@ -2,9 +2,12 @@ export default {
   myEvents: {
     title: 'My events',
     intro: 'Events you organize and venues where you work. Choose where to continue.',
-    create: 'Create an event',
     events: 'Events',
     venues: 'Venues',
+    noEvents: 'No events yet',
+    noVenues: 'No venues yet',
+    loadError: 'Your events and venues could not be loaded',
+    accountDisabled: 'Your account is disabled. Contact support.',
     platform: 'Platform',
     adminTitle: 'Platform administration',
     adminText: 'Partners, events, users and payments.',
@@ -12,6 +15,7 @@ export default {
     roles: {
       owner: 'Owner',
       editor: 'Editor',
+      viewer: 'Viewer',
       coordinator: 'Coordinator',
       admin: 'Platform admin',
     },

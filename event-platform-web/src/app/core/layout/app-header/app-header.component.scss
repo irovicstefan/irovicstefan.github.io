@@ -102,6 +102,12 @@
   color: var(--ep-color-icon);
 }
 
+.header-account-name {
+  padding: var(--ep-space-xs) var(--ep-space-md);
+  color: var(--ep-color-text-muted);
+  overflow-wrap: anywhere;
+}
+
 // Selected item of a single-choice menu: primary check plus semibold label, so the choice is not
 // shown by color alone.
 [mat-menu-item].is-selected {
@@ -136,7 +142,7 @@
 }
 
 @media (max-width: 29.99rem) {
-  .portal-title {
+  .portal-title:not(.portal-resource-name) {
     display: none;
   }
 }

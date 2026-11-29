@@ -30,6 +30,7 @@ export class AppShellComponent {
 
   // Bound from route data through withComponentInputBinding().
   readonly navigation = input.required<PortalNavigation>();
+  readonly portalName = input<string>();
 
   protected readonly isCompact = toSignal(this.breakpointObserver.observe(compactQuery).pipe(map(({ matches }) => matches)), {
     initialValue: this.breakpointObserver.isMatched(compactQuery),

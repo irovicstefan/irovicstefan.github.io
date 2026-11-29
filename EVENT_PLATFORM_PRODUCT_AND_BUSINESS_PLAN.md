@@ -805,9 +805,9 @@ Javni API je logički izdvojena površina istog backend-a, ne obavezan poseban s
 |---|---|
 | Backend | .NET 10 / ASP.NET Core Web API |
 | Data access | EF Core, migracije i transakcije |
-| Database | PostgreSQL; MSSQL je prihvatljiva alternativa ako je lakša za održavanje |
+| Database | PostgreSQL |
 | Frontend | Angular + Angular Material, zajednički design system |
-| Authentication | ASP.NET Core Identity; sigurni session/cookie tokovi ili standardni OIDC prema odabranoj arhitekturi, bez sopstvene kriptografije |
+| Authentication | Auth0 Universal Login (email i lozinka ili Google), OIDC i sesijski kolačić koji izdaje ASP.NET Core |
 | Authorization | Resource-based policies i članstva na nivou organizacije i događaja |
 | Storage | Object storage za slike, PDF i kasnije album; privatni bucket i kratkotrajni linkovi gde je potrebno; za pilot Cloudflare R2 (vidi 16.6) |
 | Background processing | Jednostavni pozadinski poslovi (`BackgroundService`) za izvoz, obaveštenja, retention; durable queue tek prema potrebama |
@@ -815,7 +815,7 @@ Javni API je logički izdvojena površina istog backend-a, ne obavezan poseban s
 | Deployment | Jedan Docker image (API + Angular build), Docker Compose na jednom Hetzner VPS-u, Caddy za HTTPS, CI/CD preko GitHub Actions (vidi 16.6) |
 | Observability | Strukturisani logovi bez osetljivih podataka, health checks, monitoring i alerting |
 
-Hosting za pilot je izabran (16.6). Auth implementacija i konkretna Angular biblioteka za i18n nisu zaključani. Preferirati održavane biblioteke, minimalnu složenost i rešenja koja poznajemo. Bez microservices-a, Kubernetes-a, zasebne baze za svakog partnera, enterprise message bus-a i native iOS/Android aplikacija u prvoj fazi.
+Hosting za pilot je izabran (16.6). Auth0 upravlja prijavom, a korisnici i članstva u događajima i objektima čuvaju se u PostgreSQL-u. Frontend koristi Transloco za višejezičnost. Bez microservices-a, Kubernetes-a, zasebne baze za svakog partnera, enterprise message bus-a i native iOS/Android aplikacija u prvoj fazi.
 
 ### 16.3. Modularni monolit
 
@@ -840,35 +840,23 @@ Predložene funkcionalne granice:
 
 Moduli predstavljaju jasne granice odgovornosti. Ne moraju svi biti zasebni .NET projekti. Kreirati samo ono što je potrebno u trenutnoj fazi. Izbegavati apstrakcije, generičke CRUD framework-e ili složeni event sourcing pre realne potrebe. Transakcije i jasni poslovni servisi su dovoljni za većinu MVP scenarija.
 
-### 16.4. Predlog organizacije repozitorijuma
+### 16.4. Organizacija repozitorijuma
 
 ```text
-EventPlatform/
-  src/
+irovicstefan.github.io/
+  event-platform-api/
+    EventPlatform.slnx
     EventPlatform.Api/
     EventPlatform.Application/
-    EventPlatform.Domain/
     EventPlatform.Infrastructure/
-    event-platform-web/
-  tests/
-    EventPlatform.UnitTests/
-    EventPlatform.IntegrationTests/
-    e2e/
-  docs/
-    PRODUCT_AND_BUSINESS_PLAN.md
-    ARCHITECTURE.md
-    DOMAIN_MODEL.md
-    API_GUIDELINES.md
-    UI_ARCHITECTURE.md
-    LOCALIZATION_GUIDELINES.md
-    SECURITY_AND_PRIVACY.md
-    TESTING_GUIDELINES.md
-    OPERATIONS_RUNBOOK.md
+  event-platform-web/
+    docs/
+  EVENT_PLATFORM_PRODUCT_AND_BUSINESS_PLAN.md
   AGENTS.md
   docker-compose.yml
 ```
 
-Struktura je radni predlog, ne obavezno rešenje. Može se pojednostaviti ako razvoj jednog vertikalnog modula tako ide brže. `AGENTS.md` i smernice treba da dokumentuju stabilne konvencije i zabrane (npr. nema hardkodiranih tekstova ili zaobilaženja autorizacije), a ne da dupliraju ceo poslovni plan.
+`Api` vodi HTTP, `Application` domenske modele i pravila, a `Infrastructure` EF konfiguraciju, upite i migracije. Poslovni moduli su folderi unutar ovih projekata. `AGENTS.md` dokumentuje konvencije repozitorijuma.
 
 ### 16.5. API i obrada podataka
 
@@ -878,7 +866,7 @@ Struktura je radni predlog, ne obavezno rešenje. Može se pojednostaviti ako ra
 - Optimistic concurrency (`version` / ETag ili ekvivalent) za izmene gostiju, stolova i predaju potvrde; jasna poruka pri konfliktu. Transakcije pri dodeli mesta i potvrdi verzije.
 - Idempotency za import, objavu, payment webhook i druge akcije koje se mogu ponoviti zbog prekida veze; zaštita od duplikata i dvostruke aktivacije.
 - Uvoz i izvozi sa ograničenjem veličine i validacijom formata. Za veće fajlove pozadinski zadatak, za male sinhroni tok kada je dovoljno brz.
-- Migracije baze kroz CI/CD uz backup i plan rollback-a. Ne uvoditi distribucione granice samo zbog potencijalnog budućeg rasta.
+- Migracije se kreiraju i primenjuju eksplicitno nakon pregleda. Produkcijska izmena baze zahteva backup i plan rollback-a.
 
 ### 16.6. Hosting i deployment — odluka za pilot
 
@@ -988,7 +976,7 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 
 1. GitHub Actions pokreće testove, pravi image i šalje ga u ghcr.io sa oznakom verzije.
 2. Na serveru: `docker compose pull app && docker compose up -d app`.
-3. EF Core migracije se izvršavaju kao poseban korak pre restarta aplikacije ili pri startu, uz prethodni backup.
+3. EF Core migracije se izvršavaju kao poseban korak pre restarta aplikacije, nakon pregleda i prethodnog backup-a.
 4. Ne raditi deploy u danima zakazanih proslava (18.3).
 
 **Backup (volume ne štiti od kvara diska ili greške u kodu):**
@@ -1007,7 +995,7 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 
 ### 16.7. Aplikacije i URL struktura — dogovor
 
-**Status:** usvojeno (29.11.2026). Prototip toka postoji u `event-platform-web` (bez backend-a i prave prijave).
+**Status:** usvojeno (29.11.2026). Prijava i liste dostupnih događaja i objekata povezane su sa API-jem. Ostali demo tokovi zamenjuju se kako se uvode odgovarajuće funkcionalnosti.
 
 **Jedna aplikacija, jedan deployment.** Svi delovi su jedna Angular aplikacija sa odvojenim lazy delovima, iza istog ASP.NET Core servera i domena (16.6). Stranica za goste je zaseban, lagan deo bez portal shell-a i bez Angular Material-a; ako merenja pokažu da je i tako preteška za telefon, prelazi na serversku (Razor) stranicu, a URL ostaje isti.
 
@@ -1021,9 +1009,9 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 | Lična pozivnica i RSVP (faza 2) | `/i/:invitationToken` | jedno domaćinstvo | ne |
 | Moji događaji | `/events`, `/events/new` | organizatori i svi sa ulogom | da |
 | Portal događaja | `/events/:eventId/...` | vlasnik, urednik, posmatrač | da |
-| Portal objekta | `/venues/:venueId/...` | vlasnik, menadžer, koordinator | da |
+| Portal objekta | `/venues/:venueId/...` | vlasnik, koordinator | da |
 | Doček i kuhinja | `/s/:staffToken` | osoblje objekta na dan događaja | ne; link + PIN |
-| Platform admin | `/admin/...` | tim platforme | da, uz MFA |
+| Platform admin | `/admin/...` | tim platforme | da, aktivan nalog sa platformskom ulogom `Admin` |
 | Profil | `/account` | svako prijavljen | da |
 
 #### 16.7.2. Pravila
@@ -1032,14 +1020,14 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 - **Putanje su na engleskom i bez jezika u adresi.** Isti link radi za svakog gosta; jezik se bira na stranici i pamti lokalno (9.2).
 - **„Moji događaji“ su početna posle prijave.** Jedna osoba može imati više uloga (5.1): vlasnik svog događaja i koordinator u restoranu. Odatle bira događaj ili objekat i može napraviti novi događaj bez restorana (7.2).
 - **Pozivi koriste jedan URL** (`/invite/:token`): restoran poziva organizatora, organizator saradnika, restoran osoblje. Token je opoziv i vremenski ograničen (18.2).
-- **Doček i kuhinja ne koriste naloge, već link sa PIN-om.** Hostese i kuvari se menjaju, rade na zajedničkom tabletu ili telefonu i ne treba im lozinka. Koordinator u portalu objekta pravi poseban link za doček i za kuhinju; link važi samo za jedan događaj i jednu ulogu, ističe dan posle događaja, može se opozvati, a PIN se saopštava odvojeno od linka. Doček vidi samo imena i stolove; kuhinja samo obroke po stolovima i ukupno, bez imena i kontakata. Linkovi postoje tek posle aktivacije događaja (8.11). Menadžer i koordinator objekta rade preko ličnog naloga.
+- **Doček i kuhinja ne koriste naloge, već link sa PIN-om.** Hostese i kuvari se menjaju, rade na zajedničkom tabletu ili telefonu i ne treba im lozinka. Koordinator u portalu objekta pravi poseban link za doček i za kuhinju; link važi samo za jedan događaj i jednu ulogu, ističe dan posle događaja, može se opozvati, a PIN se saopštava odvojeno od linka. Doček vidi samo imena i stolove; kuhinja samo obroke po stolovima i ukupno, bez imena i kontakata. Linkovi postoje tek posle aktivacije događaja (8.11). Vlasnik i koordinator objekta rade preko ličnog naloga.
 - **URL-ovi portala prate API**: `/events/:eventId` ↔ `/api/events/{eventId}`, `/venues/:venueId` ↔ `/api/venues/{venueId}`, `/admin` ↔ `/api/admin`, gosti `/e/:publicToken` ↔ `/api/public/events/{publicToken}`, a osoblje `/s/:staffToken` ↔ `/api/staff/...` (posle PIN-a, kratkotrajna sesija za jedan događaj i ulogu).
 
 #### 16.7.3. Prototip toka
 
 ```text
-/  →  „Napravi događaj“ → /register → /events/new → /events/:eventId (portal događaja)
-/  →  „Prijava“ → /login → /events (Moji događaji) → događaj | objekat | administracija
+/  →  „Napravi događaj“ → /register → Auth0 registracija → /events (Moji događaji)
+/  →  „Prijava“ → /login → Auth0 prijava → /events → događaj | objekat
 /  →  „Pogledaj primer“ → /e/:publicToken (stranica za goste)
 /invite/:token → „Prihvati poziv“ → portal događaja
 Meni naloga u header-u: Moji događaji, Profil, Odjavi se (→ /)
@@ -1157,7 +1145,7 @@ Ovo su projektne preporuke, ne pravna procena konkretnog poslovanja.
 
 - HTTPS, sigurni kolačići/sesije, zaštita od CSRF gde je primenljivo, pravilna CORS politika, validacija ulaza, output encoding, CSP i sanitizacija korisničkog sadržaja.
 - Autentifikacija i resource-based authorization na svakom privatnom endpointu; ulogu nikad ne uzimati iz neproverenog klijentskog zahteva. Izolacija podataka i testovi protiv IDOR/BOLA propusta između događaja i partnera.
-- Minimalna prava, MFA za platform/venue administratore gde je moguće, rate limiting login-a, oporavak naloga i opoziv pristupa.
+- Minimalna prava za platformske i venue administratore. Platformsku administraciju mogu da otvore aktivni nalozi sa lokalnom ulogom `Admin`. MFA je odložen. Auth0 upravlja oporavkom naloga i ograničava pokušaje prijave kroz Brute-Force Protection i Suspicious IP Throttling. Aplikacija ograničava pokušaje prihvatanja poziva, pretrage gosta i unosa PIN-a kada se ti tokovi povežu sa API-jem.
 - Tokeni za pozive, RSVP i privatne linkove su dovoljno nasumični, vremenski ograničeni i opozivi. Javni ulazni QR ne sme odavati pristup administraciji ili personalizovanom RSVP-u. Ne upisivati tajne tokene u logove ili analytics.
 - Javni lookup ne vraća spisak gostiju, posebne obroke, privatne napomene, kontakte ili listu kandidata. Rate limiting po događaju i odgovarajućim signalima, kontrola pokušaja i sprečavanje enumeracije; opcioni individualni kod/link za privatnije događaje. Kod neuspeha dati neutralnu poruku i uputiti na osoblje.
 - Šifrovanje u transportu i pri skladištenju prema izabranim servisima, secrets van repozitorijuma, kontrola pristupa bazi/storage-u, rotacija ključeva i zakrpe zavisnosti.

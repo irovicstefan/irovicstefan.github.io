@@ -4,9 +4,12 @@ export default {
   myEvents: {
     title: 'Moji događaji',
     intro: 'Događaji koje organizujete i objekti u kojima radite. Izaberite gde nastavljate.',
-    create: 'Napravi događaj',
     events: 'Događaji',
     venues: 'Objekti',
+    noEvents: 'Još nemate događaje',
+    noVenues: 'Još nemate objekte',
+    loadError: 'Događaji i objekti nisu mogli da se učitaju',
+    accountDisabled: 'Nalog je deaktiviran. Obratite se podršci.',
     platform: 'Platforma',
     adminTitle: 'Administracija platforme',
     adminText: 'Partneri, događaji, korisnici i plaćanja.',
@@ -14,6 +17,7 @@ export default {
     roles: {
       owner: 'Vlasnik',
       editor: 'Urednik',
+      viewer: 'Čitalac',
       coordinator: 'Koordinator',
       admin: 'Administrator platforme',
     },

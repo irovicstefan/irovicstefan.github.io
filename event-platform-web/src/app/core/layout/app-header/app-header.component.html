@@ -28,7 +28,7 @@
     </div>
 
     @if (portalTitleKey(); as titleKey) {
-      <span class="portal-title">{{ t(titleKey) }}</span>
+      <span class="portal-title" [class.portal-resource-name]="portalName()">{{ portalName() || t(titleKey) }}</span>
     }
   </div>
 
@@ -49,13 +49,22 @@
     </button>
 
     @if (signedIn()) {
-      <button matIconButton type="button" [attr.aria-label]="t('header.account')" [matMenuTriggerFor]="accountMenu">
+      <button
+        matIconButton
+        type="button"
+        [attr.aria-label]="t('header.account')"
+        [matMenuTriggerFor]="accountMenu"
+        (menuOpened)="refreshLogoutToken()"
+      >
         <mat-icon aria-hidden="true" svgIcon="account_circle"></mat-icon>
       </button>
     }
   </div>
 
   <mat-menu #accountMenu="matMenu" xPosition="before">
+    @if (auth.user(); as user) {
+      <div class="header-account-name">{{ user.displayName }}</div>
+    }
     <a mat-menu-item routerLink="/events">
       <mat-icon aria-hidden="true" svgIcon="event_note"></mat-icon>
       <span>{{ t('header.myEvents') }}</span>
@@ -65,10 +74,13 @@
       <span>{{ t('header.profile') }}</span>
     </a>
     <mat-divider />
-    <a mat-menu-item routerLink="/">
-      <mat-icon aria-hidden="true" svgIcon="logout"></mat-icon>
-      <span>{{ t('header.signOut') }}</span>
-    </a>
+    <form [attr.action]="auth.logoutUrl" method="post" ngNoForm>
+      <input type="hidden" name="__RequestVerificationToken" [value]="logoutToken()" />
+      <button mat-menu-item type="submit">
+        <mat-icon aria-hidden="true" svgIcon="logout"></mat-icon>
+        <span>{{ t('header.signOut') }}</span>
+      </button>
+    </form>
   </mat-menu>
 
   <!--

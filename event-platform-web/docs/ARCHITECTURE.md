@@ -15,9 +15,9 @@ One Angular application and one deployment serve every user group (plan 16.6, 16
 | My events | `/events`, `/events/new` | anyone with a role | yes | `features/home` | `SimpleShellComponent` (header, no side navigation) |
 | Profile | `/account` | anyone signed in | yes | `features/home` | `SimpleShellComponent` |
 | Event portal | `/events/:eventId/...` | owner, editor, viewer | yes | `features/event` | `AppShellComponent` |
-| Venue portal | `/venues/:venueId/...` | owner, manager, coordinator | yes | `features/venue` | `AppShellComponent` |
+| Venue portal | `/venues/:venueId/...` | owner, coordinator | yes | `features/venue` | `AppShellComponent` |
 | Reception and kitchen | `/s/:staffToken` | venue staff on the event day | no; link + PIN | `features/staff` | own page with `AppHeaderComponent` (no account) |
-| Platform admin | `/admin/...` | platform team | yes (MFA) | `features/admin` | `AppShellComponent` |
+| Platform admin | `/admin/...` | platform team | yes (local admin role) | `features/admin` | `AppShellComponent` |
 | Design system | `/design-system` | developers | (admin later) | `features/design-system` | own page |
 | Errors | `/error`, unknown URLs | everyone | no | `features/errors` | own page |
 
@@ -25,7 +25,7 @@ One Angular application and one deployment serve every user group (plan 16.6, 16
 - **Portal URLs mirror the API:** `/events/:eventId` ↔ `/api/events/{eventId}`, `/venues/:venueId` ↔ `/api/venues/{venueId}`, `/admin` ↔ `/api/admin`, `/e/:publicToken` ↔ `/api/public/events/{publicToken}`, `/s/:staffToken` ↔ `/api/staff/...` (a short-lived staff session after the PIN).
 - **My events is the start page after sign-in.** One person can hold several roles (plan 5.1); from there they pick an event, a venue or the admin portal, or create an event without a partner venue (plan 7.2).
 - **One invitation URL** (`/invite/:token`) covers a venue inviting an organizer, an organizer inviting a collaborator and a venue inviting staff.
-- **Reception and kitchen use a link with a PIN, not an account** (plan 16.7, 18.2). The venue coordinator creates one link per role for one event; it expires the day after the event and can be revoked. Reception sees names and tables only; the kitchen sees meal counts per table and in total, without names. Venue managers and coordinators sign in.
+- **Reception and kitchen use a link with a PIN, not an account** (plan 16.7, 18.2). The venue coordinator creates one link per role for one event; it expires the day after the event and can be revoked. Reception sees names and tables only; the kitchen sees meal counts per table and in total, without names. Venue owners and coordinators sign in.
 - **Activation (the organizer's payment) unlocks the event-day features** (plan 8.11): the venue's guest list, seating and exports, reception and kitchen links, the organizer's exports and the guest page. Before activation the venue sees only the basics and counts (no names, seating or meal totals).
 - The header's account menu (My events, Profile, Sign out) is available in every signed-in layout; the product name links to My events.
 
@@ -36,13 +36,15 @@ Areas that own several unrelated paths use matchers from `core/routing/url-match
 - `firstSegmentIn('', 'privacy', 'terms')`, `firstSegmentIn('login', 'register', 'forgot-password', 'invite')`, `firstSegmentIn('e', 'i')`, `firstSegmentIn('s')`: match on the first segment; children declare the full paths.
 - `exactPaths('events', 'events/new', 'account')`: exact paths, so `/events/new` is never taken for an event ID by the `events/:eventId` portal route that follows.
 
-### Prototype flow
+### Sign-in and demo boundary
 
-There is no backend or real sign-in yet. Forms only navigate, and sample data (synthetic names) stands in for the API:
+`/login`, `/register` and `/forgot-password` navigate through the API to Auth0 Universal Login. The ASP.NET Core callback provisions the local account and issues the session cookie. `core/auth` loads `/api/auth/me` for the session guard, displays the local account in the header, and posts sign-out with the antiforgery token. The API enforces resource access. The admin guard calls `/api/admin/access`, which requires an active account with the local `Admin` role.
+
+`/events` lists the account's event and venue memberships from the API. The event and venue shells resolve the resource name from the scoped read endpoints. A missing or inaccessible resource uses the standard not-found error. The new event action stays hidden until event creation exists. The remaining demo flow uses synthetic data under the existing demo IDs:
 
 ```text
-/  →  "Create an event" → /register → /events/new → /events/demo
-/  →  "Sign in" → /login → /events → event | venue | admin portal
+/  →  "Create an event" → /register → Auth0 signup → /events
+/  →  "Sign in" → /login → Auth0 login → /events → event | venue
 /  →  "See an example" → /e/k7Qm2xP9 (guest page skeleton)
 /invite/demo → "Accept invitation" → /events/demo
 Account menu → My events | Profile | Sign out (→ /)
@@ -54,7 +56,7 @@ Activation and the event day:
 /s/doc-7Fq2 (reception) | /s/kuh-3Xm9 (kitchen) → PIN 4826 → guest search | meals per table
 ```
 
-`core/config/prototype-links.ts` holds the example guest page link. `core/prototype/` holds the synthetic demo events, guests and staff links and `PrototypeEventService`, which keeps the activation state in `localStorage` (staff links open in a new tab, which does not share `sessionStorage`). Remove both once the API exists.
+`core/config/prototype-links.ts` holds the example guest page link. `core/prototype/` holds the synthetic demo events, guests and staff links and `PrototypeEventService`, which keeps demo activation in `localStorage` across tabs. Remove each demo flow when its corresponding API feature is ready.
 
 ## Folder Structure
 
@@ -65,6 +67,7 @@ src/
     ├── app.config.ts               root providers (no Angular Material imports)
     ├── app.routes.ts               top-level lazy routes
     ├── core/
+    │   ├── auth/                   session lookup, hosted sign-in URLs, route guards
     │   ├── config/                 APP_CONFIG (API base URL)
     │   ├── http/                   problem details, navigation error handler
     │   ├── i18n/                   Transloco setup, catalogs, Accept-Language, translated titles
@@ -151,7 +154,6 @@ Keep the production build free of budget warnings (`initial` warns at 500 kB). C
 ## HTTP and Data Access
 
 - The API is always same-origin under `/api`. In development `ng serve` proxies `/api` to `http://localhost:5249` (`proxy.conf.json`, no path rewrite). In production ASP.NET Core will serve the Angular build and the API together (plan 16.6). `APP_CONFIG.apiUrl` is `/api`; there are no environment files.
-- Current API status: the .NET project is still the template. Its endpoints do not use the `/api` prefix yet and it does not serve the Angular build; both are required before the first real data-access service.
 - `acceptLanguageInterceptor` adds the active UI language as `Accept-Language` to API requests only, so server messages and exports follow the UI language.
 - Data access is a plain service per resource:
 

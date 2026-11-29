@@ -2,6 +2,8 @@ import { Routes } from '@angular/router';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
 import { provideMaterialDefaults } from '../../core/material/material-defaults';
 
+const loadAuthEntry = () => import('./pages/auth-entry/auth-entry.page').then(({ AuthEntryPage }) => AuthEntryPage);
+
 // Account access: /login, /register, /forgot-password, /invite/:token (matched in app.routes.ts).
 export const authRoutes: Routes = [
   {
@@ -18,17 +20,20 @@ export const authRoutes: Routes = [
       {
         path: 'login',
         title: 'pageTitle.login',
-        loadComponent: () => import('./pages/login/login.page').then(({ LoginPage }) => LoginPage),
+        data: { mode: 'login' },
+        loadComponent: loadAuthEntry,
       },
       {
         path: 'register',
         title: 'pageTitle.register',
-        loadComponent: () => import('./pages/register/register.page').then(({ RegisterPage }) => RegisterPage),
+        data: { mode: 'register' },
+        loadComponent: loadAuthEntry,
       },
       {
         path: 'forgot-password',
         title: 'pageTitle.forgotPassword',
-        loadComponent: () => import('./pages/forgot-password/forgot-password.page').then(({ ForgotPasswordPage }) => ForgotPasswordPage),
+        data: { mode: 'forgot' },
+        loadComponent: loadAuthEntry,
       },
       {
         path: 'invite/:token',

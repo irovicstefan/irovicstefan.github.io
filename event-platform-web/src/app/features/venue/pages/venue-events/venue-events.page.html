@@ -23,6 +23,10 @@
           <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
         </a>
       </li>
+    } @empty {
+      <li>
+        <app-empty-state icon="construction" [title]="t('underConstruction.title')" [description]="t('underConstruction.description')" />
+      </li>
     }
   </ul>
 </div>

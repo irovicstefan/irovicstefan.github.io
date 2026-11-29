@@ -1,12 +1,28 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { ActivatedRouteSnapshot, Routes } from '@angular/router';
+import { map } from 'rxjs';
+import { requireSession } from '../../core/auth/auth.guard';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
 import { provideMaterialDefaults } from '../../core/material/material-defaults';
+import { prototypeEvent } from '../../core/prototype/prototype-data';
 import { underConstructionRoutes } from '../under-construction/under-construction.routes';
 import { venueNavigation } from './venue.navigation';
+import { VenuesApi } from './data-access/venues.api';
 
 export const venueRoutes: Routes = [
   {
     path: '',
+    canActivateChild: [requireSession],
+    resolve: {
+      portalName: (route: ActivatedRouteSnapshot) => {
+        const id = route.paramMap.get('venueId')!;
+        return id === 'demo'
+          ? prototypeEvent('demo').venue
+          : inject(VenuesApi)
+              .get(id)
+              .pipe(map(({ name }) => name));
+      },
+    },
     providers: [
       provideMaterialDefaults(),
       provideFeatureTranslations('venuePortal', {

@@ -1,3 +1,5 @@
 <Solution>
-  <Project Path="EventPlatform/EventPlatform.csproj" />
+  <Project Path="EventPlatform.Api/EventPlatform.Api.csproj" />
+  <Project Path="EventPlatform.Application/EventPlatform.Application.csproj" />
+  <Project Path="EventPlatform.Infrastructure/EventPlatform.Infrastructure.csproj" />
 </Solution>

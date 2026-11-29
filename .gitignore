@@ -28,6 +28,7 @@ npm-debug.log*
 .env.*
 !.env.example
 appsettings.*.local.json
+/event-platform-api/EventPlatform.Api/appsettings.json
 *.pfx
 *.key
 

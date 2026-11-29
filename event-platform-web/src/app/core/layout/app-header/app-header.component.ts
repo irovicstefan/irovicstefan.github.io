@@ -1,10 +1,11 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { AuthService } from '../../auth/auth.service';
 import { AppLanguage } from '../../i18n/i18n.config';
 import { LanguageService } from '../../i18n/language.service';
 import { ThemePreference, ThemeService } from '../../theme/theme.service';
@@ -19,6 +20,8 @@ import { ThemePreference, ThemeService } from '../../theme/theme.service';
   styleUrl: './app-header.component.scss',
 })
 export class AppHeaderComponent {
+  protected readonly auth = inject(AuthService);
+  protected readonly logoutToken = signal('');
   private readonly theme = inject(ThemeService);
   private readonly language = inject(LanguageService);
 
@@ -30,6 +33,7 @@ export class AppHeaderComponent {
   readonly compact = input(false);
   readonly navigationExpanded = input(false);
   readonly portalTitleKey = input<string>();
+  readonly portalName = input<string>();
   readonly navigationToggle = output<void>();
 
   protected readonly languages = this.language.languages;
@@ -65,5 +69,9 @@ export class AppHeaderComponent {
 
   protected setTheme(preference: ThemePreference): void {
     this.theme.setPreference(preference);
+  }
+
+  protected refreshLogoutToken(): void {
+    this.logoutToken.set(this.auth.logoutToken());
   }
 }

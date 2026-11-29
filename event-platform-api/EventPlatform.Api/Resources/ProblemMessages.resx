@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AUTH_REQUIRED_Title" xml:space="preserve"><value>Sign-in required</value></data>
+  <data name="AUTH_REQUIRED_Detail" xml:space="preserve"><value>Sign in to continue.</value></data>
+  <data name="ACCESS_DENIED_Title" xml:space="preserve"><value>Access denied</value></data>
+  <data name="ACCESS_DENIED_Detail" xml:space="preserve"><value>You do not have permission to access this resource.</value></data>
+  <data name="ACCOUNT_DISABLED_Title" xml:space="preserve"><value>Account disabled</value></data>
+  <data name="ACCOUNT_DISABLED_Detail" xml:space="preserve"><value>Contact support for assistance.</value></data>
+  <data name="RESOURCE_NOT_FOUND_Title" xml:space="preserve"><value>Not found</value></data>
+  <data name="RESOURCE_NOT_FOUND_Detail" xml:space="preserve"><value>The requested resource is unavailable.</value></data>
+  <data name="INVALID_XSRF_TOKEN_Title" xml:space="preserve"><value>Request verification failed</value></data>
+  <data name="INVALID_XSRF_TOKEN_Detail" xml:space="preserve"><value>Reload the page and try again.</value></data>
+  <data name="AUTH_UNAVAILABLE_Title" xml:space="preserve"><value>Sign-in unavailable</value></data>
+  <data name="AUTH_UNAVAILABLE_Detail" xml:space="preserve"><value>Try again later.</value></data>
+  <data name="METHOD_NOT_ALLOWED_Title" xml:space="preserve"><value>Method not allowed</value></data>
+  <data name="METHOD_NOT_ALLOWED_Detail" xml:space="preserve"><value>Check the request method.</value></data>
+  <data name="INVALID_REQUEST_Title" xml:space="preserve"><value>Invalid request</value></data>
+  <data name="INVALID_REQUEST_Detail" xml:space="preserve"><value>Check your input and try again.</value></data>
+  <data name="REQUEST_REJECTED_Title" xml:space="preserve"><value>Request rejected</value></data>
+  <data name="REQUEST_REJECTED_Detail" xml:space="preserve"><value>The request could not be processed.</value></data>
+  <data name="UNEXPECTED_ERROR_Title" xml:space="preserve"><value>Unexpected error</value></data>
+  <data name="UNEXPECTED_ERROR_Detail" xml:space="preserve"><value>Try again later.</value></data>
+</root>

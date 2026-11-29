@@ -8,6 +8,7 @@ import { LanguageService } from '../../../../core/i18n/language.service';
 import {
   PrototypeMeal,
   StaffRole,
+  isPrototypeEvent,
   prototypeEvent,
   prototypeGuests,
   prototypeMeals,
@@ -50,7 +51,9 @@ export class VenueEventPage {
 
   // Bound from the route.
   readonly eventId = input.required<string>();
+  readonly venueId = input.required<string>();
 
+  protected readonly isDemo = computed(() => this.venueId() === 'demo' && isPrototypeEvent(this.eventId()));
   protected readonly columns = ['table', 'guests', 'meals'];
   protected readonly event = computed(() => prototypeEvent(this.eventId()));
   protected readonly paid = computed(() => this.prototype.isPaid(this.eventId()));

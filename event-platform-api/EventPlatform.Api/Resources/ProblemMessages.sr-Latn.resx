@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="AUTH_REQUIRED_Title" xml:space="preserve"><value>Prijava je potrebna</value></data>
+  <data name="AUTH_REQUIRED_Detail" xml:space="preserve"><value>Prijavite se da biste nastavili.</value></data>
+  <data name="ACCESS_DENIED_Title" xml:space="preserve"><value>Pristup je odbijen</value></data>
+  <data name="ACCESS_DENIED_Detail" xml:space="preserve"><value>Nemate dozvolu za pristup.</value></data>
+  <data name="ACCOUNT_DISABLED_Title" xml:space="preserve"><value>Nalog je deaktiviran</value></data>
+  <data name="ACCOUNT_DISABLED_Detail" xml:space="preserve"><value>Obratite se podršci.</value></data>
+  <data name="RESOURCE_NOT_FOUND_Title" xml:space="preserve"><value>Stranica nije pronađena</value></data>
+  <data name="RESOURCE_NOT_FOUND_Detail" xml:space="preserve"><value>Traženi resurs nije dostupan.</value></data>
+  <data name="INVALID_XSRF_TOKEN_Title" xml:space="preserve"><value>Provera zahteva nije uspela</value></data>
+  <data name="INVALID_XSRF_TOKEN_Detail" xml:space="preserve"><value>Osvežite stranicu i pokušajte ponovo.</value></data>
+  <data name="AUTH_UNAVAILABLE_Title" xml:space="preserve"><value>Prijava nije dostupna</value></data>
+  <data name="AUTH_UNAVAILABLE_Detail" xml:space="preserve"><value>Pokušajte ponovo kasnije.</value></data>
+  <data name="METHOD_NOT_ALLOWED_Title" xml:space="preserve"><value>Metod nije dozvoljen</value></data>
+  <data name="METHOD_NOT_ALLOWED_Detail" xml:space="preserve"><value>Proverite metod zahteva.</value></data>
+  <data name="INVALID_REQUEST_Title" xml:space="preserve"><value>Zahtev nije ispravan</value></data>
+  <data name="INVALID_REQUEST_Detail" xml:space="preserve"><value>Proverite podatke i pokušajte ponovo.</value></data>
+  <data name="REQUEST_REJECTED_Title" xml:space="preserve"><value>Zahtev je odbijen</value></data>
+  <data name="REQUEST_REJECTED_Detail" xml:space="preserve"><value>Zahtev nije mogao da se obradi.</value></data>
+  <data name="UNEXPECTED_ERROR_Title" xml:space="preserve"><value>Neočekivana greška</value></data>
+  <data name="UNEXPECTED_ERROR_Detail" xml:space="preserve"><value>Pokušajte ponovo kasnije.</value></data>
+</root>
