@@ -1,0 +1,87 @@
+:host {
+  display: block;
+}
+
+.landing {
+  display: grid;
+  max-width: 60rem;
+  gap: var(--ep-space-2xl);
+  margin-inline: auto;
+  padding: var(--ep-space-2xl) var(--ep-space-md);
+}
+
+.landing-hero {
+  display: grid;
+  justify-items: center;
+  gap: var(--ep-space-md);
+  text-align: center;
+}
+
+h1 {
+  max-width: 40rem;
+  margin: 0;
+  font-size: var(--ep-font-size-display);
+  font-weight: var(--ep-font-weight-bold);
+  line-height: var(--ep-line-height-display);
+}
+
+.landing-intro {
+  max-width: 36rem;
+  margin: 0;
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-section);
+  line-height: var(--ep-line-height-section);
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ep-space-sm);
+  margin-top: var(--ep-space-sm);
+}
+
+.landing-note {
+  margin: 0;
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+}
+
+// position: relative contains the sr-only heading inside this section.
+.landing-features {
+  position: relative;
+  display: grid;
+  gap: var(--ep-space-md);
+}
+
+@media (min-width: 48rem) {
+  .landing-features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.landing-feature {
+  display: grid;
+  align-content: start;
+  gap: var(--ep-space-sm);
+  padding: var(--ep-space-lg);
+  border: 1px solid var(--ep-color-border);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-surface);
+}
+
+.landing-feature mat-icon {
+  color: var(--ep-color-primary);
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--ep-font-size-section);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-section);
+}
+
+.landing-feature p {
+  margin: 0;
+  color: var(--ep-color-text-muted);
+}

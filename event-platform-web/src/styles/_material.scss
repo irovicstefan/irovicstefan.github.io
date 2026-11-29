@@ -9,7 +9,8 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$violet-palette,
+        // Base for the few Material colors not mapped to --ep-* tokens below; closest to the plum brand.
+        primary: mat.$magenta-palette,
         tertiary: mat.$blue-palette,
       ),
       typography: (
@@ -379,7 +380,8 @@ mat-form-field:has(mat-select) {
   );
 }
 
-// Destructive primary action, e.g. the confirm button of a delete dialog.
+// Destructive action: red filled button (e.g. confirm in a delete dialog) or red text button
+// (e.g. "Revoke" next to other actions).
 .ep-button-danger {
   @include mat.button-overrides(
     (
@@ -387,6 +389,8 @@ mat-form-field:has(mat-select) {
       filled-label-text-color: var(--ep-color-on-danger),
       filled-progress-active-indicator-color: var(--ep-color-on-danger),
       filled-state-layer-color: var(--ep-color-on-danger),
+      text-label-text-color: var(--ep-color-danger),
+      text-state-layer-color: var(--ep-color-danger),
     )
   );
 }

@@ -19,7 +19,7 @@ All visual values live in `src/styles/_tokens.scss` as `--ep-*` custom propertie
 
 | Group | Tokens | Notes |
 |---|---|---|
-| Brand | `--ep-color-primary`, `-hover`, `-pressed`, `-on-primary` | indigo; change it here only |
+| Brand | `--ep-color-primary`, `-hover`, `-pressed`, `-on-primary` | palette "Plum" (see Palettes); change it here only |
 | Surfaces | `--ep-color-canvas`, `-surface`, `-surface-subtle` | page, cards, secondary areas |
 | Text and icons | `--ep-color-text`, `-text-muted`, `-text-disabled`, `-icon` | |
 | Borders | `--ep-color-border`, `-border-strong`, `-border-accessible` | `border` and `border-strong` are decorative (dividers, cards, outlined buttons); `border-accessible` (at least 3:1) marks control boundaries: field outlines, unchecked checkbox and radio, toggle track |
@@ -49,7 +49,12 @@ Material hardcodes 48px for options and menu items without a token, so `_overlay
 
 ### Typography
 
-System font stack (`--ep-font-sans`), no web fonts: fast, native and allowed by the plan (no slow external font services). Icons are individual SVG files, not an icon font (see Icons).
+Two font tokens (plan 14.4):
+
+- `--ep-font-sans`, the system font stack: body text, controls, tables, numbers, badges and small utility labels (for example the side navigation section headings). Native and fast.
+- `--ep-font-heading`, **Lora** (serif, variable weight 400–700, SIL Open Font License): `h1`–`h3` (set in `_base.scss`) and the product name in the headers. It adds the warm, festive tone; do not use it for body text, controls or table content.
+
+Lora is self-hosted from `@fontsource-variable/lora` in `styles/_fonts.scss`, with no external font service. Only the Latin, Latin Extended (Serbian Latin), Cyrillic and Cyrillic Extended subsets are declared; `unicode-range` makes the browser download only the files a page uses (about 20–40 kB each, typically Latin and Latin Extended). `font-display: swap` shows the Georgia/serif fallback until the file arrives. A heading element styled as a small utility label sets `font-family: var(--ep-font-sans)`. Icons are individual SVG files, not an icon font (see Icons).
 
 | Role | Size / line height | Weight |
 |---|---|---|
@@ -61,6 +66,19 @@ System font stack (`--ep-font-sans`), no web fonts: fast, native and allowed by 
 | Display (guest page headings) | 32 / 40 | 600–700 |
 
 Use weights 400, 500, 600 and 700 only. Build hierarchy with size steps and spacing, not many font sizes.
+
+### Palettes
+
+The application palette is **Plum** (plan 14.4): a deep plum primary on warm off-white neutrals. It was chosen by comparing four candidates (Indigo, Plum, Sage, Midnight and sand) live on the real screens. A palette consists of the primary, surface, text, icon, border, focus and interaction tokens; status colors are shared by every palette. Every value pair meets WCAG 2.2 AA in both themes: primary and muted text 4.5:1 and control boundaries 3:1 against canvas, surface and subtle surface, and text on primary 4.5:1.
+
+`mat.theme` in `_material.scss` uses `mat.$magenta-palette` only as the base for the few Material colors that are not mapped to `--ep-*` tokens.
+
+Possible later (plan 14.4; not built): palettes chosen per venue (venue portal and staff pages) and, with lower priority, per user. The guest page keeps its own per-event theme (EVT-05) in every case. If built:
+
+- Define each palette as a block in `_tokens.scss` that overrides the palette tokens, e.g. `:root[data-palette='sage'] { --ep-color-primary: light-dark(…, …); … }`. No colors in TypeScript.
+- Apply it as `<html data-palette>` the same way `ThemeService` applies `data-theme`, and store the choice on the venue or the user account (local storage only as a cache).
+- Set the attribute before Angular starts (a small inline script in `index.html`) so the default palette does not flash on load.
+- Offer only curated palettes; no free color picker. Check each one in both themes on the key screens (venue event, reception, kitchen, My events, design system) with the contrast rules above.
 
 ## Icons
 
@@ -91,7 +109,7 @@ Already configured globally: buttons, icon buttons, button toggles, form fields,
 | Primary action | `matButton="filled"` (one per area) |
 | Secondary action | `matButton="outlined"` |
 | Tertiary / cancel | `matButton="text"` |
-| Destructive action | `matButton="filled" class="ep-button-danger"` |
+| Destructive action | `matButton="filled" class="ep-button-danger"`; a lower-emphasis one (e.g. revoke in a card) `matButton="text" class="ep-button-danger"` |
 | Dense toolbar or table row | add `class="ep-button-sm"` |
 | Icon-only action | `matIconButton` with a translated `aria-label` |
 | Choice between a few options | `mat-button-toggle-group` |
@@ -129,9 +147,12 @@ Datepicker and timepicker use the native date adapter from `provideMaterialDefau
 
 | Pattern | Purpose |
 |---|---|
+| `.ep-skip-link` | skip link of a shell, visible on keyboard focus |
 | `.ep-page`, `.ep-page-header`, `.ep-page-actions` | page container with max width, title, description and actions |
+| `.ep-section` | page section with an `<h2>` heading (`> h2`) and its content |
+| `.ep-link-list`, `.ep-link-list-item`, `-icon`, `-copy`, `-meta`, `-chevron` | bordered list of navigation rows (events, venues): icon, title with metadata, trailing badge and chevron |
 | `.ep-surface-shell`, `.ep-surface-header`, `.ep-surface-body` | bordered card with a header row (title, hint `<p>`, action) and padded body |
-| `.ep-table-shell`, `.ep-table-toolbar`, `.ep-table-scroll`, `.ep-table`, `.ep-table-number`, `.ep-table-nowrap`, `.ep-table-actions`, `.ep-row-actions`, `.ep-table-state` | Material tables; an `app-empty-state` directly inside the shell loses its own border |
+| `.ep-table-shell`, `.ep-table-toolbar`, `.ep-table-scroll`, `.ep-table`, `.ep-table-number`, `.ep-table-nowrap`, `.ep-table-actions`, `.ep-row-actions`, `.ep-table-state` | Material tables; an `app-empty-state` directly inside the shell loses its own border. A table without interactive cells that can scroll sideways gets `tabindex="0" role="region" aria-labelledby="<heading id>"` on `.ep-table-scroll`, so keyboard users can scroll it (the enclosing section then carries no label of its own) |
 | `.ep-table-paginator` | `mat-paginator` as the table footer (last child of `.ep-table-shell`); labels are translated globally by `TranslatedPaginatorIntl` |
 | `.ep-search-field` | 18rem search field in a toolbar |
 | `.ep-field`, `.ep-field-label`, `.ep-field-required` | labeled form control |
@@ -193,7 +214,20 @@ AppShellComponent
 - Navigation items have an icon and a label, `aria-current="page"` when active, tooltips in rail mode, and labels that stay available to screen readers.
 - Show only navigation for features that exist in the current phase (plan 14.2); event navigation will follow the event's enabled modules.
 
-The guest page does not use this shell. It gets a mobile-first, minimal layout themed by the event.
+The header's account menu (My events, Profile, Sign out) is part of every signed-in layout, and the product name links to My events. Pages without an account (staff links) set `[signedIn]="false"`.
+
+Layouts per area (docs/ARCHITECTURE.md lists the URLs):
+
+| Layout | Used by | Contents |
+|---|---|---|
+| `AppShellComponent` | event, venue and admin portals | header with navigation toggle and portal name, side navigation, main |
+| `SimpleShellComponent` | My events, New event, Profile | the same header without toggle and portal name, main |
+| `PublicLayoutComponent` | landing, privacy, terms | product header (Sign in, Create an event), main, footer with legal links |
+| `AuthLayoutComponent` | sign in, register, forgot password, invitation | product name and a centered card |
+| guest page | `/e/:publicToken`, `/i/:invitationToken` | mobile-first page in plain HTML and tokens, no Angular Material; later themed by the event |
+| staff page | `/s/:staffToken` (reception, kitchen) | `AppHeaderComponent` with `[signedIn]="false"` (no account menu, product name not a link) and the role as portal name; PIN card, then the reception or kitchen view in `.ep-page` |
+
+Shells start with `<a class="ep-skip-link">` to the main landmark.
 
 ## Accessibility
 

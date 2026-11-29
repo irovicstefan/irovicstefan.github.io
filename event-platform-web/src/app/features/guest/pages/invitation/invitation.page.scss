@@ -1,0 +1,37 @@
+:host {
+  display: block;
+}
+
+.invitation {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: var(--ep-space-xl) var(--ep-space-md);
+  background: var(--ep-color-surface-subtle);
+}
+
+.invitation-card {
+  display: grid;
+  width: min(100%, 28rem);
+  gap: var(--ep-space-sm);
+  padding: var(--ep-space-xl) var(--ep-space-lg);
+  border-radius: var(--ep-radius-lg);
+  background: var(--ep-color-surface);
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--ep-font-size-title);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-title);
+}
+
+p {
+  margin: 0;
+  color: var(--ep-color-text-muted);
+}
+
+a {
+  color: var(--ep-color-primary);
+}

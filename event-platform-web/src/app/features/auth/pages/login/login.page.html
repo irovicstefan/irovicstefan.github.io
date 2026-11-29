@@ -1,0 +1,36 @@
+<ng-container *transloco="let t">
+  <div>
+    <h1>{{ t('auth.login.title') }}</h1>
+    <p class="auth-intro">{{ t('auth.login.intro') }}</p>
+  </div>
+
+  <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="ep-field">
+      <label class="ep-field-label" for="login-email">{{ t('auth.email') }}</label>
+      <mat-form-field>
+        <input
+          id="login-email"
+          matInput
+          type="email"
+          autocomplete="email"
+          formControlName="email"
+          [placeholder]="t('auth.emailPlaceholder')"
+        />
+      </mat-form-field>
+    </div>
+    <div class="ep-field">
+      <label class="ep-field-label" for="login-password">{{ t('auth.password') }}</label>
+      <mat-form-field>
+        <input id="login-password" matInput type="password" autocomplete="current-password" formControlName="password" />
+      </mat-form-field>
+    </div>
+    <button matButton="filled" type="submit">{{ t('auth.login.submit') }}</button>
+  </form>
+
+  <p class="auth-links">
+    <a routerLink="/forgot-password">{{ t('auth.login.forgot') }}</a>
+    <span>
+      {{ t('auth.login.noAccount') }} <a routerLink="/register">{{ t('auth.login.register') }}</a>
+    </span>
+  </p>
+</ng-container>

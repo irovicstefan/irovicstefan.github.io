@@ -5,25 +5,6 @@
   height: 100%;
 }
 
-.skip-link {
-  position: fixed;
-  z-index: 1000;
-  top: var(--ep-space-sm);
-  left: var(--ep-space-sm);
-  padding: var(--ep-space-sm) var(--ep-space-md);
-  border-radius: var(--ep-radius-sm);
-  background: var(--ep-color-surface);
-  box-shadow: var(--ep-shadow-overlay);
-  color: var(--ep-color-primary);
-  font-weight: var(--ep-font-weight-semibold);
-  text-decoration: none;
-  transform: translateY(-200%);
-}
-
-.skip-link:focus {
-  transform: none;
-}
-
 .app-shell {
   display: flex;
   height: 100%;

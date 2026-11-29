@@ -1,0 +1,42 @@
+<section *transloco="let t" class="ep-surface-shell" [attr.aria-labelledby]="'staff-link-' + role()">
+  <div class="ep-surface-header">
+    <div class="staff-link-title">
+      <mat-icon aria-hidden="true" [svgIcon]="icon()"></mat-icon>
+      <div>
+        <strong [id]="'staff-link-' + role()">{{ t('venuePortal.event.' + role()) }}</strong>
+        <p>{{ t('venuePortal.event.' + role() + 'Text') }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="ep-surface-body staff-link-body">
+    @if (created()) {
+      <a class="staff-link-url" [routerLink]="path()" target="_blank">{{ url() }}</a>
+      <div class="staff-link-pin">
+        <span class="ep-text-muted">{{ t('venuePortal.event.pin') }}</span>
+        <strong>{{ pin }}</strong>
+      </div>
+      <p class="staff-link-hint">{{ t('venuePortal.event.pinHint') }} {{ t('venuePortal.event.validUntil', { date: validUntil() }) }}</p>
+      <div class="ep-page-actions">
+        <button matButton="outlined" type="button" class="ep-button-sm" (click)="copy()">
+          <mat-icon aria-hidden="true" svgIcon="content_copy"></mat-icon>
+          {{ t('venuePortal.event.copy') }}
+        </button>
+        <a matButton="outlined" class="ep-button-sm" [routerLink]="path()" target="_blank">
+          <mat-icon aria-hidden="true" svgIcon="open_in_new"></mat-icon>
+          {{ t('venuePortal.event.open') }}
+        </a>
+        <button matButton="text" type="button" class="ep-button-sm ep-button-danger" (click)="revoke()">
+          {{ t('venuePortal.event.revoke') }}
+        </button>
+      </div>
+    } @else {
+      <div>
+        <button matButton="filled" type="button" class="ep-button-sm" (click)="created.set(true)">
+          <mat-icon aria-hidden="true" svgIcon="add_link"></mat-icon>
+          {{ t('venuePortal.event.createLink') }}
+        </button>
+      </div>
+    }
+  </div>
+</section>

@@ -19,6 +19,26 @@
   line-height: 1;
 }
 
+// Skip link of every shell: hidden until focused with the keyboard.
+.ep-skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: var(--ep-space-sm);
+  left: var(--ep-space-sm);
+  padding: var(--ep-space-sm) var(--ep-space-md);
+  border-radius: var(--ep-radius-sm);
+  background: var(--ep-color-surface);
+  box-shadow: var(--ep-shadow-overlay);
+  color: var(--ep-color-primary);
+  font-weight: var(--ep-font-weight-semibold);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.ep-skip-link:focus {
+  transform: none;
+}
+
 // Page structure: <div class="ep-page"><header class="ep-page-header">…</header> content </div>
 
 .ep-page {
@@ -175,6 +195,80 @@
 .ep-search-field {
   width: 18rem;
   max-width: 100%;
+}
+
+// Link list: bordered list of navigable rows (icon, title + meta, badge, chevron).
+//   <ul class="ep-link-list"><li><a class="ep-link-list-item">…</a></li></ul>
+
+.ep-link-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ep-color-border-strong);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-surface);
+  list-style: none;
+}
+
+.ep-link-list li + li {
+  border-top: 1px solid var(--ep-color-border);
+}
+
+.ep-link-list-item {
+  display: flex;
+  min-height: var(--ep-table-row-height);
+  align-items: center;
+  gap: var(--ep-space-md);
+  padding: var(--ep-space-mid) var(--ep-space-md);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--ep-motion-duration-fast);
+}
+
+.ep-link-list-item:hover {
+  background: var(--ep-color-action-hover);
+}
+
+.ep-link-list-icon {
+  flex: none;
+  color: var(--ep-color-primary);
+}
+
+.ep-link-list-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.ep-link-list-copy > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ep-link-list-meta {
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+  line-height: var(--ep-line-height-small);
+}
+
+.ep-link-list-chevron {
+  flex: none;
+  color: var(--ep-color-icon);
+}
+
+// Section inside a page: heading followed by its content.
+.ep-section {
+  display: grid;
+  gap: var(--ep-space-sm);
+}
+
+.ep-section > h2 {
+  margin: 0;
+  font-size: var(--ep-font-size-section);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-section);
 }
 
 // Notifications

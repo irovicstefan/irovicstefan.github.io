@@ -32,6 +32,7 @@ export default {
     addGuest: 'Add guest',
     print: 'Print seating plan',
     deleteGuest: 'Delete guest',
+    revoke: 'Revoke link',
   },
   formFields: {
     title: 'Form fields',
@@ -75,7 +76,7 @@ export default {
     mapView: 'Hall map',
   },
   navigation: {
-    title: 'Tabs, menus and tooltips',
+    title: 'Link lists, tabs, menus and tooltips',
     hint: 'Menus group secondary actions; destructive items are red and come last.',
     tabs: 'Tabs',
     guests: 'Guests',
@@ -92,6 +93,10 @@ export default {
     delete: 'Delete',
     tooltip: 'Tooltip',
     download: 'Download the seating plan as PDF',
+    linkList: 'Link list',
+    eventMeta: '{{ guests }} guests · {{ tables }} tables',
+    active: 'Activated',
+    awaiting: 'Awaiting activation',
   },
   data: {
     title: 'Data display',

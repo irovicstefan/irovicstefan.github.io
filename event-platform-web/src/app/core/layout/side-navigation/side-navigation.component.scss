@@ -85,6 +85,8 @@
   // Headings start where the icons start.
   padding-inline: var(--nav-icon-start-space);
   color: var(--ep-color-text-muted);
+  // A small utility label, not a content heading, so it keeps the body font.
+  font-family: var(--ep-font-sans);
   font-size: var(--ep-font-size-small);
   font-weight: var(--ep-font-weight-semibold);
   line-height: var(--ep-line-height-small);

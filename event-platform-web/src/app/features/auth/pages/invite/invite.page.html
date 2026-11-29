@@ -1,0 +1,17 @@
+<ng-container *transloco="let t">
+  <div>
+    <h1>{{ t('auth.invite.title') }}</h1>
+    <p class="auth-intro">{{ t('auth.invite.message', invitation) }}</p>
+  </div>
+
+  <p class="invite-detail">{{ t('auth.invite.detail') }}</p>
+
+  <div class="auth-form">
+    <a matButton="filled" routerLink="/events/demo">{{ t('auth.invite.accept') }}</a>
+  </div>
+
+  <p class="auth-links">
+    <span>{{ t('auth.invite.noAccount') }}</span>
+    <a routerLink="/register">{{ t('auth.invite.register') }}</a>
+  </p>
+</ng-container>

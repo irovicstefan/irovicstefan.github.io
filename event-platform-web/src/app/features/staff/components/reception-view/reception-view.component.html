@@ -1,0 +1,67 @@
+<div *transloco="let t" class="reception">
+  <div class="ep-field">
+    <label class="ep-field-label" for="reception-search">{{ t('staff.search') }}</label>
+    <mat-form-field>
+      <span matPrefix class="ep-form-field-prefix">
+        <mat-icon class="ep-form-field-icon" aria-hidden="true" svgIcon="search"></mat-icon>
+      </span>
+      <input
+        #searchInput
+        id="reception-search"
+        matInput
+        type="search"
+        autocomplete="off"
+        [formControl]="search"
+        [placeholder]="t('staff.searchPlaceholder')"
+      />
+      @if (search.value) {
+        <button
+          matIconButton
+          matSuffix
+          class="ep-form-field-action"
+          type="button"
+          [attr.aria-label]="t('staff.clear')"
+          (click)="search.setValue(''); searchInput.focus()"
+        >
+          <mat-icon aria-hidden="true" svgIcon="close"></mat-icon>
+        </button>
+      }
+    </mat-form-field>
+  </div>
+
+  @if (search.value.trim()) {
+    <div aria-live="polite">
+      @if (results().length) {
+        <ul class="reception-results">
+          @for (guest of results(); track guest.name) {
+            <li>
+              <span class="reception-name">{{ guest.name }}</span>
+              <strong class="reception-table">{{ t('staff.tableValue', { number: guest.table }) }}</strong>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="reception-empty">{{ t('staff.noResults') }}</p>
+      }
+    </div>
+  } @else {
+    <section class="ep-section" aria-labelledby="reception-tables">
+      <h2 id="reception-tables">{{ t('staff.byTable') }}</h2>
+      <div class="reception-tables">
+        @for (table of tables(); track table.number) {
+          <article class="reception-card">
+            <header>
+              <strong>{{ t('staff.tableValue', { number: table.number }) }}</strong>
+              <span class="ep-text-muted">{{ t('staff.guestCount', { count: table.guests.length }) }}</span>
+            </header>
+            <ul>
+              @for (name of table.guests; track name) {
+                <li>{{ name }}</li>
+              }
+            </ul>
+          </article>
+        }
+      </div>
+    </section>
+  }
+</div>

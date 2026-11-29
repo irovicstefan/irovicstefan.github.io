@@ -1,24 +1,35 @@
-<header *transloco="let t" class="app-header" [class.is-aligned]="!compact()">
+<header *transloco="let t" class="app-header" [class.is-aligned]="showNavigationToggle() && !compact()">
   <div class="header-start">
     <div class="header-brand">
-      <button
-        matIconButton
-        type="button"
-        aria-controls="primary-navigation"
-        [attr.aria-expanded]="navigationExpanded()"
-        [attr.aria-label]="t(toggleLabelKey())"
-        (click)="navigationToggle.emit()"
-      >
-        <mat-icon aria-hidden="true" [svgIcon]="toggleIcon()"></mat-icon>
-      </button>
+      @if (showNavigationToggle()) {
+        <button
+          matIconButton
+          type="button"
+          aria-controls="primary-navigation"
+          [attr.aria-expanded]="navigationExpanded()"
+          [attr.aria-label]="t(toggleLabelKey())"
+          (click)="navigationToggle.emit()"
+        >
+          <mat-icon aria-hidden="true" [svgIcon]="toggleIcon()"></mat-icon>
+        </button>
+      }
 
-      <a class="brand" routerLink="/" [attr.aria-label]="t('header.home')">
-        <mat-icon class="brand-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
-        <span class="brand-name">{{ t('app.name') }}</span>
-      </a>
+      @if (signedIn()) {
+        <a class="brand" routerLink="/events" [attr.aria-label]="t('header.home')">
+          <mat-icon class="brand-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
+          <span class="brand-name">{{ t('app.name') }}</span>
+        </a>
+      } @else {
+        <span class="brand">
+          <mat-icon class="brand-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
+          <span class="brand-name">{{ t('app.name') }}</span>
+        </span>
+      }
     </div>
 
-    <span class="portal-title">{{ t(portalTitleKey()) }}</span>
+    @if (portalTitleKey(); as titleKey) {
+      <span class="portal-title">{{ t(titleKey) }}</span>
+    }
   </div>
 
   <div class="header-end">
@@ -36,7 +47,29 @@
       <mat-icon aria-hidden="true" svgIcon="translate"></mat-icon>
       <span class="language-label">{{ activeLanguageLabel() }}</span>
     </button>
+
+    @if (signedIn()) {
+      <button matIconButton type="button" [attr.aria-label]="t('header.account')" [matMenuTriggerFor]="accountMenu">
+        <mat-icon aria-hidden="true" svgIcon="account_circle"></mat-icon>
+      </button>
+    }
   </div>
+
+  <mat-menu #accountMenu="matMenu" xPosition="before">
+    <a mat-menu-item routerLink="/events">
+      <mat-icon aria-hidden="true" svgIcon="event_note"></mat-icon>
+      <span>{{ t('header.myEvents') }}</span>
+    </a>
+    <a mat-menu-item routerLink="/account">
+      <mat-icon aria-hidden="true" svgIcon="person"></mat-icon>
+      <span>{{ t('header.profile') }}</span>
+    </a>
+    <mat-divider />
+    <a mat-menu-item routerLink="/">
+      <mat-icon aria-hidden="true" svgIcon="logout"></mat-icon>
+      <span>{{ t('header.signOut') }}</span>
+    </a>
+  </mat-menu>
 
   <!--
     Single-choice menus: every item reserves the same leading check slot (Material projects all

@@ -1,0 +1,45 @@
+import type en from './en';
+
+export default {
+  myEvents: {
+    title: 'Moji događaji',
+    intro: 'Događaji koje organizujete i objekti u kojima radite. Izaberite gde nastavljate.',
+    create: 'Napravi događaj',
+    events: 'Događaji',
+    venues: 'Objekti',
+    platform: 'Platforma',
+    adminTitle: 'Administracija platforme',
+    adminText: 'Partneri, događaji, korisnici i plaćanja.',
+    open: 'Otvori',
+    roles: {
+      owner: 'Vlasnik',
+      editor: 'Urednik',
+      coordinator: 'Koordinator',
+      admin: 'Administrator platforme',
+    },
+  },
+  newEvent: {
+    title: 'Novi događaj',
+    intro: 'Sve možete promeniti i kasnije. Priprema događaja je besplatna.',
+    name: 'Naziv događaja',
+    namePlaceholder: 'Npr. Proslava 40. rođendana',
+    nameRequired: 'Unesite naziv događaja.',
+    type: 'Vrsta',
+    typeOptional: '(nije obavezno)',
+    typePlaceholder: 'Izaberite vrstu',
+    typeHint: 'Samo predlaže sekcije i tekstove; sve funkcije su dostupne za svaku vrstu.',
+    types: {
+      wedding: 'Venčanje',
+      baptism: 'Krštenje',
+      birthday: 'Rođendan',
+      corporate: 'Poslovni događaj',
+      other: 'Drugo',
+    },
+    date: 'Datum',
+    openCalendar: 'Otvori kalendar',
+    venue: 'Mesto održavanja',
+    venuePlaceholder: 'Restoran, sala ili adresa',
+    venueHint: 'Ako je objekat partner, raspored sale je odmah dostupan.',
+    submit: 'Napravi događaj',
+  },
+} satisfies typeof en;

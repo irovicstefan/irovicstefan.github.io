@@ -1,0 +1,71 @@
+<div *transloco="let t" class="ep-page">
+  <header class="ep-page-header">
+    <div>
+      <h1>{{ t('home.myEvents.title') }}</h1>
+      <p>{{ t('home.myEvents.intro') }}</p>
+    </div>
+    <div class="ep-page-actions">
+      <a matButton="filled" routerLink="/events/new">
+        <mat-icon aria-hidden="true" svgIcon="add"></mat-icon>
+        {{ t('home.myEvents.create') }}
+      </a>
+    </div>
+  </header>
+
+  <section class="ep-section" aria-labelledby="home-events">
+    <h2 id="home-events">{{ t('home.myEvents.events') }}</h2>
+    <ul class="ep-link-list">
+      @for (event of eventRows(); track event.id) {
+        <li>
+          <a class="ep-link-list-item" [routerLink]="['/events', event.id]">
+            <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
+            <span class="ep-link-list-copy">
+              <strong>{{ event.name }}</strong>
+              <span class="ep-link-list-meta">{{ event.dateLabel }} · {{ event.venue }}</span>
+            </span>
+            <app-status-badge [tone]="event.role === 'owner' ? 'info' : 'neutral'">{{
+              t('home.myEvents.roles.' + event.role)
+            }}</app-status-badge>
+            <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="ep-section" aria-labelledby="home-venues">
+    <h2 id="home-venues">{{ t('home.myEvents.venues') }}</h2>
+    <ul class="ep-link-list">
+      @for (venue of venues; track venue.id) {
+        <li>
+          <a class="ep-link-list-item" [routerLink]="['/venues', venue.id]">
+            <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="storefront"></mat-icon>
+            <span class="ep-link-list-copy">
+              <strong>{{ venue.name }}</strong>
+              <span class="ep-link-list-meta">{{ venue.city }}</span>
+            </span>
+            <app-status-badge>{{ t('home.myEvents.roles.' + venue.role) }}</app-status-badge>
+            <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
+          </a>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="ep-section" aria-labelledby="home-platform">
+    <h2 id="home-platform">{{ t('home.myEvents.platform') }}</h2>
+    <ul class="ep-link-list">
+      <li>
+        <a class="ep-link-list-item" routerLink="/admin">
+          <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="admin_panel_settings"></mat-icon>
+          <span class="ep-link-list-copy">
+            <strong>{{ t('home.myEvents.adminTitle') }}</strong>
+            <span class="ep-link-list-meta">{{ t('home.myEvents.adminText') }}</span>
+          </span>
+          <app-status-badge>{{ t('home.myEvents.roles.admin') }}</app-status-badge>
+          <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
+        </a>
+      </li>
+    </ul>
+  </section>
+</div>

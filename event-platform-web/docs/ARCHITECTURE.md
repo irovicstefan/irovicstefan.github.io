@@ -2,20 +2,59 @@
 
 How the Event Platform web app is structured and why. The binding rules are in `../AGENTS.md`; this document explains them and shows the recipes. Product context: `../../EVENT_PLATFORM_PRODUCT_AND_BUSINESS_PLAN.md` (Serbian), especially chapters 5, 8, 9 and 16.
 
-## Portals
+## Applications and URLs
 
-One Angular application serves all user groups. The URLs mirror the API surfaces from the plan (16.5).
+One Angular application and one deployment serve every user group (plan 16.6, 16.7). Each area is a lazy route group with its own layout. Paths are English and never contain the language; the language is chosen on the page.
 
-| URL | Users | Feature folder | API surface |
-|---|---|---|---|
-| `/admin` | platform operators | `features/admin` | `/api/admin/...` |
-| `/venues/:venueId` | venue owner, coordinator, staff | `features/venue` | `/api/venues/{venueId}/...` |
-| `/events/:eventId` | organizers and collaborators | `features/event` | `/api/events/{eventId}/...` |
-| guest page (planned) | guests, no account | own lightweight route group | `/api/public/events/{publicToken}/...` |
-| `/design-system` | developers | `features/design-system` | none |
-| `/error`, unknown URLs | everyone | `features/errors` | none |
+| Area | URL | Users | Sign-in | Feature folder | Layout |
+|---|---|---|---|---|---|
+| Public product site | `/`, `/privacy`, `/terms` (`/pricing` later) | everyone | no | `features/public` | `PublicLayoutComponent` |
+| Account | `/login`, `/register`, `/forgot-password`, `/invite/:token` | everyone | no | `features/auth` | `AuthLayoutComponent` (centered card) |
+| Guest page | `/e/:publicToken` | guests | no | `features/guest` | own page, no Material |
+| Personal invitation (phase 2) | `/i/:invitationToken` | one household | no | `features/guest` | own page, no Material |
+| My events | `/events`, `/events/new` | anyone with a role | yes | `features/home` | `SimpleShellComponent` (header, no side navigation) |
+| Profile | `/account` | anyone signed in | yes | `features/home` | `SimpleShellComponent` |
+| Event portal | `/events/:eventId/...` | owner, editor, viewer | yes | `features/event` | `AppShellComponent` |
+| Venue portal | `/venues/:venueId/...` | owner, manager, coordinator | yes | `features/venue` | `AppShellComponent` |
+| Reception and kitchen | `/s/:staffToken` | venue staff on the event day | no; link + PIN | `features/staff` | own page with `AppHeaderComponent` (no account) |
+| Platform admin | `/admin/...` | platform team | yes (MFA) | `features/admin` | `AppShellComponent` |
+| Design system | `/design-system` | developers | (admin later) | `features/design-system` | own page |
+| Errors | `/error`, unknown URLs | everyone | no | `features/errors` | own page |
 
-The three portals share one layout (`AppShellComponent`). The guest page does not: it must stay small and fast on a phone with a slow connection (plan 8.9, 14.1).
+- **Guests get a public token, never the internal event ID.** It is random, short enough for a QR code, and can be replaced if a link leaks without changing the event. Internal IDs appear only in the portals, behind sign-in.
+- **Portal URLs mirror the API:** `/events/:eventId` ↔ `/api/events/{eventId}`, `/venues/:venueId` ↔ `/api/venues/{venueId}`, `/admin` ↔ `/api/admin`, `/e/:publicToken` ↔ `/api/public/events/{publicToken}`, `/s/:staffToken` ↔ `/api/staff/...` (a short-lived staff session after the PIN).
+- **My events is the start page after sign-in.** One person can hold several roles (plan 5.1); from there they pick an event, a venue or the admin portal, or create an event without a partner venue (plan 7.2).
+- **One invitation URL** (`/invite/:token`) covers a venue inviting an organizer, an organizer inviting a collaborator and a venue inviting staff.
+- **Reception and kitchen use a link with a PIN, not an account** (plan 16.7, 18.2). The venue coordinator creates one link per role for one event; it expires the day after the event and can be revoked. Reception sees names and tables only; the kitchen sees meal counts per table and in total, without names. Venue managers and coordinators sign in.
+- **Activation (the organizer's payment) unlocks the event-day features** (plan 8.11): the venue's guest list, seating and exports, reception and kitchen links, the organizer's exports and the guest page. Before activation the venue sees only the basics and counts (no names, seating or meal totals).
+- The header's account menu (My events, Profile, Sign out) is available in every signed-in layout; the product name links to My events.
+
+### Route groups in app.routes.ts
+
+Areas that own several unrelated paths use matchers from `core/routing/url-matchers.ts`, so a group's code loads only for its own URLs (the guest page never loads portal or Material code):
+
+- `firstSegmentIn('', 'privacy', 'terms')`, `firstSegmentIn('login', 'register', 'forgot-password', 'invite')`, `firstSegmentIn('e', 'i')`, `firstSegmentIn('s')`: match on the first segment; children declare the full paths.
+- `exactPaths('events', 'events/new', 'account')`: exact paths, so `/events/new` is never taken for an event ID by the `events/:eventId` portal route that follows.
+
+### Prototype flow
+
+There is no backend or real sign-in yet. Forms only navigate, and sample data (synthetic names) stands in for the API:
+
+```text
+/  →  "Create an event" → /register → /events/new → /events/demo
+/  →  "Sign in" → /login → /events → event | venue | admin portal
+/  →  "See an example" → /e/k7Qm2xP9 (guest page skeleton)
+/invite/demo → "Accept invitation" → /events/demo
+Account menu → My events | Profile | Sign out (→ /)
+
+Activation and the event day:
+/venues/demo/events/demo → locked: basics and counts, "Remind the organizer"
+/events/demo/publish → "Activate event" (no real payment)
+/venues/demo/events/demo → seating by table, exports, "Create link" for reception and kitchen
+/s/doc-7Fq2 (reception) | /s/kuh-3Xm9 (kitchen) → PIN 4826 → guest search | meals per table
+```
+
+`core/config/prototype-links.ts` holds the example guest page link. `core/prototype/` holds the synthetic demo events, guests and staff links and `PrototypeEventService`, which keeps the activation state in `localStorage` (staff links open in a new tab, which does not share `sessionStorage`). Remove both once the API exists.
 
 ## Folder Structure
 
@@ -29,13 +68,20 @@ src/
     │   ├── config/                 APP_CONFIG (API base URL)
     │   ├── http/                   problem details, navigation error handler
     │   ├── i18n/                   Transloco setup, catalogs, Accept-Language, translated titles
-    │   ├── layout/                 app shell, header, side navigation, navigation types
+    │   ├── layout/                 app shell (portals), simple shell, header, side navigation
+    │   ├── routing/                URL matchers for route groups
     │   ├── material/               provideMaterialDefaults()
+    │   ├── prototype/              synthetic demo data and activation state (until the API exists)
     │   └── theme/                  light / dark / system preference
     ├── shared/
     │   ├── text/                   search normalization (case, diacritics, đ/dj)
     │   └── ui/                     loading, empty, error state, status badge, confirmation dialog, notifications
     └── features/
+        ├── public/                 product site: landing, privacy, terms
+        ├── auth/                   sign in, register, forgot password, invitation
+        ├── guest/                  guest page and personal invitation (no Material)
+        ├── home/                   My events, new event, profile (simple shell)
+        ├── staff/                  reception and kitchen pages behind a staff link and PIN
         ├── admin/ venue/ event/    portal navigation + routes
         ├── design-system/          living UI reference, one component per area in sections/
         ├── errors/                 error and not-found page

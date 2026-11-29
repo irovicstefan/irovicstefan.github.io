@@ -1,0 +1,44 @@
+// Shared presentation of the account pages rendered inside AuthLayoutComponent's card.
+
+:host {
+  display: grid;
+  gap: var(--ep-space-lg);
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--ep-font-size-title);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-title);
+}
+
+.auth-intro {
+  margin: var(--ep-space-xs) 0 0;
+  color: var(--ep-color-text-muted);
+}
+
+.auth-form {
+  display: grid;
+  gap: var(--ep-space-md);
+}
+
+.auth-form button[type='submit'] {
+  width: 100%;
+}
+
+.auth-links {
+  display: grid;
+  justify-items: center;
+  gap: var(--ep-space-xs);
+  margin: 0;
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+  text-align: center;
+}
+
+// Links inside a sentence are underlined, so they are not distinguished by color alone.
+.auth-links a {
+  color: var(--ep-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

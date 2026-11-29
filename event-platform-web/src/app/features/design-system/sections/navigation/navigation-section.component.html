@@ -14,6 +14,30 @@
       </mat-tab-group>
     </app-ds-example>
 
+    <app-ds-example [label]="t('designSystem.navigation.linkList')">
+      <ul class="ep-link-list">
+        @for (event of sampleEvents; track event.name) {
+          <li>
+            <a class="ep-link-list-item" routerLink=".">
+              <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
+              <span class="ep-link-list-copy">
+                <strong>{{ event.name }}</strong>
+                <span class="ep-link-list-meta">{{
+                  t('designSystem.navigation.eventMeta', { guests: event.guests, tables: event.tables })
+                }}</span>
+              </span>
+              @if (event.active) {
+                <app-status-badge tone="success" dot>{{ t('designSystem.navigation.active') }}</app-status-badge>
+              } @else {
+                <app-status-badge tone="warning" dot>{{ t('designSystem.navigation.awaiting') }}</app-status-badge>
+              }
+              <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
+            </a>
+          </li>
+        }
+      </ul>
+    </app-ds-example>
+
     <div class="grid gap-x-6 gap-y-6 md:grid-cols-2">
       <app-ds-example [label]="t('designSystem.navigation.menu')">
         <div>

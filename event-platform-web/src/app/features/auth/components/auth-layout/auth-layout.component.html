@@ -1,0 +1,10 @@
+<main *transloco="let t" class="auth-layout">
+  <a class="auth-brand" routerLink="/">
+    <mat-icon class="auth-brand-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
+    <span>{{ t('app.name') }}</span>
+  </a>
+  <section class="auth-card">
+    <router-outlet />
+  </section>
+  <p class="auth-note">{{ t('auth.prototypeNote') }}</p>
+</main>

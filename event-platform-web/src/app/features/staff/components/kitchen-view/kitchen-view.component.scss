@@ -1,0 +1,34 @@
+:host {
+  display: block;
+}
+
+.kitchen {
+  display: grid;
+  gap: var(--ep-space-lg);
+}
+
+.kitchen-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--ep-space-md);
+  margin: 0;
+}
+
+.kitchen-totals div {
+  padding: var(--ep-space-md);
+  border: 1px solid var(--ep-color-border);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-surface);
+}
+
+.kitchen-totals dt {
+  color: var(--ep-color-text-muted);
+}
+
+.kitchen-totals dd {
+  margin: var(--ep-space-2xs) 0 0;
+  font-size: var(--ep-font-size-display);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--ep-font-weight-bold);
+  line-height: var(--ep-line-height-display);
+}

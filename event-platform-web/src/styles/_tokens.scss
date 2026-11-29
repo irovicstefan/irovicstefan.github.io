@@ -12,23 +12,25 @@ $ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberatio
   color-scheme: light dark;
 
   // Color
-  --ep-color-primary: light-dark(#4338ca, #a5b4fc);
-  --ep-color-primary-hover: light-dark(#3730a3, #c7d2fe);
-  --ep-color-primary-pressed: light-dark(#312e81, #e0e7ff);
-  --ep-color-on-primary: light-dark(#ffffff, #1e1b4b);
-  --ep-color-canvas: light-dark(#ffffff, #121318);
-  --ep-color-surface: light-dark(#ffffff, #1a1c22);
-  --ep-color-surface-subtle: light-dark(#f6f6f8, #23252c);
-  --ep-color-text: light-dark(#16171d, #e6e7eb);
-  --ep-color-text-muted: light-dark(#5f6170, #aeb1bc);
-  --ep-color-text-disabled: light-dark(#a0a2ad, #6f7280);
-  --ep-color-icon: light-dark(#4c4e5a, #c4c6cf);
-  --ep-color-border: light-dark(#e6e6ea, #30323a);
-  --ep-color-border-strong: light-dark(#cfd0d7, #464954);
+  // Brand palette "Plum" (chosen 29.11.2026): a deep plum on warm off-white neutrals, calm and
+  // professional with a festive touch. Other palettes may follow later (docs/UI_ARCHITECTURE.md).
+  --ep-color-primary: light-dark(#8a2f5f, #f0a8cc);
+  --ep-color-primary-hover: light-dark(#74264f, #f6c4dc);
+  --ep-color-primary-pressed: light-dark(#5f1f41, #fadbe9);
+  --ep-color-on-primary: light-dark(#ffffff, #3d0f27);
+  --ep-color-canvas: light-dark(#fffdfb, #161214);
+  --ep-color-surface: light-dark(#ffffff, #1e191b);
+  --ep-color-surface-subtle: light-dark(#f8f4f1, #2a2326);
+  --ep-color-text: light-dark(#1f1a1c, #ede6e8);
+  --ep-color-text-muted: light-dark(#6b5f63, #b9adb1);
+  --ep-color-text-disabled: light-dark(#aaa0a3, #7a6f73);
+  --ep-color-icon: light-dark(#574b50, #cbbfc3);
+  --ep-color-border: light-dark(#ece5e1, #382f33);
+  --ep-color-border-strong: light-dark(#d8cec9, #4f4449);
   // Boundaries that identify a control (field outlines, unchecked checkbox, toggle track):
   // at least 3:1 against canvas, surface and subtle surface (WCAG 1.4.11).
-  --ep-color-border-accessible: light-dark(#878995, #70737f);
-  --ep-color-focus: light-dark(#4338ca, #a5b4fc);
+  --ep-color-border-accessible: light-dark(#8f8287, #7d7176);
+  --ep-color-focus: light-dark(#8a2f5f, #f0a8cc);
   --ep-color-danger: light-dark(#b42318, #ffb4ab);
   --ep-color-danger-border: light-dark(#fecdca, #7f3a35);
   --ep-color-danger-surface: light-dark(#fef3f2, #331d1c);
@@ -42,8 +44,8 @@ $ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberatio
   --ep-color-info: light-dark(#175cd3, #abc7ff);
   --ep-color-info-border: light-dark(#b2ddff, #3c5f8f);
   --ep-color-info-surface: light-dark(#eff8ff, #18263c);
-  --ep-color-action-hover: light-dark(rgb(67 56 202 / 7%), rgb(165 180 252 / 12%));
-  --ep-color-action-pressed: light-dark(rgb(67 56 202 / 14%), rgb(165 180 252 / 20%));
+  --ep-color-action-hover: light-dark(rgb(138 47 95 / 7%), rgb(240 168 204 / 12%));
+  --ep-color-action-pressed: light-dark(rgb(138 47 95 / 14%), rgb(240 168 204 / 20%));
   --ep-color-navigation-selected: var(--ep-color-action-hover);
 
   // Radius
@@ -96,6 +98,9 @@ $ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberatio
   --ep-font-weight-semibold: 600;
   --ep-font-weight-bold: 700;
   --ep-font-sans: #{$ep-font-sans};
+  // Headings (h1–h3) and the product name (Lora, see _fonts.scss). Body text, controls, tables and
+  // numbers stay in the sans font.
+  --ep-font-heading: 'Lora', Georgia, 'Times New Roman', serif;
   --ep-font-mono: #{$ep-font-mono};
 
   // Elevation and motion

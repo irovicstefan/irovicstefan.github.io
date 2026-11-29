@@ -1,0 +1,77 @@
+<ng-container *transloco="let t">
+  <a class="ep-skip-link" href="#main-content" (click)="skipToContent($event)">{{ t('header.skipToContent') }}</a>
+
+  <div class="staff">
+    <app-header [showNavigationToggle]="false" [signedIn]="false" [portalTitleKey]="roleKey()" />
+
+    <main #main id="main-content" class="staff-main" tabindex="-1">
+      @let staffLink = link();
+      @let staffEvent = event();
+
+      @if (!staffLink || !staffEvent) {
+        <div class="staff-center">
+          <section class="staff-card" aria-labelledby="staff-invalid-title">
+            <mat-icon class="staff-card-icon" aria-hidden="true" svgIcon="link_off"></mat-icon>
+            <div>
+              <h1 id="staff-invalid-title">{{ t('staff.invalidTitle') }}</h1>
+              <p class="ep-text-muted">{{ t('staff.invalidText') }}</p>
+            </div>
+          </section>
+        </div>
+      } @else if (!unlocked()) {
+        <div class="staff-center">
+          <section class="staff-card" aria-labelledby="staff-pin-title">
+            <div>
+              <p class="staff-pin-event">{{ staffEvent.name }} · {{ t('staff.' + staffLink.role) }}</p>
+              <h1 id="staff-pin-title">{{ t('staff.pinTitle') }}</h1>
+              <p class="ep-text-muted">{{ t('staff.pinText') }}</p>
+            </div>
+            <form class="staff-pin-form" [formGroup]="form" (ngSubmit)="submit()">
+              <div class="ep-field">
+                <label class="ep-field-label" for="staff-pin">{{ t('staff.pin') }}</label>
+                <mat-form-field>
+                  <input
+                    id="staff-pin"
+                    matInput
+                    type="password"
+                    inputmode="numeric"
+                    autocomplete="off"
+                    maxlength="8"
+                    formControlName="pin"
+                  />
+                  @if (form.controls.pin.hasError('wrongPin')) {
+                    <mat-error>{{ t('staff.wrongPin') }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+              <button matButton="filled" type="submit">{{ t('staff.submit') }}</button>
+            </form>
+            <p class="staff-pin-note">{{ t('staff.prototypePin', { pin: prototypePin }) }}</p>
+          </section>
+        </div>
+      } @else {
+        <div class="ep-page">
+          <header class="ep-page-header">
+            <div>
+              <h1>{{ staffEvent.name }}</h1>
+              <p>{{ dateLabel() }} · {{ staffEvent.venue }}</p>
+            </div>
+          </header>
+
+          @if (!paid()) {
+            <app-empty-state icon="lock" [title]="t('staff.lockedTitle')" [description]="t('staff.lockedText')" />
+          } @else {
+            @switch (staffLink.role) {
+              @case ('reception') {
+                <app-reception-view [eventId]="staffLink.eventId" />
+              }
+              @case ('kitchen') {
+                <app-kitchen-view [eventId]="staffLink.eventId" />
+              }
+            }
+          }
+        </div>
+      }
+    </main>
+  </div>
+</ng-container>

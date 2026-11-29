@@ -1,0 +1,86 @@
+:host {
+  display: block;
+}
+
+.reception {
+  display: grid;
+  gap: var(--ep-space-lg);
+}
+
+.reception-results {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--ep-color-border-strong);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-surface);
+  list-style: none;
+}
+
+.reception-results li {
+  display: flex;
+  min-height: var(--ep-table-row-height);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ep-space-md);
+  padding: var(--ep-space-mid) var(--ep-space-md);
+}
+
+.reception-results li + li {
+  border-top: 1px solid var(--ep-color-border);
+}
+
+.reception-name {
+  font-size: var(--ep-font-size-section);
+  line-height: var(--ep-line-height-section);
+}
+
+// The table number is the answer the hostess needs, so it is the largest element.
+.reception-table {
+  flex: none;
+  color: var(--ep-color-primary);
+  font-size: var(--ep-font-size-title);
+  line-height: var(--ep-line-height-title);
+}
+
+.reception-empty {
+  margin: 0;
+  padding: var(--ep-space-md);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-warning-surface);
+  color: var(--ep-color-warning);
+}
+
+.reception-tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--ep-space-md);
+}
+
+.reception-card {
+  padding: var(--ep-space-md);
+  border: 1px solid var(--ep-color-border);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-surface);
+}
+
+.reception-card header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ep-space-sm);
+  margin-bottom: var(--ep-space-sm);
+}
+
+.reception-card header .ep-text-muted {
+  font-size: var(--ep-font-size-small);
+}
+
+.reception-card ul {
+  display: grid;
+  gap: var(--ep-space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

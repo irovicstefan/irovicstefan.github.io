@@ -1,0 +1,64 @@
+:host {
+  display: block;
+}
+
+.public-layout {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--ep-color-canvas);
+}
+
+.public-header,
+.public-footer {
+  display: flex;
+  width: 100%;
+  max-width: var(--ep-content-max-width);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ep-space-sm) var(--ep-space-md);
+  margin-inline: auto;
+  padding: var(--ep-space-md);
+}
+
+.public-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--ep-space-sm);
+  color: var(--ep-color-text);
+  font-family: var(--ep-font-heading);
+  font-size: var(--ep-font-size-section);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-section);
+  text-decoration: none;
+}
+
+.public-brand-icon {
+  color: var(--ep-color-primary);
+}
+
+.public-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ep-space-xs);
+}
+
+.public-main {
+  flex: 1;
+}
+
+.public-footer {
+  border-top: 1px solid var(--ep-color-border);
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+}
+
+.public-footer-links {
+  display: flex;
+  gap: var(--ep-space-md);
+}
+
+.public-footer-links a {
+  color: inherit;
+}

@@ -1,0 +1,7 @@
+<main *transloco="let t" class="invitation">
+  <section class="invitation-card" aria-labelledby="invitation-title">
+    <h1 id="invitation-title">{{ t('guest.invitation.title') }}</h1>
+    <p>{{ t('guest.invitation.text') }}</p>
+    <a [routerLink]="exampleGuestPageUrl">{{ t('guest.invitation.example') }}</a>
+  </section>
+</main>

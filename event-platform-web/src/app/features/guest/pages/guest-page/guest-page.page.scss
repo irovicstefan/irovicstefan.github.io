@@ -1,0 +1,155 @@
+// Plain HTML and tokens only (no Angular Material) to keep the guest page light.
+
+:host {
+  display: block;
+}
+
+.guest {
+  min-height: 100dvh;
+  background: var(--ep-color-surface-subtle);
+}
+
+.guest-header {
+  display: flex;
+  max-width: 40rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: auto;
+  padding: var(--ep-space-md);
+}
+
+.guest-brand {
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+  font-weight: var(--ep-font-weight-semibold);
+}
+
+.guest-languages {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--ep-color-border-accessible);
+  border-radius: var(--ep-radius-sm);
+}
+
+.guest-language {
+  min-width: var(--ep-touch-target);
+  min-height: var(--ep-control-height);
+  padding: 0 var(--ep-space-sm);
+  border: 0;
+  background: var(--ep-color-surface);
+  color: var(--ep-color-text);
+  font-weight: var(--ep-font-weight-medium);
+}
+
+.guest-language + .guest-language {
+  border-left: 1px solid var(--ep-color-border-accessible);
+}
+
+.guest-language[aria-pressed='true'] {
+  background: var(--ep-color-primary);
+  color: var(--ep-color-on-primary);
+}
+
+// position: relative contains the sr-only labels inside the page.
+.guest-main {
+  position: relative;
+  display: grid;
+  max-width: 40rem;
+  gap: var(--ep-space-md);
+  margin-inline: auto;
+  padding: 0 var(--ep-space-md) var(--ep-space-2xl);
+}
+
+.guest-hero {
+  padding: var(--ep-space-lg) 0;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: var(--ep-font-size-display);
+  font-weight: var(--ep-font-weight-bold);
+  line-height: var(--ep-line-height-display);
+}
+
+.guest-date {
+  margin: var(--ep-space-xs) 0 var(--ep-space-md);
+  color: var(--ep-color-primary);
+  font-weight: var(--ep-font-weight-semibold);
+}
+
+.guest-hero p:last-child {
+  margin: 0;
+  color: var(--ep-color-text-muted);
+}
+
+.guest-section {
+  display: grid;
+  gap: var(--ep-space-sm);
+  padding: var(--ep-space-lg);
+  border-radius: var(--ep-radius-lg);
+  background: var(--ep-color-surface);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--ep-font-size-section);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-section);
+}
+
+.guest-hint {
+  margin: 0;
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+}
+
+.guest-search {
+  display: flex;
+  gap: var(--ep-space-sm);
+}
+
+.guest-input {
+  min-width: 0;
+  min-height: var(--ep-touch-target);
+  flex: 1;
+  padding: 0 var(--ep-space-mid);
+  border: 1px solid var(--ep-color-border-accessible);
+  border-radius: var(--ep-radius-sm);
+  background: var(--ep-color-surface);
+  color: var(--ep-color-text);
+}
+
+.guest-input:focus-visible {
+  outline: 2px solid var(--ep-color-focus);
+  outline-offset: 1px;
+}
+
+.guest-button {
+  min-height: var(--ep-touch-target);
+  padding: 0 var(--ep-space-md);
+  border: 0;
+  border-radius: var(--ep-radius-sm);
+  background: var(--ep-color-primary);
+  color: var(--ep-color-on-primary);
+  font-weight: var(--ep-font-weight-medium);
+}
+
+.guest-skeleton {
+  display: grid;
+  gap: var(--ep-space-sm);
+}
+
+.guest-skeleton span {
+  height: 0.75rem;
+  border-radius: var(--ep-radius-full);
+  background: var(--ep-color-surface-subtle);
+}
+
+.guest-skeleton span:nth-child(2) {
+  width: 80%;
+}
+
+.guest-skeleton span:nth-child(3) {
+  width: 60%;
+}

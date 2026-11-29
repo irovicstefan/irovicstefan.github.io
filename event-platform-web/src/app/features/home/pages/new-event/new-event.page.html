@@ -1,0 +1,73 @@
+<div *transloco="let t" class="ep-page">
+  <header class="ep-page-header">
+    <div>
+      <h1>{{ t('home.newEvent.title') }}</h1>
+      <p>{{ t('home.newEvent.intro') }}</p>
+    </div>
+  </header>
+
+  <form class="ep-surface-shell" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="ep-surface-body grid max-w-2xl gap-5">
+      <div class="ep-field">
+        <label class="ep-field-label" for="new-event-name">
+          {{ t('home.newEvent.name') }}<span class="ep-field-required" aria-hidden="true">*</span>
+        </label>
+        <mat-form-field>
+          <input
+            id="new-event-name"
+            matInput
+            autocomplete="off"
+            formControlName="name"
+            required
+            [placeholder]="t('home.newEvent.namePlaceholder')"
+          />
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>{{ t('home.newEvent.nameRequired') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <div class="ep-field">
+        <span class="ep-field-label" id="new-event-type-label">
+          {{ t('home.newEvent.type') }} <span class="ep-text-muted">{{ t('home.newEvent.typeOptional') }}</span>
+        </span>
+        <mat-form-field>
+          <mat-select formControlName="type" aria-labelledby="new-event-type-label" [placeholder]="t('home.newEvent.typePlaceholder')">
+            @for (type of types; track type) {
+              <mat-option [value]="type">{{ t('home.newEvent.types.' + type) }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ t('home.newEvent.typeHint') }}</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="ep-field">
+        <label class="ep-field-label" for="new-event-date">{{ t('home.newEvent.date') }}</label>
+        <mat-form-field>
+          <input id="new-event-date" matInput formControlName="date" [matDatepicker]="datePicker" />
+          <mat-datepicker-toggle matIconSuffix [for]="datePicker" [aria-label]="t('home.newEvent.openCalendar')" />
+          <mat-datepicker #datePicker />
+        </mat-form-field>
+      </div>
+
+      <div class="ep-field">
+        <label class="ep-field-label" for="new-event-venue">{{ t('home.newEvent.venue') }}</label>
+        <mat-form-field>
+          <input
+            id="new-event-venue"
+            matInput
+            autocomplete="off"
+            formControlName="venue"
+            [placeholder]="t('home.newEvent.venuePlaceholder')"
+          />
+          <mat-hint>{{ t('home.newEvent.venueHint') }}</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <div class="ep-page-actions justify-end">
+        <a matButton="text" routerLink="/events">{{ t('common.cancel') }}</a>
+        <button matButton="filled" type="submit">{{ t('home.newEvent.submit') }}</button>
+      </div>
+    </div>
+  </form>
+</div>

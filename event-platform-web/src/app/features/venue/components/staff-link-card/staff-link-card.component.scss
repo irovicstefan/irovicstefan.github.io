@@ -1,0 +1,45 @@
+:host {
+  display: block;
+}
+
+.staff-link-title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ep-space-sm);
+}
+
+.staff-link-title mat-icon {
+  flex: none;
+  color: var(--ep-color-primary);
+}
+
+.staff-link-body {
+  display: grid;
+  gap: var(--ep-space-sm);
+}
+
+.staff-link-url {
+  overflow-wrap: anywhere;
+  color: var(--ep-color-primary);
+  font-family: var(--ep-font-mono);
+  font-size: var(--ep-font-size-small);
+}
+
+.staff-link-pin {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ep-space-sm);
+}
+
+.staff-link-pin strong {
+  font-family: var(--ep-font-mono);
+  font-size: var(--ep-font-size-title);
+  letter-spacing: 0.2em;
+  line-height: var(--ep-line-height-title);
+}
+
+.staff-link-hint {
+  margin: 0;
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+}

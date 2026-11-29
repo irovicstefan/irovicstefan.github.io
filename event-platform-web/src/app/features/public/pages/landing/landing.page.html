@@ -1,0 +1,28 @@
+<div *transloco="let t" class="landing">
+  <section class="landing-hero" aria-labelledby="landing-title">
+    <h1 id="landing-title">{{ t('public.headline') }}</h1>
+    <p class="landing-intro">{{ t('public.intro') }}</p>
+    <div class="landing-actions">
+      <a matButton="filled" routerLink="/register">
+        <mat-icon aria-hidden="true" svgIcon="add"></mat-icon>
+        {{ t('public.createEvent') }}
+      </a>
+      <a matButton="outlined" [routerLink]="exampleGuestPageUrl">
+        <mat-icon aria-hidden="true" svgIcon="qr_code_2"></mat-icon>
+        {{ t('public.seeExample') }}
+      </a>
+    </div>
+    <p class="landing-note">{{ t('public.freeNote') }}</p>
+  </section>
+
+  <section class="landing-features" aria-labelledby="landing-features-title">
+    <h2 id="landing-features-title" class="sr-only">{{ t('public.features') }}</h2>
+    @for (feature of features; track feature.icon) {
+      <article class="landing-feature">
+        <mat-icon aria-hidden="true" [svgIcon]="feature.icon"></mat-icon>
+        <h3>{{ t(feature.titleKey) }}</h3>
+        <p>{{ t(feature.textKey) }}</p>
+      </article>
+    }
+  </section>
+</div>

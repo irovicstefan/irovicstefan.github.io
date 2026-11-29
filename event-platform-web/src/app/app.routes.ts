@@ -1,20 +1,50 @@
 import { Routes } from '@angular/router';
+import { exactPaths, firstSegmentIn } from './core/routing/url-matchers';
 
-// Portal URLs mirror the API surfaces (/api/admin, /api/venues/{venueId}, /api/events/{eventId}).
-// The public guest page will get its own lightweight route outside the portal shell.
+// Applications and URLs (docs/ARCHITECTURE.md, plan 16.7). One Angular app, one lazy route group
+// per area. Portal URLs mirror the API surfaces (/api/admin, /api/venues/{id}, /api/events/{id}).
+// Paths are English and carry no language; the language is chosen on the page.
 export const routes: Routes = [
+  // Public product site: /, /privacy, /terms
   {
-    path: 'admin',
-    loadChildren: () => import('./features/admin/admin.routes').then(({ adminRoutes }) => adminRoutes),
+    matcher: firstSegmentIn('', 'privacy', 'terms'),
+    loadChildren: () => import('./features/public/public.routes').then(({ publicRoutes }) => publicRoutes),
+  },
+  // Account access: /login, /register, /forgot-password, /invite/:token
+  {
+    matcher: firstSegmentIn('login', 'register', 'forgot-password', 'invite'),
+    loadChildren: () => import('./features/auth/auth.routes').then(({ authRoutes }) => authRoutes),
+  },
+  // Guests, no account: /e/:publicToken (shared guest page), /i/:invitationToken (phase 2)
+  {
+    matcher: firstSegmentIn('e', 'i'),
+    loadChildren: () => import('./features/guest/guest.routes').then(({ guestRoutes }) => guestRoutes),
+  },
+  // Venue staff, no account: /s/:staffToken (reception or kitchen link, protected by a PIN)
+  {
+    matcher: firstSegmentIn('s'),
+    loadChildren: () => import('./features/staff/staff.routes').then(({ staffRoutes }) => staffRoutes),
+  },
+  // Signed in, outside a portal: /events (My events), /events/new, /account.
+  // Exact paths, so 'new' is never taken for an event ID by the portal route below.
+  {
+    matcher: exactPaths('events', 'events/new', 'account'),
+    loadChildren: () => import('./features/home/home.routes').then(({ homeRoutes }) => homeRoutes),
+  },
+  // Portals
+  {
+    path: 'events/:eventId',
+    loadChildren: () => import('./features/event/event.routes').then(({ eventRoutes }) => eventRoutes),
   },
   {
     path: 'venues/:venueId',
     loadChildren: () => import('./features/venue/venue.routes').then(({ venueRoutes }) => venueRoutes),
   },
   {
-    path: 'events/:eventId',
-    loadChildren: () => import('./features/event/event.routes').then(({ eventRoutes }) => eventRoutes),
+    path: 'admin',
+    loadChildren: () => import('./features/admin/admin.routes').then(({ adminRoutes }) => adminRoutes),
   },
+  // Development reference of the shared UI (linked from the admin portal).
   {
     path: 'design-system',
     title: 'navigation.designSystem',
@@ -24,8 +54,6 @@ export const routes: Routes = [
     path: 'error',
     loadChildren: () => import('./features/errors/errors.routes').then(({ errorRoutes }) => errorRoutes),
   },
-  // Temporary start page until sign-in decides where a user lands.
-  { path: '', pathMatch: 'full', redirectTo: 'design-system' },
   {
     path: '**',
     data: { status: 404 },

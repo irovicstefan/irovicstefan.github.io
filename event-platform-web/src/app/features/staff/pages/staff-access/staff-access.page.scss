@@ -1,0 +1,80 @@
+:host {
+  display: block;
+  min-height: 100%;
+}
+
+.staff {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  background: var(--ep-color-canvas);
+}
+
+.staff-main {
+  flex: 1;
+}
+
+.staff-main:focus {
+  outline: none;
+}
+
+.staff-center {
+  display: grid;
+  place-items: center;
+  padding: var(--ep-space-xl) var(--ep-space-md);
+}
+
+.staff-card {
+  display: grid;
+  width: min(100%, 26rem);
+  gap: var(--ep-space-lg);
+  padding: var(--ep-space-xl) var(--ep-space-lg);
+  border-radius: var(--ep-radius-lg);
+  background: var(--ep-color-surface);
+  box-shadow: var(--ep-shadow-overlay);
+}
+
+.staff-card h1 {
+  margin: 0;
+  font-size: var(--ep-font-size-title);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-title);
+}
+
+.staff-card p {
+  margin: var(--ep-space-xs) 0 0;
+}
+
+.staff-card-icon {
+  color: var(--ep-color-text-muted);
+}
+
+.staff-pin-event {
+  color: var(--ep-color-primary);
+  font-size: var(--ep-font-size-small);
+  font-weight: var(--ep-font-weight-semibold);
+}
+
+.staff-card .staff-card-icon {
+  color: var(--ep-color-text-muted);
+}
+
+.staff-pin-event {
+  margin: 0 0 var(--ep-space-xs);
+}
+
+.staff-pin-form {
+  display: grid;
+  gap: var(--ep-space-md);
+}
+
+.staff-pin-form button {
+  width: 100%;
+}
+
+.staff-card .staff-pin-note {
+  margin: 0;
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+  text-align: center;
+}

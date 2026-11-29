@@ -1,0 +1,48 @@
+<div *transloco="let t" class="guest">
+  <header class="guest-header">
+    <span class="guest-brand">{{ t('app.name') }}</span>
+    <div class="guest-languages" role="group" [attr.aria-label]="t('guest.language')">
+      @for (language of languages; track language.code) {
+        <button
+          type="button"
+          class="guest-language"
+          [attr.lang]="language.code"
+          [attr.aria-pressed]="activeLanguage() === language.code"
+          (click)="setLanguage(language.code)"
+        >
+          {{ language.code === 'sr-Latn' ? 'SR' : 'EN' }}
+        </button>
+      }
+    </div>
+  </header>
+
+  <main class="guest-main">
+    <section class="guest-hero" aria-labelledby="guest-title">
+      <h1 id="guest-title">{{ event.name }}</h1>
+      <p class="guest-date">{{ dateLabel() }}</p>
+      <p>{{ t('guest.welcome') }}</p>
+    </section>
+
+    <section class="guest-section" aria-labelledby="guest-find">
+      <h2 id="guest-find">{{ t('guest.findTable') }}</h2>
+      <p class="guest-hint">{{ t('guest.findTableHint') }}</p>
+      <form class="guest-search" (submit)="$event.preventDefault()">
+        <label class="sr-only" for="guest-name">{{ t('guest.name') }}</label>
+        <input id="guest-name" class="guest-input" type="text" autocomplete="name" [placeholder]="t('guest.name')" />
+        <button class="guest-button" type="submit">{{ t('guest.search') }}</button>
+      </form>
+    </section>
+
+    @for (section of ['schedule', 'location', 'information']; track section) {
+      <section class="guest-section" [attr.aria-labelledby]="'guest-' + section">
+        <h2 [id]="'guest-' + section">{{ t('guest.' + section) }}</h2>
+        <div class="guest-skeleton" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <p class="guest-hint">{{ t('guest.skeleton') }}</p>
+      </section>
+    }
+  </main>
+</div>

@@ -1,0 +1,26 @@
+import type en from './en';
+
+export default {
+  reception: 'Doček',
+  kitchen: 'Kuhinja',
+  pinTitle: 'Unesite PIN',
+  pinText: 'PIN za ovaj link dobijate od koordinatora u restoranu.',
+  pin: 'PIN',
+  submit: 'Nastavi',
+  wrongPin: 'Pogrešan PIN. Pokušajte ponovo.',
+  prototypePin: 'Prototip: PIN je {{ pin }}.',
+  invalidTitle: 'Ovaj link ne radi',
+  invalidText: 'Link je opozvan, istekao ili nije ceo. Zatražite novi od koordinatora u restoranu.',
+  lockedTitle: 'Događaj još nije aktiviran',
+  lockedText: 'Gosti i raspored se ovde pojavljuju čim organizator aktivira događaj.',
+  search: 'Pronađi gosta',
+  searchPlaceholder: 'Ime ili prezime',
+  clear: 'Obriši pretragu',
+  noResults: 'Gost nije pronađen. Proverite kako ste napisali ili pitajte organizatora.',
+  tableValue: 'Sto {{ number }}',
+  byTable: 'Gosti po stolovima',
+  guestCount: 'Gosti: {{ count }}',
+  totals: 'Ukupno obroka',
+  perTable: 'Obroci po stolovima',
+  table: 'Sto',
+} satisfies typeof en;

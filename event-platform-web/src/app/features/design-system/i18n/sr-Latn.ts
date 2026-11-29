@@ -33,6 +33,7 @@ export default {
     addGuest: 'Dodaj gosta',
     print: 'Odštampaj raspored',
     deleteGuest: 'Obriši gosta',
+    revoke: 'Opozovi link',
   },
   formFields: {
     title: 'Polja forme',
@@ -49,7 +50,7 @@ export default {
     mealPlaceholder: 'Izaberite obrok',
     group: 'Grupa',
     groupPlaceholder: 'Počnite da kucate',
-    groupHint: 'Pretraga ne zavisi od kvačica: „komsije" pronalazi „Komšije".',
+    groupHint: 'Pretraga ne zavisi od kvačica: „komsije“ pronalazi „Komšije“.',
     eventDate: 'Datum događaja',
     openCalendar: 'Otvori kalendar',
     startTime: 'Vreme početka',
@@ -76,7 +77,7 @@ export default {
     mapView: 'Plan sale',
   },
   navigation: {
-    title: 'Tabovi, meniji i tooltip-ovi',
+    title: 'Liste linkova, tabovi, meniji i tooltip-ovi',
     hint: 'Meniji grupišu sporedne akcije; brisanje je crveno i na kraju.',
     tabs: 'Tabovi',
     guests: 'Gosti',
@@ -93,6 +94,10 @@ export default {
     delete: 'Obriši',
     tooltip: 'Tooltip',
     download: 'Preuzmi raspored sedenja kao PDF',
+    linkList: 'Lista linkova',
+    eventMeta: 'Gosti: {{ guests }} · stolovi: {{ tables }}',
+    active: 'Aktiviran',
+    awaiting: 'Čeka aktivaciju',
   },
   data: {
     title: 'Prikaz podataka',

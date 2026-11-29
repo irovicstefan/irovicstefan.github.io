@@ -1,0 +1,8 @@
+@use '../../auth-page';
+
+.invite-detail {
+  margin: 0;
+  padding: var(--ep-space-md);
+  border-radius: var(--ep-radius-sm);
+  background: var(--ep-color-surface-subtle);
+}

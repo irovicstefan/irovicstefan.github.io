@@ -1,0 +1,76 @@
+<div *transloco="let t" class="ep-page">
+  <header class="ep-page-header">
+    <div>
+      <h1>{{ t('navigation.publish') }}</h1>
+      <p>{{ t('eventPortal.publish.intro') }}</p>
+    </div>
+  </header>
+
+  <section class="ep-surface-shell" aria-labelledby="publish-status">
+    <div class="ep-surface-header">
+      <div>
+        <strong id="publish-status">{{ t('eventPortal.publish.status') }}</strong>
+        <p>{{ paid() ? t('eventPortal.publish.activeText') : t('eventPortal.publish.notActiveText') }}</p>
+      </div>
+      @if (paid()) {
+        <app-status-badge tone="success" dot>{{ t('eventPortal.publish.active') }}</app-status-badge>
+      } @else {
+        <app-status-badge tone="warning" dot>{{ t('eventPortal.publish.notActive') }}</app-status-badge>
+      }
+    </div>
+
+    <div class="ep-surface-body publish-body">
+      <div class="ep-section">
+        <h2>{{ t('eventPortal.publish.unlocks') }}</h2>
+        <ul class="publish-unlocks">
+          @for (unlock of unlocks; track unlock.key) {
+            <li>
+              <mat-icon aria-hidden="true" [svgIcon]="paid() ? 'check_circle' : unlock.icon"></mat-icon>
+              <span>{{ t(unlock.key) }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      @if (!paid()) {
+        <div class="publish-checkout">
+          <div>
+            <strong class="publish-price">{{ t('eventPortal.publish.price', { price: priceLabel() }) }}</strong>
+            <p class="ep-text-muted">{{ t('eventPortal.publish.priceNote') }}</p>
+          </div>
+          <button
+            matButton="filled"
+            type="button"
+            disabledInteractive
+            [showProgress]="activating()"
+            [disabled]="activating()"
+            (click)="activate()"
+          >
+            <mat-icon aria-hidden="true" svgIcon="lock_open"></mat-icon>
+            {{ t('eventPortal.publish.activate') }}
+            <mat-spinner progressIndicator diameter="16" [attr.aria-label]="t('eventPortal.publish.activating')" />
+          </button>
+          <p class="publish-note">{{ t('eventPortal.publish.prototype') }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (paid()) {
+    <section class="ep-surface-shell" aria-labelledby="publish-guest-page">
+      <div class="ep-surface-header">
+        <div>
+          <strong id="publish-guest-page">{{ t('eventPortal.publish.guestPage') }}</strong>
+          <p>{{ t('eventPortal.publish.guestPageText') }}</p>
+        </div>
+        <a matButton="outlined" class="ep-button-sm" [routerLink]="exampleGuestPageUrl">
+          <mat-icon aria-hidden="true" svgIcon="open_in_new"></mat-icon>
+          {{ t('eventPortal.publish.openGuestPage') }}
+        </a>
+      </div>
+    </section>
+    <div>
+      <button matButton="text" type="button" (click)="reset()">{{ t('eventPortal.publish.reset') }}</button>
+    </div>
+  }
+</div>

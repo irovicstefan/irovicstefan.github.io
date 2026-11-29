@@ -1,0 +1,24 @@
+<div *transloco="let t" class="public-layout">
+  <header class="public-header">
+    <a class="public-brand" routerLink="/">
+      <mat-icon class="public-brand-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
+      <span>{{ t('app.name') }}</span>
+    </a>
+    <nav class="public-actions" [attr.aria-label]="t('header.account')">
+      <a matButton="text" routerLink="/login">{{ t('public.signIn') }}</a>
+      <a matButton="filled" class="ep-button-sm" routerLink="/register">{{ t('public.createEvent') }}</a>
+    </nav>
+  </header>
+
+  <main class="public-main">
+    <router-outlet />
+  </main>
+
+  <footer class="public-footer">
+    <nav class="public-footer-links" [attr.aria-label]="t('public.footer')">
+      <a routerLink="/privacy">{{ t('pageTitle.privacy') }}</a>
+      <a routerLink="/terms">{{ t('pageTitle.terms') }}</a>
+    </nav>
+    <span>{{ t('app.name') }}</span>
+  </footer>
+</div>

@@ -182,8 +182,8 @@ Ovo su korisničke celine, ne zahtev za četiri posebna Angular projekta. Korisn
 | Platform Admin | Upravljanje konfiguracijom, partnerima, podrškom i naplatom; pristup sadržaju događaja samo kada je opravdan, evidentiran i autorizovan |
 | Venue Owner / Admin | Profil, lokacije, sale, šabloni, osoblje i događaji koji su povezani sa njegovom organizacijom |
 | Venue Coordinator | Kreira/poziva, pregleda goste, stolove, obroke, rokove; potvrđuje operativnu verziju |
-| Venue Staff | Ograničeni radni prikaz, doček i izvoz prema ulozi; bez finansija i privatnih beleški |
-| Kitchen Staff | Zbirni obroci, potrebne napomene i stolovi, bez nepotrebnih kontakata i ličnih podataka |
+| Venue Staff | Ograničeni radni prikaz, doček i izvoz prema ulozi; bez finansija i privatnih beleški. Doček radi preko linka sa PIN-om, bez naloga (16.7) |
+| Kitchen Staff | Zbirni obroci, potrebne napomene i stolovi, bez nepotrebnih kontakata i ličnih podataka. Radi preko linka sa PIN-om, bez naloga (16.7) |
 | Event Owner | Upravlja svojim događajem, saradnicima, podacima, naplatom i objavljivanjem |
 | Event Editor | Uređuje dozvoljene module; bez prava prenosa vlasništva i naplate osim ako eksplicitno dodeljeno |
 | Event Viewer | Pregled svog dodeljenog događaja bez izmene |
@@ -317,7 +317,9 @@ MVP ne zahteva kompleksan CMS, billing engine ili full analytics platformu. Jedn
 | VEN-09 | Predaja i potvrda | Pregled i potvrda finalnog rasporeda, potvrđena verzija i naknadne izmene |
 | VEN-10 | Operativni izvoz | PDF/Excel ili CSV po stolu i abecedi, zbir obroka i kapaciteta, vreme i verzija izvoza |
 | VEN-11 | Referral link | Link/QR kojim restoran preporučuje platformu klijentima; identifikacija izvora preporuke bez nepotrebnog praćenja |
-| VEN-12 | Pristup osoblja | Menadžer, koordinator, doček i kuhinja; ne deliti jedan administratorski nalog |
+| VEN-12 | Pristup osoblja | Menadžer i koordinator preko ličnog naloga; doček i kuhinja preko linka sa PIN-om za jedan događaj (16.7); ne deliti jedan administratorski nalog |
+
+**Šta restoran vidi pre aktivacije.** Dok organizator ne aktivira (plati) događaj, restoran vidi samo osnovne podatke i brojeve: naziv, datum, organizatora, broj gostiju i broj stolova. Spisak gostiju, pretraga po imenu i stolu, raspored po stolovima, obroci (ni zbir po tipu), izvozi i linkovi za doček i kuhinju otključavaju se aktivacijom (8.11). Restoran može podsetiti organizatora na aktivaciju. Namerno ne prikazujemo ni zbir obroka pre uplate, da bi organizator imao jasan razlog da događaj aktivira na vreme.
 
 Restoran ne mora da ponovo crta salu niti održava paralelne Excel tabele. U prvoj verziji mi pripremamo ili proveravamo 1–3 tipična šablona prostora sa partnerom; slobodno crtanje dolazi kasnije. Izmene standardnog šablona primenjuju se na nove događaje, ne automatski na postojeće.
 
@@ -446,7 +448,8 @@ Dodatne informacije   → kontakt, uputstva
 ### 8.11. Plaćanje i objava u MVP-u
 
 - Besplatno kreiranje nacrta, isprobavanje modula, priprema i privatni preview.
-- Organizator plaća jednokratno pre javne objave/aktivacije. Dogovoriti kako restoran vidi nacrt i potvrđuje raspored tokom besplatne pripreme, bez zaobilaženja naplate; preporuka je besplatna saradnja i naplata stvarnog korišćenja gostujuće stranice.
+- Organizator plaća jednokratno pre javne objave/aktivacije.
+- **Aktivacija otključava operativni deo, ne samo stranicu za goste.** Najveća vrednost za restoran je dan proslave: doček brzo pronalazi gosta i njegov sto, kuhinja vidi obroke po stolovima. Zato uplata otključava: spisak gostiju i raspored po stolovima za restoran, pretragu za doček, obroke po stolovima i ukupno za kuhinju, izvoz u PDF i Excel (i za organizatora) i objavu stranice za goste sa QR kodom. Pre uplate restoran vidi samo osnovne podatke i brojeve (8.2), bez imena, rasporeda i zbira obroka. Tako ni restoran ni organizator ne mogu da koriste platformu na dan proslave bez aktivacije.
 - Za prvi pilot dovoljna je transparentna ručna evidencija uplate ili besplatna aktivacija, bez implementacije kartičnog sistema pre izbora pravnog/računovodstvenog modela. Kasnije hosted checkout ili drugi pouzdan lokalni način naplate.
 - Potvrda plaćanja, iznos, valuta, račun/potvrda prema važećim obavezama; uspešna uplata aktivira pravo korišćenja konkretnog događaja.
 - Izmena liste, prevoda, rasporeda, ponovna objava i pomeranje datuma istog događaja u okviru dogovorenih uslova ne naplaćuju se kao novi događaj.
@@ -639,6 +642,32 @@ Navigacija se prilagođava uključenim modulima i dozvolama. Nemoj prikazivati m
 
 Ovo su sintetički primeri za UX i testiranje, ne realni klijenti ili potvrđeni događaji.
 
+### 14.4. Boje, font i izbor palete
+
+**Odluka (29.11.2026):** aplikacija (portali, restoran, doček, kuhinja) koristi paletu **„Šljiva“**: tamna šljiva kao glavna boja na toplim, skoro belim pozadinama. Utisak je miran i profesionalan, ali topliji i svečaniji od hladnog poslovnog izgleda. Paleta je izabrana poređenjem četiri predloga na pravim ekranima (Indigo, Šljiva, Žalfija, Ponoć i pesak). Sve boje prolaze kontrast prema WCAG 2.2 AA u svetloj i tamnoj temi. Boje statusa (zelena, narandžasta, crvena, plava) ne zavise od palete. „Event Platform“ je i dalje radni naziv; kada se izabere konačan brend, paleta se usklađuje sa njim.
+
+**Font (29.11.2026):** naslovi i naziv aplikacije koriste **Lora**, topao i čitljiv serif. Tekst, dugmad, polja i tabele ostaju u sistemskom fontu, zbog čitljivosti i brzine. Lora je izabrana poređenjem sa Playfair Display i Cormorant Garamond na pravim ekranima: jasna je i na manjim naslovima, na telefonu i u tamnoj temi, i deluje svečano, ali ne samo „venčano“. Ima latinicu sa našim slovima i ćirilicu. Font se isporučuje sa našeg servera (bez spoljnih servisa) i preuzima se samo pismo koje stranica koristi.
+
+Svečaniji fontovi (Playfair Display, Cormorant Garamond) bolje pristaju **stranici za goste**, kao deo teme događaja (EVT-05): tamo je naslov krupan i jednokratan. To je ideja za kasnije; aplikacija ostaje na Lori.
+
+**Mogućnosti za kasnije (nije u MVP-u).** Izbor boja ima tri nivoa različite vrednosti:
+
+| Nivo | Ko bira | Gde važi | Vrednost | Status |
+|---|---|---|---|---|
+| Tema događaja | organizator | stranica za goste | najveća: gosti vide boje proslave | već planirano (EVT-05) |
+| Paleta objekta | restoran | portal objekta, doček i kuhinja | restoran dobija „svoj“ alat; moguć argument u prodaji | kandidat za fazu 2 |
+| Lična paleta | svaki korisnik | ono što taj korisnik vidi | najmanja; slabi prepoznatljivost brenda | tek ako korisnici traže |
+
+Pravila ako se uvede:
+
+- Samo gotove, proverene palete (3–4), bez slobodnog izbora boje, da kontrast uvek bude dovoljan.
+- Boje statusa ostaju iste u svim paletama.
+- Paleta objekta ili korisnika ne menja temu stranice za goste; nju određuje događaj.
+- Svaka nova paleta se proverava u svetloj i tamnoj temi na ključnim ekranima pre objave.
+- Izbor se čuva na nalogu ili objektu, da važi na svim uređajima.
+
+Tehnički pristup je opisan u `event-platform-web/docs/UI_ARCHITECTURE.md`.
+
 ## 15. Poslovni model, cene i finansije
 
 ### 15.1. Aktuelni poslovni model — partner besplatno, organizator plaća
@@ -651,6 +680,8 @@ Ovo su sintetički primeri za UX i testiranje, ne realni klijenti ili potvrđeni
 | Gost | 0 RSD | Pristup deljenom sadržaju bez registracije i instalacije |
 
 Predlog je jedna jednostavna cena po događaju, bez mesečne pretplate i bez naplate po gostu. Besplatna priprema i preview omogućavaju organizatoru da vidi vrednost pre kupovine. Za male proslave bez sedenja eventualno testirati jeftiniju opciju tek ako se pokaže da je osnovni paket prevelik ili preskup; ne komplikovati MVP sa mnogo paketa.
+
+Uplata organizatora otključava i ono što koriste restoran, doček i kuhinja (8.11). Restoran zato ima interes da organizator aktivira događaj na vreme, a organizator plaća za alat koji olakšava ceo dan proslave, ne samo za stranicu za goste.
 
 Prvi restoranski partner nije dužan da naplaćuje platformu ili da posreduje u transakciji. Organizator plaća nama, a restoran ima motiv da nas preporuči jer dobija praktičan alat. Nema garancije koliko će preporuka prerasti u plaćene događaje.
 
@@ -974,6 +1005,53 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 - Potreban veći nivo pouzdanosti baze (point-in-time restore, replike) ili raste broj aktivnih događaja: baza prelazi na managed PostgreSQL (Neon, Hetzner managed ili Azure). Menja se samo connection string; `db` servis se uklanja iz compose fajla, kod ostaje isti.
 - Opterećenje na dan događaja prelazi kapacitet jednog servera (nije očekivano u planiranom obimu): prvo veći VPS, tek zatim složenija arhitektura.
 
+### 16.7. Aplikacije i URL struktura — dogovor
+
+**Status:** usvojeno (29.11.2026). Prototip toka postoji u `event-platform-web` (bez backend-a i prave prijave).
+
+**Jedna aplikacija, jedan deployment.** Svi delovi su jedna Angular aplikacija sa odvojenim lazy delovima, iza istog ASP.NET Core servera i domena (16.6). Stranica za goste je zaseban, lagan deo bez portal shell-a i bez Angular Material-a; ako merenja pokažu da je i tako preteška za telefon, prelazi na serversku (Razor) stranicu, a URL ostaje isti.
+
+#### 16.7.1. Delovi i URL-ovi
+
+| Deo | URL | Ko | Prijava |
+|---|---|---|---|
+| Javni sajt proizvoda | `/`, `/pricing` (kasnije), `/privacy`, `/terms` | svi | ne |
+| Nalog | `/login`, `/register`, `/forgot-password`, `/invite/:token` | svi | ne |
+| Stranica za goste | `/e/:publicToken` | gosti | ne |
+| Lična pozivnica i RSVP (faza 2) | `/i/:invitationToken` | jedno domaćinstvo | ne |
+| Moji događaji | `/events`, `/events/new` | organizatori i svi sa ulogom | da |
+| Portal događaja | `/events/:eventId/...` | vlasnik, urednik, posmatrač | da |
+| Portal objekta | `/venues/:venueId/...` | vlasnik, menadžer, koordinator | da |
+| Doček i kuhinja | `/s/:staffToken` | osoblje objekta na dan događaja | ne; link + PIN |
+| Platform admin | `/admin/...` | tim platforme | da, uz MFA |
+| Profil | `/account` | svako prijavljen | da |
+
+#### 16.7.2. Pravila
+
+- **Gosti dobijaju javni token, ne interni ID događaja.** Token je nasumičan, kratak (pogodan za QR) i može se zameniti ako link procuri, bez promene događaja. Interni ID postoji samo u portalima, iza prijave.
+- **Putanje su na engleskom i bez jezika u adresi.** Isti link radi za svakog gosta; jezik se bira na stranici i pamti lokalno (9.2).
+- **„Moji događaji“ su početna posle prijave.** Jedna osoba može imati više uloga (5.1): vlasnik svog događaja i koordinator u restoranu. Odatle bira događaj ili objekat i može napraviti novi događaj bez restorana (7.2).
+- **Pozivi koriste jedan URL** (`/invite/:token`): restoran poziva organizatora, organizator saradnika, restoran osoblje. Token je opoziv i vremenski ograničen (18.2).
+- **Doček i kuhinja ne koriste naloge, već link sa PIN-om.** Hostese i kuvari se menjaju, rade na zajedničkom tabletu ili telefonu i ne treba im lozinka. Koordinator u portalu objekta pravi poseban link za doček i za kuhinju; link važi samo za jedan događaj i jednu ulogu, ističe dan posle događaja, može se opozvati, a PIN se saopštava odvojeno od linka. Doček vidi samo imena i stolove; kuhinja samo obroke po stolovima i ukupno, bez imena i kontakata. Linkovi postoje tek posle aktivacije događaja (8.11). Menadžer i koordinator objekta rade preko ličnog naloga.
+- **URL-ovi portala prate API**: `/events/:eventId` ↔ `/api/events/{eventId}`, `/venues/:venueId` ↔ `/api/venues/{venueId}`, `/admin` ↔ `/api/admin`, gosti `/e/:publicToken` ↔ `/api/public/events/{publicToken}`, a osoblje `/s/:staffToken` ↔ `/api/staff/...` (posle PIN-a, kratkotrajna sesija za jedan događaj i ulogu).
+
+#### 16.7.3. Prototip toka
+
+```text
+/  →  „Napravi događaj“ → /register → /events/new → /events/:eventId (portal događaja)
+/  →  „Prijava“ → /login → /events (Moji događaji) → događaj | objekat | administracija
+/  →  „Pogledaj primer“ → /e/:publicToken (stranica za goste)
+/invite/:token → „Prihvati poziv“ → portal događaja
+Meni naloga u header-u: Moji događaji, Profil, Odjavi se (→ /)
+
+Aktivacija (plaćanje) i dan proslave:
+/venues/:venueId/events/:eventId → pre aktivacije samo osnovni podaci i brojevi, „Podseti organizatora“
+/events/:eventId/publish → „Aktiviraj događaj“ (prototip: bez stvarne naplate)
+/venues/:venueId/events/:eventId → raspored po stolovima, izvoz, „Napravi link“ za doček i kuhinju
+/s/:staffToken → PIN → doček (pretraga gost → sto) ili kuhinja (obroci po stolovima i ukupno)
+                     (pre aktivacije: „Događaj još nije aktiviran“)
+```
+
 ## 17. Model podataka i poslovna pravila
 
 ### 17.1. Konceptualni model
@@ -1083,6 +1161,7 @@ Ovo su projektne preporuke, ne pravna procena konkretnog poslovanja.
 - Tokeni za pozive, RSVP i privatne linkove su dovoljno nasumični, vremenski ograničeni i opozivi. Javni ulazni QR ne sme odavati pristup administraciji ili personalizovanom RSVP-u. Ne upisivati tajne tokene u logove ili analytics.
 - Javni lookup ne vraća spisak gostiju, posebne obroke, privatne napomene, kontakte ili listu kandidata. Rate limiting po događaju i odgovarajućim signalima, kontrola pokušaja i sprečavanje enumeracije; opcioni individualni kod/link za privatnije događaje. Kod neuspeha dati neutralnu poruku i uputiti na osoblje.
 - Šifrovanje u transportu i pri skladištenju prema izabranim servisima, secrets van repozitorijuma, kontrola pristupa bazi/storage-u, rotacija ključeva i zakrpe zavisnosti.
+- Linkovi za doček i kuhinju (`/s/:staffToken`): nasumičan token, važi za jedan događaj i jednu ulogu, ističe dan posle događaja i može se opozvati; PIN se saopštava odvojeno od linka i pokušaji su ograničeni (rate limiting po linku i adresi). Posle PIN-a server izdaje kratkotrajnu sesiju samo za tu ulogu; podaci se vraćaju samo dok je događaj aktiviran i samo polja potrebna ulozi.
 - Ograničeni eksporti za restoran, doček i kuhinju; samo potrebna polja, autorizovani download, izvoz sa verzijom i bez formula injection-a. Osoblje odgovorno za bezbedno čuvanje i uništavanje lokalnih kopija.
 - Privatni storage za medije i fajlove; proveriti ekstenziju, MIME, stvarni format, veličinu i zlonamerne sadržaje, koristiti generisane ključeve; kontrolisani linkovi za preuzimanje. Album kasnije zahteva moderaciju i zaštitu upload-a.
 - Audit za promene pristupa, potvrde, objavu, plaćanja i administrativni pristup sadržaju. Logovi i error tracking ne smeju sadržati kompletne guest liste, medicinske beleške ili tajne.
@@ -1165,7 +1244,7 @@ AI razvojni alati mogu pomoći u razradi user stories, implementaciji, code revi
 
 ### 20.1. Prvi restoran
 
-Prvi korak je razgovor sa restoranom koji je već koristio prototip. Pokazati šta dobijaju bez plaćanja: ponovljivi šablon, jednostavan poziv organizatora, potvrđeni spisak, broj obroka i QR doček. Dogovoriti ko je koordinator, ko priprema raspored, kada traže konačan broj gostiju i koje informacije kuhinja stvarno želi.
+Prvi korak je razgovor sa restoranom koji je već koristio prototip. Pokazati šta dobijaju bez ikakve naknade za restoran: ponovljivi šablon i jednostavan poziv organizatora, a čim organizator aktivira događaj i potvrđeni spisak, raspored, obroke za kuhinju, pretragu za doček i QR za goste (8.11). Dogovoriti ko je koordinator, ko priprema raspored, kada traže konačan broj gostiju i koje informacije kuhinja stvarno želi.
 
 Ne tražiti od restorana obavezu da prodaje aplikaciju svakom klijentu. Dovoljno je da je preporuči kao praktičnu opciju uz demo link ili QR. Pripremiti jednu stranicu sa kratkim uputstvom i kontaktom, testni događaj sa sintetičkim podacima i rezervni spisak. Prva dva događaja mogu biti besplatni za organizatore uz dogovorenu evaluaciju; naredni organizatori znaju cenu unapred.
 

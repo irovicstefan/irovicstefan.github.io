@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
@@ -8,11 +9,12 @@ import { AppLanguage } from '../../i18n/i18n.config';
 import { LanguageService } from '../../i18n/language.service';
 import { ThemePreference, ThemeService } from '../../theme/theme.service';
 
-// Top bar of the portals: navigation toggle, product home link, current portal and the
-// global preferences (language, theme). Add other controls only with real behavior.
+// Top bar of the app: navigation toggle (portals only), product link to "My events",
+// current portal, global preferences (theme, language) and the account menu.
+// Add other controls only with real behavior.
 @Component({
   selector: 'app-header',
-  imports: [MatButtonModule, MatIconModule, MatMenuModule, RouterLink, TranslocoDirective],
+  imports: [MatButtonModule, MatDividerModule, MatIconModule, MatMenuModule, RouterLink, TranslocoDirective],
   templateUrl: './app-header.component.html',
   styleUrl: './app-header.component.scss',
 })
@@ -20,9 +22,14 @@ export class AppHeaderComponent {
   private readonly theme = inject(ThemeService);
   private readonly language = inject(LanguageService);
 
-  readonly compact = input.required<boolean>();
-  readonly navigationExpanded = input.required<boolean>();
-  readonly portalTitleKey = input.required<string>();
+  // Portals show the navigation toggle; pages outside a portal (My events, Profile) do not.
+  readonly showNavigationToggle = input(true);
+  // Staff links (reception, kitchen) use the header without an account: no account menu, and the
+  // product name is not a link into the signed-in area.
+  readonly signedIn = input(true);
+  readonly compact = input(false);
+  readonly navigationExpanded = input(false);
+  readonly portalTitleKey = input<string>();
   readonly navigationToggle = output<void>();
 
   protected readonly languages = this.language.languages;
