@@ -12,7 +12,7 @@
 
   <p class="auth-links">
     <span>{{ t('auth.invite.noAccount') }}</span>
-    <a routerLink="/register">{{ t('auth.invite.register') }}</a>
+    <a routerLink="/register" [queryParams]="{ returnUrl: '/invite/' + token() }">{{ t('auth.invite.register') }}</a>
   </p>
   <p class="auth-intro">{{ t('auth.invite.prototypeNote') }}</p>
 </ng-container>

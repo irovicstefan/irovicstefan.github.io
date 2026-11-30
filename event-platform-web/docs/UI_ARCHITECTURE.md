@@ -78,7 +78,7 @@ Possible later (plan 14.4; not built): palettes chosen per venue (venue portal a
 - Define each palette as a block in `_tokens.scss` that overrides the palette tokens, e.g. `:root[data-palette='sage'] { --ep-color-primary: light-dark(…, …); … }`. No colors in TypeScript.
 - Apply it as `<html data-palette>` the same way `ThemeService` applies `data-theme`, and store the choice on the venue or the user account (local storage only as a cache).
 - Set the attribute before Angular starts (a small inline script in `index.html`) so the default palette does not flash on load.
-- Offer only curated palettes; no free color picker. Check each one in both themes on the key screens (venue event, reception, kitchen, My events, design system) with the contrast rules above.
+- Offer only curated palettes; no free color picker. Check each one in both themes on the key screens (venue event, reception, kitchen, profile, design system) with the contrast rules above.
 
 ## Icons
 
@@ -124,6 +124,13 @@ Async action (`disabledInteractive` keeps the focused button focusable while it 
 ```
 
 Form fields use the outline appearance and dynamic subscript sizing (from `provideMaterialDefaults()`). Do not use floating `mat-label`. Data-entry fields get a visible label above the field (`.ep-field`); a placeholder shows an example or prompt. Search and filter fields in toolbars may use a placeholder plus matching `aria-label` instead. Validation messages use `mat-error`; hints use `mat-hint`.
+
+Field icons have one meaning each, so users learn them once:
+
+- **Leading icon only for search.** A field where the user types to find something gets the search icon as prefix (`.ep-form-field-prefix` with `.ep-form-field-icon`): toolbar search, filters and pick-from-results fields such as the account picker. A typed value can be cleared with a trailing × button (`.ep-form-field-action`) that returns focus to the input.
+- **No leading icon on data-entry fields** (name, city, email, phone, note): the label above already says what to enter, and an icon costs width on phones. Use the right input `type` (`email`, `tel`) for the keyboard instead.
+- **Date, time and select fields** keep only Material's trailing toggle (calendar, clock, arrow).
+- **Trailing content** is either a unit as text (`matTextSuffix`, e.g. "RSD", "min") or an icon button for an action on the value (clear, copy link, show password).
 
 ```html
 <div class="ep-field">
@@ -214,14 +221,13 @@ AppShellComponent
 - Navigation items have an icon and a label, `aria-current="page"` when active, tooltips in rail mode, and labels that stay available to screen readers.
 - Show only navigation for features that exist in the current phase (plan 14.2); event navigation will follow the event's enabled modules.
 
-The header's account menu (My events, Profile, Sign out) is part of every signed-in layout, and the product name links to My events. Pages without an account (staff links) set `[signedIn]="false"`.
+The header's account menu (Profile, Sign out) is part of every signed-in page, and the product name links to `/` (the start page). The side navigation names kinds of things (Events, Venues, Administration), never a resource: a portal starts with a back link to its list when the account has another workspace, and every navigation ends with Profile, which opens inside the current shell so the navigation does not change. The resource name is shown only in the header. Pages without an account (staff links) set `[signedIn]="false"`.
 
 Layouts per area (docs/ARCHITECTURE.md lists the URLs):
 
 | Layout | Used by | Contents |
 |---|---|---|
-| `AppShellComponent` | event, venue and admin portals | header with navigation toggle and portal name, side navigation, main |
-| `SimpleShellComponent` | My events, New event, Profile | the same header without toggle and portal name, main |
+| `AppShellComponent` | every signed-in page: admin, venue and event portals, my events, my venues, profile | header with navigation toggle and portal name, side navigation (back link, portal items, Profile), main |
 | `PublicLayoutComponent` | landing, privacy, terms | product header (Sign in, Create an event), main, footer with legal links |
 | `AuthLayoutComponent` | sign in, register, forgot password, invitation | product name and a centered card |
 | guest page | `/e/:publicToken`, `/i/:invitationToken` | mobile-first page in plain HTML and tokens, no Angular Material; later themed by the event |

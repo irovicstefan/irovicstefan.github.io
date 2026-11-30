@@ -10,7 +10,7 @@ export const adminNavigation: PortalNavigation = {
     {
       labelKey: 'navigation.sectionPartners',
       items: [
-        { labelKey: 'navigation.partners', icon: 'storefront', path: 'partners' },
+        { labelKey: 'navigation.venues', icon: 'storefront', path: 'venues' },
         { labelKey: 'navigation.layoutTemplates', icon: 'grid_view', path: 'layout-templates' },
       ],
     },

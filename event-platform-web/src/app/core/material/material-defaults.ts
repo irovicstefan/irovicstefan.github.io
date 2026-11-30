@@ -1,3 +1,4 @@
+import { Dialog } from '@angular/cdk/dialog';
 import { DestroyRef, EnvironmentProviders, Provider, inject, provideEnvironmentInitializer } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DateAdapter, provideNativeDateAdapter } from '@angular/material/core';
@@ -43,8 +44,10 @@ export function provideMaterialDefaults(): (Provider | EnvironmentProviders)[] {
     // Datepicker and timepicker format dates, month names and the first day of the week
     // with Intl in the active UI language.
     provideNativeDateAdapter(),
-    // A route-level MatDialog creates dialog content in this injector, so dialogs opened from
-    // pages see the defaults above (outline fields, date adapter, translated paginator).
+    // Dialogs opened from pages must see the defaults above (outline fields, date adapter,
+    // translated paginator). MatDialog delegates to the CDK Dialog, which creates the content
+    // in its own injector; both are provided here so that injector is this route, not the root.
+    Dialog,
     MatDialog,
     provideEnvironmentInitializer(() => {
       registerIcons(inject(MatIconRegistry), inject(DomSanitizer));

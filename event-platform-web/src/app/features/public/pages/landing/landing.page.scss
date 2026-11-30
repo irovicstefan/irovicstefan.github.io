@@ -47,20 +47,33 @@ h1 {
   font-size: var(--ep-font-size-small);
 }
 
-// position: relative contains the sr-only heading inside this section.
-.landing-features {
-  position: relative;
+.landing-section {
   display: grid;
   gap: var(--ep-space-md);
 }
 
+h2 {
+  margin: 0;
+  font-size: var(--ep-font-size-section);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-section);
+}
+
+.landing-cards {
+  display: grid;
+  gap: var(--ep-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 @media (min-width: 48rem) {
-  .landing-features {
+  .landing-cards {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.landing-feature {
+.landing-card {
   display: grid;
   align-content: start;
   gap: var(--ep-space-sm);
@@ -70,18 +83,42 @@ h1 {
   background: var(--ep-color-surface);
 }
 
-.landing-feature mat-icon {
+.landing-card mat-icon,
+.landing-partner > mat-icon {
   color: var(--ep-color-primary);
 }
 
 h3 {
   margin: 0;
-  font-size: var(--ep-font-size-section);
+  font-size: var(--ep-font-size-body);
   font-weight: var(--ep-font-weight-semibold);
-  line-height: var(--ep-line-height-section);
 }
 
-.landing-feature p {
+.landing-card p,
+.landing-partner p {
   margin: 0;
   color: var(--ep-color-text-muted);
+}
+
+// Venue call to action: icon, text and button in a row on wide screens, stacked on phones.
+.landing-partner {
+  display: grid;
+  gap: var(--ep-space-md);
+  justify-items: start;
+  padding: var(--ep-space-lg);
+  border: 1px solid var(--ep-color-border);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-surface-subtle);
+}
+
+.landing-partner-copy {
+  display: grid;
+  gap: var(--ep-space-xs);
+}
+
+@media (min-width: 48rem) {
+  .landing-partner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
 }

@@ -1,0 +1,111 @@
+using EventPlatform.Application.Features.Auth;
+using EventPlatform.Application.Features.Venues;
+using EventPlatform.Application.Results;
+
+namespace EventPlatform.Application.Features.Admin;
+
+// Platform administration of accounts and partner venues (plan 8.1 ADM-01, ADM-05; 19.1).
+public sealed class AdminService(IAdminDirectory directory)
+{
+    public Task<IReadOnlyList<AdminUserSummary>> SearchUsersAsync(string? query, bool activeOnly, CancellationToken cancellationToken) =>
+        directory.SearchUsersAsync(query?.Trim(), activeOnly, cancellationToken);
+
+    public async Task<Result<AdminUserDetail>> GetUserAsync(Guid userId, CancellationToken cancellationToken) =>
+        await directory.FindUserAsync(userId, cancellationToken) is { } user
+            ? Result<AdminUserDetail>.Success(user)
+            : Result<AdminUserDetail>.Failure(AppErrors.NotFound);
+
+    public Task<Result<AdminUserDetail>> SetUserActiveAsync(Guid actorId, Guid userId, bool isActive, CancellationToken cancellationToken) =>
+        ChangeUserAsync(actorId, userId, user => user.IsActive = isActive, cancellationToken);
+
+    public Task<Result<AdminUserDetail>> SetUserAdminAsync(Guid actorId, Guid userId, bool isAdmin, CancellationToken cancellationToken) =>
+        ChangeUserAsync(actorId, userId, user => user.PlatformRole = isAdmin ? PlatformRole.Admin : null, cancellationToken);
+
+    public Task<IReadOnlyList<AdminVenueSummary>> ListVenuesAsync(CancellationToken cancellationToken) =>
+        directory.ListVenuesAsync(cancellationToken);
+
+    public async Task<Result<AdminVenueDetail>> GetVenueAsync(Guid venueId, CancellationToken cancellationToken) =>
+        await directory.FindVenueAsync(venueId, cancellationToken) is { } venue
+            ? Result<AdminVenueDetail>.Success(venue)
+            : Result<AdminVenueDetail>.Failure(AppErrors.NotFound);
+
+    public async Task<Result<CreatedVenue>> CreateVenueAsync(string name, string city, Guid ownerUserId, CancellationToken cancellationToken)
+    {
+        if (!TryNormalize(ref name, ref city) || ownerUserId == Guid.Empty)
+            return Result<CreatedVenue>.Failure(AppErrors.InvalidRequest);
+
+        var venue = new VenueOrganization { Name = name, City = city };
+        if (!await directory.CreateVenueAsync(venue, ownerUserId, cancellationToken))
+            return Result<CreatedVenue>.Failure(AppErrors.VenueMemberUnavailable);
+
+        return Result<CreatedVenue>.Success(new CreatedVenue(venue.Id, venue.Name, venue.City, ownerUserId));
+    }
+
+    public async Task<Result<AdminVenueDetail>> UpdateVenueAsync(Guid venueId, string name, string city, CancellationToken cancellationToken)
+    {
+        if (!TryNormalize(ref name, ref city))
+            return Result<AdminVenueDetail>.Failure(AppErrors.InvalidRequest);
+
+        return await ChangeVenueAsync(venueId, directory.UpdateVenueAsync(venueId, venue =>
+        {
+            venue.Name = name;
+            venue.City = city;
+        }, cancellationToken), cancellationToken);
+    }
+
+    // A deactivated venue disappears from its members' portals; its data and memberships stay.
+    public async Task<Result<AdminVenueDetail>> SetVenueActiveAsync(Guid venueId, bool isActive, CancellationToken cancellationToken) =>
+        await ChangeVenueAsync(venueId, directory.UpdateVenueAsync(venueId, venue => venue.IsActive = isActive, cancellationToken), cancellationToken);
+
+    // Adds the account to the venue or changes its role.
+    public async Task<Result<AdminVenueDetail>> SetVenueMemberAsync(Guid venueId, Guid userId, VenueRole role, CancellationToken cancellationToken)
+    {
+        if (userId == Guid.Empty || !Enum.IsDefined(role))
+            return Result<AdminVenueDetail>.Failure(AppErrors.InvalidRequest);
+
+        return await ChangeVenueAsync(venueId, directory.SetVenueMemberAsync(venueId, userId, role, cancellationToken), cancellationToken);
+    }
+
+    public async Task<Result<AdminVenueDetail>> RemoveVenueMemberAsync(Guid venueId, Guid userId, CancellationToken cancellationToken) =>
+        await ChangeVenueAsync(venueId, directory.RemoveVenueMemberAsync(venueId, userId, cancellationToken), cancellationToken);
+
+    // An admin never changes their own access. The acting admin therefore stays an active admin,
+    // which keeps at least one on the platform without a separate "last admin" rule.
+    private async Task<Result<AdminUserDetail>> ChangeUserAsync(
+        Guid actorId, Guid userId, Action<AppUser> update, CancellationToken cancellationToken)
+    {
+        if (actorId == userId)
+            return Result<AdminUserDetail>.Failure(AppErrors.AdminSelfChange);
+
+        var change = await directory.UpdateUserAsync(actorId, userId, update, cancellationToken);
+        return change == AdminChange.Done
+            ? await GetUserAsync(userId, cancellationToken)
+            : Result<AdminUserDetail>.Failure(ToError(change));
+    }
+
+    private async Task<Result<AdminVenueDetail>> ChangeVenueAsync(
+        Guid venueId, Task<AdminChange> write, CancellationToken cancellationToken)
+    {
+        var change = await write;
+        return change == AdminChange.Done
+            ? await GetVenueAsync(venueId, cancellationToken)
+            : Result<AdminVenueDetail>.Failure(ToError(change));
+    }
+
+    private static bool TryNormalize(ref string name, ref string city)
+    {
+        name = name.Trim();
+        city = city.Trim();
+        return name.Length is > 0 and <= VenueOrganization.MaxNameLength &&
+            city.Length is > 0 and <= VenueOrganization.MaxCityLength;
+    }
+
+    private static AppError ToError(AdminChange change) => change switch
+    {
+        AdminChange.NotFound => AppErrors.NotFound,
+        AdminChange.ActorNotAdmin => AppErrors.AccessDenied,
+        AdminChange.AccountUnavailable => AppErrors.VenueMemberUnavailable,
+        AdminChange.LastOwner => AppErrors.VenueLastOwner,
+        _ => AppErrors.Unexpected
+    };
+}

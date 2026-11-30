@@ -19,7 +19,7 @@ export default {
   },
   register: {
     title: 'Napravite nalog',
-    intro: 'Priprema događaja je besplatna. Plaćate jednom po događaju, kada ga aktivirate za restoran i goste.',
+    intro: 'Nalog vam treba da prihvatite poziv restorana ili da svoj objekat povežete kao partnerski.',
     submit: 'Napravi nalog',
     haveAccount: 'Već imate nalog?',
     signIn: 'Prijavite se',

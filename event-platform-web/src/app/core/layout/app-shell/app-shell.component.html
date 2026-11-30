@@ -20,7 +20,12 @@
         [opened]="!isCompact()"
         [disableClose]="!isCompact()"
       >
-        <app-side-navigation [navigation]="navigation()" [rail]="isRail()" (navigationSelected)="closeNavigationOnCompact(sidenav)" />
+        <app-side-navigation
+          [navigation]="navigation()"
+          [backLink]="backLink()"
+          [rail]="isRail()"
+          (navigationSelected)="closeNavigationOnCompact(sidenav)"
+        />
       </mat-sidenav>
 
       <mat-sidenav-content class="app-content">

@@ -1,49 +1,20 @@
 import type en from './en';
 
 export default {
-  myEvents: {
-    title: 'Moji događaji',
-    intro: 'Događaji koje organizujete i objekti u kojima radite. Izaberite gde nastavljate.',
-    events: 'Događaji',
-    venues: 'Objekti',
-    noEvents: 'Još nemate događaje',
-    noVenues: 'Još nemate objekte',
-    loadError: 'Događaji i objekti nisu mogli da se učitaju',
-    accountDisabled: 'Nalog je deaktiviran. Obratite se podršci.',
-    platform: 'Platforma',
-    adminTitle: 'Administracija platforme',
-    adminText: 'Partneri, događaji, korisnici i plaćanja.',
-    open: 'Otvori',
-    roles: {
-      owner: 'Vlasnik',
-      editor: 'Urednik',
-      viewer: 'Čitalac',
-      coordinator: 'Koordinator',
-      admin: 'Administrator platforme',
-    },
-  },
-  newEvent: {
-    title: 'Novi događaj',
-    intro: 'Sve možete promeniti i kasnije. Priprema događaja je besplatna.',
-    name: 'Naziv događaja',
-    namePlaceholder: 'Npr. Proslava 40. rođendana',
-    nameRequired: 'Unesite naziv događaja.',
-    type: 'Vrsta',
-    typeOptional: '(nije obavezno)',
-    typePlaceholder: 'Izaberite vrstu',
-    typeHint: 'Samo predlaže sekcije i tekstove; sve funkcije su dostupne za svaku vrstu.',
-    types: {
-      wedding: 'Venčanje',
-      baptism: 'Krštenje',
-      birthday: 'Rođendan',
-      corporate: 'Poslovni događaj',
-      other: 'Drugo',
-    },
+  columns: {
+    name: 'Naziv',
     date: 'Datum',
-    openCalendar: 'Otvori kalendar',
-    venue: 'Mesto održavanja',
-    venuePlaceholder: 'Restoran, sala ili adresa',
-    venueHint: 'Ako je objekat partner, raspored sale je odmah dostupan.',
-    submit: 'Napravi događaj',
+    city: 'Grad',
+    role: 'Vaša uloga',
   },
+  events: {
+    intro: 'Događaji koje organizujete ili pomažete da se pripreme. Otvorite događaj da nastavite.',
+    empty: 'Još nema događaja',
+  },
+  venues: {
+    intro: 'Objekti u kojima radite. Otvorite objekat da upravljate događajima, salama i osobljem.',
+    empty: 'Još nema objekata',
+  },
+  loadError: 'Učitavanje događaja i objekata nije uspelo',
+  accountDisabled: 'Nalog je deaktiviran. Obratite se podršci.',
 } satisfies typeof en;

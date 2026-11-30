@@ -21,7 +21,8 @@ public sealed class AuthController(CurrentAccount account, IAntiforgery antiforg
         if (await schemes.GetSchemeAsync(ApiAuthentication.Auth0Scheme) is null)
             return LocalRedirect($"/login?code={AppErrors.AuthUnavailable.Code}");
 
-        var target = IsAppReturnPath(returnUrl) ? returnUrl! : "/events";
+        // "/" lets the web app choose the account's start page (admin, venue or event portal).
+        var target = IsAppReturnPath(returnUrl) ? returnUrl! : "/";
         var properties = new LoginAuthenticationPropertiesBuilder().WithRedirectUri(target);
         properties.WithParameter("ui_locales", lang == "sr-Latn" ? "sr" : "en");
         if (intent == "signup")
@@ -73,7 +74,7 @@ public sealed class AuthController(CurrentAccount account, IAntiforgery antiforg
             return false;
 
         var path = new PathString(target.AbsolutePath);
-        return path.StartsWithSegments("/events") || path.StartsWithSegments("/venues") ||
-            path.StartsWithSegments("/admin") || path == "/account";
+        return path == "/" || path.StartsWithSegments("/events") || path.StartsWithSegments("/venues") ||
+            path.StartsWithSegments("/admin") || path.StartsWithSegments("/invite") || path == "/account";
     }
 }

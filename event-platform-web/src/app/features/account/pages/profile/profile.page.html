@@ -1,0 +1,34 @@
+<div *transloco="let t" class="ep-page">
+  <header class="ep-page-header">
+    <div>
+      <h1>{{ t('navigation.profile') }}</h1>
+      <p>{{ t('account.intro') }}</p>
+    </div>
+  </header>
+
+  @if (hasNoAccess()) {
+    <app-empty-state icon="mail" [title]="t('account.noAccessTitle')" [description]="t('account.noAccessText')" />
+  }
+
+  @if (user(); as user) {
+    <section class="ep-surface-shell" aria-labelledby="profile-details">
+      <div class="ep-surface-header">
+        <div>
+          <h2 id="profile-details">{{ t('account.details') }}</h2>
+        </div>
+      </div>
+      <div class="ep-surface-body">
+        <dl class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <dt class="ep-text-muted">{{ t('account.name') }}</dt>
+            <dd>{{ user.displayName }}</dd>
+          </div>
+          <div>
+            <dt class="ep-text-muted">{{ t('account.email') }}</dt>
+            <dd class="break-all">{{ user.email }}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  }
+</div>

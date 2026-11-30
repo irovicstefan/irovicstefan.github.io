@@ -1,0 +1,54 @@
+<form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title>{{ t('admin.venues.create') }}</h2>
+  <mat-dialog-content>
+    <p class="ep-dialog-description">{{ t('admin.venues.createIntro') }}</p>
+    <div class="ep-dialog-fields">
+      <div class="ep-field">
+        <label class="ep-field-label" for="create-venue-name">
+          {{ t('admin.venues.name') }}<span class="ep-field-required" aria-hidden="true">*</span>
+        </label>
+        <mat-form-field>
+          <input id="create-venue-name" matInput formControlName="name" required [maxlength]="nameMaxLength" [readonly]="saving()" />
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>{{ t('admin.venues.nameRequired') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      <div class="ep-field">
+        <label class="ep-field-label" for="create-venue-city">
+          {{ t('admin.venues.city') }}<span class="ep-field-required" aria-hidden="true">*</span>
+        </label>
+        <mat-form-field>
+          <input id="create-venue-city" matInput formControlName="city" required [maxlength]="cityMaxLength" [readonly]="saving()" />
+          @if (form.controls.city.hasError('required')) {
+            <mat-error>{{ t('admin.venues.cityRequired') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      <div class="ep-field">
+        <label class="ep-field-label" for="create-venue-owner">
+          {{ t('admin.venues.owner') }}<span class="ep-field-required" aria-hidden="true">*</span>
+        </label>
+        <app-account-picker inputId="create-venue-owner" [control]="form.controls.owner" [readonly]="saving()" />
+      </div>
+      @if (submitError()) {
+        <app-error-state
+          [title]="t('admin.venues.createError')"
+          [description]="
+            problem()?.code === 'VENUE_MEMBER_UNAVAILABLE'
+              ? t('admin.venues.ownerUnavailable')
+              : problem()?.detail || t('navigationError.genericDescription')
+          "
+          [traceId]="problem()?.traceId"
+        />
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" mat-dialog-close [disabled]="saving()">{{ t('common.cancel') }}</button>
+    <button matButton="filled" type="submit" disabledInteractive [disabled]="saving()" [showProgress]="saving()">
+      <mat-spinner progressIndicator />
+      {{ t('admin.venues.create') }}
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -34,6 +34,9 @@ export default {
     print: 'Odštampaj raspored',
     deleteGuest: 'Obriši gosta',
     revoke: 'Opozovi link',
+    backLink: 'Link za povratak',
+    allGuests: 'Svi gosti',
+    backLinkHint: 'Strelica je poravnata sa sadržajem ispod; površina pri prelazu mišem širi se ulevo.',
   },
   formFields: {
     title: 'Polja forme',

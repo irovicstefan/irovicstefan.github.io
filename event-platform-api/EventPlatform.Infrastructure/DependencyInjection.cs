@@ -1,3 +1,4 @@
+using EventPlatform.Application.Features.Admin;
 using EventPlatform.Application.Features.Auth;
 using EventPlatform.Application.Features.Events;
 using EventPlatform.Application.Features.Venues;
@@ -15,6 +16,7 @@ public static class DependencyInjection
         services.AddDbContext<EventPlatformDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("Default")).UseSnakeCaseNamingConvention());
         services.AddSingleton(TimeProvider.System);
+        services.AddScoped<IAdminDirectory, AdminDirectory>();
         services.AddScoped<IAccountStore, AccountStore>();
         services.AddScoped<IEventReader, EventReader>();
         services.AddScoped<IVenueReader, VenueReader>();

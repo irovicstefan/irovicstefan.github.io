@@ -33,6 +33,9 @@ export default {
     print: 'Print seating plan',
     deleteGuest: 'Delete guest',
     revoke: 'Revoke link',
+    backLink: 'Back link',
+    allGuests: 'All guests',
+    backLinkHint: 'The arrow lines up with the content below; the hover area extends to the left.',
   },
   formFields: {
     title: 'Form fields',

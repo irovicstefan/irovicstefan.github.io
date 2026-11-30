@@ -5,6 +5,7 @@ import { requireSession } from '../../core/auth/auth.guard';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
 import { provideMaterialDefaults } from '../../core/material/material-defaults';
 import { prototypeEvent } from '../../core/prototype/prototype-data';
+import { accountRoute } from '../account/account.routes';
 import { underConstructionRoutes } from '../under-construction/under-construction.routes';
 import { venueNavigation } from './venue.navigation';
 import { VenuesApi } from './data-access/venues.api';
@@ -49,6 +50,7 @@ export const venueRoutes: Routes = [
           },
         ],
       },
+      accountRoute(),
       ...underConstructionRoutes(venueNavigation),
     ],
   },

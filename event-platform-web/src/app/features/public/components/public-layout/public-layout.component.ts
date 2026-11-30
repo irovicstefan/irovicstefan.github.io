@@ -1,15 +1,22 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { catchError, of } from 'rxjs';
+import { AuthService } from '../../../../core/auth/auth.service';
 
-// Layout of the public product site (/, /privacy, /terms): product header with sign-in and
-// "Create an event", content, and a footer with the legal pages.
+// Layout of the public product site (/, /privacy, /terms): product header, content, and a footer
+// with the legal pages. Signed out: sign-in and sign-up go straight to Auth0. Signed in: one link
+// back into the app ("/" resolves the account's workspace). Actions appear once the session is known.
 @Component({
   selector: 'app-public-layout',
   imports: [MatButtonModule, MatIconModule, RouterLink, RouterOutlet, TranslocoDirective],
   templateUrl: './public-layout.component.html',
   styleUrl: './public-layout.component.scss',
 })
-export class PublicLayoutComponent {}
+export class PublicLayoutComponent {
+  protected readonly auth = inject(AuthService);
+  protected readonly user = toSignal(this.auth.loadSession().pipe(catchError(() => of(null))));
+}

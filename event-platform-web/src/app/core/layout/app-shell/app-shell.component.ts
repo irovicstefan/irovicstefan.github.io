@@ -1,12 +1,13 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { Component, ElementRef, computed, inject, input, signal, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { Component, ElementRef, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
-import { RouterOutlet } from '@angular/router';
+import { ActivatedRoute, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { map } from 'rxjs';
+import { combineLatest, map } from 'rxjs';
 import { AppHeaderComponent } from '../app-header/app-header.component';
 import { readPreference, writePreference } from '../../storage/preference-storage';
+import { WorkspaceService } from '../../workspaces/workspace.service';
 import { PortalNavigation } from '../navigation.types';
 import { SideNavigationComponent } from '../side-navigation/side-navigation.component';
 
@@ -27,6 +28,7 @@ const navigationExpandedStorageKey = 'event-platform-navigation-expanded';
 export class AppShellComponent {
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+  private readonly route = inject(ActivatedRoute);
 
   // Bound from route data through withComponentInputBinding().
   readonly navigation = input.required<PortalNavigation>();
@@ -36,6 +38,27 @@ export class AppShellComponent {
     initialValue: this.breakpointObserver.isMatched(compactQuery),
   });
   protected readonly navigationExpanded = signal(readNavigationExpanded());
+
+  // Root URL of this portal (/admin, /venues/:id, /events/:id): the URL of the route that mounts
+  // the shell. Observed, because the shell is reused when only the venue or event ID changes.
+  protected readonly portalUrl = toSignal(
+    combineLatest(this.route.pathFromRoot.map(({ url }) => url)).pipe(
+      map((urls) => `/${urls.flatMap((segments) => segments.map(({ path }) => path)).join('/')}`),
+    ),
+    { requireSync: true },
+  );
+
+  private readonly workspaces = inject(WorkspaceService);
+  // A failed membership load only hides the back link; the portal itself still works.
+  private readonly backLinkResource = rxResource({
+    params: () => this.portalUrl(),
+    stream: ({ params }) => this.workspaces.backLink(params),
+  });
+  protected readonly backLink = computed(() => (this.backLinkResource.hasValue() ? this.backLinkResource.value() : undefined));
+
+  constructor() {
+    effect(() => this.workspaces.remember(this.portalUrl()));
+  }
   protected readonly isRail = computed(() => !this.isCompact() && !this.navigationExpanded());
 
   protected toggleNavigation(sidenav: MatSidenav): void {

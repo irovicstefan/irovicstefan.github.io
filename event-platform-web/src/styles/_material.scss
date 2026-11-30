@@ -395,6 +395,22 @@ mat-form-field:has(mat-select) {
   );
 }
 
+// Back link above a page header: <a matButton="text" class="ep-back-link" routerLink="..">.
+// The negative start margin equals the start padding (the icon offset is zeroed), so the icon
+// lines up with the page content while the hover and focus area still surrounds it.
+.ep-back-link {
+  margin-inline-start: calc(var(--ep-space-sm) * -1);
+
+  @include mat.button-overrides(
+    (
+      text-container-height: var(--ep-control-height-sm),
+      text-horizontal-padding: var(--ep-space-sm),
+      text-with-icon-horizontal-padding: var(--ep-space-sm),
+      text-icon-offset: 0,
+    )
+  );
+}
+
 // Smaller button for dense toolbars and table rows.
 .ep-button-sm {
   @include mat.button-overrides(

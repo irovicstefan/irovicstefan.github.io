@@ -5,6 +5,7 @@ import { requireSession } from '../../core/auth/auth.guard';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
 import { provideMaterialDefaults } from '../../core/material/material-defaults';
 import { isPrototypeEvent, prototypeEvent } from '../../core/prototype/prototype-data';
+import { accountRoute } from '../account/account.routes';
 import { underConstructionRoutes } from '../under-construction/under-construction.routes';
 import { eventNavigation } from './event.navigation';
 import { EventsApi } from './data-access/events.api';
@@ -38,6 +39,7 @@ export const eventRoutes: Routes = [
         title: 'navigation.publish',
         loadComponent: () => import('./pages/publish/publish.page').then(({ PublishPage }) => PublishPage),
       },
+      accountRoute(),
       ...underConstructionRoutes(eventNavigation),
     ],
   },

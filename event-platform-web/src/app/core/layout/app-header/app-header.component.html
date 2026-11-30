@@ -15,7 +15,7 @@
       }
 
       @if (signedIn()) {
-        <a class="brand" routerLink="/events" [attr.aria-label]="t('header.home')">
+        <a class="brand" routerLink="/" [attr.aria-label]="t('header.home')">
           <mat-icon class="brand-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
           <span class="brand-name">{{ t('app.name') }}</span>
         </a>
@@ -65,11 +65,7 @@
     @if (auth.user(); as user) {
       <div class="header-account-name">{{ user.displayName }}</div>
     }
-    <a mat-menu-item routerLink="/events">
-      <mat-icon aria-hidden="true" svgIcon="event_note"></mat-icon>
-      <span>{{ t('header.myEvents') }}</span>
-    </a>
-    <a mat-menu-item routerLink="/account">
+    <a mat-menu-item routerLink="account">
       <mat-icon aria-hidden="true" svgIcon="person"></mat-icon>
       <span>{{ t('header.profile') }}</span>
     </a>

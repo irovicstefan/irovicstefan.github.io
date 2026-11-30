@@ -1,4 +1,11 @@
 <nav *transloco="let t" class="side-navigation" [class.is-rail]="rail()" [attr.aria-label]="t('navigation.main')">
+  @if (backLink(); as item) {
+    <mat-nav-list class="nav-list" role="none">
+      <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
+    </mat-nav-list>
+    <hr class="nav-divider" />
+  }
+
   @for (section of navigation().sections; track $index) {
     @if (section.labelKey) {
       @if (rail()) {
@@ -14,13 +21,12 @@
     </mat-nav-list>
   }
 
-  @if (navigation().footerItems; as footerItems) {
-    <mat-nav-list class="nav-list nav-footer" role="none">
-      @for (item of footerItems; track item.path) {
-        <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
-      }
-    </mat-nav-list>
-  }
+  <mat-nav-list class="nav-list nav-footer" role="none">
+    @for (item of navigation().footerItems ?? []; track item.path) {
+      <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
+    }
+    <ng-container *ngTemplateOutlet="link; context: { $implicit: profileItem }" />
+  </mat-nav-list>
 
   <ng-template #link let-item>
     <a

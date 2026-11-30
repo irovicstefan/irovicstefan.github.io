@@ -402,7 +402,8 @@ h2[mat-dialog-title]::before {
   gap: var(--ep-space-2xs);
 }
 
-.ep-setting-field-copy label {
+// The title is a <label> for a field, or <strong> when the row holds an action instead.
+.ep-setting-field-copy :is(label, strong) {
   font-weight: var(--ep-font-weight-semibold);
 }
 

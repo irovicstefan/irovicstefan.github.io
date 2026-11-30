@@ -46,7 +46,7 @@ Prvi dokaz korisnosti je lično iskustvo: prototip napravljen za sopstveno venč
 
 **Najvažnija dopuna:** od prve verzije proizvod je generički za bilo koji `Event`, a ne isključivo za venčanje. Venčanje, krštenje, rođendan, punoletstvo, poslovni događaj i drugi tipovi samo su opcioni šabloni. Nijedna ključna funkcija ne zavisi od toga da li postoje mladenci, crkva, prvi ples ili drugi običaji. Višejezičnost je deo MVP-a, ne naknadna funkcionalnost.
 
-**Tehnički pravac:** modularni monolit, .NET i Angular, relaciona baza, jedan deployment i više izolovanih partnerskih organizacija. Od početka podržati organizatora koji je sam kreirao događaj, čak i kada njegova lokacija još nije naš partner. Ne razvijati posebnu aplikaciju ili fork za svaki restoran.
+**Tehnički pravac:** modularni monolit, .NET i Angular, relaciona baza, jedan deployment i više izolovanih partnerskih organizacija. U prvoj verziji vlasnik objekta ili platformski admin kreira događaj za partnerski objekat i poziva organizatora. Samostalno kreiranje događaja od strane organizatora je odloženo.
 
 ### 1.1. Šta je potvrđeno, a šta je predlog
 
@@ -56,6 +56,7 @@ Prvi dokaz korisnosti je lično iskustvo: prototip napravljen za sopstveno venč
 | Prvi restoran ne plaća korišćenje | Dogovoreno |
 | Restorani kao partneri, organizatori kao kupci | Dogovoreni pravac; besplatan osnovni portal i za naredne partnere je predlog politike |
 | Jedna platforma, inicijalno jedan restoran, proširiva na druge | Dogovoreno |
+| Kreiranje događaja i aktivacija | Vlasnik objekta ili platformski admin kreira nacrt i poziva organizatora. Organizator prihvatanjem postaje vlasnik događaja i plaća aktivaciju. |
 | Svi tipovi proslava dostupni od prve verzije | Dogovoreno |
 | `Event` kao osnovni domen; tip i naziv opciono prilagodljivi | Dogovoreno |
 | Višejezičnost od početka | Dogovoreno |
@@ -179,12 +180,12 @@ Ovo su korisničke celine, ne zahtev za četiri posebna Angular projekta. Korisn
 
 | Uloga | Pristup i ograničenja |
 |---|---|
-| Platform Admin | Upravljanje konfiguracijom, partnerima, podrškom i naplatom; pristup sadržaju događaja samo kada je opravdan, evidentiran i autorizovan |
-| Venue Owner / Admin | Profil, lokacije, sale, šabloni, osoblje i događaji koji su povezani sa njegovom organizacijom |
-| Venue Coordinator | Kreira/poziva, pregleda goste, stolove, obroke, rokove; potvrđuje operativnu verziju |
+| Platform Admin | Upravlja platformom i može da kreira nacrt za izabrani objekat i pozove organizatora. Za privatni sadržaj potrebno je zasebno članstvo u događaju sa odgovarajućim pravima. |
+| Venue Owner | Upravlja svojim objektom, kreira nacrt za taj objekat i poziva organizatora. Operativni pristup zavisi od aktivacije događaja. |
+| Venue Coordinator | Prati povezane događaje svog objekta. Posle aktivacije ima operativni pristup prema dozvolama i može da potvrdi operativnu verziju. |
 | Venue Staff | Ograničeni radni prikaz, doček i izvoz prema ulozi; bez finansija i privatnih beleški. Doček radi preko linka sa PIN-om, bez naloga (16.7) |
 | Kitchen Staff | Zbirni obroci, potrebne napomene i stolovi, bez nepotrebnih kontakata i ličnih podataka. Radi preko linka sa PIN-om, bez naloga (16.7) |
-| Event Owner | Upravlja svojim događajem, saradnicima, podacima, naplatom i objavljivanjem |
+| Event Owner | Prihvata poziv za konkretan događaj i upravlja pripremom, saradnicima, uplatom i objavljivanjem. |
 | Event Editor | Uređuje dozvoljene module; bez prava prenosa vlasništva i naplate osim ako eksplicitno dodeljeno |
 | Event Viewer | Pregled svog dodeljenog događaja bez izmene |
 | Guest | Javni sadržaj i ograničeni rezultat pretrage ili lični link; RSVP/album kada su uključeni |
@@ -242,23 +243,27 @@ Konfiguracija funkcija može imati podrazumevane vrednosti po šablonu događaja
 
 ```mermaid
 flowchart TD
-    A[Organizator rezerviše proslavu u restoranu] --> B[Restoran preporuči platformu ili pošalje poziv]
-    B --> C[Event Owner aktivira nalog i bira događaj]
+    A[Organizator rezerviše proslavu u restoranu] --> B[Vlasnik objekta ili platformski admin kreira nacrt i poziva organizatora]
+    B --> C[Organizator prihvata poziv i postaje Event Owner]
     C --> D[Izbor šablona sale i tipa događaja po želji]
     D --> E[Unos gostiju, obroka, rasporeda i protokola]
     E --> F[Besplatan preview i ispravke]
-    F --> G[Jednokratna uplata i pravo objave]
+    F --> G[Potvrđena uplata aktivira događaj]
     G --> H[Objava odabranih informacija za goste]
-    E --> I[Predaja rasporeda restoranu]
+    G --> I[Predaja rasporeda restoranu]
     I --> J[Potvrda operativne verzije i izvoz]
     H --> K[Dan događaja: QR, pretraga i informacije]
     J --> K
     K --> L[Završetak, arhiva, izvoz i brisanje prema pravilima]
 ```
 
-Objava informacija i potvrda sedenja su odvojene radnje: organizator može objaviti lokaciju i program pre finalnog rasporeda, a pretragu stola uključiti tek kada je spremna. Restoran može pripremiti događaj, ali ne preuzima organizatorov nalog niti uređuje njegov spisak bez dozvole.
+Vlasnik objekta kreira nacrt za svoj objekat, a platformski admin bira partnerski objekat pri kreiranju. Organizator se prijavljuje ili registruje i prihvata poziv za taj događaj. Prihvatanjem dobija članstvo `Owner` i može da priprema goste i raspored pre uplate. Do aktivacije, tim povezanog objekta vidi osnovne podatke i zbirne brojeve iz 8.2.
 
-### 7.2. Direktni tok — restoran još nije partner
+Objava informacija i potvrda sedenja su odvojene radnje: organizator može objaviti lokaciju i program pre finalnog rasporeda, a pretragu stola uključiti tek kada je spremna.
+
+### 7.2. Odloženi tok — samostalno kreiranje bez partnera
+
+Ovaj tok je planiran za kasnije. Prva verzija koristi partnerski tok iz 7.1.
 
 1. Domaćin sazna za platformu od prijatelja ili preko sajta.
 2. Kreira događaj, odabere proizvoljan naziv i unese podatke o lokaciji.
@@ -307,8 +312,8 @@ MVP ne zahteva kompleksan CMS, billing engine ili full analytics platformu. Jedn
 | ID | Funkcionalnost | Obim |
 |---|---|---|
 | VEN-01 | Profil partnera | Naziv, logo, adresa, kontakt, fotografije, informacije o dolasku i parkingu |
-| VEN-02 | Upravljanje događajima | Kreiranje/povezivanje, pregled i pretraga predstojećih i završenih događaja; jednostavan datum/filter ili osnovni kalendarski prikaz |
-| VEN-03 | Pozivanje organizatora | Jedinstven pozivni link, slanje/ručno kopiranje, isticanje i opoziv poziva |
+| VEN-02 | Upravljanje događajima | Vlasnik objekta kreira nacrt za svoj objekat. Pregled i pretraga povezanih događaja po datumu. |
+| VEN-03 | Pozivanje organizatora | Vlasnik objekta ili platformski admin izdaje poziv za vlasnika konkretnog događaja. U prvoj verziji može da kopira link. Poziv može da istekne ili da se opozove. |
 | VEN-04 | Izbor rasporeda | Odabir predefinisane sale i njenog šablona; priprema kopije za događaj |
 | VEN-05 | Pregled gostiju | Ukupan broj, pretraga po imenu/stolu, neraspoređeni, otkazani/aktivni i relevantne napomene |
 | VEN-06 | Vizuelni raspored | Broj stolova, kapacitet, zauzetost, lista po stolu i mapa |
@@ -327,8 +332,8 @@ Restoran ne mora da ponovo crta salu niti održava paralelne Excel tabele. U prv
 
 | ID | Funkcionalnost | Obim |
 |---|---|---|
-| EVT-01 | Kreiranje događaja | Direktno ili putem poziva, generički tip ili bez tipa, proizvoljan naziv, datum/vreme |
-| EVT-02 | Podešavanje lokacije | Partner/sala/šablon ili ručni naziv, adresa i osnovni raspored za nepartnersku lokaciju |
+| EVT-01 | Preuzimanje događaja | Vlasnik objekta ili platformski admin kreira nacrt uz naziv i datum. Organizator postaje vlasnik kad prihvati poziv. |
+| EVT-02 | Podešavanje lokacije | Povezan partnerski objekat, sala i opcioni šablon. |
 | EVT-03 | Saradnici | Poziv drugog organizatora, uređivača ili čitaoca; upravljanje pristupom |
 | EVT-04 | Podešavanje modula | Uključivanje/isključivanje sedenja, obroka, protokola, informacija i javnih sekcija |
 | EVT-05 | Branding i tema | Naslov, fotografija, boje, osnovni font/tema, opcioni logo restorana; nekoliko gotovih tema |
@@ -448,9 +453,10 @@ Dodatne informacije   → kontakt, uputstva
 ### 8.11. Plaćanje i objava u MVP-u
 
 - Besplatno kreiranje nacrta, isprobavanje modula, priprema i privatni preview.
-- Organizator plaća jednokratno pre javne objave/aktivacije.
+- Vlasnik događaja plaća jednokratno po događaju. Potvrđena uplata aktivira pravo javne objave i operativnog pristupa za povezani objekat. Objava ostaje zasebna radnja organizatora.
 - **Aktivacija otključava operativni deo, ne samo stranicu za goste.** Najveća vrednost za restoran je dan proslave: doček brzo pronalazi gosta i njegov sto, kuhinja vidi obroke po stolovima. Zato uplata otključava: spisak gostiju i raspored po stolovima za restoran, pretragu za doček, obroke po stolovima i ukupno za kuhinju, izvoz u PDF i Excel (i za organizatora) i objavu stranice za goste sa QR kodom. Pre uplate restoran vidi samo osnovne podatke i brojeve (8.2), bez imena, rasporeda i zbira obroka. Tako ni restoran ni organizator ne mogu da koriste platformu na dan proslave bez aktivacije.
-- Za prvi pilot dovoljna je transparentna ručna evidencija uplate ili besplatna aktivacija, bez implementacije kartičnog sistema pre izbora pravnog/računovodstvenog modela. Kasnije hosted checkout ili drugi pouzdan lokalni način naplate.
+- Za prvi pilot platformski admin ručno evidentira potvrdu uplate ili odobrenu besplatnu pilot aktivaciju. Integracija naplate sledi nakon izbora pravnog i računovodstvenog modela.
+- API proverava aktivaciju konkretnog događaja i odgovarajuće aktivno članstvo korisnika u povezanom objektu pri svakom pristupu operativnim podacima ili izvozu.
 - Potvrda plaćanja, iznos, valuta, račun/potvrda prema važećim obavezama; uspešna uplata aktivira pravo korišćenja konkretnog događaja.
 - Izmena liste, prevoda, rasporeda, ponovna objava i pomeranje datuma istog događaja u okviru dogovorenih uslova ne naplaćuju se kao novi događaj.
 - Događaj sa besplatnim pilot pravom razlikovati od uplaćenog događaja u statistici; restoranu se ništa ne naplaćuje.
@@ -638,7 +644,7 @@ Navigacija se prilagođava uključenim modulima i dozvolama. Nemoj prikazivati m
 - **Krštenje:** 45 gostiju, šest stolova, dečji meniji, crkva i ručak. Naziv događaja i satnica odgovaraju krštenju, bez svadbenih sekcija.
 - **Rođendan:** 30 gostiju, slobodno sedenje, samo lokacija, parking i program. Seating i Meals isključeni; stranica radi normalno.
 - **Poslovni događaj:** 120 osoba, engleski/srpski sadržaj, registracija i ručak, stolovi ili bez dodele. Kasnije RSVP i check-in. Privatni podaci zaposlenih nisu javni.
-- **Privatna proslava u nepartnerskoj sali:** domaćin unosi naziv/adresu i osnovne stolove, izvozi raspored i opcionalno poziva restoran na saradnju. Nema tehničke blokade zbog toga što restoran nije prethodno registrovan.
+- **Privatna proslava u nepartnerskoj sali (odloženi tok):** domaćin unosi naziv/adresu i osnovne stolove, izvozi raspored i opciono poziva restoran na saradnju.
 
 Ovo su sintetički primeri za UX i testiranje, ne realni klijenti ili potvrđeni događaji.
 
@@ -1007,30 +1013,36 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 | Nalog | `/login`, `/register`, `/forgot-password`, `/invite/:token` | svi | ne |
 | Stranica za goste | `/e/:publicToken` | gosti | ne |
 | Lična pozivnica i RSVP (faza 2) | `/i/:invitationToken` | jedno domaćinstvo | ne |
-| Moji događaji | `/events`, `/events/new` | organizatori i svi sa ulogom | da |
 | Portal događaja | `/events/:eventId/...` | vlasnik, urednik, posmatrač | da |
 | Portal objekta | `/venues/:venueId/...` | vlasnik, koordinator | da |
 | Doček i kuhinja | `/s/:staffToken` | osoblje objekta na dan događaja | ne; link + PIN |
 | Platform admin | `/admin/...` | tim platforme | da, aktivan nalog sa platformskom ulogom `Admin` |
-| Profil | `/account` | svako prijavljen | da |
+| Moji događaji i moji objekti | `/events`, `/venues` | svako prijavljen, prema članstvima | da |
+| Profil | `/account` i `account` unutar svakog portala | svako prijavljen | da |
 
 #### 16.7.2. Pravila
 
 - **Gosti dobijaju javni token, ne interni ID događaja.** Token je nasumičan, kratak (pogodan za QR) i može se zameniti ako link procuri, bez promene događaja. Interni ID postoji samo u portalima, iza prijave.
 - **Putanje su na engleskom i bez jezika u adresi.** Isti link radi za svakog gosta; jezik se bira na stranici i pamti lokalno (9.2).
-- **„Moji događaji“ su početna posle prijave.** Jedna osoba može imati više uloga (5.1): vlasnik svog događaja i koordinator u restoranu. Odatle bira događaj ili objekat i može napraviti novi događaj bez restorana (7.2).
-- **Pozivi koriste jedan URL** (`/invite/:token`): restoran poziva organizatora, organizator saradnika, restoran osoblje. Token je opoziv i vremenski ograničen (18.2).
+- **Posle prijave korisnik odmah ulazi u svoj radni prostor.** Prijava i adresa `/` vode prijavljenog korisnika na poslednji korišćeni radni prostor (admin portal, objekat ili događaj), ako je i dalje dostupan, a inače na prvi po redu: admin, objekti, pa događaji po datumu. Korisnik bez članstva dolazi na profil, gde vidi objašnjenje da pristup dobija preko poziva. Prijavljen korisnik ne vidi javnu početnu stranicu ni međuekran za prijavu.
+- **Sve stranice za prijavljene imaju isti izgled:** header i levu navigaciju. To važi za portale i za nalog (`/account`). Poseban izgled imaju samo javni sajt, prijava, stranica za goste i doček i kuhinja.
+- **Leva navigacija prikazuje vrste, a ne nazive.** Van portala ima stavke Događaji (`/events`), Objekti (`/venues`) i Administracija, samo one koje korisnik ima. Događaji i objekti su tabele članstava, a izborom reda otvara se portal. Portal počinje linkom „Svi objekti“ ili „Svi događaji“ kada korisnik ima još neki radni prostor, a svaka navigacija se završava stavkom Profil, koji se otvara u trenutnom portalu, pa navigacija ostaje ista. Naziv objekta ili događaja vidi se samo u header-u. Platformski admin pregled svih događaja ima u admin portalu (`/admin/events`), bez privatnih podataka događaja. Vlasnik objekta kreira događaj iz portala objekta, a platformski admin iz admin portala uz izbor objekta.
+- **Pozivi koriste jedan URL** (`/invite/:token`). Vlasnik objekta ili platformski admin poziva vlasnika događaja, a vlasnik događaja poziva saradnike. Token je opoziv i vremenski ograničen (18.2).
 - **Doček i kuhinja ne koriste naloge, već link sa PIN-om.** Hostese i kuvari se menjaju, rade na zajedničkom tabletu ili telefonu i ne treba im lozinka. Koordinator u portalu objekta pravi poseban link za doček i za kuhinju; link važi samo za jedan događaj i jednu ulogu, ističe dan posle događaja, može se opozvati, a PIN se saopštava odvojeno od linka. Doček vidi samo imena i stolove; kuhinja samo obroke po stolovima i ukupno, bez imena i kontakata. Linkovi postoje tek posle aktivacije događaja (8.11). Vlasnik i koordinator objekta rade preko ličnog naloga.
 - **URL-ovi portala prate API**: `/events/:eventId` ↔ `/api/events/{eventId}`, `/venues/:venueId` ↔ `/api/venues/{venueId}`, `/admin` ↔ `/api/admin`, gosti `/e/:publicToken` ↔ `/api/public/events/{publicToken}`, a osoblje `/s/:staffToken` ↔ `/api/staff/...` (posle PIN-a, kratkotrajna sesija za jedan događaj i ulogu).
 
 #### 16.7.3. Prototip toka
 
 ```text
-/  →  „Napravi događaj“ → /register → Auth0 registracija → /events (Moji događaji)
-/  →  „Prijava“ → /login → Auth0 prijava → /events → događaj | objekat
+/  →  „Napravi nalog“ → Auth0 registracija → / → početno mesto
+/  →  „Prijava“ → Auth0 prijava → / → početno mesto (admin | objekat | događaj | profil bez pristupa)
+/events | /venues → tabela → izbor reda → portal; u portalu „Svi događaji“ | „Svi objekti“
+/ (već prijavljen) → početno mesto, bez javne stranice
 /  →  „Pogledaj primer“ → /e/:publicToken (stranica za goste)
-/invite/:token → „Prihvati poziv“ → portal događaja
-Meni naloga u header-u: Moji događaji, Profil, Odjavi se (→ /)
+Portal objekta (vlasnik) ili /admin → kreiranje nacrta i poziv organizatoru
+/invite/:token → prijava ili registracija po potrebi → „Prihvati poziv“ → portal događaja
+Leva navigacija: na dnu Profil
+Meni naloga u header-u: Profil, Odjavi se (→ /)
 
 Aktivacija (plaćanje) i dan proslave:
 /venues/:venueId/events/:eventId → pre aktivacije samo osnovni podaci i brojevi, „Podseti organizatora“
@@ -1074,7 +1086,7 @@ erDiagram
     EVENT ||--o{ EVENT_ENTITLEMENT : authorizes
 ```
 
-Dijagram prikazuje konceptualne relacije, ne kompletnu fizičku šemu. Organizator može imati događaj bez partnerskog prostora. Jedan glavni aktivni layout u MVP-u, a struktura dopušta kasnije varijante. `TABLE_ASSIGNMENT` model može čuvati istoriju ili više varijanti, ali poslovno pravilo je najviše jedna aktivna dodela po gostu u istom rasporedu. Prevod aktivnosti/lokacija/sekcija nije prikazan radi čitljivosti.
+Dijagram prikazuje konceptualne relacije, ne kompletnu fizičku šemu. U prvoj verziji nacrt je povezan sa partnerskim objektom, a organizator dobija članstvo prihvatanjem poziva. Jedan glavni aktivni layout u MVP-u, a struktura dopušta kasnije varijante. `TABLE_ASSIGNMENT` model može čuvati istoriju ili više varijanti, ali poslovno pravilo je najviše jedna aktivna dodela po gostu u istom rasporedu. Prevod aktivnosti/lokacija/sekcija nije prikazan radi čitljivosti.
 
 ### 17.2. Ključni entiteti
 
@@ -1089,7 +1101,7 @@ Dijagram prikazuje konceptualne relacije, ne kompletnu fizičku šemu. Organizat
 | TemplateTable | Stabilni ID u šablonu, oznaka, oblik, pozicija, kapacitet |
 | Event | ID, proizvoljan naziv, opcioni type code, datum/vreme, timezone, lifecycle, default locale, enabled modules |
 | EventMembership | Vlasnik/uređivač/čitalac i konkretna prava u jednom događaju |
-| EventVenueAccess | Eksplicitno povezivanje sa partnerom/lokacijom i scope prava, potvrda/opoziv |
+| EventVenueAccess | Veza događaja sa partnerskim objektom i opseg prava. Operativni pristup zahteva aktivno pravo korišćenja događaja. |
 | EventLayout | Kopija šablona ili ručni plan, verzija, status, izvorni template ID opciono |
 | EventTable | Sto specifičan za događaj, oznaka, geometrija, kapacitet, poreklo opciono |
 | GuestGroup / Household | Porodica, grupa, domaćinstvo ili pratnja; naziv, opcioni RSVP grupni token kasnije |
@@ -1145,7 +1157,7 @@ Ovo su projektne preporuke, ne pravna procena konkretnog poslovanja.
 
 - HTTPS, sigurni kolačići/sesije, zaštita od CSRF gde je primenljivo, pravilna CORS politika, validacija ulaza, output encoding, CSP i sanitizacija korisničkog sadržaja.
 - Autentifikacija i resource-based authorization na svakom privatnom endpointu; ulogu nikad ne uzimati iz neproverenog klijentskog zahteva. Izolacija podataka i testovi protiv IDOR/BOLA propusta između događaja i partnera.
-- Minimalna prava za platformske i venue administratore. Platformsku administraciju mogu da otvore aktivni nalozi sa lokalnom ulogom `Admin`. MFA je odložen. Auth0 upravlja oporavkom naloga i ograničava pokušaje prijave kroz Brute-Force Protection i Suspicious IP Throttling. Aplikacija ograničava pokušaje prihvatanja poziva, pretrage gosta i unosa PIN-a kada se ti tokovi povežu sa API-jem.
+- Minimalna prava za platformske i venue administratore. Platformsku administraciju mogu da otvore aktivni nalozi sa lokalnom ulogom `Admin`; uloga se dodeljuje ručno, samo poznatim nalozima (u pilotu jedan). Admin se prijavljuje Google nalogom sa uključenom verifikacijom u dva koraka, pa druga potvrda dolazi od Google-a. Vlasnici i timovi objekata i događaja prijavljuju se Google-om (preporučeni put) ili lozinkom uz Auth0 pravila jačine lozinke; njihov pristup je ograničen na sopstvene objekte i događaje, a nalog se blokira deaktivacijom (`is_active`). Auth0 MFA nije deo pilota (Pro MFA nije u besplatnom planu); razmatra se kada admin dobije pristup podacima gostiju, kada bude više admina ili pri prelasku na plaćeni Auth0 plan, i tada je podešavanje tenant-a (MFA obavezan za admin naloge, opcion za ostale), bez izmena u aplikaciji. Auth0 upravlja oporavkom naloga i ograničava pokušaje prijave kroz Brute-Force Protection i Suspicious IP Throttling. Aplikacija ograničava pokušaje prihvatanja poziva, pretrage gosta i unosa PIN-a kada se ti tokovi povežu sa API-jem.
 - Tokeni za pozive, RSVP i privatne linkove su dovoljno nasumični, vremenski ograničeni i opozivi. Javni ulazni QR ne sme odavati pristup administraciji ili personalizovanom RSVP-u. Ne upisivati tajne tokene u logove ili analytics.
 - Javni lookup ne vraća spisak gostiju, posebne obroke, privatne napomene, kontakte ili listu kandidata. Rate limiting po događaju i odgovarajućim signalima, kontrola pokušaja i sprečavanje enumeracije; opcioni individualni kod/link za privatnije događaje. Kod neuspeha dati neutralnu poruku i uputiti na osoblje.
 - Šifrovanje u transportu i pri skladištenju prema izabranim servisima, secrets van repozitorijuma, kontrola pristupa bazi/storage-u, rotacija ključeva i zakrpe zavisnosti.
@@ -1174,7 +1186,7 @@ Najveći poslovni rizik nije da dizajn nema dovoljno efekata, nego da gost ne mo
 | Korak | Vertikalna celina | Očekivani rezultat |
 |---|---|---|
 | 1 | Foundation | Repo, CI/CD, baza, Identity, autorizacija, i18n i design system |
-| 2 | Venues & Events | Prvi partner, sala, šablon, direktno kreiranje generičkog događaja, članstva i pozivi |
+| 2 | Venues & Events | Vlasnik objekta ili platformski admin kreira nacrt za partnerski objekat. Organizator prihvata poziv i postaje vlasnik događaja. |
 | 3 | Guests & Meals | Unos/import, grupe, statusi, meniji, validacija i brojanje |
 | 4 | Seating | Kopiranje šablona, dodela, tabela, mapa, kapacitet i konkurentne izmene |
 | 5 | Timeline & Information | Protokol, lokacije, sekcije, teme i prevodi sadržaja |
@@ -1183,7 +1195,15 @@ Najveći poslovni rizik nije da dizajn nema dovoljno efekata, nego da gost ne mo
 | 8 | Entitlements & Admin | Pilot/plaćeno pravo, evidencija, objava, podrška i osnovne metrike |
 | 9 | Hardening & Pilot | Security review, integration/E2E, backup/restore, mobilni test i stvarni događaj |
 
-Redosled nije rigidan waterfall: napraviti kompletan mali tok od kreiranja događaja do QR pretrage što ranije, zatim ga proširiti. Automatsku naplatu ne uvoditi pre razjašnjenja pravnog i operativnog procesa. Tok direktnog organizatora i pristup partnera testirati od početka, ne tek kada dođe drugi restoran.
+Pre nacrta događaja ide administracija naloga i objekata (ADM-01, ADM-05), redom:
+
+1. **Korisnici** (`/admin/users/:id`): detalj naloga sa načinom prijave, poslednjom prijavom i svim članstvima; aktivacija i deaktivacija; dodela i uklanjanje uloge `Admin`. Server ne dozvoljava da admin deaktivira sebe ili sebi ukloni ulogu i uvek ostavlja bar jednog aktivnog admina. Admin ne kreira naloge (nastaju registracijom ili pozivom), ne menja ime i email (dolaze iz Auth0 pri prijavi) i ne briše naloge; deaktivacija važi od sledećeg zahteva.
+2. **Objekti** (`/admin/venues/:id`): izmena naziva i grada, aktivacija i deaktivacija objekta (deaktiviran objekat se ne otvara u portalu, a podaci ostaju) i upravljanje članovima: dodavanje postojećeg naloga kao `Owner` ili `Coordinator`, promena uloge i uklanjanje (članstvo se deaktivira). Objekat uvek ima bar jednog aktivnog vlasnika; dozvole su uloge, bez pojedinačnih prava u MVP-u.
+3. **Audit log** promena pristupa (18.2) odložen je za kraj projekta.
+
+Poziv iz prve isporuke koristi generičku tabelu poziva (za objekat ili događaj), da bi vlasnik objekta kasnije sam pozivao koordinatore (VEN-12).
+
+Prva isporuka pokriva kreiranje nacrta, poziv i prihvatanje vlasništva. Sledeća uvodi ručnu potvrdu uplate za pilot i proveru pristupa timu objekta pre i posle aktivacije. Zatim proširiti tok do QR pretrage. Automatska naplata dolazi nakon razjašnjenja pravnog i operativnog procesa.
 
 ### 19.2. Kriterijumi prihvatanja / najvažniji E2E use cases
 
@@ -1191,8 +1211,8 @@ Redosled nije rigidan waterfall: napraviti kompletan mali tok od kreiranja doga�
 |---|---|---|
 | AC-01 | Kreiranje venčanja i rođendana bez dodatnog razvoja | Isti Event model; različiti naslovi i šabloni; tip nije obavezan |
 | AC-02 | Događaj bez rasporeda i obroka | Moduli isključeni, guest portal radi i ne prikazuje besmislene prazne sekcije |
-| AC-03 | Partner kreira događaj iz šablona i poziva organizatora | Organizator dobija samo taj događaj, nezavisnu kopiju rasporeda |
-| AC-04 | Domaćin kreira događaj u nepartnerskom prostoru | Može uneti lokaciju i stolove, objaviti i izvesti; naknadno povezivanje samo uz potvrdu |
+| AC-03 | Vlasnik objekta ili platformski admin kreira nacrt i poziva organizatora | Vlasnik objekta može da kreira samo za svoj objekat. Organizator prihvatanjem poziva postaje vlasnik konkretnog događaja. |
+| AC-04 | Korisnik bez odgovarajuće uloge pokuša da kreira događaj | API odbija zahtev. |
 | AC-05 | Dva restorana i dva događaja imaju različite podatke | Pokušaj pristupa drugom partneru/događaju se odbija i na API-u, ne samo u UI-u |
 | AC-06 | Izmena glavnog šablona sale | Postojeći događaj ne menja raspored automatski |
 | AC-07 | Excel import sa dijakritikom, duplikatom i nevalidnim redom | Preview i razumljiv izveštaj; nema tihog gubitka/dupliranja ili pokretanja formula |
@@ -1205,7 +1225,7 @@ Redosled nije rigidan waterfall: napraviti kompletan mali tok od kreiranja doga�
 | AC-14 | Gost menja srpski/engleski jezik | Isti događaj i QR, lokalizovan UI, prevodi sadržaja ili jasno definisani fallback |
 | AC-15 | Ćirilica/latinica, dijakritika i dva ista imena | Pretraga prema dokumentovanim pravilima, originalna imena očuvana |
 | AC-16 | Događaj ili aktivnost prelaze ponoć | Tačan prikaz datuma/vremena u event timezone-u i locale-u |
-| AC-17 | Besplatan preview, pokušaj javne objave bez prava, zatim aktivacija | Preview radi, objava kontrolisana; validna uplata/pilot pravo omogućava objavu |
+| AC-17 | Organizator priprema događaj, a tim povezanog objekta ga otvara pre i posle aktivacije | Organizator može da priprema podatke i koristi privatni preview pre aktivacije. Tim objekta tada vidi osnovne podatke i brojeve. Potvrđena uplata ili pilot aktivacija otključava operativne podatke ovlašćenim članovima objekta i omogućava organizatoru da objavi stranicu. |
 | AC-18 | Ponovljeni payment webhook ili ručna korekcija | Nema duple uplate/prava; postoji audit |
 | AC-19 | Organizator ponovo objavljuje ili pomera datum | Nema druge naplate istog događaja u okviru pravila |
 | AC-20 | Opozvan poziv/token, expired ili uklonjen partner | Pristup se odbija; dogovoreno pravo domaćina na svoj događaj ostaje |
@@ -1298,7 +1318,7 @@ Ovaj backlog je konsolidovana lista funkcionalnosti, namenjena planiranju i dalj
 - [ ] P1-03 — Multi-tenant izolacija + nezavisno članstvo događaja
 - [ ] P1-04 — Generički Event, opcioni tip, proizvoljan naziv, datum/timezone
 - [ ] P1-05 — Venue Portal: profil, pregled, osoblje, kreiranje i preporuka događaja
-- [ ] P1-06 — Direktno kreiranje bez partnera i naknadno verifikovano povezivanje
+- [ ] P1-06 — Kreiranje nacrta za partnerski objekat, poziv i prihvatanje vlasništva
 - [ ] P1-07 — Predefined Hall Layouts, nezavisna kopija, osnovni ručni stolovi
 - [ ] P1-08 — Event Portal: dashboard, podešavanja, saradnici i moduli
 - [ ] P1-09 — Guest Management, grupe/porodice/pratnja, statusi, filteri i masovne akcije
@@ -1398,7 +1418,7 @@ Ovaj backlog je konsolidovana lista funkcionalnosti, namenjena planiranju i dalj
 | Početna cena | 2.990 RSD / događaj, free preview | Validirati spremnost organizatora da plate, posebno za male događaje |
 | Plaćanje i besplatan obim | Aktivacija pri objavi, ručna evidencija u pilotu | Definisati pravne uslove, checkout, šta ostaje besplatno, eventualne povraćaje |
 | Politika za naredne restorane | Besplatan osnovni portal svima | Prvi restoran definitivno besplatan; detalji budućih dodatnih profesionalnih usluga nisu ugovoreni |
-| Direct event bez partnera | Jednostavni ručni stolovi i opcioni poziv restorana | Potvrditi UX i koliko grafičkog editora je stvarno potrebno |
+| Direktan događaj bez partnera | Odložen za kasnije. Prva verzija kreira nacrt za partnerski objekat. | Potvrditi UX i potreban obim editora pre uvođenja samostalnog kreiranja. |
 | Potvrda i hitne izmene | Snapshot, kontrolisana izmena i ponovno potvrđivanje | Restoran treba da potvrdi stvarni radni proces i odgovornost |
 | Privatnost gostujućeg prikaza | Zajednički QR uz minimalni lookup; lični kod/link po potrebi | Odrediti podrazumevani nivo privatnosti i postupanje kod istih imena |
 | Retention | Do 12 meseci pre i 90 dana posle (predlog), izvoz i brisanje | Uskladiti svrhu, ugovor, pravne obaveze i medije |

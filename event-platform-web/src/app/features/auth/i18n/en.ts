@@ -17,7 +17,7 @@ export default {
   },
   register: {
     title: 'Create an account',
-    intro: 'Preparing your event is free. You pay once per event, when you activate it for your venue and guests.',
+    intro: 'You need an account to accept an invitation from your venue, or to connect your venue as a partner.',
     submit: 'Create account',
     haveAccount: 'Already have an account?',
     signIn: 'Sign in',

@@ -10,8 +10,9 @@ import { AppLanguage } from '../../i18n/i18n.config';
 import { LanguageService } from '../../i18n/language.service';
 import { ThemePreference, ThemeService } from '../../theme/theme.service';
 
-// Top bar of the app: navigation toggle (portals only), product link to "My events",
-// current portal, global preferences (theme, language) and the account menu.
+// Top bar of the app: navigation toggle, product link to the start page ("/"), current portal,
+// global preferences (theme, language) and the account menu. Moving between workspaces happens in
+// the side navigation (lists and back link), not here.
 // Add other controls only with real behavior.
 @Component({
   selector: 'app-header',
@@ -25,7 +26,7 @@ export class AppHeaderComponent {
   private readonly theme = inject(ThemeService);
   private readonly language = inject(LanguageService);
 
-  // Portals show the navigation toggle; pages outside a portal (My events, Profile) do not.
+  // Every signed-in page shows the navigation toggle; staff pages (one screen, no account) do not.
   readonly showNavigationToggle = input(true);
   // Staff links (reception, kitchen) use the header without an account: no account menu, and the
   // product name is not a link into the signed-in area.

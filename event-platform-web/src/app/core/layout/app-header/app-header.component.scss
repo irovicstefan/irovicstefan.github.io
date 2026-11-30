@@ -20,8 +20,11 @@
   background: var(--ep-color-surface);
 }
 
+// Takes all space up to the header actions: sized by its content, the fixed-width brand area is
+// not counted and the portal name would be truncated even when there is room for it.
 .header-start {
   display: flex;
+  flex: 1 1 auto;
   min-width: 0;
   align-items: center;
 }

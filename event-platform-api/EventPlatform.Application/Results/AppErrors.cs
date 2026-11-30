@@ -13,6 +13,9 @@ public static class AppErrors
     public static readonly AppError AuthFailed = new(AppErrorKind.Unauthorized, "AUTH_FAILED");
     public static readonly AppError AuthCancelled = new(AppErrorKind.Unauthorized, "AUTH_CANCELLED");
     public static readonly AppError NotFound = new(AppErrorKind.NotFound, "RESOURCE_NOT_FOUND");
+    public static readonly AppError VenueMemberUnavailable = new(AppErrorKind.Conflict, "VENUE_MEMBER_UNAVAILABLE");
+    public static readonly AppError VenueLastOwner = new(AppErrorKind.Conflict, "VENUE_LAST_OWNER");
+    public static readonly AppError AdminSelfChange = new(AppErrorKind.Conflict, "ADMIN_SELF_CHANGE");
     public static readonly AppError AuthUnavailable = new(AppErrorKind.Unavailable, "AUTH_UNAVAILABLE");
     public static readonly AppError Unexpected = new(AppErrorKind.Unexpected, "UNEXPECTED_ERROR");
 }

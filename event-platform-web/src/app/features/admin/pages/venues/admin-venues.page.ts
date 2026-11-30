@@ -1,0 +1,83 @@
+import { Component, DestroyRef, computed, inject } from '@angular/core';
+import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatTableModule } from '@angular/material/table';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { filter } from 'rxjs';
+import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
+import { LanguageService } from '../../../../core/i18n/language.service';
+import { matchesSearch } from '../../../../shared/text/search-text';
+import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
+import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
+import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
+import { NotificationService } from '../../../../shared/ui/notification/notification.service';
+import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
+import { CreateVenueDialogComponent } from '../../components/create-venue-dialog/create-venue-dialog.component';
+import { AdminApi } from '../../data-access/admin.api';
+import { CreatedVenue } from '../../data-access/admin.types';
+
+// Partner venues (plan 8.1 ADM-01). A new venue opens right away, so its members can be completed.
+@Component({
+  selector: 'app-admin-venues-page',
+  imports: [
+    EmptyStateComponent,
+    ErrorStateComponent,
+    LoadingStateComponent,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatTableModule,
+    ReactiveFormsModule,
+    RouterLink,
+    StatusBadgeComponent,
+    TranslocoDirective,
+  ],
+  templateUrl: './admin-venues.page.html',
+})
+export class AdminVenuesPage {
+  private readonly api = inject(AdminApi);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly dialog = inject(MatDialog);
+  private readonly language = inject(LanguageService);
+  private readonly notification = inject(NotificationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly transloco = inject(TranslocoService);
+
+  protected readonly venues = rxResource({ stream: () => this.api.listVenues(), defaultValue: [] });
+  protected readonly problem = computed(() => getApiProblemDetails(this.venues.error()));
+  protected readonly search = new FormControl('', { nonNullable: true });
+  private readonly query = toSignal(this.search.valueChanges, { initialValue: '' });
+  protected readonly rows = computed(() => {
+    const format = new Intl.DateTimeFormat(this.language.active(), { dateStyle: 'medium' });
+    const query = this.query();
+    return this.venues
+      .value()
+      .filter((venue) =>
+        matchesSearch(query, venue.name, venue.city, ...venue.owners.flatMap(({ displayName, email }) => [displayName, email])),
+      )
+      .map((venue) => ({ ...venue, createdLabel: format.format(new Date(venue.createdAtUtc)) }));
+  });
+  protected readonly columns = ['venue', 'owners', 'status', 'createdAt'];
+
+  protected createVenue(): void {
+    this.dialog
+      .open<CreateVenueDialogComponent, void, CreatedVenue>(CreateVenueDialogComponent, {
+        width: '32rem',
+        maxWidth: 'calc(100vw - 2rem)',
+      })
+      .afterClosed()
+      .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
+      .subscribe((venue) => {
+        this.notification.success(this.transloco.translate('admin.venues.created', { name: venue.name }));
+        void this.router.navigate([venue.id], { relativeTo: this.route });
+      });
+  }
+}

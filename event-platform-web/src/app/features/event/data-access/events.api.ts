@@ -15,10 +15,6 @@ export class EventsApi {
   private readonly http = inject(HttpClient);
   private readonly url = `${inject(APP_CONFIG).apiUrl}/events`;
 
-  list() {
-    return this.http.get<readonly EventSummary[]>(this.url, { context: new HttpContext().set(REQUIRES_SESSION, true) });
-  }
-
   get(eventId: string) {
     return this.http.get<EventSummary>(`${this.url}/${encodeURIComponent(eventId)}`, {
       context: new HttpContext().set(REQUIRES_SESSION, true),

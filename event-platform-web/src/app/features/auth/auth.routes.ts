@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { continueSignIn } from '../../core/auth/auth.guard';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
 import { provideMaterialDefaults } from '../../core/material/material-defaults';
 
@@ -21,12 +22,14 @@ export const authRoutes: Routes = [
         path: 'login',
         title: 'pageTitle.login',
         data: { mode: 'login' },
+        canActivate: [continueSignIn],
         loadComponent: loadAuthEntry,
       },
       {
         path: 'register',
         title: 'pageTitle.register',
         data: { mode: 'register' },
+        canActivate: [continueSignIn],
         loadComponent: loadAuthEntry,
       },
       {

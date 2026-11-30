@@ -15,10 +15,6 @@ export class VenuesApi {
   private readonly http = inject(HttpClient);
   private readonly url = `${inject(APP_CONFIG).apiUrl}/venues`;
 
-  list() {
-    return this.http.get<readonly VenueSummary[]>(this.url, { context: new HttpContext().set(REQUIRES_SESSION, true) });
-  }
-
   get(venueId: string) {
     return this.http.get<VenueSummary>(`${this.url}/${encodeURIComponent(venueId)}`, {
       context: new HttpContext().set(REQUIRES_SESSION, true),

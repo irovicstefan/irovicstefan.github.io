@@ -83,6 +83,8 @@ For deployment, use environment variables. Set `PublicOrigin` to the HTTPS app o
 
 To grant the first platform admin role in an environment, first sign in there and get the local account ID from `/api/auth/me`. Set `users.platform_role` to `Admin` for that ID in that environment's database. Active accounts with this role can open `/admin`.
 
+To onboard a venue, have its first owner sign in once to create their local account. Under **Admin → Users**, search for the account by name or email. Under **Admin → Venues**, enter the venue name and city and select the active account. On their next sign-in the owner lands in the venue portal; the venue is also listed under **Venues** in the side navigation.
+
 For forwarded HTTPS and client IP information, set `ReverseProxy__KnownProxies__0` to Caddy's trusted IP address or `ReverseProxy__KnownNetworks__0` to the CIDR of a dedicated Docker network shared by Caddy and the API (for example, `172.18.0.0/16`). Use the subnet configured for that network and limit membership to trusted containers.
 
 ## Web

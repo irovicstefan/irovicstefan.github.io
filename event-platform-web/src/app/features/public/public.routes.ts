@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { redirectSignedIn } from '../../core/auth/auth.guard';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
 import { provideMaterialDefaults } from '../../core/material/material-defaults';
 
@@ -23,6 +24,7 @@ export const publicRoutes: Routes = [
         path: '',
         pathMatch: 'full',
         title: 'pageTitle.landing',
+        canActivate: [redirectSignedIn],
         loadComponent: () => import('./pages/landing/landing.page').then(({ LandingPage }) => LandingPage),
       },
       { path: 'privacy', title: 'pageTitle.privacy', loadComponent: underConstruction },

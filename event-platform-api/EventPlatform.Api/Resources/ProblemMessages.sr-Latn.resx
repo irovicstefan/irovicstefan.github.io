@@ -22,6 +22,12 @@
   <data name="INVALID_REQUEST_Detail" xml:space="preserve"><value>Proverite podatke i pokušajte ponovo.</value></data>
   <data name="REQUEST_REJECTED_Title" xml:space="preserve"><value>Zahtev je odbijen</value></data>
   <data name="REQUEST_REJECTED_Detail" xml:space="preserve"><value>Zahtev nije mogao da se obradi.</value></data>
+  <data name="VENUE_MEMBER_UNAVAILABLE_Title" xml:space="preserve"><value>Nalog nije dostupan</value></data>
+  <data name="VENUE_MEMBER_UNAVAILABLE_Detail" xml:space="preserve"><value>Izaberite aktivan nalog.</value></data>
+  <data name="VENUE_LAST_OWNER_Title" xml:space="preserve"><value>Objektu je potreban vlasnik</value></data>
+  <data name="VENUE_LAST_OWNER_Detail" xml:space="preserve"><value>Objekat mora imati bar jednog aktivnog vlasnika. Prvo dodajte drugog vlasnika.</value></data>
+  <data name="ADMIN_SELF_CHANGE_Title" xml:space="preserve"><value>Nije dozvoljeno za sopstveni nalog</value></data>
+  <data name="ADMIN_SELF_CHANGE_Detail" xml:space="preserve"><value>Vaš nalog ili admin ulogu mora da promeni drugi admin.</value></data>
   <data name="UNEXPECTED_ERROR_Title" xml:space="preserve"><value>Neočekivana greška</value></data>
   <data name="UNEXPECTED_ERROR_Detail" xml:space="preserve"><value>Pokušajte ponovo kasnije.</value></data>
 </root>

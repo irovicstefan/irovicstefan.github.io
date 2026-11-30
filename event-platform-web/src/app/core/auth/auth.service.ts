@@ -5,7 +5,7 @@ import { Observable, catchError, of, shareReplay, tap, throwError } from 'rxjs';
 import { APP_CONFIG } from '../config/app-config';
 import { LanguageService } from '../i18n/language.service';
 
-interface CurrentUser {
+export interface CurrentUser {
   readonly id: string;
   readonly displayName: string;
   readonly email: string;
@@ -51,13 +51,20 @@ export class AuthService {
     return `${this.authUrl}/login?${query}`;
   }
 
-  signIn(returnUrl: string): void {
+  // `replace` drops the current history entry, so Back from Auth0 does not return to a page that
+  // would only redirect to Auth0 again.
+  signIn(returnUrl?: string, options: { signUp?: boolean; replace?: boolean } = {}): void {
     if (this.redirecting) {
       return;
     }
     this.redirecting = true;
     this.currentUser.set(null);
-    this.document.location.assign(this.loginUrl(returnUrl));
+    const url = this.loginUrl(returnUrl, options.signUp);
+    if (options.replace) {
+      this.document.location.replace(url);
+    } else {
+      this.document.location.assign(url);
+    }
   }
 
   logoutToken(): string {

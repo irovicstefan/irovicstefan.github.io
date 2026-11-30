@@ -3,26 +3,46 @@
     <h1 id="landing-title">{{ t('public.headline') }}</h1>
     <p class="landing-intro">{{ t('public.intro') }}</p>
     <div class="landing-actions">
-      <a matButton="filled" routerLink="/register">
-        <mat-icon aria-hidden="true" svgIcon="add"></mat-icon>
-        {{ t('public.createEvent') }}
-      </a>
-      <a matButton="outlined" [routerLink]="exampleGuestPageUrl">
+      <a matButton="filled" [routerLink]="exampleGuestPageUrl">
         <mat-icon aria-hidden="true" svgIcon="qr_code_2"></mat-icon>
         {{ t('public.seeExample') }}
       </a>
     </div>
-    <p class="landing-note">{{ t('public.freeNote') }}</p>
+    <p class="landing-note">{{ t('public.invitationNote') }}</p>
   </section>
 
-  <section class="landing-features" aria-labelledby="landing-features-title">
-    <h2 id="landing-features-title" class="sr-only">{{ t('public.features') }}</h2>
-    @for (feature of features; track feature.icon) {
-      <article class="landing-feature">
-        <mat-icon aria-hidden="true" [svgIcon]="feature.icon"></mat-icon>
-        <h3>{{ t(feature.titleKey) }}</h3>
-        <p>{{ t(feature.textKey) }}</p>
-      </article>
-    }
+  <section class="landing-section" aria-labelledby="landing-steps-title">
+    <h2 id="landing-steps-title">{{ t('public.stepsTitle') }}</h2>
+    <ol class="landing-cards">
+      @for (step of steps; track step.icon; let index = $index) {
+        <li class="landing-card">
+          <mat-icon aria-hidden="true" [svgIcon]="step.icon"></mat-icon>
+          <h3>{{ index + 1 }}. {{ t(step.titleKey) }}</h3>
+          <p>{{ t(step.textKey) }}</p>
+        </li>
+      }
+    </ol>
+  </section>
+
+  <section class="landing-section" aria-labelledby="landing-features-title">
+    <h2 id="landing-features-title">{{ t('public.features') }}</h2>
+    <div class="landing-cards">
+      @for (feature of features; track feature.icon) {
+        <article class="landing-card">
+          <mat-icon aria-hidden="true" [svgIcon]="feature.icon"></mat-icon>
+          <h3>{{ t(feature.titleKey) }}</h3>
+          <p>{{ t(feature.textKey) }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="landing-partner" aria-labelledby="landing-partner-title">
+    <mat-icon aria-hidden="true" svgIcon="storefront"></mat-icon>
+    <div class="landing-partner-copy">
+      <h2 id="landing-partner-title">{{ t('public.partnerTitle') }}</h2>
+      <p>{{ t('public.partnerText') }}</p>
+    </div>
+    <a matButton="outlined" [href]="registerUrl()">{{ t('public.createAccount') }}</a>
   </section>
 </div>

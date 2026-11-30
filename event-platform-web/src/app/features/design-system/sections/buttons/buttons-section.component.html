@@ -54,5 +54,15 @@
         </button>
       </div>
     </app-ds-example>
+
+    <app-ds-example [label]="t('designSystem.buttons.backLink')">
+      <div>
+        <button matButton="text" type="button" class="ep-back-link">
+          <mat-icon aria-hidden="true" svgIcon="arrow_back"></mat-icon>
+          {{ t('designSystem.buttons.allGuests') }}
+        </button>
+        <p class="ep-text-muted">{{ t('designSystem.buttons.backLinkHint') }}</p>
+      </div>
+    </app-ds-example>
   </app-ds-section>
 </ng-container>

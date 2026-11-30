@@ -10,7 +10,7 @@ export function firstSegmentIn(...paths: readonly string[]): UrlMatcher {
   return (segments) => (allowed.has(segments[0]?.path ?? '') ? { consumed: [] } : null);
 }
 
-// Matches only these exact paths, e.g. 'events' and 'events/new' but not 'events/:eventId'.
+// Matches only these exact paths, e.g. 'events' but not 'events/:eventId'.
 export function exactPaths(...paths: readonly string[]): UrlMatcher {
   const allowed = new Set(paths);
   return (segments) => (allowed.has(segments.map(({ path }) => path).join('/')) ? { consumed: [] } : null);

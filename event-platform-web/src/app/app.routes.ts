@@ -25,10 +25,11 @@ export const routes: Routes = [
     matcher: firstSegmentIn('s'),
     loadChildren: () => import('./features/staff/staff.routes').then(({ staffRoutes }) => staffRoutes),
   },
-  // Signed in, outside a portal: /events (My events), /events/new, /account.
-  // Exact paths, so 'new' is never taken for an event ID by the portal route below.
+  // The account's own area, in the portal shell like every signed-in page: /events and /venues
+  // (lists of the account's events and venues) and /account (profile). Exact paths, so these
+  // never take the portal routes below (/events/:eventId, /venues/:venueId).
   {
-    matcher: exactPaths('events', 'events/new', 'account'),
+    matcher: exactPaths('events', 'venues', 'account'),
     loadChildren: () => import('./features/home/home.routes').then(({ homeRoutes }) => homeRoutes),
   },
   // Portals

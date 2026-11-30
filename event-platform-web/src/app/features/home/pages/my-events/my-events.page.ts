@@ -1,22 +1,18 @@
 import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
+import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { forkJoin } from 'rxjs';
-import { AuthService } from '../../../../core/auth/auth.service';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { LanguageService } from '../../../../core/i18n/language.service';
+import { WorkspaceService } from '../../../../core/workspaces/workspace.service';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
-import { EventsApi } from '../../../event/data-access/events.api';
-import { VenuesApi } from '../../../venue/data-access/venues.api';
 
-// Signed-in start page: every event and venue the user has a role in (plan 5.1: one person can be
-// an event owner and a venue coordinator at the same time).
+// The account's events as a table (one row per event membership); a row opens the event portal.
 @Component({
   selector: 'app-my-events-page',
   imports: [
@@ -24,7 +20,7 @@ import { VenuesApi } from '../../../venue/data-access/venues.api';
     ErrorStateComponent,
     LoadingStateComponent,
     MatButtonModule,
-    MatIconModule,
+    MatTableModule,
     RouterLink,
     StatusBadgeComponent,
     TranslocoDirective,
@@ -33,30 +29,18 @@ import { VenuesApi } from '../../../venue/data-access/venues.api';
 })
 export class MyEventsPage {
   private readonly language = inject(LanguageService);
-  private readonly auth = inject(AuthService);
-  private readonly eventApi = inject(EventsApi);
-  private readonly venueApi = inject(VenuesApi);
+  private readonly workspaces = inject(WorkspaceService);
 
-  protected readonly resources = rxResource({ stream: () => forkJoin({ events: this.eventApi.list(), venues: this.venueApi.list() }) });
-  protected readonly problem = computed(() => getApiProblemDetails(this.resources.error()));
-  protected readonly errorDescriptionKey = computed(() => {
-    switch (this.problem()?.code) {
-      case 'AUTH_REQUIRED':
-        return 'navigationError.sessionDescription';
-      case 'ACCESS_DENIED':
-        return 'navigationError.accessDeniedDescription';
-      case 'ACCOUNT_DISABLED':
-        return 'home.myEvents.accountDisabled';
-      default:
-        return undefined;
-    }
-  });
-  protected readonly canAccessAdmin = computed(() => this.auth.user()?.canAccessAdmin === true);
-  protected readonly venues = computed(() => (this.resources.hasValue() ? this.resources.value().venues : []));
-
-  protected readonly eventRows = computed(() => {
+  // Already refreshed by the route resolver; a retry loads again.
+  protected readonly memberships = rxResource({ stream: () => this.workspaces.memberships() });
+  protected readonly problem = computed(() => getApiProblemDetails(this.memberships.error()));
+  protected readonly errorDescriptionKey = computed(() =>
+    this.problem()?.code === 'ACCOUNT_DISABLED' ? 'home.accountDisabled' : undefined,
+  );
+  protected readonly columns = ['name', 'date', 'role'];
+  protected readonly rows = computed(() => {
     const format = new Intl.DateTimeFormat(this.language.active(), { dateStyle: 'long', timeZone: 'UTC' });
-    const events = this.resources.hasValue() ? this.resources.value().events : [];
-    return events.map((event) => ({ ...event, dateLabel: format.format(new Date(event.date)) }));
+    const events = this.memberships.hasValue() ? this.memberships.value().events : [];
+    return events.map((event) => ({ ...event, url: `/events/${event.id}`, dateLabel: format.format(new Date(event.date)) }));
   });
 }

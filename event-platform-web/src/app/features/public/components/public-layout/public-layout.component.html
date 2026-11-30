@@ -5,8 +5,12 @@
       <span>{{ t('app.name') }}</span>
     </a>
     <nav class="public-actions" [attr.aria-label]="t('header.account')">
-      <a matButton="text" routerLink="/login">{{ t('public.signIn') }}</a>
-      <a matButton="filled" class="ep-button-sm" routerLink="/register">{{ t('public.createEvent') }}</a>
+      @if (user()) {
+        <a matButton="filled" class="ep-button-sm" routerLink="/">{{ t('public.openApp') }}</a>
+      } @else if (user() === null) {
+        <a matButton="text" [href]="auth.loginUrl()">{{ t('public.signIn') }}</a>
+        <a matButton="filled" class="ep-button-sm" [href]="auth.loginUrl(undefined, true)">{{ t('public.createAccount') }}</a>
+      }
     </nav>
   </header>
 

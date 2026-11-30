@@ -1,11 +1,22 @@
 export default {
   signIn: 'Sign in',
-  createEvent: 'Create an event',
+  openApp: 'Open the app',
+  createAccount: 'Create an account',
   headline: 'Guests, tables and the schedule of your celebration in one place',
   intro:
-    'Prepare the guest list and seating plan together with your venue, and give guests a page where they find their table, the schedule and directions.',
+    'Your venue sets up the event and invites you. Together you prepare the guest list and seating plan, and guests get a page where they find their table, the schedule and directions.',
   seeExample: 'See a guest page example',
-  freeNote: 'Preparing an event is free. You pay once per event, when you activate it for your venue and guests.',
+  invitationNote: 'Invited by your venue? Open the link from the invitation and sign in or create an account.',
+  stepsTitle: 'How it works',
+  steps: {
+    inviteTitle: 'The venue invites you',
+    inviteText: 'Your restaurant or hall creates the event and sends you an invitation link.',
+    prepareTitle: 'You prepare the event',
+    prepareText: 'Guests, groups, meals, seating and the schedule. Preparing is free and you can change everything.',
+    activateTitle: 'You activate it',
+    activateText:
+      'You pay once per event. The venue then gets the seating plan, meal totals and lists, and guests get their page and QR code.',
+  },
   features: 'What you get',
   guestsTitle: 'Guests and seating',
   guestsText: 'Guest list, groups, meals and a seating plan of your venue, with free and taken seats always visible.',
@@ -13,5 +24,8 @@ export default {
   venueText: 'The restaurant sees the confirmed version, meal totals and printable lists. No more versions in different chats.',
   guestPageTitle: 'Guest page and QR code',
   guestPageText: 'Guests open the page from a link or QR code, without an account or app, and find their table in seconds.',
+  partnerTitle: 'Do you run a restaurant or event hall?',
+  partnerText:
+    'Become a partner venue: create an account and we will connect your venue to it. You then create events for your guests and invite the organizers, at no cost to the venue.',
   footer: 'Footer',
 };

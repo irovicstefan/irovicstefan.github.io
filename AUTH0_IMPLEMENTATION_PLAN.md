@@ -4,7 +4,7 @@ Status: The first delivery has API and Angular code. The operator configures the
 
 ## First delivery
 
-Users can register, verify their email, sign in, recover their password and sign out. They sign in with **email and password** (Auth0 database connection) or with **Google**. After sign-in, `/events` shows only the events and venues they can access. The API enforces platform, event and venue permissions using PostgreSQL memberships. Use a few synthetic resources and memberships to exercise those boundaries before adding management screens.
+Users can register, verify their email, sign in, recover their password and sign out. They sign in with **email and password** (Auth0 database connection) or with **Google**. After sign-in, the web app opens their start page (an admin, venue or event portal, or `/account` without memberships) and shows only the events and venues they can access. The API enforces platform, event and venue permissions using PostgreSQL memberships. Use a few synthetic resources and memberships to exercise those boundaries before adding management screens.
 
 Defer invitation acceptance, role-management UI, event and venue CRUD, publishing, guest lookup, and staff PIN sessions. The public landing and guest routes remain accessible without an account. The existing invite and staff prototype flows are outside this delivery and must not be presented as production access controls.
 
@@ -41,18 +41,22 @@ Modules are folders inside these projects, not separate projects. Reuse DataBobI
 | Event | `EventMembership` unique on `(EventId, UserId)` | `Owner`, `Editor` and `Viewer` can read that event. Define separate edit and owner-only checks for future writes. Viewer is read-only. Billing, publication and ownership actions are reserved for the owner in this initial policy design. |
 | Venue | `VenueMembership` unique on `(VenueOrganizationId, UserId)` | `Owner` and `Coordinator` can read that venue (business plan 5.2). Define separate settings and coordination permissions. Access to a venue does not grant access to unrelated events or private organizer data. |
 
+The next delivery follows the [partner event flow](EVENT_PLATFORM_PRODUCT_AND_BUSINESS_PLAN.md#71-standardni-tok-preko-partnerskog-restorana). An active venue owner can create a draft for their own venue. An active platform admin can create a draft for a selected partner venue. Either can invite the organizer, who receives the event's `Owner` membership on acceptance. Creating the draft grants the creator no event membership.
+
+The organizer can prepare guest data and seating before paying. Venue users initially see basic event details and aggregate counts. After the event is activated by a confirmed payment or an approved complimentary pilot activation, the API grants operational access only to authorized active members of the linked venue. Platform admins need a separate event membership to access private event data. The initial implementation adds draft creation and ownership invitation acceptance, followed by manual activation and venue access checks.
+
 Use one local ID per user. Memberships are independent across resources, so the same person can be an event owner and a venue coordinator. Use ASP.NET Core authorization policies and resource handlers. Check active account, membership and operation on the server against current database state so revoked rights take effect on the next request. Use Angular guards and navigation visibility for UX. Seed only synthetic resources in Development. Grant the first real admin explicitly through a controlled operator procedure after the account has a verified local identity.
 
 ## Initial HTTP contract
 
 | Endpoint | Caller and behavior |
 | --- | --- |
-| `GET /api/auth/login` | Browser navigation. Optional `intent=signup` maps to Auth0's `screen_hint=signup`. Optional `lang` (`sr-Latn` or `en`, the app's current language) maps to Auth0's `ui_locales` (`sr` or `en`). Optional `returnUrl` accepts only local app paths (`Url.IsLocalUrl`, no `//` or `/\`) and defaults to `/events`. Redirects to Auth0. |
+| `GET /api/auth/login` | Browser navigation. Optional `intent=signup` maps to Auth0's `screen_hint=signup`. Optional `lang` (`sr-Latn` or `en`, the app's current language) maps to Auth0's `ui_locales` (`sr` or `en`). Optional `returnUrl` accepts only local app paths (`Url.IsLocalUrl`, no `//` or `/\`) and defaults to `/`, where the web app picks the start page. Redirects to Auth0. |
 | `/api/auth/callback` | OIDC middleware callback. Validates the response, provisions the local account and redirects to the allowed app route. Callback failures (cancelled login, unverified email, disabled account) return to a localized app error screen with a stable `code` in the query string, never the provider's raw message. |
 | `GET /api/auth/me` | Returns `200` with `{ id, displayName, email, canAccessAdmin }` from the active session and local account. Anonymous or expired sessions receive `401`. Use `Cache-Control: no-store`. |
 | `POST /api/auth/logout` | Top-level HTML form POST. An authenticated request needs a valid antiforgery token, including when the local account has been disabled. With an expired or missing local session, an exact match for the configured app `Origin` is required to continue to Auth0 logout. Other anonymous requests return home without changing session state. |
 | `GET /api/events` | Returns `{ id, name, date, role }` for the current user's active event memberships. A new account receives an empty list. |
-| `GET /api/venues` | Returns `{ id, name, city, role }` for the current user's active venue memberships. Feeds the "Venues" section of `/events`. |
+| `GET /api/venues` | Returns `{ id, name, city, role }` for the current user's active venue memberships. Together with `GET /api/events`, feeds the start page, the side navigation and the `/events` and `/venues` tables. |
 | `GET /api/events/{eventId}` | Returns minimal event data only to a member with read permission. |
 | `GET /api/venues/{venueId}` | Returns minimal venue data only to a member with read permission. |
 | `GET /api/admin/access` | Angular uses it to gate the admin shell. Returns `204` for an active account with the local `Admin` role, `403` for an authenticated account without access, or `401` without a valid session. |
@@ -62,9 +66,9 @@ For JSON endpoints, return RFC 9457 `ProblemDetails` with stable `code` and `tra
 ## Angular changes in this delivery
 
 - `/login` and `/register` keep their card layout and send the browser to `/api/auth/login` (with `intent=signup` on register and the current `lang`). `/forgot-password` sends the user to Universal Login, where "Forgot password" is available.
-- An auth service loads `/api/auth/me` once and exposes the user as a signal. A functional guard protects the home group (`/events`, `/account`) and the portal groups; on `401` it navigates the browser to `/api/auth/login?returnUrl=…`.
+- An auth service loads `/api/auth/me` once and exposes the user as a signal. A functional guard protects the account's own area (`/events`, `/venues`, `/account`) and the portal groups; on `401` it navigates the browser to `/api/auth/login?returnUrl=…`.
 - The header account menu shows the real name and signs out through the logout form.
-- `/events` uses `GET /api/events` and `GET /api/venues`, with the existing empty state for a new account. The "Platform" section depends on `canAccessAdmin`.
+- `/events` and `/venues` show the memberships from `GET /api/events` and `GET /api/venues` as tables; the side navigation shows Events, Venues and Administration (`canAccessAdmin`) only when the account has them. A new account lands on `/account` with an empty state explaining invitations.
 - **Prototype boundary.** Opening a real event or venue loads its name from `GET /api/events/{id}` or `GET /api/venues/{id}` (a `404` shows the not-found page). Portal pages without an API yet show an empty state, not the demo data; the demo data stays reachable only under the `demo` ID. "Create event" stays hidden until event creation exists.
 
 ## Implementation order
@@ -78,7 +82,7 @@ For JSON endpoints, return RFC 9457 `ProblemDetails` with stable `code` and `tra
 
 ## Acceptance checks
 
-- A new user signs up with email and password, verifies email, signs in and sees an empty `/events` list. An unverified account gets no app session. A Google sign-in creates a separate local user and works without email verification. Repeat login with the same OIDC identity reuses the same local record. Password recovery works through Auth0.
+- A new user signs up with email and password, verifies email, signs in and lands on `/account` with the invitation empty state. An unverified account gets no app session. A Google sign-in creates a separate local user and works without email verification. Repeat login with the same OIDC identity reuses the same local record. Password recovery works through Auth0.
 - On `http://localhost:4200` the session cookie is present on the first request after the callback (no sign-in loop). The Auth0 page opens in the app's current language; check whether Auth0's Serbian (`sr`) is Latin or Cyrillic script and record the result before launch.
 - Refresh keeps the session. Logout clears both sessions and returns home. A missing or invalid antiforgery token is rejected. An external return URL is never used. Anonymous API requests return `401` with `code` and `traceId`, never a redirect.
 - With two synthetic events and venues, a user can access only their assigned resources; another event's ID returns `404`. A user with event and venue memberships sees each role in its correct scope. Revocation takes effect on the next protected request. Check the owner/editor/viewer permission mapping before introducing write endpoints.

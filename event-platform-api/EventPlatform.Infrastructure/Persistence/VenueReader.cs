@@ -17,6 +17,8 @@ internal sealed class VenueReader(EventPlatformDbContext db) : IVenueReader
             VenuePermissions.ReadRoles.Contains(membership.Role) &&
             (venueId == null || membership.VenueOrganizationId == venueId)
         join venue in db.Venues on membership.VenueOrganizationId equals venue.Id
+        // A deactivated venue is closed for its members (plan 19.1); only the admin portal shows it.
+        where venue.IsActive
         orderby venue.Name, venue.Id
         select new VenueSummary(venue.Id, venue.Name, venue.City, membership.Role);
 }
