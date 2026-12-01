@@ -97,7 +97,124 @@
         </button>
       </app-empty-state>
     }
+  } @else if (venueEvent.error()) {
+    <app-error-state
+      [title]="t(problem()?.status === 404 ? 'venuePortal.event.notFound' : 'venuePortal.event.loadError')"
+      [description]="
+        problem()?.status === 404 ? t('venuePortal.event.notFoundText') : problem()?.detail || t('navigationError.genericDescription')
+      "
+      [traceId]="problem()?.traceId"
+    >
+      @if (problem()?.status !== 404) {
+        <button matButton="outlined" type="button" (click)="venueEvent.reload()">{{ t('common.retry') }}</button>
+      }
+    </app-error-state>
+  } @else if (venueEvent.value(); as event) {
+    <header class="ep-page-header">
+      <div>
+        <h1>{{ event.name }}</h1>
+        <p>{{ details()?.dateLabel }}</p>
+      </div>
+      <app-status-badge [tone]="details()?.tone ?? 'neutral'" dot>{{
+        t('venuePortal.organizerState.' + details()?.state)
+      }}</app-status-badge>
+    </header>
+
+    <section class="ep-surface-shell" aria-labelledby="venue-event-details">
+      <div class="ep-surface-header">
+        <div>
+          <h2 id="venue-event-details">{{ t('venuePortal.event.details') }}</h2>
+          @if (event.organizers.length) {
+            <p>{{ t('venuePortal.event.detailsOwned') }}</p>
+          }
+        </div>
+        @if (canEditDraft()) {
+          <button
+            matButton="outlined"
+            type="button"
+            class="ep-button-sm"
+            disabledInteractive
+            [disabled]="busy()"
+            (click)="editEvent(event)"
+          >
+            <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
+            {{ t('venuePortal.edit.action') }}
+          </button>
+        }
+      </div>
+      <div class="ep-surface-body">
+        <dl class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <dt class="ep-text-muted">{{ t('venuePortal.events.date') }}</dt>
+            <dd>{{ details()?.dateLabel }}</dd>
+          </div>
+          <div>
+            <dt class="ep-text-muted">{{ t('venuePortal.event.lifecycle') }}</dt>
+            <dd>{{ t('venuePortal.lifecycle.' + event.lifecycle) }}</dd>
+          </div>
+          <div>
+            <dt class="ep-text-muted">{{ t('venuePortal.event.createdAt') }}</dt>
+            <dd>{{ details()?.createdLabel }}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <app-team-table
+      [heading]="t('venuePortal.event.organizer')"
+      [description]="
+        t(
+          event.organizers.length
+            ? 'venuePortal.invitation.acceptedText'
+            : canManage()
+              ? 'venuePortal.invitation.text'
+              : 'venuePortal.invitation.ownerOnly'
+        )
+      "
+      [members]="handover().members"
+      [invitations]="handover().invitations"
+      roleKeyPrefix="workspace.roles"
+      ownerRole="owner"
+      [canManageInvitations]="canManage()"
+      [canInvite]="canInviteOrganizer()"
+      [inviteLabel]="t('venuePortal.invitation.invite')"
+      [busy]="running() ? 'handover' : null"
+      (invite)="inviteOrganizer()"
+      (revoke)="revokeInvitation()"
+    />
+
+    @if (canManage()) {
+      <section class="ep-surface-shell" aria-labelledby="venue-event-delete">
+        <div class="ep-surface-header">
+          <div>
+            <h2 id="venue-event-delete">{{ t('venuePortal.delete.section') }}</h2>
+          </div>
+        </div>
+        <div class="ep-surface-body ep-setting-fields">
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <strong>{{ t(deleteKey() + '.confirm') }}</strong>
+              <span>{{ t(deleteKey() + '.text') }}</span>
+            </div>
+            <div class="sm:justify-self-end">
+              <button
+                matButton="text"
+                type="button"
+                class="ep-button-danger"
+                disabledInteractive
+                [disabled]="busy()"
+                [showProgress]="deleting()"
+                (click)="deleteEvent(event)"
+              >
+                <mat-spinner progressIndicator />
+                {{ t(deleteKey() + '.confirm') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    }
   } @else {
-    <app-empty-state icon="construction" [title]="t('underConstruction.title')" [description]="t('underConstruction.description')" />
+    <app-loading-state />
   }
 </div>

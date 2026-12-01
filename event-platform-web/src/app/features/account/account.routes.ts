@@ -1,9 +1,7 @@
 import { Route } from '@angular/router';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
 
-// Profile as a page of the current shell (plan 16.7): every portal and the account's own area
-// include this route, so the profile opens at /admin/account, /venues/:venueId/account,
-// /events/:eventId/account or /account and the side navigation stays as it was.
+// The profile at /account (plan 16.7.1), inside the signed-in shell (signed-in.routes.ts).
 export function accountRoute(): Route {
   return {
     path: 'account',

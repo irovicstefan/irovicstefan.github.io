@@ -1,32 +1,145 @@
 <div *transloco="let t" class="ep-page">
   <header class="ep-page-header">
     <div>
-      <h1>{{ t('navigation.events') }}</h1>
+      <h1 id="venue-events-heading">{{ t('navigation.events') }}</h1>
       <p>{{ t('venuePortal.events.intro') }}</p>
     </div>
+    @if (canCreate()) {
+      <div class="ep-page-actions">
+        <button matButton="filled" type="button" (click)="createEvent()">
+          <mat-icon aria-hidden="true" svgIcon="add"></mat-icon>
+          {{ t('venuePortal.create.title') }}
+        </button>
+      </div>
+    }
   </header>
 
-  <ul class="ep-link-list">
-    @for (event of events(); track event.id) {
-      <li>
-        <a class="ep-link-list-item" [routerLink]="[event.id]">
-          <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
-          <span class="ep-link-list-copy">
-            <strong>{{ event.name }}</strong>
-            <span class="ep-link-list-meta">{{ t('venuePortal.events.meta', { date: event.dateLabel, organizer: event.organizer }) }}</span>
-          </span>
-          @if (event.paid) {
-            <app-status-badge tone="success" dot>{{ t('venuePortal.events.active') }}</app-status-badge>
-          } @else {
-            <app-status-badge tone="warning" dot>{{ t('venuePortal.events.awaiting') }}</app-status-badge>
+  @if (isDemo()) {
+    <ul class="ep-link-list">
+      @for (event of demoEvents(); track event.id) {
+        <li>
+          <a class="ep-link-list-item" [routerLink]="[event.id]">
+            <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
+            <span class="ep-link-list-copy">
+              <strong>{{ event.name }}</strong>
+              <span class="ep-link-list-meta">{{
+                t('venuePortal.events.meta', { date: event.dateLabel, organizer: event.organizer })
+              }}</span>
+            </span>
+            @if (event.paid) {
+              <app-status-badge tone="success" dot>{{ t('venuePortal.events.active') }}</app-status-badge>
+            } @else {
+              <app-status-badge tone="warning" dot>{{ t('venuePortal.events.awaiting') }}</app-status-badge>
+            }
+            <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
+          </a>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="ep-table-shell">
+      @if (events.isLoading()) {
+        <app-loading-state />
+      } @else if (events.error()) {
+        <app-error-state
+          [title]="t('venuePortal.events.loadError')"
+          [description]="problem()?.detail || t('navigationError.genericDescription')"
+          [traceId]="problem()?.traceId"
+        >
+          <button matButton="outlined" type="button" (click)="events.reload()">{{ t('common.retry') }}</button>
+        </app-error-state>
+      } @else if (events.value().length) {
+        <div class="ep-table-toolbar">
+          <mat-form-field class="ep-search-field">
+            <span matPrefix class="ep-form-field-prefix">
+              <mat-icon class="ep-form-field-icon" aria-hidden="true" svgIcon="search"></mat-icon>
+            </span>
+            <input
+              #searchInput
+              matInput
+              type="search"
+              autocomplete="off"
+              [formControl]="search"
+              [placeholder]="t('venuePortal.events.search')"
+              [attr.aria-label]="t('venuePortal.events.search')"
+            />
+            @if (search.value) {
+              <button
+                matIconButton
+                matSuffix
+                class="ep-form-field-action"
+                type="button"
+                [attr.aria-label]="t('venuePortal.events.clearSearch')"
+                (click)="search.setValue(''); searchInput.focus()"
+              >
+                <mat-icon aria-hidden="true" svgIcon="close"></mat-icon>
+              </button>
+            }
+          </mat-form-field>
+          <!-- Scrolls sideways on narrow screens instead of overflowing the toolbar. -->
+          <div class="max-w-full overflow-x-auto">
+            <mat-button-toggle-group
+              [attr.aria-label]="t('venuePortal.events.filter')"
+              [value]="filter()"
+              (change)="filter.set($event.value)"
+            >
+              @for (option of filters; track option) {
+                <mat-button-toggle [value]="option">{{ t('venuePortal.events.filters.' + option) }}</mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+          </div>
+        </div>
+
+        @if (rows().length) {
+          <div class="ep-table-scroll" tabindex="0" role="region" aria-labelledby="venue-events-heading">
+            <table mat-table class="ep-table" [dataSource]="rows()">
+              <ng-container matColumnDef="event">
+                <th mat-header-cell *matHeaderCellDef>{{ t('venuePortal.events.event') }}</th>
+                <td mat-cell *matCellDef="let event" class="ep-table-nowrap">
+                  <a [routerLink]="event.id">{{ event.name }}</a>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef>{{ t('venuePortal.events.date') }}</th>
+                <td mat-cell *matCellDef="let event" class="ep-table-nowrap">{{ event.dateLabel }}</td>
+              </ng-container>
+              <ng-container matColumnDef="organizer">
+                <th mat-header-cell *matHeaderCellDef>{{ t('venuePortal.event.organizer') }}</th>
+                <td mat-cell *matCellDef="let event" class="ep-table-nowrap">
+                  @for (organizer of event.organizers; track organizer.userId) {
+                    <div>{{ organizer.displayName }}</div>
+                  } @empty {
+                    <app-status-badge [tone]="event.tone" dot>{{ t('venuePortal.organizerState.' + event.state) }}</app-status-badge>
+                  }
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="columns"></tr>
+              <tr mat-row *matRowDef="let row; columns: columns"></tr>
+            </table>
+          </div>
+        } @else {
+          <app-empty-state
+            icon="search"
+            [title]="t('venuePortal.events.noMatches')"
+            [description]="filter() === 'all' ? '' : t('venuePortal.events.noFilterResults')"
+          >
+            <button matButton="outlined" type="button" (click)="showAll()">{{ t('venuePortal.events.showAll') }}</button>
+          </app-empty-state>
+        }
+      } @else {
+        <app-empty-state
+          icon="event"
+          [title]="t('venuePortal.events.empty')"
+          [description]="t(canCreate() ? 'venuePortal.events.emptyOwner' : 'venuePortal.events.emptyCoordinator')"
+        >
+          @if (canCreate()) {
+            <button matButton="outlined" type="button" (click)="createEvent()">
+              <mat-icon aria-hidden="true" svgIcon="add"></mat-icon>
+              {{ t('venuePortal.create.title') }}
+            </button>
           }
-          <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
-        </a>
-      </li>
-    } @empty {
-      <li>
-        <app-empty-state icon="construction" [title]="t('underConstruction.title')" [description]="t('underConstruction.description')" />
-      </li>
-    }
-  </ul>
+        </app-empty-state>
+      }
+    </div>
+  }
 </div>

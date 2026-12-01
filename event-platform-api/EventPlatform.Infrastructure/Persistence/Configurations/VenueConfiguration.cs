@@ -14,5 +14,6 @@ internal sealed class VenueConfiguration : IEntityTypeConfiguration<VenueOrganiz
         // false has to be sent (the sentinel tells EF which value means "use the default").
         builder.Property(venue => venue.IsActive).HasDefaultValue(true).HasSentinel(true);
         builder.Property(venue => venue.CreatedAtUtc).HasDefaultValueSql("CURRENT_TIMESTAMP");
+        builder.IsSoftDeletable();
     }
 }

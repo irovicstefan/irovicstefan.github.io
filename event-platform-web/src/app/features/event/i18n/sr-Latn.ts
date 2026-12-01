@@ -1,6 +1,44 @@
 import type en from './en';
 
 export default {
+  team: {
+    members: 'Saradnici',
+    membersText: 'Svi koji sa vama pripremaju događaj. Pozovite druge linkom i izaberite šta smeju da rade.',
+    inviteTitle: 'Poziv saradniku',
+    inviteText:
+      'Napravite link i pošaljite ga sami, npr. porukom ili emailom. Ko ga otvori, prijavljuje se i ulazi u događaj sa izabranom ulogom.',
+    roleHints: {
+      owner: 'Ista prava kao vi: svi moduli, objava, saradnici i sam događaj.',
+      editor: 'Uređuje goste, raspored i ostale module; ne upravlja saradnicima ni samim događajem.',
+      viewer: 'Vidi događaj, bez izmena.',
+    },
+  },
+  settings: {
+    intro: 'Događaj pripada vama i vašim saradnicima.',
+    prototype: 'Podešavanja nisu dostupna u primeru događaja.',
+    notFound: 'Događaj nije pronađen',
+    notFoundText: 'Događaj više ne postoji ili mu više nemate pristup.',
+    loadError: 'Događaj nije učitan',
+    details: 'Podaci događaja',
+    detailsText: 'Naziv i datum vide vi, vaši saradnici i objekat.',
+    ownerOnly: 'Naziv i datum može da menja samo vlasnik događaja.',
+    name: 'Naziv događaja',
+    nameRequired: 'Unesite naziv događaja.',
+    date: 'Datum',
+    openCalendar: 'Otvori kalendar',
+    dateRequired: 'Izaberite datum.',
+    dateInvalid: 'Unesite ispravan datum.',
+    datePast: 'Datum ne može biti u prošlosti.',
+    saved: 'Događaj je sačuvan.',
+    delete: {
+      section: 'Brisanje',
+      text: 'Događaj nestaje za vas, vaše saradnike i objekat, a pozivi koji čekaju prestaju da važe.',
+      title: 'Obrisati „{{ name }}“?',
+      message: 'Vi, vaši saradnici i objekat gubite pristup događaju i svemu što je u njemu uneto.',
+      confirm: 'Obriši događaj',
+      done: 'Događaj „{{ name }}“ je obrisan.',
+    },
+  },
   publish: {
     intro: 'Priprema događaja je besplatna. Aktivacija otključava sve što restoran i gosti koriste na dan proslave.',
     status: 'Status',

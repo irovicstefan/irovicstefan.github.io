@@ -13,21 +13,25 @@ import { VenueRole } from '../../../../core/workspaces/workspace.types';
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 import { adminProblemMessage } from '../../admin-problem';
 import { AdminApi } from '../../data-access/admin.api';
-import { AdminVenueDetail } from '../../data-access/admin.types';
+import { Team } from '../../../../shared/ui/team-table/team.types';
 import { AccountPickerComponent, accountPickerControl } from '../account-picker/account-picker.component';
 
 export interface AddMemberDialogData {
-  readonly venue: AdminVenueDetail;
+  readonly venueId: string;
+  readonly venueName: string;
+  // Accounts already in the team, left out of the picker.
+  readonly memberIds: readonly string[];
 }
 
 export interface AddMemberDialogResult {
-  readonly venue: AdminVenueDetail;
+  readonly team: Team<VenueRole>;
   readonly memberName: string;
 }
 
 const venueRoles: readonly VenueRole[] = ['owner', 'coordinator'];
 
-// Adds an existing active account to a venue; closes with the updated venue.
+// Adds an existing active account to a venue team (platform admin only; it takes a seat like an
+// invitation, without creating a new account); closes with the updated team.
 @Component({
   selector: 'app-add-member-dialog',
   imports: [
@@ -48,10 +52,9 @@ export class AddMemberDialogComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialogRef = inject<MatDialogRef<AddMemberDialogComponent, AddMemberDialogResult>>(MatDialogRef);
   private readonly transloco = inject(TranslocoService);
-  protected readonly venue = inject<AddMemberDialogData>(MAT_DIALOG_DATA).venue;
+  protected readonly data = inject<AddMemberDialogData>(MAT_DIALOG_DATA);
 
   protected readonly roles = venueRoles;
-  protected readonly memberIds = this.venue.members.map(({ userId }) => userId);
   protected readonly form = new FormGroup({
     account: accountPickerControl(),
     role: new FormControl<VenueRole>('coordinator', { nonNullable: true }),
@@ -70,13 +73,13 @@ export class AddMemberDialogComponent {
     this.errorMessage.set(null);
     this.setSaving(true);
     this.api
-      .setVenueMember(this.venue.id, account.id, role)
+      .setVenueMember(this.data.venueId, account.id, role)
       .pipe(
         finalize(() => this.setSaving(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (venue) => this.dialogRef.close({ venue, memberName: account.displayName }),
+        next: (team) => this.dialogRef.close({ team, memberName: account.displayName }),
         error: (error: unknown) => {
           const problem = getApiProblemDetails(error);
           this.errorMessage.set(adminProblemMessage(error, this.transloco));

@@ -107,7 +107,7 @@
         [description]="filter() === 'all' ? '' : t('admin.users.noFilterResults')"
       >
         @if (filter() !== 'all') {
-          <button matButton="outlined" type="button" (click)="filter.set('all')">{{ t('admin.users.showAll') }}</button>
+          <button matButton="outlined" type="button" (click)="filter.set('all')">{{ t('admin.showAll') }}</button>
         }
       </app-empty-state>
     }

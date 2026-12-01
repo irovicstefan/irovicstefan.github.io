@@ -81,15 +81,71 @@
 }
 
 .nav-section-heading {
-  margin: var(--ep-space-md) 0 var(--ep-space-xs);
-  // Headings start where the icons start.
-  padding-inline: var(--nav-icon-start-space);
-  color: var(--ep-color-text-muted);
+  margin: var(--ep-space-md) 0 var(--ep-space-2xs);
   // A small utility label, not a content heading, so it keeps the body font.
+  font: inherit;
+
+  &:first-child {
+    margin-top: 0;
+  }
+}
+
+// Kind ("Venue") and the selected venue or event on one row, as tall as a link.
+.nav-section-toggle,
+.nav-section-title {
+  display: flex;
+  width: 100%;
+  min-height: var(--ep-navigation-item-height);
+  align-items: center;
+  gap: var(--ep-space-xs);
+  // Text starts where the icons start.
+  padding-inline: var(--nav-icon-start-space) var(--ep-space-xs);
+  border-radius: var(--ep-radius-sm);
+  color: var(--ep-color-text-muted);
   font-family: var(--ep-font-sans);
   font-size: var(--ep-font-size-small);
-  font-weight: var(--ep-font-weight-semibold);
   line-height: var(--ep-line-height-small);
+  text-align: start;
+}
+
+.nav-section-toggle {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ep-color-action-hover);
+    color: var(--ep-color-primary-hover);
+  }
+}
+
+.nav-section-kind {
+  flex: none;
+  font-weight: var(--ep-font-weight-semibold);
+}
+
+.nav-section-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ep-color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  .nav-section-toggle:hover & {
+    color: inherit;
+  }
+}
+
+.nav-section-chevron {
+  width: var(--ep-icon-size-md);
+  height: var(--ep-icon-size-md);
+  flex: none;
+  margin-inline-start: auto;
+  transition: transform var(--ep-motion-duration-fast) ease-out;
+
+  &.is-collapsed {
+    transform: rotate(-90deg);
+  }
 }
 
 .nav-divider {

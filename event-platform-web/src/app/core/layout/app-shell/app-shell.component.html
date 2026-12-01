@@ -5,9 +5,9 @@
     <app-header
       [compact]="isCompact()"
       [navigationExpanded]="isCompact() ? sidenav.opened : navigationExpanded()"
-      [portalTitleKey]="navigation().titleKey"
-      [portalName]="portalName()"
+      [contextSwitcher]="contextSwitcher()"
       (navigationToggle)="toggleNavigation(sidenav)"
+      (contextSwitcherOpened)="reloadMemberships()"
     />
 
     <mat-sidenav-container class="app-body" autosize>
@@ -21,8 +21,8 @@
         [disableClose]="!isCompact()"
       >
         <app-side-navigation
-          [navigation]="navigation()"
-          [backLink]="backLink()"
+          [sections]="sections()"
+          [activeKind]="activeKind()"
           [rail]="isRail()"
           (navigationSelected)="closeNavigationOnCompact(sidenav)"
         />

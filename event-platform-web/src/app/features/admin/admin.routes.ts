@@ -1,24 +1,20 @@
 import { Routes } from '@angular/router';
 import { requireAdmin } from '../../core/auth/auth.guard';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
-import { provideMaterialDefaults } from '../../core/material/material-defaults';
-import { accountRoute } from '../account/account.routes';
 import { underConstructionRoutes } from '../under-construction/under-construction.routes';
 import { adminNavigation } from './admin.navigation';
 
+// The administration portal at /admin, inside the signed-in shell (signed-in.routes.ts).
 export const adminRoutes: Routes = [
   {
     path: '',
     canActivateChild: [requireAdmin],
     providers: [
-      provideMaterialDefaults(),
       provideFeatureTranslations('admin', {
         en: () => import('./i18n/en').then(({ default: translation }) => translation),
         'sr-Latn': () => import('./i18n/sr-Latn').then(({ default: translation }) => translation),
       }),
     ],
-    loadComponent: () => import('../../core/layout/app-shell/app-shell.component').then(({ AppShellComponent }) => AppShellComponent),
-    data: { navigation: adminNavigation },
     children: [
       {
         path: 'venues',
@@ -33,6 +29,22 @@ export const adminRoutes: Routes = [
             path: ':venueId',
             title: 'pageTitle.venueDetail',
             loadComponent: () => import('./pages/venue/admin-venue.page').then(({ AdminVenuePage }) => AdminVenuePage),
+          },
+        ],
+      },
+      {
+        path: 'events',
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            title: 'navigation.events',
+            loadComponent: () => import('./pages/events/admin-events.page').then(({ AdminEventsPage }) => AdminEventsPage),
+          },
+          {
+            path: ':eventId',
+            title: 'pageTitle.eventDetail',
+            loadComponent: () => import('./pages/event/admin-event.page').then(({ AdminEventPage }) => AdminEventPage),
           },
         ],
       },
@@ -52,7 +64,6 @@ export const adminRoutes: Routes = [
           },
         ],
       },
-      accountRoute(),
       ...underConstructionRoutes(adminNavigation),
     ],
   },

@@ -93,9 +93,29 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at_utc")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date")
                         .HasColumnName("date");
+
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at_utc");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by_user_id");
+
+                    b.Property<string>("Lifecycle")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("Draft")
+                        .HasColumnName("lifecycle");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -103,8 +123,21 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("name");
 
+                    b.Property<Guid?>("VenueOrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_organization_id");
+
                     b.HasKey("Id")
                         .HasName("pk_events");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_events_created_by_user_id");
+
+                    b.HasIndex("DeletedByUserId")
+                        .HasDatabaseName("ix_events_deleted_by_user_id");
+
+                    b.HasIndex("VenueOrganizationId")
+                        .HasDatabaseName("ix_events_venue_organization_id");
 
                     b.ToTable("events", (string)null);
                 });
@@ -142,6 +175,86 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_event_memberships_user_id");
 
                     b.ToTable("event_memberships", (string)null);
+                });
+
+            modelBuilder.Entity("EventPlatform.Application.Features.Invitations.Invitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AcceptedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accepted_at_utc");
+
+                    b.Property<Guid?>("AcceptedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("accepted_by_user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid?>("EventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("event_id");
+
+                    b.Property<string>("EventRole")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("event_role");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at_utc");
+
+                    b.Property<DateTimeOffset?>("RevokedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at_utc");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
+                    b.Property<Guid?>("VenueOrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_organization_id");
+
+                    b.Property<string>("VenueRole")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("venue_role");
+
+                    b.HasKey("Id")
+                        .HasName("pk_invitations");
+
+                    b.HasIndex("AcceptedByUserId")
+                        .HasDatabaseName("ix_invitations_accepted_by_user_id");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_invitations_created_by_user_id");
+
+                    b.HasIndex("EventId")
+                        .HasDatabaseName("ix_invitations_event_id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_invitations_token_hash");
+
+                    b.HasIndex("VenueOrganizationId")
+                        .HasDatabaseName("ix_invitations_venue_organization_id");
+
+                    b.ToTable("invitations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_invitations_target", "(event_id IS NOT NULL AND event_role IS NOT NULL AND venue_organization_id IS NULL AND venue_role IS NULL) OR (event_id IS NULL AND event_role IS NULL AND venue_organization_id IS NOT NULL AND venue_role IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("EventPlatform.Application.Features.Venues.VenueMembership", b =>
@@ -198,6 +311,14 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnName("created_at_utc")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at_utc");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by_user_id");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -213,7 +334,31 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_venues");
 
+                    b.HasIndex("DeletedByUserId")
+                        .HasDatabaseName("ix_venues_deleted_by_user_id");
+
                     b.ToTable("venues", (string)null);
+                });
+
+            modelBuilder.Entity("EventPlatform.Application.Features.Events.Event", b =>
+                {
+                    b.HasOne("EventPlatform.Application.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_events_users_created_by_user_id");
+
+                    b.HasOne("EventPlatform.Application.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_events_users_deleted_by_user_id");
+
+                    b.HasOne("EventPlatform.Application.Features.Venues.VenueOrganization", null)
+                        .WithMany()
+                        .HasForeignKey("VenueOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_events_venues_venue_organization_id");
                 });
 
             modelBuilder.Entity("EventPlatform.Application.Features.Events.EventMembership", b =>
@@ -221,7 +366,7 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     b.HasOne("EventPlatform.Application.Features.Events.Event", null)
                         .WithMany()
                         .HasForeignKey("EventId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_event_memberships_events_event_id");
 
@@ -231,6 +376,34 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_event_memberships_users_user_id");
+                });
+
+            modelBuilder.Entity("EventPlatform.Application.Features.Invitations.Invitation", b =>
+                {
+                    b.HasOne("EventPlatform.Application.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("AcceptedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_invitations_users_accepted_by_user_id");
+
+                    b.HasOne("EventPlatform.Application.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_invitations_users_created_by_user_id");
+
+                    b.HasOne("EventPlatform.Application.Features.Events.Event", null)
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_invitations_events_event_id");
+
+                    b.HasOne("EventPlatform.Application.Features.Venues.VenueOrganization", null)
+                        .WithMany()
+                        .HasForeignKey("VenueOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_invitations_venues_venue_organization_id");
                 });
 
             modelBuilder.Entity("EventPlatform.Application.Features.Venues.VenueMembership", b =>
@@ -245,9 +418,18 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     b.HasOne("EventPlatform.Application.Features.Venues.VenueOrganization", null)
                         .WithMany()
                         .HasForeignKey("VenueOrganizationId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_venue_memberships_venues_venue_organization_id");
+                });
+
+            modelBuilder.Entity("EventPlatform.Application.Features.Venues.VenueOrganization", b =>
+                {
+                    b.HasOne("EventPlatform.Application.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_venues_users_deleted_by_user_id");
                 });
 #pragma warning restore 612, 618
         }

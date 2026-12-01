@@ -1,4 +1,42 @@
 export default {
+  team: {
+    members: 'Collaborators',
+    membersText: 'Everyone who prepares the event with you. Invite others with a link and choose what they may do.',
+    inviteTitle: 'Invite a collaborator',
+    inviteText:
+      'Create a link and send it yourself, e.g. by message or email. Whoever opens it signs in and joins the event with the chosen role.',
+    roleHints: {
+      owner: 'Same rights as you: every module, publishing, collaborators and the event itself.',
+      editor: 'Edits guests, seating and the other modules; does not manage collaborators or the event itself.',
+      viewer: 'Sees the event without making changes.',
+    },
+  },
+  settings: {
+    intro: 'The event belongs to you and your collaborators.',
+    prototype: 'Settings are not available in the example event.',
+    notFound: 'Event not found',
+    notFoundText: 'The event no longer exists or you no longer have access to it.',
+    loadError: 'Could not load the event',
+    details: 'Event details',
+    detailsText: 'The name and date are shown to you, your collaborators and the venue.',
+    ownerOnly: 'Only the event owner can change the name and date.',
+    name: 'Event name',
+    nameRequired: 'Enter the event name.',
+    date: 'Date',
+    openCalendar: 'Open calendar',
+    dateRequired: 'Choose the date.',
+    dateInvalid: 'Enter a valid date.',
+    datePast: 'The date cannot be in the past.',
+    saved: 'Event saved.',
+    delete: {
+      section: 'Delete',
+      text: 'The event disappears for you, your collaborators and the venue, and pending invitations stop working.',
+      title: 'Delete "{{ name }}"?',
+      message: 'You, your collaborators and the venue lose access to the event and everything entered in it.',
+      confirm: 'Delete event',
+      done: 'Event "{{ name }}" deleted.',
+    },
+  },
   publish: {
     intro: 'Preparing the event is free. Activation unlocks everything the venue and your guests use on the day.',
     status: 'Status',

@@ -9,11 +9,14 @@ internal static class ApiAuthorization
 {
     internal const string Admin = "PlatformAdmin";
     internal const string ReadEvent = "ReadEvent";
+    internal const string ManageEvent = "ManageEvent";
     internal const string ReadVenue = "ReadVenue";
+    internal const string ManageVenue = "ManageVenue";
 
     internal static void AddEventPlatformAuthorization(this IServiceCollection services)
     {
         services.AddScoped<IAuthorizationHandler, ActiveAccountHandler>();
+        services.AddScoped<VenueAccess>();
         var activeAccount = new AuthorizationPolicyBuilder().RequireAuthenticatedUser()
             .AddRequirements(new ActiveAccountRequirement()).Build();
 
@@ -23,7 +26,11 @@ internal static class ApiAuthorization
                 .AddRequirements(new ActiveAccountRequirement(PlatformRole.Admin)))
             .AddPolicy(ReadEvent, policy => policy.Combine(activeAccount).RequireAssertion(context =>
                 context.Resource is EventSummary item && EventPermissions.ReadRoles.Contains(item.Role)))
+            .AddPolicy(ManageEvent, policy => policy.Combine(activeAccount).RequireAssertion(context =>
+                context.Resource is EventSummary item && EventPermissions.ManageRoles.Contains(item.Role)))
             .AddPolicy(ReadVenue, policy => policy.Combine(activeAccount).RequireAssertion(context =>
-                context.Resource is VenueSummary venue && VenuePermissions.ReadRoles.Contains(venue.Role)));
+                context.Resource is VenueSummary venue && VenuePermissions.ReadRoles.Contains(venue.Role)))
+            .AddPolicy(ManageVenue, policy => policy.Combine(activeAccount).RequireAssertion(context =>
+                context.Resource is VenueSummary venue && VenuePermissions.ManageRoles.Contains(venue.Role)));
     }
 }

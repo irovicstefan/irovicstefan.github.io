@@ -4,8 +4,9 @@ using EventPlatform.Application.Results;
 
 namespace EventPlatform.Application.Features.Admin;
 
-// Platform administration of accounts and partner venues (plan 8.1 ADM-01, ADM-05; 19.1).
-public sealed class AdminService(IAdminDirectory directory)
+// Platform administration of accounts and partner venues (plan 8.1 ADM-01, ADM-05; 19.1). Venue teams
+// are managed through VenueTeamService, like in the venue portal.
+public sealed class AdminService(IAdminDirectory directory, TimeProvider time)
 {
     public Task<IReadOnlyList<AdminUserSummary>> SearchUsersAsync(string? query, bool activeOnly, CancellationToken cancellationToken) =>
         directory.SearchUsersAsync(query?.Trim(), activeOnly, cancellationToken);
@@ -53,21 +54,17 @@ public sealed class AdminService(IAdminDirectory directory)
         }, cancellationToken), cancellationToken);
     }
 
-    // A deactivated venue disappears from its members' portals; its data and memberships stay.
+    // A deactivated venue disappears from its members' portals; its data and memberships stay, and
+    // organizers keep their events (plan 6.2).
     public async Task<Result<AdminVenueDetail>> SetVenueActiveAsync(Guid venueId, bool isActive, CancellationToken cancellationToken) =>
-        await ChangeVenueAsync(venueId, directory.UpdateVenueAsync(venueId, venue => venue.IsActive = isActive, cancellationToken), cancellationToken);
+        await ChangeVenueAsync(venueId, directory.SetVenueActiveAsync(venueId, isActive, time.GetUtcNow(), cancellationToken), cancellationToken);
 
-    // Adds the account to the venue or changes its role.
-    public async Task<Result<AdminVenueDetail>> SetVenueMemberAsync(Guid venueId, Guid userId, VenueRole role, CancellationToken cancellationToken)
+    // Deleting is for a venue created by mistake: only one without events, and only logically.
+    public async Task<Result> DeleteVenueAsync(Guid venueId, Guid actorId, CancellationToken cancellationToken)
     {
-        if (userId == Guid.Empty || !Enum.IsDefined(role))
-            return Result<AdminVenueDetail>.Failure(AppErrors.InvalidRequest);
-
-        return await ChangeVenueAsync(venueId, directory.SetVenueMemberAsync(venueId, userId, role, cancellationToken), cancellationToken);
+        var change = await directory.DeleteVenueAsync(venueId, actorId, time.GetUtcNow(), cancellationToken);
+        return change == AdminChange.Done ? Result.Success() : Result.Failure(ToError(change));
     }
-
-    public async Task<Result<AdminVenueDetail>> RemoveVenueMemberAsync(Guid venueId, Guid userId, CancellationToken cancellationToken) =>
-        await ChangeVenueAsync(venueId, directory.RemoveVenueMemberAsync(venueId, userId, cancellationToken), cancellationToken);
 
     // An admin never changes their own access. The acting admin therefore stays an active admin,
     // which keeps at least one on the platform without a separate "last admin" rule.
@@ -105,7 +102,7 @@ public sealed class AdminService(IAdminDirectory directory)
         AdminChange.NotFound => AppErrors.NotFound,
         AdminChange.ActorNotAdmin => AppErrors.AccessDenied,
         AdminChange.AccountUnavailable => AppErrors.VenueMemberUnavailable,
-        AdminChange.LastOwner => AppErrors.VenueLastOwner,
+        AdminChange.HasEvents => AppErrors.VenueHasEvents,
         _ => AppErrors.Unexpected
     };
 }

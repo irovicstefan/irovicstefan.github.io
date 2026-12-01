@@ -1,50 +1,82 @@
 <nav *transloco="let t" class="side-navigation" [class.is-rail]="rail()" [attr.aria-label]="t('navigation.main')">
-  @if (backLink(); as item) {
-    <mat-nav-list class="nav-list" role="none">
-      <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
-    </mat-nav-list>
-    <hr class="nav-divider" />
-  }
-
-  @for (section of navigation().sections; track $index) {
-    @if (section.labelKey) {
-      @if (rail()) {
+  @for (section of sections(); track section.kind) {
+    @let kindLabel = t(section.labelKey);
+    @let expanded = isExpanded(section.kind);
+    @if (rail()) {
+      @if (!$first) {
         <hr class="nav-divider" />
-      } @else {
-        <h2 class="nav-section-heading">{{ t(section.labelKey) }}</h2>
       }
+    } @else {
+      <h2 class="nav-section-heading">
+        @if (collapsible()) {
+          <button
+            type="button"
+            class="nav-section-toggle"
+            [attr.aria-expanded]="expanded"
+            [attr.aria-controls]="'nav-section-' + section.kind"
+            [title]="section.name ? kindLabel + ' · ' + section.name : kindLabel"
+            (click)="toggle(section.kind)"
+          >
+            <ng-container *ngTemplateOutlet="headingText; context: { $implicit: section, kindLabel }" />
+            <mat-icon
+              class="nav-section-chevron"
+              [class.is-collapsed]="!expanded"
+              aria-hidden="true"
+              svgIcon="keyboard_arrow_down"
+            ></mat-icon>
+          </button>
+        } @else {
+          <span class="nav-section-title" [title]="section.name ? kindLabel + ' · ' + section.name : kindLabel">
+            <ng-container *ngTemplateOutlet="headingText; context: { $implicit: section, kindLabel }" />
+          </span>
+        }
+      </h2>
     }
-    <mat-nav-list class="nav-list" role="none">
-      @for (item of section.items; track item.path) {
-        <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
-      }
-    </mat-nav-list>
+
+    @if (expanded) {
+      <mat-nav-list class="nav-list" role="none" [id]="'nav-section-' + section.kind">
+        @for (link of section.links; track link.url) {
+          <!-- In the rail, the section is part of the name: every section has an overview. -->
+          <ng-container
+            *ngTemplateOutlet="
+              navLink;
+              context: { $implicit: link, railLabel: collapsible() ? kindLabel + ' · ' + t(link.labelKey) : t(link.labelKey) }
+            "
+          />
+        }
+      </mat-nav-list>
+    }
   }
 
   <mat-nav-list class="nav-list nav-footer" role="none">
-    @for (item of navigation().footerItems ?? []; track item.path) {
-      <ng-container *ngTemplateOutlet="link; context: { $implicit: item }" />
-    }
-    <ng-container *ngTemplateOutlet="link; context: { $implicit: profileItem }" />
+    <ng-container *ngTemplateOutlet="navLink; context: { $implicit: profileLink, railLabel: t(profileLink.labelKey) }" />
   </mat-nav-list>
 
-  <ng-template #link let-item>
+  <ng-template #headingText let-section let-kindLabel="kindLabel">
+    <span class="nav-section-kind">{{ kindLabel }}</span>
+    @if (section.name) {
+      <span aria-hidden="true">·</span>
+      <span class="nav-section-name">{{ section.name }}</span>
+    }
+  </ng-template>
+
+  <ng-template #navLink let-link let-railLabel="railLabel">
     <a
       mat-list-item
       class="nav-link"
-      [routerLink]="item.path"
+      [routerLink]="link.url"
       routerLinkActive="is-active"
       ariaCurrentWhenActive="page"
       #active="routerLinkActive"
-      [routerLinkActiveOptions]="{ exact: item.path === '' }"
+      [routerLinkActiveOptions]="{ exact: link.exact }"
       [activated]="active.isActive"
-      [matTooltip]="rail() ? t(item.labelKey) : ''"
-      [attr.aria-label]="rail() ? t(item.labelKey) : null"
+      [matTooltip]="rail() ? railLabel : ''"
+      [attr.aria-label]="rail() ? railLabel : null"
       matTooltipPosition="right"
       (click)="navigationSelected.emit()"
     >
-      <mat-icon matListItemIcon class="nav-icon" aria-hidden="true" [svgIcon]="item.icon"></mat-icon>
-      <span matListItemTitle class="nav-label" [class.sr-only]="rail()">{{ t(item.labelKey) }}</span>
+      <mat-icon matListItemIcon class="nav-icon" aria-hidden="true" [svgIcon]="link.icon"></mat-icon>
+      <span matListItemTitle class="nav-label" [class.sr-only]="rail()">{{ t(link.labelKey) }}</span>
     </a>
   </ng-template>
 </nav>

@@ -636,7 +636,7 @@ AI ne treba da bude prvi prodajni argument, niti uslov za rad osnovnih funkcija.
 | Statistics / Support | Exports | Publish & Payment | Album / Guestbook (kasnije) |
 | Configuration | Settings | Collaborators / Settings | — |
 
-Navigacija se prilagođava uključenim modulima i dozvolama. Nemoj prikazivati menije za funkcije koje ne postoje u trenutnoj fazi. Nazivi na ekranu se prevode; engleski nazivi ovde služe kao radni pojmovi za razvoj.
+Navigacija se prilagođava uključenim modulima i dozvolama. Nemoj prikazivati menije za funkcije koje ne postoje u trenutnoj fazi. Kolone su sekcije jedne zajedničke leve navigacije prijavljenog korisnika, a ne odvojeni meniji (16.7.2). Nazivi na ekranu se prevode; engleski nazivi ovde služe kao radni pojmovi za razvoj.
 
 ### 14.3. Primeri korišćenja
 
@@ -1017,8 +1017,7 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 | Portal objekta | `/venues/:venueId/...` | vlasnik, koordinator | da |
 | Doček i kuhinja | `/s/:staffToken` | osoblje objekta na dan događaja | ne; link + PIN |
 | Platform admin | `/admin/...` | tim platforme | da, aktivan nalog sa platformskom ulogom `Admin` |
-| Moji događaji i moji objekti | `/events`, `/venues` | svako prijavljen, prema članstvima | da |
-| Profil | `/account` i `account` unutar svakog portala | svako prijavljen | da |
+| Profil | `/account` | svako prijavljen | da |
 
 #### 16.7.2. Pravila
 
@@ -1026,8 +1025,17 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 - **Putanje su na engleskom i bez jezika u adresi.** Isti link radi za svakog gosta; jezik se bira na stranici i pamti lokalno (9.2).
 - **Posle prijave korisnik odmah ulazi u svoj radni prostor.** Prijava i adresa `/` vode prijavljenog korisnika na poslednji korišćeni radni prostor (admin portal, objekat ili događaj), ako je i dalje dostupan, a inače na prvi po redu: admin, objekti, pa događaji po datumu. Korisnik bez članstva dolazi na profil, gde vidi objašnjenje da pristup dobija preko poziva. Prijavljen korisnik ne vidi javnu početnu stranicu ni međuekran za prijavu.
 - **Sve stranice za prijavljene imaju isti izgled:** header i levu navigaciju. To važi za portale i za nalog (`/account`). Poseban izgled imaju samo javni sajt, prijava, stranica za goste i doček i kuhinja.
-- **Leva navigacija prikazuje vrste, a ne nazive.** Van portala ima stavke Događaji (`/events`), Objekti (`/venues`) i Administracija, samo one koje korisnik ima. Događaji i objekti su tabele članstava, a izborom reda otvara se portal. Portal počinje linkom „Svi objekti“ ili „Svi događaji“ kada korisnik ima još neki radni prostor, a svaka navigacija se završava stavkom Profil, koji se otvara u trenutnom portalu, pa navigacija ostaje ista. Naziv objekta ili događaja vidi se samo u header-u. Platformski admin pregled svih događaja ima u admin portalu (`/admin/events`), bez privatnih podataka događaja. Vlasnik objekta kreira događaj iz portala objekta, a platformski admin iz admin portala uz izbor objekta.
-- **Pozivi koriste jedan URL** (`/invite/:token`). Vlasnik objekta ili platformski admin poziva vlasnika događaja, a vlasnik događaja poziva saradnike. Token je opoziv i vremenski ograničen (18.2).
+- **Jedna leva navigacija za ceo nalog (usvojeno 1.12.2026).** Svi delovi za prijavljene (admin portal, portali objekata i događaja i profil) dele isti shell i istu levu navigaciju, pa se meni ne menja pri prelasku između objekta, događaja i administracije. Navigacija ima sekcije uvek istim redom, a sekcija postoji samo ako nalog ima tu vrstu pristupa:
+  - **Objekat** (vlasnik ili koordinator objekta): Pregled, Događaji, Tim, Sale, Osoblje, Profil objekta;
+  - **Događaj** (član događaja): Pregled, Gosti, Raspored, Obroci, Program, Informacije, Izgled, Objava, Saradnici i podešavanja;
+  - **Administracija** (platformski admin): Pregled, Objekti, Šabloni, Događaji, Korisnici, Plaćanja;
+  - na dnu **Profil** (`/account`).
+
+  Naslov sekcije nosi vrstu i naziv izabranog objekta, odnosno događaja; stavke prikazuju vrste, ne nazive, i bez podnaslova su. Sekcija se skuplja klikom i ostaje skupljena na tom uređaju, a sama se otvara kad korisnik pređe na njen objekat ili događaj. Sekcija trenutnog mesta prikazuje se i dok se članstva ne učitaju. Kasnije stavke događaja prate uključene module (14.2).
+- **Header bira na šta sekcije pokazuju.** Desno u header-u stoji naziv mesta na kom je korisnik (objekat, događaj ili Administracija; na ostalim stranicama „Radni prostori“), a meni nudi sva mesta na kojima radi: objekte, događaje (prvo predstojeći, pa prošli) i administraciju. Izbor objekta otvara njegov pregled i od tada sekcija Objekat pokazuje na njega; isto važi za događaj. Pamti se poslednji objekat i poslednji događaj, pa sekcija koja nije trenutna vodi tamo gde je korisnik poslednji put radio. Kad mesta ima više od osam, meni ima polje za pretragu. Izbor vidi svaki nalog koji radi bar na jednom mestu; nema linka za povratak u levoj navigaciji ni tabele objekata ili događaja (`/venues` i `/events` vode na početnu stranu, kao i brisanje događaja). Platformski admin pregled svih događaja ima u admin portalu (`/admin/events`), bez privatnih podataka događaja. Vlasnik objekta kreira događaj iz portala objekta, a platformski admin iz admin portala uz izbor objekta. Navigacija samo sakriva; API i dalje proverava pristup svakom objektu i događaju.
+- **Pozivi koriste jedan URL** (`/invite/:token`). Vlasnik objekta ili platformski admin poziva vlasnika događaja, vlasnik događaja poziva saradnike, a vlasnik objekta ili admin poziva tim objekta. Token je opoziv i vremenski ograničen (18.2).
+- **Svi ekrani za upravljanje izgledaju isto (usvojeno 1.12.2026).** Svaki entitet ima listu i detalj. Lista je tabela sa pretragom, filterom statusa i glavnim dugmetom gore desno; klik na red otvara detalj. Detalj uvek ima isti redosled: zaglavlje sa nazivom i statusom, „Podaci“ (forma), zatim tabelarne sekcije, a na dnu opasne akcije (deaktivacija, brisanje).
+- **Ljudima se svuda upravlja istom tabelom „Članovi“** (tim objekta, saradnici događaja, organizator događaja u portalu objekta i u admin portalu, tim objekta u admin portalu). Kolone su Član (ime i email), Uloga i Status, plus meni akcija. Poziv koji čeka je red u istoj tabeli, sa statusom „Poziv čeka“, rokom važenja i imenom onoga ko ga je napravio. Zaglavlje ima dugme „Pozovi“ i broj zauzetih mesta (npr. 4 / 10). Dugme otvara isti dijalog svuda: izbor uloge, pa link za kopiranje. Admin u timu objekta može i da doda postojeći nalog. Tabela i dijalog su zajedničke komponente, prikazane u `/design-system`.
 - **Doček i kuhinja ne koriste naloge, već link sa PIN-om.** Hostese i kuvari se menjaju, rade na zajedničkom tabletu ili telefonu i ne treba im lozinka. Koordinator u portalu objekta pravi poseban link za doček i za kuhinju; link važi samo za jedan događaj i jednu ulogu, ističe dan posle događaja, može se opozvati, a PIN se saopštava odvojeno od linka. Doček vidi samo imena i stolove; kuhinja samo obroke po stolovima i ukupno, bez imena i kontakata. Linkovi postoje tek posle aktivacije događaja (8.11). Vlasnik i koordinator objekta rade preko ličnog naloga.
 - **URL-ovi portala prate API**: `/events/:eventId` ↔ `/api/events/{eventId}`, `/venues/:venueId` ↔ `/api/venues/{venueId}`, `/admin` ↔ `/api/admin`, gosti `/e/:publicToken` ↔ `/api/public/events/{publicToken}`, a osoblje `/s/:staffToken` ↔ `/api/staff/...` (posle PIN-a, kratkotrajna sesija za jedan događaj i ulogu).
 
@@ -1036,12 +1044,13 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 ```text
 /  →  „Napravi nalog“ → Auth0 registracija → / → početno mesto
 /  →  „Prijava“ → Auth0 prijava → / → početno mesto (admin | objekat | događaj | profil bez pristupa)
-/events | /venues → tabela → izbor reda → portal; u portalu „Svi događaji“ | „Svi objekti“
+/events → tabela → izbor reda → portal događaja
+header: naziv trenutnog mesta → meni (objekti, događaji, administracija) → isto mesto u istoj levoj navigaciji
 / (već prijavljen) → početno mesto, bez javne stranice
 /  →  „Pogledaj primer“ → /e/:publicToken (stranica za goste)
 Portal objekta (vlasnik) ili /admin → kreiranje nacrta i poziv organizatoru
 /invite/:token → prijava ili registracija po potrebi → „Prihvati poziv“ → portal događaja
-Leva navigacija: na dnu Profil
+Leva navigacija: sekcije Objekat, Događaj, Administracija (prema pristupu), na dnu Profil
 Meni naloga u header-u: Profil, Odjavi se (→ /)
 
 Aktivacija (plaćanje) i dan proslave:
@@ -1135,7 +1144,7 @@ Kasniji entiteti: `InvitationTemplate`, `RsvpResponse`, `Reminder`, `BudgetItem`
 7. Objavljena gostujuća verzija i potvrđena radna verzija se čuvaju kao kontrolisani snapshot/revizija; privatne beleške ne ulaze u javni snapshot.
 8. Objava je moguća uz validno pravo korišćenja događaja; ponovna objava ne kreira novu uplatu. Provider webhook i manual aktivacija se bezbedno evidentiraju i ne dupliraju.
 9. Lokalizovani nazivi nisu primarni ključevi statusa ili tipova. Locale i time zone su nezavisni; server timestamp čuvati jednoznačno, event lokalni datum/vreme prikazivati u njegovoj vremenskoj zoni.
-10. Brisanje i arhiviranje moraju poštovati ugovoreni retention i zakonske obaveze; soft delete nije sam po sebi trajno brisanje ličnih podataka. Backup-i imaju sopstveni rok isteka.
+10. Brisanje i arhiviranje moraju poštovati ugovoreni retention i zakonske obaveze; soft delete nije sam po sebi trajno brisanje ličnih podataka. Backup-i imaju sopstveni rok isteka. Brisanje u aplikaciji je uvek logičko (soft delete): red ostaje u bazi kao zapis o tome ko je i kada obrisao, a trajno brisanje ličnih podataka je zaseban postupak po isteku roka čuvanja (AC-24).
 
 ## 18. Bezbednost, privatnost i pouzdanost
 
@@ -1198,10 +1207,31 @@ Najveći poslovni rizik nije da dizajn nema dovoljno efekata, nego da gost ne mo
 Pre nacrta događaja ide administracija naloga i objekata (ADM-01, ADM-05), redom:
 
 1. **Korisnici** (`/admin/users/:id`): detalj naloga sa načinom prijave, poslednjom prijavom i svim članstvima; aktivacija i deaktivacija; dodela i uklanjanje uloge `Admin`. Server ne dozvoljava da admin deaktivira sebe ili sebi ukloni ulogu i uvek ostavlja bar jednog aktivnog admina. Admin ne kreira naloge (nastaju registracijom ili pozivom), ne menja ime i email (dolaze iz Auth0 pri prijavi) i ne briše naloge; deaktivacija važi od sledećeg zahteva.
-2. **Objekti** (`/admin/venues/:id`): izmena naziva i grada, aktivacija i deaktivacija objekta (deaktiviran objekat se ne otvara u portalu, a podaci ostaju) i upravljanje članovima: dodavanje postojećeg naloga kao `Owner` ili `Coordinator`, promena uloge i uklanjanje (članstvo se deaktivira). Objekat uvek ima bar jednog aktivnog vlasnika; dozvole su uloge, bez pojedinačnih prava u MVP-u.
+2. **Objekti** (`/admin/venues/:id`): izmena naziva i grada, aktivacija i deaktivacija objekta (deaktiviran objekat se ne otvara u portalu, a podaci ostaju), brisanje objekta bez događaja i upravljanje članovima: dodavanje postojećeg naloga kao `Owner` ili `Coordinator`, promena uloge i uklanjanje (članstvo se deaktivira). Objekat uvek ima bar jednog aktivnog vlasnika; dozvole su uloge, bez pojedinačnih prava u MVP-u.
 3. **Audit log** promena pristupa (18.2) odložen je za kraj projekta.
 
-Poziv iz prve isporuke koristi generičku tabelu poziva (za objekat ili događaj), da bi vlasnik objekta kasnije sam pozivao koordinatore (VEN-12).
+Poziv iz prve isporuke koristi generičku tabelu poziva (za objekat ili događaj). Vlasnik objekta sam poziva vlasnike i koordinatore objekta (VEN-12, usvojeno 1.12.2026).
+
+Pravila poziva organizatoru: nacrt kreira vlasnik objekta (koordinator samo vidi događaje) ili admin uz izbor aktivnog objekta. Link važi 14 dana i može se iskoristiti jednom; čuva se samo hash tokena, pa se link prikazuje samo pri kreiranju. Novi link odmah poništava prethodni, a link može i da se opozove. Poziv za vlasnika postoji samo dok događaj nema vlasnika; posle toga organizator sam poziva saradnike (EVT-03). Link prihvata nalog koji ga otvori, bez poređenja emaila. Članstvo u objektu ne daje ulogu u događaju.
+
+Pravila saradnika (EVT-03, usvojeno 1.12.2026): saradnicima upravlja samo vlasnik događaja, u „Saradnici i podešavanja“ portala događaja. Vlasnik pravi link za poziv sa ulogom `Owner` (ista prava kao on), `Editor` ili `Viewer` i sam ga šalje. Link važi 14 dana i može se iskoristiti jednom; može da čeka više linkova istovremeno, a svaki može da se opozove. Vlasnik vidi članove (ime, email, uloga) i linkove koji čekaju, menja uloge i uklanja članove (članstvo se deaktivira). Događaj uvek ima bar jednog aktivnog vlasnika, a svoju ulogu vlasnik ne menja sam, nego drugi vlasnik. Prihvatanje nikad ne smanjuje postojeću ulogu. Vlasnik objekta i admin ne pozivaju saradnike: njihov poziv za vlasnika postoji samo dok događaj nema vlasnika, a deaktivacija objekta opoziva samo te pozive, ne i pozive saradnika. Stranica poziva saradniku navodi ko poziva i koju ulogu dobija.
+
+Tim objekta (VEN-12, usvojeno 1.12.2026): vlasnik objekta u stavci „Tim“ poziva linkom vlasnike i koordinatore, menja uloge i uklanja članove; koordinator tim ne vidi. Admin isto radi u admin portalu i može i da doda postojeći nalog. Objekat uvek ima bar jednog aktivnog vlasnika, a svoju ulogu niko ne menja sam. Za deaktiviran objekat ne mogu se praviti pozivi, a pozivi koji čekaju se opozivaju.
+
+Ograničenja timova (usvojeno 1.12.2026), da broj naloga u Auth0 ne raste bez kontrole:
+
+- Događaj ima najviše 10 mesta, objekat najviše 10. Mesto zauzima aktivan član ili poziv koji čeka; opozvan ili istekao poziv oslobađa mesto, pa se ne može napraviti neograničen broj linkova. Postojeći članovi preko limita ostaju, samo se ne mogu dodati novi.
+- Jedan nalog može da napravi najviše 20 poziva u 24 sata, bez obzira na to za koji događaj ili objekat.
+- Limiti važe i za admina. Vrednosti su u podešavanjima API-ja (`TeamLimits`), sa ugrađenim podrazumevanim vrednostima; kasnije mogu da se vežu za paket ili admin podešavanja.
+- Kad je limit dostignut, API vraća `TEAM_LIMIT_REACHED` (409), odnosno `INVITATION_DAILY_LIMIT` (429); dugme „Pozovi“ je onemogućeno uz objašnjenje.
+
+Brisanje, deaktivacija i pristup:
+
+- Brisanje je uvek logičko: red ostaje u bazi sa vremenom brisanja i nalogom koji je brisao (`deleted_at_utc`, `deleted_by_user_id`) i više se nigde ne prikazuje. Nijedan red se ne briše fizički; strani ključevi to i ne dozvoljavaju. Uklanjanje člana deaktivira članstvo, a opoziv poziva ga označava kao opozvan.
+- Naziv i datum nacrta menja vlasnik objekta ili admin, samo dok organizator ne prihvati poziv. Posle toga događajem upravlja organizator: u podešavanjima događaja menja naziv i datum i briše događaj (EVT-09; samo `Owner`). Događaj briše i vlasnik objekta, jer ga je on napravio, i pre i posle prihvatanja poziva (usvojeno 1.12.2026), kao i admin, radi podrške i čišćenja (ADM-09). Kad događaj ima organizatora, potvrda brisanja kaže da organizator i saradnici gube pristup. Brisanje događaja opoziva sve njegove pozive koji čekaju.
+- Objekat briše samo admin i samo ako objekat nema događaja (npr. napravljen greškom). Objekat sa događajima se deaktivira.
+- Deaktiviran objekat se ne otvara timu objekta. Linkovi za poziv organizatoru koji čekaju se opozivaju, jer tim više ne može sam da ih opozove; ponovna aktivacija ih ne vraća. Za događaj neaktivnog objekta ne može se napraviti novi link. Organizatori zadržavaju svoje događaje (6.2).
+- Deaktiviran nalog nema pristup nigde; članstva ostaju i vraćaju se ponovnom aktivacijom. Obrisan objekat ili događaj ne daje pristup nikome.
 
 Prva isporuka pokriva kreiranje nacrta, poziv i prihvatanje vlasništva. Sledeća uvodi ručnu potvrdu uplate za pilot i proveru pristupa timu objekta pre i posle aktivacije. Zatim proširiti tok do QR pretrage. Automatska naplata dolazi nakon razjašnjenja pravnog i operativnog procesa.
 

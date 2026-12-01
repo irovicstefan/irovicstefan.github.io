@@ -6,4 +6,5 @@ public sealed record AdminVenueDetail(
     string City,
     bool IsActive,
     DateTimeOffset CreatedAtUtc,
-    IReadOnlyList<AdminVenueMember> Members);
+    // Events that are not deleted; a venue with events can be deactivated but not deleted.
+    int EventCount);

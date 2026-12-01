@@ -28,6 +28,20 @@
   <data name="VENUE_LAST_OWNER_Detail" xml:space="preserve"><value>Objekat mora imati bar jednog aktivnog vlasnika. Prvo dodajte drugog vlasnika.</value></data>
   <data name="ADMIN_SELF_CHANGE_Title" xml:space="preserve"><value>Nije dozvoljeno za sopstveni nalog</value></data>
   <data name="ADMIN_SELF_CHANGE_Detail" xml:space="preserve"><value>Vaš nalog ili admin ulogu mora da promeni drugi admin.</value></data>
+  <data name="VENUE_UNAVAILABLE_Title" xml:space="preserve"><value>Objekat nije dostupan</value></data>
+  <data name="VENUE_UNAVAILABLE_Detail" xml:space="preserve"><value>Objekat ne postoji ili je deaktiviran. Izaberite aktivan objekat.</value></data>
+  <data name="EVENT_HAS_OWNER_Title" xml:space="preserve"><value>Događaj već ima organizatora</value></data>
+  <data name="EVENT_HAS_OWNER_Detail" xml:space="preserve"><value>Organizator je prihvatio poziv i sada on upravlja događajem.</value></data>
+  <data name="VENUE_HAS_EVENTS_Title" xml:space="preserve"><value>Objekat ima događaje</value></data>
+  <data name="VENUE_HAS_EVENTS_Detail" xml:space="preserve"><value>Objekat sa događajima ne može da se obriše. Umesto toga ga deaktivirajte.</value></data>
+  <data name="EVENT_LAST_OWNER_Title" xml:space="preserve"><value>Događaju je potreban vlasnik</value></data>
+  <data name="EVENT_LAST_OWNER_Detail" xml:space="preserve"><value>Događaj mora imati bar jednog aktivnog vlasnika. Prvo dodelite ulogu vlasnika drugom članu.</value></data>
+  <data name="TEAM_LIMIT_REACHED_Title" xml:space="preserve"><value>Tim je popunjen</value></data>
+  <data name="TEAM_LIMIT_REACHED_Detail" xml:space="preserve"><value>Sva mesta u timu zauzimaju članovi ili pozivi koji čekaju. Prvo uklonite člana ili opozovite poziv.</value></data>
+  <data name="INVITATION_DAILY_LIMIT_Title" xml:space="preserve"><value>Previše poziva danas</value></data>
+  <data name="INVITATION_DAILY_LIMIT_Detail" xml:space="preserve"><value>Danas ste napravili najveći dozvoljeni broj poziva. Pokušajte ponovo sutra.</value></data>
+  <data name="INVITATION_UNAVAILABLE_Title" xml:space="preserve"><value>Poziv više ne važi</value></data>
+  <data name="INVITATION_UNAVAILABLE_Detail" xml:space="preserve"><value>Link za poziv je već iskorišćen, opozvan ili je istekao. Zatražite novi link.</value></data>
   <data name="UNEXPECTED_ERROR_Title" xml:space="preserve"><value>Neočekivana greška</value></data>
   <data name="UNEXPECTED_ERROR_Detail" xml:space="preserve"><value>Pokušajte ponovo kasnije.</value></data>
 </root>

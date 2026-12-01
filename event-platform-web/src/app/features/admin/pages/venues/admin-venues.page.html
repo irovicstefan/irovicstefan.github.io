@@ -51,6 +51,14 @@
             </button>
           }
         </mat-form-field>
+        <!-- Scrolls sideways on narrow screens instead of overflowing the toolbar. -->
+        <div class="max-w-full overflow-x-auto">
+          <mat-button-toggle-group [attr.aria-label]="t('admin.venues.filter')" [value]="filter()" (change)="filter.set($event.value)">
+            @for (option of filters; track option) {
+              <mat-button-toggle [value]="option">{{ t('admin.venues.filters.' + option) }}</mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+        </div>
       </div>
 
       @if (rows().length) {
@@ -95,7 +103,13 @@
           </table>
         </div>
       } @else {
-        <app-empty-state icon="search" [title]="t('admin.venues.noMatches')" />
+        <app-empty-state
+          icon="search"
+          [title]="t('admin.venues.noMatches')"
+          [description]="filter() === 'all' ? '' : t('admin.venues.noFilterResults')"
+        >
+          <button matButton="outlined" type="button" (click)="showAll()">{{ t('admin.showAll') }}</button>
+        </app-empty-state>
       }
     } @else {
       <app-empty-state icon="storefront" [title]="t('admin.venues.noVenues')" [description]="t('admin.venues.noVenuesText')" />

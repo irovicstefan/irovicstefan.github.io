@@ -22,3 +22,29 @@ mat-option[role='option'] {
     )
   );
 }
+
+// Selected item of a single-choice menu (role="menuitemradio"): primary check plus semibold label,
+// so the choice is not shown by color alone. Every item keeps the same leading check slot
+// (`<mat-icon class="invisible">` when not selected), so labels stay aligned.
+.ep-menu-item-selected {
+  @include mat.menu-overrides(
+    (
+      item-icon-color: var(--ep-color-primary),
+      item-label-text-weight: var(--ep-font-weight-semibold),
+    )
+  );
+}
+
+// Menu of the header workspace switcher (app-context-switcher): a fixed width, so long names are
+// shortened with an ellipsis instead of being cut at the panel edge.
+.ep-context-switcher-menu {
+  width: var(--ep-context-switcher-menu-width);
+}
+
+// Small muted heading above a group of menu items.
+.ep-menu-heading {
+  padding: var(--ep-space-xs) var(--ep-space-md);
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+  font-weight: var(--ep-font-weight-semibold);
+}

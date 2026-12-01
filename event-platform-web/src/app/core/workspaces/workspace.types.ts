@@ -27,3 +27,12 @@ export type Workspace =
   | { readonly kind: 'admin'; readonly url: string }
   | { readonly kind: 'venue'; readonly url: string; readonly venue: VenueMembership }
   | { readonly kind: 'event'; readonly url: string; readonly event: EventMembership };
+
+// The workspace a signed-in page is in: the admin portal, a venue or an event. The profile is in none.
+export type WorkspacePlace = { readonly kind: 'admin' } | { readonly kind: 'venue' | 'event'; readonly id: string };
+
+// The venue and event the account used last, for the sections that are not the current place.
+export interface LastUsed {
+  readonly venueId?: string;
+  readonly eventId?: string;
+}

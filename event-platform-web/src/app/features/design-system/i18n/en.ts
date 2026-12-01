@@ -37,6 +37,14 @@ export default {
     allGuests: 'All guests',
     backLinkHint: 'The arrow lines up with the content below; the hover area extends to the left.',
   },
+  team: {
+    title: 'Members and invitations',
+    hint: 'The one way people are managed: members and pending invitations in one table, seats in the header, the same invite dialog everywhere. The link is shown once, right after it is created.',
+    heading: 'Collaborators',
+    description: 'Everyone who prepares the event with you.',
+    inviteTitle: 'Invite a collaborator',
+    inviteText: 'Create a link and send it yourself.',
+  },
   formFields: {
     title: 'Form fields',
     hint: 'Labels stay visible above the field. Every field is 40px high, including dropdown options.',
@@ -95,6 +103,12 @@ export default {
     moveToTable: 'Move to another table',
     delete: 'Delete',
     tooltip: 'Tooltip',
+    sideNavigation: 'Side navigation',
+    sideNavigationHint:
+      'One list for the whole account: a section for each kind of access (venue, event, administration), always in this order, with the selected venue or event in the heading. With several sections, a heading collapses its section; the header switcher selects what the sections point to.',
+    contextSwitcher: 'Header switcher',
+    contextSwitcherHint:
+      'At the end of the header for every account that works somewhere: venues, events (upcoming first) and administration. Selecting a place points its navigation section to it; more than eight places get a search field.',
     download: 'Download the seating plan as PDF',
     linkList: 'Link list',
     eventMeta: '{{ guests }} guests · {{ tables }} tables',

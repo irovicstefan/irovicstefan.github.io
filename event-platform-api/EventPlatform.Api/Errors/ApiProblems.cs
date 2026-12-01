@@ -17,6 +17,9 @@ internal static class ApiProblems
     internal static ActionResult<T> ToActionResult<T>(this Result<T> result, ControllerBase controller) where T : notnull =>
         result.IsSuccess ? controller.Ok(result.Value) : ToActionResult(controller.HttpContext, result.Error);
 
+    internal static ActionResult ToActionResult(this Result result, ControllerBase controller) =>
+        result.IsSuccess ? controller.NoContent() : ToActionResult(controller.HttpContext, result.Error);
+
     internal static Task WriteAsync(HttpContext context, AppError error, int? status = null)
     {
         var problem = Create(context, error, status);
@@ -49,6 +52,7 @@ internal static class ApiProblems
                 AppErrorKind.Forbidden => 403,
                 AppErrorKind.NotFound => 404,
                 AppErrorKind.Conflict => 409,
+                AppErrorKind.RateLimited => 429,
                 AppErrorKind.Unavailable => 503,
                 _ => 500
             }),

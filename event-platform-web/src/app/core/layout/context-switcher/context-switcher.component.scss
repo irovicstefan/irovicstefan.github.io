@@ -1,0 +1,69 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: flex;
+  min-width: 0;
+}
+
+// Current workspace and a chevron; a long name is shortened, the chevron stays.
+.context-button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+  max-width: var(--ep-context-switcher-max-width);
+
+  @include mat.button-overrides(
+    (
+      text-label-text-color: var(--ep-color-text),
+      text-label-text-weight: var(--ep-font-weight-semibold),
+    )
+  );
+
+  mat-icon {
+    color: var(--ep-color-icon);
+  }
+}
+
+.context-label {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.context-item-label {
+  // Adds no width of its own and fills the item, so the fixed menu width decides where it is cut.
+  display: block;
+  width: 0;
+  min-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The search field fills the menu width above the items.
+.context-search {
+  padding: var(--ep-space-xs) var(--ep-space-sm) var(--ep-space-sm);
+
+  .ep-search-field {
+    width: 100%;
+  }
+}
+
+.context-no-matches {
+  margin: 0;
+  padding: var(--ep-space-sm) var(--ep-space-md);
+  color: var(--ep-color-text-muted);
+}
+
+// Phone: the header is full, so the button gives its side padding to the name.
+@media (max-width: 29.99rem) {
+  .context-button {
+    @include mat.button-overrides(
+      (
+        text-horizontal-padding: var(--ep-space-sm),
+      )
+    );
+  }
+}

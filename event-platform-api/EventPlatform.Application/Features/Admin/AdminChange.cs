@@ -7,5 +7,5 @@ public enum AdminChange
     NotFound,
     ActorNotAdmin,
     AccountUnavailable,
-    LastOwner
+    HasEvents
 }

@@ -9,14 +9,16 @@ import { AuthService } from '../../auth/auth.service';
 import { AppLanguage } from '../../i18n/i18n.config';
 import { LanguageService } from '../../i18n/language.service';
 import { ThemePreference, ThemeService } from '../../theme/theme.service';
+import { ContextSwitcherComponent } from '../context-switcher/context-switcher.component';
+import { ContextSwitcher } from '../navigation.types';
 
-// Top bar of the app: navigation toggle, product link to the start page ("/"), current portal,
-// global preferences (theme, language) and the account menu. Moving between workspaces happens in
-// the side navigation (lists and back link), not here.
+// Top bar of the app: navigation toggle, product link to the start page ("/"), the workspace switcher
+// (every place the account works; it selects what the side navigation points to), global preferences
+// (theme, language) and the account menu. Staff pages show a fixed title instead of the switcher.
 // Add other controls only with real behavior.
 @Component({
   selector: 'app-header',
-  imports: [MatButtonModule, MatDividerModule, MatIconModule, MatMenuModule, RouterLink, TranslocoDirective],
+  imports: [ContextSwitcherComponent, MatButtonModule, MatDividerModule, MatIconModule, MatMenuModule, RouterLink, TranslocoDirective],
   templateUrl: './app-header.component.html',
   styleUrl: './app-header.component.scss',
 })
@@ -33,9 +35,12 @@ export class AppHeaderComponent {
   readonly signedIn = input(true);
   readonly compact = input(false);
   readonly navigationExpanded = input(false);
+  // A fixed title next to the product name, for pages without the switcher (staff links).
   readonly portalTitleKey = input<string>();
-  readonly portalName = input<string>();
+  readonly contextSwitcher = input<ContextSwitcher>();
   readonly navigationToggle = output<void>();
+  // The owner reloads the switcher's items, so the list is current while the menu is open.
+  readonly contextSwitcherOpened = output<void>();
 
   protected readonly languages = this.language.languages;
   protected readonly activeLanguage = this.language.active;

@@ -1,21 +1,19 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, Routes } from '@angular/router';
 import { map } from 'rxjs';
-import { requireSession } from '../../core/auth/auth.guard';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
-import { provideMaterialDefaults } from '../../core/material/material-defaults';
 import { prototypeEvent } from '../../core/prototype/prototype-data';
-import { accountRoute } from '../account/account.routes';
 import { underConstructionRoutes } from '../under-construction/under-construction.routes';
 import { venueNavigation } from './venue.navigation';
 import { VenuesApi } from './data-access/venues.api';
 
+// The venue portal at /venues/:venueId, inside the signed-in shell (signed-in.routes.ts). The name in
+// its navigation section is resolved on open, which also checks access before a page is shown.
 export const venueRoutes: Routes = [
   {
     path: '',
-    canActivateChild: [requireSession],
     resolve: {
-      portalName: (route: ActivatedRouteSnapshot) => {
+      workspaceName: (route: ActivatedRouteSnapshot) => {
         const id = route.paramMap.get('venueId')!;
         return id === 'demo'
           ? prototypeEvent('demo').venue
@@ -25,14 +23,11 @@ export const venueRoutes: Routes = [
       },
     },
     providers: [
-      provideMaterialDefaults(),
       provideFeatureTranslations('venuePortal', {
         en: () => import('./i18n/en').then(({ default: translation }) => translation),
         'sr-Latn': () => import('./i18n/sr-Latn').then(({ default: translation }) => translation),
       }),
     ],
-    loadComponent: () => import('../../core/layout/app-shell/app-shell.component').then(({ AppShellComponent }) => AppShellComponent),
-    data: { navigation: venueNavigation },
     children: [
       {
         path: 'events',
@@ -50,7 +45,11 @@ export const venueRoutes: Routes = [
           },
         ],
       },
-      accountRoute(),
+      {
+        path: 'team',
+        title: 'navigation.venueTeam',
+        loadComponent: () => import('./pages/team/venue-team.page').then(({ VenueTeamPage }) => VenueTeamPage),
+      },
       ...underConstructionRoutes(venueNavigation),
     ],
   },

@@ -48,13 +48,14 @@ features  = business functionality, one folder per feature or portal
 
 ```text
 features -> core, shared        allowed
+core     -> shared              allowed (business-agnostic helpers, e.g. dates, search)
 core     -> features            forbidden
 shared   -> core, features      forbidden (shared may use Transloco and common.* keys)
 feature  -> other feature       avoid; move truly shared code to shared/ or core/
 ```
 
 - Every feature route is lazy (`loadChildren` / `loadComponent`).
-- Portals (`/admin`, `/venues/:venueId`, `/events/:eventId`) mount `AppShellComponent` and pass their `PortalNavigation` via route `data`. Navigation paths are relative to the portal root.
+- The signed-in area (`/admin`, `/venues/:venueId`, `/events/:eventId`, `/account`) shares one `AppShellComponent`, mounted by `signed-in.routes.ts`. Each portal defines its navigation section in `<portal>.navigation.ts` (paths relative to the portal root); the shell shows the sections the account has access to.
 - **Never import from `@angular/material` in `app.config.ts`, `app.routes.ts` or anything they import eagerly.** It pulls Material into the initial bundle that the guest page must not pay for. Register `provideMaterialDefaults()` in the `providers` of each top-level lazy route group instead.
 - Route `title` is a translation key (`TranslatedTitleStrategy` turns it into "Page · Event Platform").
 - Planned pages use `underConstructionRoutes()`. Declare a real page route before them (first match wins); remove `underConstructionRoutes()` once every page of the portal exists.
@@ -98,7 +99,8 @@ interactive controls                    -> Angular Material
 
 - Customize Material only through theming APIs and `mat.*-overrides` mixins. Never style `.mat-mdc-*` / `.mdc-*` internals or rely on Material DOM structure.
 - Do not wrap Material controls (`AppButton`, `AppInput`) unless the wrapper adds real shared behavior.
-- Use the shared building blocks: `app-loading-state`, `app-empty-state`, `app-error-state`, `app-status-badge`, `ConfirmationDialogService`, `NotificationService`, `matchesSearch()`, and the global patterns (`.ep-page`, `.ep-field`, `.ep-surface-*`, `.ep-table-*`, `.ep-search-field`, `.ep-setting-field`). The catalog is in `docs/UI_ARCHITECTURE.md`.
+- Entity screens: a list is a table (search, status filter, primary action top right) and a row opens the detail; a detail shows the header, the details form, table sections, then dangerous actions at the bottom.
+- Use the shared building blocks: `app-loading-state`, `app-empty-state`, `app-error-state`, `app-status-badge`, `app-team-table` with `TeamInviteDialogComponent` (every place people are managed), `ConfirmationDialogService`, `NotificationService`, `matchesSearch()`, and the global patterns (`.ep-page`, `.ep-field`, `.ep-surface-*`, `.ep-table-*`, `.ep-search-field`, `.ep-setting-field`). The catalog is in `docs/UI_ARCHITECTURE.md`.
 - Form fields have a visible label above them (`.ep-field`), never a floating `mat-label`. Toolbar search fields may use placeholder plus `aria-label`.
 - Async actions use the native Material progress button (`[showProgress]` with a projected `mat-spinner progressIndicator`), are disabled while running with `disabledInteractive` (keeps keyboard focus), and the handler returns early while the action runs.
 - Icons: `<mat-icon svgIcon="name">` with a Material Symbols outlined name (bind `[svgIcon]` for dynamic names). Never use ligature text inside `<mat-icon>`; there is no icon font.

@@ -1,23 +1,59 @@
-// Navigation of one portal (platform admin, venue, event). Each portal passes its own
-// PortalNavigation to AppShellComponent through route `data: { navigation }`.
-export interface PortalNavigation {
-  // Shown next to the product name in the header, e.g. "Event".
-  readonly titleKey: string;
-  readonly sections: readonly NavigationSection[];
-  // Pinned to the bottom of the navigation, e.g. settings.
-  readonly footerItems?: readonly NavigationItem[];
-}
+// The side navigation of the signed-in area (plan 16.7.2): one list for the whole account, with a
+// section per kind of workspace the account works in, always in the same order, then the profile.
 
-export interface NavigationSection {
-  // Optional heading; the first section usually has none.
-  readonly labelKey?: string;
-  readonly items: readonly NavigationItem[];
-}
+export type WorkspaceKind = 'venue' | 'event' | 'admin';
 
 export interface NavigationItem {
   readonly labelKey: string;
   // Material Symbols icon name, e.g. 'group' (rendered with <mat-icon [svgIcon]>).
   readonly icon: string;
-  // Relative to the portal root ('' is the portal start page), or absolute when it starts with '/'.
+  // Relative to the workspace root (/venues/:venueId, /events/:eventId, /admin; '' is its start
+  // page), or absolute when it starts with '/'.
   readonly path: string;
+}
+
+// The pages of every kind of workspace, each defined by its feature. Passed to AppShellComponent
+// through route `data: { navigation }`.
+export type AppNavigation = Readonly<Record<WorkspaceKind, readonly NavigationItem[]>>;
+
+// A section as shown: the pages of one kind, for the selected venue or event.
+export interface NavigationSection {
+  readonly kind: WorkspaceKind;
+  // The kind, e.g. "Venue".
+  readonly labelKey: string;
+  // The selected venue or event (user data); none for administration.
+  readonly name?: string;
+  readonly links: readonly NavigationLink[];
+}
+
+export interface NavigationLink {
+  readonly labelKey: string;
+  readonly icon: string;
+  // Absolute URL.
+  readonly url: string;
+  // Active only on this exact URL (a workspace's start page), not on the pages below it.
+  readonly exact: boolean;
+}
+
+// The header's workspace switcher (app-context-switcher): every place the account works, in groups.
+export interface ContextSwitcher {
+  readonly groups: readonly ContextSwitcherGroup[];
+}
+
+export interface ContextSwitcherGroup {
+  // Heading, e.g. "Venues"; a group without one follows a divider (e.g. Administration).
+  readonly labelKey?: string;
+  readonly items: readonly ContextSwitcherItem[];
+}
+
+export interface ContextSwitcherItem {
+  // A resource name (user data) or, for fixed places like "All events", a translation key.
+  readonly label?: string;
+  readonly labelKey?: string;
+  // Secondary text, e.g. the city or the date; shown with the full name on hover and searched.
+  readonly detail?: string;
+  // Absolute URL.
+  readonly url: string;
+  // The current place; its label is shown on the button.
+  readonly selected: boolean;
 }

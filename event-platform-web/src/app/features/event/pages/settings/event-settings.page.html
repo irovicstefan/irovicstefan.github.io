@@ -1,0 +1,149 @@
+<div *transloco="let t" class="ep-page">
+  <header class="ep-page-header">
+    <div>
+      <h1>{{ t('navigation.eventSettings') }}</h1>
+      <p>{{ t('eventPortal.settings.intro') }}</p>
+    </div>
+  </header>
+
+  @if (isDemo()) {
+    <app-empty-state icon="settings" [title]="t('eventPortal.settings.prototype')" />
+  } @else if (event.error()) {
+    <app-error-state
+      [title]="t(problem()?.status === 404 ? 'eventPortal.settings.notFound' : 'eventPortal.settings.loadError')"
+      [description]="
+        problem()?.status === 404 ? t('eventPortal.settings.notFoundText') : problem()?.detail || t('navigationError.genericDescription')
+      "
+      [traceId]="problem()?.traceId"
+    >
+      @if (problem()?.status !== 404) {
+        <button matButton="outlined" type="button" (click)="event.reload()">{{ t('common.retry') }}</button>
+      }
+    </app-error-state>
+  } @else if (event.value(); as event) {
+    <section class="ep-surface-shell" aria-labelledby="event-settings-details">
+      <div class="ep-surface-header">
+        <div>
+          <h2 id="event-settings-details">{{ t('eventPortal.settings.details') }}</h2>
+          <p>{{ t(isOwner() ? 'eventPortal.settings.detailsText' : 'eventPortal.settings.ownerOnly') }}</p>
+        </div>
+      </div>
+      <div class="ep-surface-body">
+        @if (isOwner()) {
+          <form class="grid max-w-2xl gap-5" [formGroup]="form" (ngSubmit)="save()">
+            <div class="grid gap-5 md:grid-cols-2">
+              <div class="ep-field">
+                <label class="ep-field-label" for="event-settings-name">
+                  {{ t('eventPortal.settings.name') }}<span class="ep-field-required" aria-hidden="true">*</span>
+                </label>
+                <mat-form-field>
+                  <input
+                    id="event-settings-name"
+                    matInput
+                    formControlName="name"
+                    autocomplete="off"
+                    required
+                    [maxlength]="nameMaxLength"
+                    [readonly]="running() === 'details'"
+                  />
+                  @if (form.controls.name.hasError('required')) {
+                    <mat-error>{{ t('eventPortal.settings.nameRequired') }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+              <div class="ep-field">
+                <label class="ep-field-label" for="event-settings-date">
+                  {{ t('eventPortal.settings.date') }}<span class="ep-field-required" aria-hidden="true">*</span>
+                </label>
+                <mat-form-field>
+                  <input
+                    id="event-settings-date"
+                    matInput
+                    formControlName="date"
+                    required
+                    [min]="minDate"
+                    [matDatepicker]="datePicker"
+                    [readonly]="running() === 'details'"
+                  />
+                  <mat-datepicker-toggle
+                    matIconSuffix
+                    [for]="datePicker"
+                    [disabled]="running() === 'details'"
+                    [aria-label]="t('eventPortal.settings.openCalendar')"
+                  />
+                  <mat-datepicker #datePicker />
+                  @if (form.controls.date.hasError('matDatepickerParse')) {
+                    <mat-error>{{ t('eventPortal.settings.dateInvalid') }}</mat-error>
+                  } @else if (form.controls.date.hasError('matDatepickerMin')) {
+                    <mat-error>{{ t('eventPortal.settings.datePast') }}</mat-error>
+                  } @else if (form.controls.date.hasError('required')) {
+                    <mat-error>{{ t('eventPortal.settings.dateRequired') }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+            <div>
+              <button
+                matButton="filled"
+                type="submit"
+                disabledInteractive
+                [disabled]="running() !== null || form.pristine"
+                [showProgress]="running() === 'details'"
+              >
+                <mat-spinner progressIndicator />
+                {{ t('common.save') }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <dl class="grid gap-4 sm:grid-cols-2">
+            <div>
+              <dt class="ep-text-muted">{{ t('eventPortal.settings.name') }}</dt>
+              <dd>{{ event.name }}</dd>
+            </div>
+            <div>
+              <dt class="ep-text-muted">{{ t('eventPortal.settings.date') }}</dt>
+              <dd>{{ dateLabel() }}</dd>
+            </div>
+          </dl>
+        }
+      </div>
+    </section>
+
+    @if (isOwner()) {
+      <app-event-team [eventId]="event.id" />
+
+      <section class="ep-surface-shell" aria-labelledby="event-settings-delete">
+        <div class="ep-surface-header">
+          <div>
+            <h2 id="event-settings-delete">{{ t('eventPortal.settings.delete.section') }}</h2>
+          </div>
+        </div>
+        <div class="ep-surface-body ep-setting-fields">
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <strong>{{ t('eventPortal.settings.delete.confirm') }}</strong>
+              <span>{{ t('eventPortal.settings.delete.text') }}</span>
+            </div>
+            <div class="sm:justify-self-end">
+              <button
+                matButton="text"
+                type="button"
+                class="ep-button-danger"
+                disabledInteractive
+                [disabled]="running() !== null"
+                [showProgress]="running() === 'delete'"
+                (click)="delete(event)"
+              >
+                <mat-spinner progressIndicator />
+                {{ t('eventPortal.settings.delete.confirm') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+  } @else {
+    <app-loading-state />
+  }
+</div>

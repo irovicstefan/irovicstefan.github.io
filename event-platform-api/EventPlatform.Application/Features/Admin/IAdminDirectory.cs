@@ -16,8 +16,10 @@ public interface IAdminDirectory
     Task<AdminVenueDetail?> FindVenueAsync(Guid venueId, CancellationToken cancellationToken);
     Task<bool> CreateVenueAsync(VenueOrganization venue, Guid ownerUserId, CancellationToken cancellationToken);
     Task<AdminChange> UpdateVenueAsync(Guid venueId, Action<VenueOrganization> update, CancellationToken cancellationToken);
+    // Deactivating revokes the pending invitations the venue side issued (owner invitations of its
+    // events), because its closed portal can no longer revoke them. Reactivating does not restore them.
+    Task<AdminChange> SetVenueActiveAsync(Guid venueId, bool isActive, DateTimeOffset now, CancellationToken cancellationToken);
+    // Soft-deletes a venue without events (HasEvents otherwise) and revokes its pending invitations.
+    Task<AdminChange> DeleteVenueAsync(Guid venueId, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken);
 
-    // Membership changes of one venue are serialized, and none removes the venue's last active owner.
-    Task<AdminChange> SetVenueMemberAsync(Guid venueId, Guid userId, VenueRole role, CancellationToken cancellationToken);
-    Task<AdminChange> RemoveVenueMemberAsync(Guid venueId, Guid userId, CancellationToken cancellationToken);
 }

@@ -1,0 +1,23 @@
+<app-team-table
+  *transloco="let t"
+  [heading]="t('eventPortal.team.members')"
+  [description]="t('eventPortal.team.membersText')"
+  [members]="team.hasValue() ? team.value().members : []"
+  [invitations]="team.hasValue() ? team.value().invitations : []"
+  [memberLimit]="team.hasValue() ? team.value().memberLimit : null"
+  [roles]="roles"
+  roleKeyPrefix="workspace.roles"
+  ownerRole="owner"
+  [currentUserId]="currentUserId()"
+  canManageMembers
+  canManageInvitations
+  [busy]="busy()"
+  [loading]="!team.hasValue() && !team.error()"
+  [errorMessage]="team.error() ? problem()?.detail || t('navigationError.genericDescription') : null"
+  [traceId]="problem()?.traceId"
+  (invite)="invite()"
+  (roleChange)="changeRole($event)"
+  (remove)="removeMember($event)"
+  (revoke)="revokeInvitation($event)"
+  (retry)="team.reload()"
+/>

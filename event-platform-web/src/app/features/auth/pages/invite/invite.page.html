@@ -1,18 +1,115 @@
 <ng-container *transloco="let t">
-  <div>
-    <h1>{{ t('auth.invite.title') }}</h1>
-    <p class="auth-intro">{{ t('auth.invite.message', invitation) }}</p>
-  </div>
+  @if (invitation.isLoading() || session.isLoading()) {
+    <app-loading-state />
+  } @else if (invitation.error()) {
+    @if (problem()?.status === 404) {
+      <div>
+        <h1>{{ t('auth.invite.notFound') }}</h1>
+        <p class="auth-intro">{{ t('auth.invite.notFoundText') }}</p>
+      </div>
+      <a matButton="outlined" routerLink="/">{{ t('auth.invite.home') }}</a>
+    } @else {
+      <app-error-state
+        [title]="t('auth.invite.loadError')"
+        [description]="problem()?.detail || t('navigationError.genericDescription')"
+        [traceId]="problem()?.traceId"
+      >
+        <button matButton="outlined" type="button" (click)="invitation.reload()">{{ t('common.retry') }}</button>
+      </app-error-state>
+    }
+  } @else if (invitation.value(); as invitation) {
+    @if (invitation.status === 'pending') {
+      <div>
+        <h1>{{ t('auth.invite.title') }}</h1>
+        <p class="auth-intro">
+          @if (invitation.venueRole) {
+            {{ t('auth.invite.messageVenueTeam', { name: invitation.invitedByName, venue: invitation.venueName }) }}
+          } @else if (invitation.invitedByName) {
+            {{ t('auth.invite.messageCollaborator', { name: invitation.invitedByName }) }}
+          } @else {
+            {{ invitation.venueName ? t('auth.invite.message', { venue: invitation.venueName }) : t('auth.invite.messageNoVenue') }}
+          }
+        </p>
+      </div>
 
-  <p class="invite-detail">{{ t('auth.invite.detail') }}</p>
+      <dl class="invite-detail">
+        @if (invitation.eventName) {
+          <div>
+            <dt>{{ t('auth.invite.event') }}</dt>
+            <dd>{{ invitation.eventName }}</dd>
+          </div>
+          <div>
+            <dt>{{ t('auth.invite.date') }}</dt>
+            <dd>{{ labels()?.eventDate }}</dd>
+          </div>
+        }
+        @if (invitation.venueName) {
+          <div>
+            <dt>{{ t('auth.invite.venue') }}</dt>
+            <dd>{{ invitation.venueName }}</dd>
+          </div>
+        }
+        @if (invitation.invitedByName && (invitation.eventRole || invitation.venueRole)) {
+          <div>
+            <dt>{{ t('auth.invite.role') }}</dt>
+            <dd>{{ t('workspace.roles.' + (invitation.venueRole ?? invitation.eventRole)) }}</dd>
+          </div>
+        }
+      </dl>
 
-  <div class="auth-form">
-    <a matButton="filled" routerLink="/events/demo">{{ t('auth.invite.accept') }}</a>
-  </div>
+      <p class="invite-note">
+        {{
+          invitation.venueRole
+            ? t('auth.invite.venueDetail.' + invitation.venueRole, { date: labels()?.expires })
+            : invitation.invitedByName && invitation.eventRole
+              ? t('auth.invite.collaboratorDetail.' + invitation.eventRole, { date: labels()?.expires })
+              : t('auth.invite.detail', { date: labels()?.expires })
+        }}
+      </p>
 
-  <p class="auth-links">
-    <span>{{ t('auth.invite.noAccount') }}</span>
-    <a routerLink="/register" [queryParams]="{ returnUrl: '/invite/' + token() }">{{ t('auth.invite.register') }}</a>
-  </p>
-  <p class="auth-intro">{{ t('auth.invite.prototypeNote') }}</p>
+      @if (hasAcceptError()) {
+        <app-error-state
+          [title]="t('auth.invite.acceptError')"
+          [description]="acceptProblem()?.detail || t('navigationError.genericDescription')"
+          [traceId]="acceptProblem()?.traceId"
+        />
+      }
+
+      @if (user(); as user) {
+        <div class="auth-form">
+          <button
+            matButton="filled"
+            type="button"
+            disabledInteractive
+            [disabled]="accepting()"
+            [showProgress]="accepting()"
+            (click)="accept()"
+          >
+            <mat-spinner progressIndicator />
+            {{ t('auth.invite.accept') }}
+          </button>
+        </div>
+        <p class="auth-links">{{ t('auth.invite.signedInAs', { name: user.displayName, email: user.email }) }}</p>
+      } @else {
+        <div class="auth-form">
+          <a matButton="filled" [href]="loginUrl()">{{ t('auth.invite.signInToAccept') }}</a>
+        </div>
+        <p class="auth-links">
+          <span
+            >{{ t('auth.invite.noAccount') }} <a [href]="registerUrl()">{{ t('auth.invite.register') }}</a></span
+          >
+        </p>
+      }
+    } @else {
+      <div>
+        <h1>{{ t('auth.invite.status.' + invitation.status + '.title') }}</h1>
+        <p class="auth-intro">{{ t('auth.invite.status.' + invitation.status + '.text') }}</p>
+      </div>
+      @if (user()) {
+        <a matButton="outlined" routerLink="/events">{{ t('auth.invite.myEvents') }}</a>
+      } @else {
+        <a matButton="outlined" routerLink="/">{{ t('auth.invite.home') }}</a>
+      }
+    }
+  }
 </ng-container>

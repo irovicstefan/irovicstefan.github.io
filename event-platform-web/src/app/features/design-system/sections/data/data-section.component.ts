@@ -1,7 +1,8 @@
-import { Component, computed, linkedSignal, signal } from '@angular/core';
+import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,10 +10,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { of } from 'rxjs';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { StatusBadgeComponent, StatusBadgeTone } from '../../../../shared/ui/status-badge/status-badge.component';
 import { matchesSearch } from '../../../../shared/text/search-text';
+import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../shared/ui/team-invite-dialog/team-invite-dialog.component';
+import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
+import { Team, TeamInvitation, TeamMember, TeamRoleChange } from '../../../../shared/ui/team-table/team.types';
 import { DsExampleComponent } from '../../components/ds-example/ds-example.component';
 import { DsSectionComponent } from '../../components/ds-section/ds-section.component';
 
@@ -46,6 +51,27 @@ const sampleGuests: readonly SampleGuest[] = [
   { id: 14, name: 'Ognjen Savić', group: 'Prijatelji', table: 5, meal: 'standard', status: 'declined' },
 ];
 
+const day = 24 * 60 * 60 * 1000;
+
+// Synthetic team of an event: the signed-in owner, two collaborators and a pending invitation.
+const sampleTeam: Team = {
+  memberLimit: 10,
+  members: [
+    { userId: 'ds-you', displayName: 'Jovana Primer', email: 'jovana@example.test', role: 'owner', accountIsActive: true },
+    { userId: 'ds-2', displayName: 'Petar Uzorak', email: 'petar@example.test', role: 'editor', accountIsActive: true },
+    { userId: 'ds-3', displayName: 'Maja Test', email: 'maja@example.test', role: 'viewer', accountIsActive: false },
+  ],
+  invitations: [
+    {
+      id: 'ds-invitation',
+      role: 'editor',
+      createdAtUtc: new Date(Date.now() - 2 * day).toISOString(),
+      expiresAtUtc: new Date(Date.now() + 12 * day).toISOString(),
+      createdByName: 'Jovana Primer',
+    },
+  ],
+};
+
 @Component({
   selector: 'app-data-section',
   imports: [
@@ -62,11 +88,47 @@ const sampleGuests: readonly SampleGuest[] = [
     MatTableModule,
     ReactiveFormsModule,
     StatusBadgeComponent,
+    TeamTableComponent,
     TranslocoDirective,
   ],
   templateUrl: './data-section.component.html',
 })
 export class DataSectionComponent {
+  private readonly dialog = inject(MatDialog);
+  private readonly transloco = inject(TranslocoService);
+
+  // Team table: every action changes the local sample, so the confirmations can be tried.
+  protected readonly team = signal<Team>(sampleTeam);
+  protected readonly teamRoles = ['owner', 'editor', 'viewer'];
+
+  protected inviteToTeam(): void {
+    this.dialog.open<TeamInviteDialogComponent, TeamInviteDialogData>(TeamInviteDialogComponent, {
+      data: {
+        title: this.transloco.translate('designSystem.team.inviteTitle'),
+        description: this.transloco.translate('designSystem.team.inviteText'),
+        roles: this.teamRoles,
+        defaultRole: 'editor',
+        roleKeyPrefix: 'workspace.roles',
+        invite: (role) => of({ id: 'ds-new', token: 'example-token', role, expiresAtUtc: new Date(Date.now() + 14 * day).toISOString() }),
+        revoke: () => of(null),
+      },
+      width: '32rem',
+      maxWidth: 'calc(100vw - 2rem)',
+    });
+  }
+
+  protected changeTeamRole({ member, role }: TeamRoleChange): void {
+    this.team.update((team) => ({ ...team, members: team.members.map((m) => (m.userId === member.userId ? { ...m, role } : m)) }));
+  }
+
+  protected removeTeamMember(member: TeamMember): void {
+    this.team.update((team) => ({ ...team, members: team.members.filter(({ userId }) => userId !== member.userId) }));
+  }
+
+  protected revokeTeamInvitation(invitation: TeamInvitation): void {
+    this.team.update((team) => ({ ...team, invitations: team.invitations.filter(({ id }) => id !== invitation.id) }));
+  }
+
   protected readonly columns = ['name', 'group', 'table', 'meal', 'status', 'actions'];
   protected readonly search = new FormControl('', { nonNullable: true });
   private readonly query = toSignal(this.search.valueChanges, { initialValue: '' });

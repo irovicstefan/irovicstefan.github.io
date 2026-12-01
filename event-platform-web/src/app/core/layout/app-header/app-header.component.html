@@ -1,4 +1,9 @@
-<header *transloco="let t" class="app-header" [class.is-aligned]="showNavigationToggle() && !compact()">
+<header
+  *transloco="let t"
+  class="app-header"
+  [class.is-aligned]="showNavigationToggle() && !compact()"
+  [class.has-context-switcher]="!!contextSwitcher()"
+>
   <div class="header-start">
     <div class="header-brand">
       @if (showNavigationToggle()) {
@@ -28,11 +33,15 @@
     </div>
 
     @if (portalTitleKey(); as titleKey) {
-      <span class="portal-title" [class.portal-resource-name]="portalName()">{{ portalName() || t(titleKey) }}</span>
+      <span class="portal-title">{{ t(titleKey) }}</span>
     }
   </div>
 
   <div class="header-end">
+    @if (contextSwitcher(); as switcher) {
+      <app-context-switcher [switcher]="switcher" (opened)="contextSwitcherOpened.emit()" />
+    }
+
     <button matIconButton type="button" [attr.aria-label]="t('header.theme')" [matMenuTriggerFor]="themeMenu">
       <mat-icon aria-hidden="true" [svgIcon]="themeIcon()"></mat-icon>
     </button>
@@ -65,7 +74,7 @@
     @if (auth.user(); as user) {
       <div class="header-account-name">{{ user.displayName }}</div>
     }
-    <a mat-menu-item routerLink="account">
+    <a mat-menu-item routerLink="/account">
       <mat-icon aria-hidden="true" svgIcon="person"></mat-icon>
       <span>{{ t('header.profile') }}</span>
     </a>
@@ -79,10 +88,7 @@
     </form>
   </mat-menu>
 
-  <!--
-    Single-choice menus: every item reserves the same leading check slot (Material projects all
-    mat-icons before the label), so labels stay aligned and only the selected item shows the check.
-  -->
+  <!-- Single-choice menus (.ep-menu-item-selected): every item keeps the leading check slot. -->
   <mat-menu #themeMenu="matMenu" xPosition="before">
     @for (option of themeOptions; track option.preference) {
       @let selected = themePreference() === option.preference;
@@ -90,11 +96,11 @@
         mat-menu-item
         type="button"
         role="menuitemradio"
-        [class.is-selected]="selected"
+        [class.ep-menu-item-selected]="selected"
         [attr.aria-checked]="selected"
         (click)="setTheme(option.preference)"
       >
-        <mat-icon class="menu-check" [class.invisible]="!selected" aria-hidden="true" svgIcon="check"></mat-icon>
+        <mat-icon [class.invisible]="!selected" aria-hidden="true" svgIcon="check"></mat-icon>
         <span>{{ t(option.labelKey) }}</span>
       </button>
     }
@@ -108,11 +114,11 @@
         type="button"
         role="menuitemradio"
         [attr.lang]="language.code"
-        [class.is-selected]="selected"
+        [class.ep-menu-item-selected]="selected"
         [attr.aria-checked]="selected"
         (click)="setLanguage(language.code)"
       >
-        <mat-icon class="menu-check" [class.invisible]="!selected" aria-hidden="true" svgIcon="check"></mat-icon>
+        <mat-icon [class.invisible]="!selected" aria-hidden="true" svgIcon="check"></mat-icon>
         <span>{{ language.label }}</span>
       </button>
     }

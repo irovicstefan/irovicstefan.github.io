@@ -12,8 +12,7 @@ One Angular application and one deployment serve every user group (plan 16.6, 16
 | Account | `/login`, `/register`, `/forgot-password`, `/invite/:token` | everyone | no | `features/auth` | `AuthLayoutComponent` (centered card) |
 | Guest page | `/e/:publicToken` | guests | no | `features/guest` | own page, no Material |
 | Personal invitation (phase 2) | `/i/:invitationToken` | one household | no | `features/guest` | own page, no Material |
-| My events, my venues | `/events`, `/venues` | anyone signed in | yes | `features/home` | `AppShellComponent` |
-| Profile | `/account`, and `account` inside every portal (`/admin/account`, `/venues/:venueId/account`, `/events/:eventId/account`) | anyone signed in | yes | `features/account` | the current shell |
+| Profile | `/account` | anyone signed in | yes | `features/account` | `AppShellComponent` |
 | Event portal | `/events/:eventId/...` | owner, editor, viewer | yes | `features/event` | `AppShellComponent` |
 | Venue portal | `/venues/:venueId/...` | owner, coordinator | yes | `features/venue` | `AppShellComponent` |
 | Reception and kitchen | `/s/:staffToken` | venue staff on the event day | no; link + PIN | `features/staff` | own page with `AppHeaderComponent` (no account) |
@@ -23,9 +22,10 @@ One Angular application and one deployment serve every user group (plan 16.6, 16
 
 - **Guests get a public token, never the internal event ID.** It is random, short enough for a QR code, and can be replaced if a link leaks without changing the event. Internal IDs appear only in the portals, behind sign-in.
 - **Portal URLs mirror the API:** `/events/:eventId` ↔ `/api/events/{eventId}`, `/venues/:venueId` ↔ `/api/venues/{venueId}`, `/admin` ↔ `/api/admin`, `/e/:publicToken` ↔ `/api/public/events/{publicToken}`, `/s/:staffToken` ↔ `/api/staff/...` (a short-lived staff session after the PIN).
-- **Every signed-in page uses `AppShellComponent`** (header and side navigation): the admin, venue and event portals and the account's own area (`/events`, `/venues`, `/account`). Only the public site, sign-in, guest and staff pages have their own layouts.
+- **Every signed-in page uses one `AppShellComponent`** (header and side navigation), mounted once by `signed-in.routes.ts` above the admin, venue and event portals and `/account`, so moving between them keeps the shell and its navigation in place. Only the public site, sign-in, guest and staff pages have their own layouts.
 - **Sign-in and `/` open the account's start page** (plan 16.7.2): the last workspace used if it is still available, otherwise the first one (admin, venues, then events by date). An account without memberships lands on its profile, which explains that access comes through an invitation.
-- **The side navigation names kinds of things, not resources.** In the account's own area it lists Events, Venues and Administration, each only when the account has one; `/events` and `/venues` are tables of the account's memberships, and a row opens that portal. A portal's navigation starts with a link back to that list ("All venues", "All events") when the account has another workspace, and every navigation ends with Profile, which opens inside the current shell (`accountRoute()`), so the navigation stays. One person can hold several roles (plan 5.1) and moves between them this way; the resource name appears only in the header.
+- **One side navigation for the whole account** (plan 16.7.2). It has a section per kind of access, always in this order: Venue (venue owner or coordinator), Event (event member), Administration (platform admin); a section exists only when the account has that access or is on such a page. Each feature defines its items (`venue.navigation.ts`, `event.navigation.ts`, `admin.navigation.ts`, relative to the workspace root); `signed-in.routes.ts` passes them to the shell. A section heading shows the kind and the selected venue or event; items name kinds of things, not resources. With several sections, a heading collapses its section (kept per device) and the section opens again when the account moves into it. Profile (`/account`) closes the list.
+- **The header switcher selects what the sections point to.** `app-context-switcher` names the current place (a venue, an event or Administration; "Workspaces" elsewhere) and its menu lists every place the account works: its venues, its events (upcoming first) and Administration; more than eight places get a search field. Selecting a venue opens it and points the venue section to it, and the same for an event; elsewhere a section points to the venue or event used last. It appears for every account that works somewhere; there is no back link and no venue or event list (`/venues` and `/events` redirect to the start page, which is also where deleting an event leads). One person can hold several roles (plan 5.1) and sees them all at once this way.
 - **One invitation URL** (`/invite/:token`) covers a venue inviting an organizer, an organizer inviting a collaborator and a venue inviting staff.
 - **Reception and kitchen use a link with a PIN, not an account** (plan 16.7, 18.2). The venue coordinator creates one link per role for one event; it expires the day after the event and can be revoked. Reception sees names and tables only; the kitchen sees meal counts per table and in total, without names. Venue owners and coordinators sign in.
 - **Activation (the organizer's payment) unlocks the event-day features** (plan 8.11): the venue's guest list, seating and exports, reception and kitchen links, the organizer's exports and the guest page. Before activation the venue sees only the basics and counts (no names, seating or meal totals).
@@ -36,24 +36,24 @@ One Angular application and one deployment serve every user group (plan 16.6, 16
 Areas that own several unrelated paths use matchers from `core/routing/url-matchers.ts`, so a group's code loads only for its own URLs (the guest page never loads portal or Material code):
 
 - `firstSegmentIn('', 'privacy', 'terms')`, `firstSegmentIn('login', 'register', 'forgot-password', 'invite')`, `firstSegmentIn('e', 'i')`, `firstSegmentIn('s')`: match on the first segment; children declare the full paths.
-- `exactPaths('events', 'venues', 'account')`: exact paths, so the lists never take the portal routes `events/:eventId` and `venues/:venueId` that follow.
+- `firstSegmentIn('admin', 'venues', 'events', 'account')`: the signed-in area (`signed-in.routes.ts`), one shell with the portals and `/account` as children.
 
 ### Sign-in and demo boundary
 
 `/login`, `/register` and `/forgot-password` navigate through the API to Auth0 Universal Login. The public header and landing link straight to the API sign-in URL; `/login` and `/register` show a page only for a sign-in error (`?code=...`) and otherwise continue to Auth0 (`continueSignIn`). The ASP.NET Core callback provisions the local account and issues the session cookie. `core/auth` loads `/api/auth/me` for the session guard, displays the local account in the header, and posts sign-out with the antiforgery token. The API enforces resource access. The admin guard calls `/api/admin/access`, which requires an active account with the local `Admin` role.
 
-Signed-in accounts never see the landing page or a sign-in page: `redirectSignedIn` and `continueSignIn` send them to their start page, and the API's default sign-in target is `/`. `core/workspaces/WorkspaceService` loads the memberships (`/api/events`, `/api/venues` and `canAccessAdmin` from `/api/auth/me`) and picks the start page: the last portal used (stored per account in `localStorage` by `AppShellComponent`) if it is still available, otherwise the first workspace, otherwise `/account`. The same memberships build the navigation of the account's area (`features/home/home.navigation.ts`, resolved by the route) and the portals' back link (`WorkspaceService.backLink`).
+Signed-in accounts never see the landing page or a sign-in page: `redirectSignedIn` and `continueSignIn` send them to their start page, and the API's default sign-in target is `/`. `core/workspaces/WorkspaceService` loads the memberships (`/api/events`, `/api/venues` and `canAccessAdmin` from `/api/auth/me`) and picks the start page: the last workspace used (stored per account in `localStorage` when the shell's place changes, together with the last venue and event) if it is still available, otherwise the first workspace, otherwise `/account`. `WorkspaceService.loaded` holds the memberships last loaded; the shell builds the navigation sections and the header switcher from them and the current place (`core/workspaces/workspace-navigation.ts`), so every reload (opening the switcher, a rename, an accepted invitation, the start page) updates both. Until the memberships load, or if loading fails, the current portal still shows its section.
 
-The event and venue shells resolve the resource name from the scoped read endpoints. A missing or inaccessible resource uses the standard not-found error. Event creation starts at the venue (plan 7.1) and arrives with the next delivery. The remaining demo flow uses synthetic data under the existing demo IDs:
+The event and venue routes resolve the resource name (`workspaceName`, shown in the section heading and the switcher) from the scoped read endpoints, which also checks access before a page opens. A missing or inaccessible resource uses the standard not-found error. Event creation starts at the venue (plan 7.1) and arrives with the next delivery. The remaining demo flow uses synthetic data under the existing demo IDs:
 
 ```text
 /  →  "Create an event" → Auth0 signup → / → start page
 /  →  "Sign in" → Auth0 login → / → start page (admin | venue | event | /account)
-/events | /venues → table → row → portal; portal navigation → "All events" | "All venues"
+header switcher → venue | event | Administration
 / (signed in) → start page
 /  →  "See an example" → /e/k7Qm2xP9 (guest page skeleton)
 /invite/demo → "Accept invitation" → /events/demo
-Side navigation footer → Profile; header account menu → Profile | Sign out (→ /)
+Side navigation: Venue, Event, Administration sections (by access), Profile at the bottom; header account menu → Profile | Sign out (→ /)
 
 Activation and the event day:
 /venues/demo/events/demo → locked: basics and counts, "Remind the organizer"
@@ -74,11 +74,11 @@ src/
     ├── app.routes.ts               top-level lazy routes
     ├── core/
     │   ├── auth/                   session lookup, hosted sign-in URLs, route guards
-    │   ├── workspaces/             memberships, start page, last used workspace
+    │   ├── workspaces/             memberships, start page, last used workspace, navigation sections and switcher
     │   ├── config/                 APP_CONFIG (API base URL)
     │   ├── http/                   problem details, navigation error handler
     │   ├── i18n/                   Transloco setup, catalogs, Accept-Language, translated titles
-    │   ├── layout/                 app shell (every signed-in page), header, side navigation
+    │   ├── layout/                 app shell (the signed-in area), header, side navigation, switcher
     │   ├── routing/                URL matchers for route groups
     │   ├── material/               provideMaterialDefaults()
     │   ├── prototype/              synthetic demo data and activation state (until the API exists)
@@ -90,10 +90,9 @@ src/
         ├── public/                 product site: landing, privacy, terms
         ├── auth/                   sign in, register, forgot password, invitation
         ├── guest/                  guest page and personal invitation (no Material)
-        ├── home/                   the account's own area: my events, my venues
-        ├── account/                profile page, included as a route by every shell (accountRoute)
+        ├── account/                profile page (/account)
         ├── staff/                  reception and kitchen pages behind a staff link and PIN
-        ├── admin/ venue/ event/    portal navigation + routes
+        ├── admin/ venue/ event/    portal routes + their navigation section
         ├── design-system/          living UI reference, one component per area in sections/
         ├── errors/                 error and not-found page
         └── under-construction/     temporary placeholder pages
@@ -115,15 +114,32 @@ Create folders only when they have content. Pages own routing concerns and orche
 
 ## Routing
 
-`app.routes.ts` lazy-loads one route group per portal. Each portal route file mounts the shell:
+`app.routes.ts` lazy-loads one route group per area. The signed-in area (`signed-in.routes.ts`) mounts the shell once, with `provideMaterialDefaults()`, the session guard and every feature's navigation section, and lazy-loads each portal below it:
 
 ```ts
+// signed-in.routes.ts
+const navigation: AppNavigation = { venue: venueNavigation, event: eventNavigation, admin: adminNavigation };
+
+export const signedInRoutes: Routes = [
+  {
+    path: '',
+    canActivateChild: [requireSession],
+    providers: [provideMaterialDefaults()],
+    loadComponent: () => import('./core/layout/app-shell/app-shell.component').then(({ AppShellComponent }) => AppShellComponent),
+    data: { navigation },
+    children: [
+      { path: 'events/:eventId', loadChildren: () => import('./features/event/event.routes').then(({ eventRoutes }) => eventRoutes) },
+      // admin, venues/:venueId, account
+    ],
+  },
+];
+
+// features/event/event.routes.ts
 export const eventRoutes: Routes = [
   {
     path: '',
-    providers: [provideMaterialDefaults()],
-    loadComponent: () => import('../../core/layout/app-shell/app-shell.component').then(({ AppShellComponent }) => AppShellComponent),
-    data: { navigation: eventNavigation },
+    resolve: { workspaceName: /* the event name, from the API */ },
+    providers: [provideFeatureTranslations('eventPortal', …)],
     children: [
       // real pages first
       { path: 'guests', title: 'navigation.guests', loadComponent: () => import('./pages/guests/guests.page').then(({ GuestsPage }) => GuestsPage) },

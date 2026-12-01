@@ -4,14 +4,19 @@ import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor
 import { APP_CONFIG } from '../../../core/config/app-config';
 import { VenueRole } from '../../../core/workspaces/workspace.types';
 import {
+  AdminEvent,
   AdminUser,
   AdminUserDetail,
   AdminVenue,
   AdminVenueDetail,
+  CreateEventRequest,
+  EventDraftRequest,
   CreateVenueRequest,
   CreatedVenue,
+  OwnerInvitationLink,
   VenueDetailsRequest,
 } from './admin.types';
+import { Team, TeamInvitationLink } from '../../../shared/ui/team-table/team.types';
 
 // Platform administration (plan 8.1, 19.1). Every change returns the updated detail.
 @Service()
@@ -59,12 +64,61 @@ export class AdminApi {
     return this.http.put<AdminVenueDetail>(`${this.url}/venues/${venueId}/active`, { isActive }, this.options);
   }
 
-  // Adds the account to the venue or changes its role.
+  // Soft delete, only for a venue without events (VENUE_HAS_EVENTS).
+  deleteVenue(venueId: string) {
+    return this.http.delete<void>(`${this.url}/venues/${venueId}`, this.options);
+  }
+
+  // The venue team, as in the venue portal; each change answers with the updated team.
+  getVenueTeam(venueId: string) {
+    return this.http.get<Team<VenueRole>>(`${this.url}/venues/${venueId}/team`, this.options);
+  }
+
+  inviteToVenue(venueId: string, role: VenueRole) {
+    return this.http.post<TeamInvitationLink<VenueRole>>(`${this.url}/venues/${venueId}/invitations`, { role }, this.options);
+  }
+
+  revokeVenueInvitation(venueId: string, invitationId: string) {
+    return this.http.delete<Team<VenueRole>>(`${this.url}/venues/${venueId}/invitations/${invitationId}`, this.options);
+  }
+
+  // Adds an existing active account to the venue, or changes the role of a member.
   setVenueMember(venueId: string, userId: string, role: VenueRole) {
-    return this.http.put<AdminVenueDetail>(`${this.url}/venues/${venueId}/members/${userId}`, { role }, this.options);
+    return this.http.put<Team<VenueRole>>(`${this.url}/venues/${venueId}/members/${userId}`, { role }, this.options);
   }
 
   removeVenueMember(venueId: string, userId: string) {
-    return this.http.delete<AdminVenueDetail>(`${this.url}/venues/${venueId}/members/${userId}`, this.options);
+    return this.http.delete<Team<VenueRole>>(`${this.url}/venues/${venueId}/members/${userId}`, this.options);
+  }
+
+  listEvents() {
+    return this.http.get<readonly AdminEvent[]>(`${this.url}/events`, this.options);
+  }
+
+  createEvent(request: CreateEventRequest) {
+    return this.http.post<AdminEvent>(`${this.url}/events`, request, this.options);
+  }
+
+  getEvent(eventId: string) {
+    return this.http.get<AdminEvent>(`${this.url}/events/${eventId}`, this.options);
+  }
+
+  // Only while no organizer owns the event (EVENT_HAS_OWNER).
+  updateEvent(eventId: string, request: EventDraftRequest) {
+    return this.http.put<AdminEvent>(`${this.url}/events/${eventId}`, request, this.options);
+  }
+
+  // Soft delete, also of an event the organizer already owns.
+  deleteEvent(eventId: string) {
+    return this.http.delete<void>(`${this.url}/events/${eventId}`, this.options);
+  }
+
+  // Replaces the pending link; the token is returned only here.
+  issueOwnerInvitation(eventId: string) {
+    return this.http.post<OwnerInvitationLink>(`${this.url}/events/${eventId}/owner-invitation`, null, this.options);
+  }
+
+  revokeOwnerInvitation(eventId: string) {
+    return this.http.delete<AdminEvent>(`${this.url}/events/${eventId}/owner-invitation`, this.options);
   }
 }

@@ -1,0 +1,133 @@
+<div *transloco="let t" class="ep-page">
+  <div>
+    <a matButton="text" class="ep-back-link" routerLink="..">
+      <mat-icon aria-hidden="true" svgIcon="arrow_back"></mat-icon>
+      {{ t('admin.event.back') }}
+    </a>
+  </div>
+
+  @if (event.error()) {
+    <app-error-state
+      [title]="t(problem()?.status === 404 ? 'admin.event.notFound' : 'admin.event.loadError')"
+      [description]="
+        problem()?.status === 404 ? t('admin.event.notFoundText') : problem()?.detail || t('navigationError.genericDescription')
+      "
+      [traceId]="problem()?.traceId"
+    >
+      @if (problem()?.status !== 404) {
+        <button matButton="outlined" type="button" (click)="event.reload()">{{ t('common.retry') }}</button>
+      }
+    </app-error-state>
+  } @else if (event.value(); as event) {
+    <header class="ep-page-header">
+      <div>
+        <h1>{{ event.name }}</h1>
+        <p>
+          {{ details()?.dateLabel }} · <a [routerLink]="['/admin/venues', event.venueId]">{{ event.venueName }}</a>
+          @if (!event.venueIsActive) {
+            <app-status-badge class="ms-2" tone="warning">{{ t('admin.events.venueInactive') }}</app-status-badge>
+          }
+        </p>
+      </div>
+      <app-status-badge [tone]="details()?.tone ?? 'neutral'" dot>{{
+        t('admin.events.organizerState.' + details()?.state)
+      }}</app-status-badge>
+    </header>
+
+    <section class="ep-surface-shell" aria-labelledby="admin-event-details">
+      <div class="ep-surface-header">
+        <div>
+          <h2 id="admin-event-details">{{ t('admin.event.details') }}</h2>
+          @if (event.organizers.length) {
+            <p>{{ t('admin.event.detailsOwned') }}</p>
+          }
+        </div>
+        @if (!event.organizers.length) {
+          <button
+            matButton="outlined"
+            type="button"
+            class="ep-button-sm"
+            disabledInteractive
+            [disabled]="busy()"
+            (click)="editEvent(event)"
+          >
+            <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
+            {{ t('admin.event.edit.action') }}
+          </button>
+        }
+      </div>
+      <div class="ep-surface-body">
+        <dl class="grid gap-4 sm:grid-cols-3">
+          <div>
+            <dt class="ep-text-muted">{{ t('admin.events.date') }}</dt>
+            <dd>{{ details()?.dateLabel }}</dd>
+          </div>
+          <div>
+            <dt class="ep-text-muted">{{ t('admin.status.label') }}</dt>
+            <dd>{{ t('admin.events.lifecycle.' + event.lifecycle) }}</dd>
+          </div>
+          <div>
+            <dt class="ep-text-muted">{{ t('admin.venues.createdAt') }}</dt>
+            <dd>{{ details()?.createdLabel }}</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <app-team-table
+      [heading]="t('admin.events.organizer')"
+      [description]="
+        t(
+          event.organizers.length
+            ? 'admin.event.acceptedText'
+            : event.venueIsActive
+              ? 'admin.event.invitationText'
+              : 'admin.event.venueInactiveText'
+        )
+      "
+      [members]="handover().members"
+      [invitations]="handover().invitations"
+      roleKeyPrefix="workspace.roles"
+      ownerRole="owner"
+      memberLinkBase="/admin/users"
+      [canManageInvitations]="event.venueIsActive"
+      [canInvite]="canInviteOrganizer()"
+      [inviteLabel]="t('admin.event.inviteOrganizer')"
+      [busy]="running() ? 'handover' : null"
+      (invite)="inviteOrganizer()"
+      (revoke)="revokeInvitation()"
+    />
+
+    <section class="ep-surface-shell" aria-labelledby="admin-event-delete">
+      <div class="ep-surface-header">
+        <div>
+          <h2 id="admin-event-delete">{{ t('admin.event.delete.section') }}</h2>
+        </div>
+      </div>
+      <div class="ep-surface-body ep-setting-fields">
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t(event.organizers.length ? 'admin.event.deleteOwned.confirm' : 'admin.event.delete.confirm') }}</strong>
+            <span>{{ t(event.organizers.length ? 'admin.event.deleteOwned.text' : 'admin.event.delete.text') }}</span>
+          </div>
+          <div class="sm:justify-self-end">
+            <button
+              matButton="text"
+              type="button"
+              class="ep-button-danger"
+              disabledInteractive
+              [disabled]="busy()"
+              [showProgress]="deleting()"
+              (click)="deleteEvent(event)"
+            >
+              <mat-spinner progressIndicator />
+              {{ t(event.organizers.length ? 'admin.event.deleteOwned.confirm' : 'admin.event.delete.confirm') }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <app-loading-state />
+  }
+</div>

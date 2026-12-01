@@ -1,33 +1,37 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
-import { Service, inject, untracked } from '@angular/core';
+import { Service, inject, signal, untracked } from '@angular/core';
 import { Observable, forkJoin, map, of, shareReplay, switchMap, tap } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
 import { REQUIRES_SESSION } from '../auth/session-expired.interceptor';
 import { APP_CONFIG } from '../config/app-config';
-import { NavigationItem } from '../layout/navigation.types';
 import { readPreference, writePreference } from '../storage/preference-storage';
-import { EventMembership, Memberships, VenueMembership, Workspace } from './workspace.types';
+import { EventMembership, LastUsed, Memberships, VenueMembership, Workspace, WorkspacePlace } from './workspace.types';
 
 const accountUrl = '/account';
-// Portal roots that can be a start page; other shells (e.g. the account area) are not remembered.
-const workspaceUrlPattern = /^\/(admin|venues\/[^/]+|events\/[^/]+)$/;
 const lastWorkspaceKey = 'event-platform-last-workspace';
 const noMemberships: Memberships = { admin: false, events: [], venues: [] };
-const allVenuesLink: NavigationItem = { labelKey: 'navigation.allVenues', icon: 'arrow_back', path: '/venues' };
-const allEventsLink: NavigationItem = { labelKey: 'navigation.allEvents', icon: 'arrow_back', path: '/events' };
-const adminLink: NavigationItem = { labelKey: 'portal.admin', icon: 'arrow_back', path: '/admin' };
+
+interface StoredWorkspace extends LastUsed {
+  readonly userId: string;
+  // The last workspace's root, the start page.
+  readonly url?: string;
+}
 
 // Where a signed-in account can work (plan 5.1, 16.7.2): the platform admin portal and the venue
-// and event portals it is a member of. Decides where "/" and sign-in land and feeds the side
-// navigation (account lists and back links). The API stays the authority: a portal still checks access on open.
+// and event portals it is a member of. Decides where "/" and sign-in land and feeds the shell's
+// navigation and header switcher. The API stays the authority: a portal still checks access on open.
 @Service()
 export class WorkspaceService {
   private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
   private readonly apiUrl = inject(APP_CONFIG).apiUrl;
   private cached?: Observable<Memberships>;
+  private readonly latest = signal<Memberships | undefined>(undefined);
+  // The memberships last loaded, so the navigation follows every reload (a rename, an accepted
+  // invitation, the switcher opening). A failed reload keeps the previous value.
+  readonly loaded = this.latest.asReadonly();
 
-  // Cached for the navigation; pass `refresh` where current memberships matter (start page, profile).
+  // Cached; pass `refresh` where current memberships matter (start page, lists, after a change).
   memberships(refresh = false): Observable<Memberships> {
     if (refresh || !this.cached) {
       this.cached = this.auth.loadSession().pipe(
@@ -38,8 +42,11 @@ export class WorkspaceService {
               )
             : of(noMemberships),
         ),
-        // A failed load is not cached, so the next caller tries again.
-        tap({ error: () => (this.cached = undefined) }),
+        tap({
+          next: (memberships) => this.latest.set(memberships),
+          // A failed load is not cached, so the next caller tries again.
+          error: () => (this.cached = undefined),
+        }),
         shareReplay(1),
       );
     }
@@ -51,62 +58,42 @@ export class WorkspaceService {
   }
 
   // The last workspace used, if still available; otherwise the first one (admin, venues, then events
-  // by date). Without any workspace, the profile explains how access is granted. The lists
-  // (/venues, /events) are not start pages: they are one click away in the side navigation.
+  // by date). Without any workspace, the profile explains how access is granted.
   homeUrl(): Observable<string> {
     return this.workspaces(true).pipe(
       map((workspaces) => {
-        const last = this.lastUsed();
+        const last = this.stored()?.url;
         return workspaces.find(({ url }) => url === last)?.url ?? workspaces[0]?.url ?? accountUrl;
       }),
     );
   }
 
-  // Link at the top of a portal's navigation back to the account's list: the venue portal returns
-  // to all venues, the event portal to all events, the admin portal to the list the account has.
-  // None when the account has no other workspace, e.g. a platform admin without memberships.
-  backLink(portalUrl: string): Observable<NavigationItem | undefined> {
-    if (!workspaceUrlPattern.test(portalUrl)) {
-      return of(undefined);
-    }
-    return this.memberships().pipe(
-      map((memberships) => {
-        if (!toWorkspaces(memberships).some(({ url }) => url !== portalUrl)) {
-          return undefined;
-        }
-        const { admin, venues, events } = memberships;
-        if (portalUrl.startsWith('/venues/') && venues.length) {
-          return allVenuesLink;
-        }
-        if (portalUrl.startsWith('/events/') && events.length) {
-          return allEventsLink;
-        }
-        if (venues.length) {
-          return allVenuesLink;
-        }
-        if (events.length) {
-          return allEventsLink;
-        }
-        return admin && portalUrl !== adminLink.path ? adminLink : undefined;
-      }),
-    );
+  // The venue and event used last, which the side navigation sections point to when the account is
+  // elsewhere. Changes only through remember(), that is when the place changes.
+  lastUsed(): LastUsed {
+    const { venueId, eventId } = this.stored() ?? {};
+    return { venueId, eventId };
   }
 
-  // Called by the shell when a page opens; only portal roots are kept.
-  remember(url: string): void {
+  // Called by the shell when the place changes: keeps the workspace as the start page and as the
+  // venue or event its section points to.
+  remember(place: WorkspacePlace | undefined): void {
     const userId = untracked(this.auth.user)?.id;
-    if (userId && workspaceUrlPattern.test(url)) {
-      writePreference(lastWorkspaceKey, JSON.stringify({ userId, url }));
+    if (!userId || !place) {
+      return;
     }
+    const workspace: StoredWorkspace = { ...this.stored(), ...remembered(place), userId };
+    writePreference(lastWorkspaceKey, JSON.stringify(workspace));
   }
 
-  private lastUsed(): string | null {
+  // Only the signed-in account's own entry; another account's on the same device is ignored.
+  private stored(): StoredWorkspace | undefined {
     try {
       const stored: unknown = JSON.parse(readPreference(lastWorkspaceKey) ?? 'null');
       const userId = untracked(this.auth.user)?.id;
-      return isStoredWorkspace(stored) && stored.userId === userId ? stored.url : null;
+      return isStoredWorkspace(stored) && stored.userId === userId ? stored : undefined;
     } catch {
-      return null;
+      return undefined;
     }
   }
 
@@ -123,11 +110,21 @@ function toWorkspaces({ admin, events, venues }: Memberships): readonly Workspac
   ];
 }
 
-function isStoredWorkspace(value: unknown): value is { userId: string; url: string } {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof (value as Record<string, unknown>)['userId'] === 'string' &&
-    typeof (value as Record<string, unknown>)['url'] === 'string'
-  );
+function remembered(place: WorkspacePlace): Omit<StoredWorkspace, 'userId'> {
+  switch (place.kind) {
+    case 'admin':
+      return { url: '/admin' };
+    case 'venue':
+      return { url: `/venues/${place.id}`, venueId: place.id };
+    case 'event':
+      return { url: `/events/${place.id}`, eventId: place.id };
+  }
+}
+
+function isStoredWorkspace(value: unknown): value is StoredWorkspace {
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
+  const { userId, url, venueId, eventId } = value as Record<string, unknown>;
+  return typeof userId === 'string' && [url, venueId, eventId].every((field) => field === undefined || typeof field === 'string');
 }

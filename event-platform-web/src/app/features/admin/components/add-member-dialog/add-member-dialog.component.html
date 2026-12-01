@@ -1,5 +1,5 @@
 <form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
-  <h2 mat-dialog-title>{{ t('admin.venue.addMemberTitle', { name: venue.name }) }}</h2>
+  <h2 mat-dialog-title>{{ t('admin.venue.addMemberTitle', { name: data.venueName }) }}</h2>
   <mat-dialog-content>
     <p class="ep-dialog-description">{{ t('admin.venue.membersNote') }}</p>
     <div class="ep-dialog-fields">
@@ -7,7 +7,12 @@
         <label class="ep-field-label" for="add-member-account">
           {{ t('admin.venue.account') }}<span class="ep-field-required" aria-hidden="true">*</span>
         </label>
-        <app-account-picker inputId="add-member-account" [control]="form.controls.account" [excludeIds]="memberIds" [readonly]="saving()" />
+        <app-account-picker
+          inputId="add-member-account"
+          [control]="form.controls.account"
+          [excludeIds]="data.memberIds"
+          [readonly]="saving()"
+        />
       </div>
       <div class="ep-field">
         <span class="ep-field-label" id="add-member-role">{{ t('admin.role') }}</span>

@@ -1,6 +1,7 @@
 using EventPlatform.Application.Features.Admin;
 using EventPlatform.Application.Features.Auth;
 using EventPlatform.Application.Features.Events;
+using EventPlatform.Application.Features.Invitations;
 using EventPlatform.Application.Features.Venues;
 using EventPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -18,8 +19,12 @@ public static class DependencyInjection
         services.AddSingleton(TimeProvider.System);
         services.AddScoped<IAdminDirectory, AdminDirectory>();
         services.AddScoped<IAccountStore, AccountStore>();
-        services.AddScoped<IEventReader, EventReader>();
+        services.AddScoped<IEventStore, EventStore>();
+        services.AddScoped<IEventTeamStore, EventTeamStore>();
+        services.AddScoped<IInvitationStore, InvitationStore>();
+        services.AddScoped<IVenueEventStore, VenueEventStore>();
         services.AddScoped<IVenueReader, VenueReader>();
+        services.AddScoped<IVenueTeamStore, VenueTeamStore>();
         return services;
     }
 }

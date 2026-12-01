@@ -1,0 +1,121 @@
+using EventPlatform.Application.Features.Events;
+using EventPlatform.Application.Features.Invitations;
+using Microsoft.EntityFrameworkCore;
+
+namespace EventPlatform.Infrastructure.Persistence;
+
+internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventStore
+{
+    public async Task<IReadOnlyList<VenueEvent>> ListAsync(Guid? venueId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        await Query(venueId, now).ToListAsync(cancellationToken);
+
+    public Task<VenueEvent?> FindAsync(Guid eventId, Guid? venueId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        Query(venueId, now, eventId).SingleOrDefaultAsync(cancellationToken);
+
+    public async Task<bool> CreateAsync(Event item, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        // Keeps the venue active until the draft is saved.
+        if (!await db.LockActiveVenueAsync(item.VenueOrganizationId!.Value, cancellationToken))
+            return false;
+
+        db.Events.Add(item);
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return true;
+    }
+
+    public Task<EventDraftChange> UpdateAsync(
+        Guid eventId, Guid? venueId, string name, DateOnly date, CancellationToken cancellationToken) =>
+        ChangeAsync(eventId, venueId, evenWithOwner: false, async () =>
+        {
+            await db.UpdateEventDetailsAsync(eventId, name, date, cancellationToken);
+            return EventDraftChange.Done;
+        }, cancellationToken);
+
+    public Task<EventDraftChange> DeleteAsync(
+        Guid eventId, Guid? venueId, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        ChangeAsync(eventId, venueId, evenWithOwner: true, async () =>
+        {
+            await db.SoftDeleteEventAsync(eventId, actorId, now, cancellationToken);
+            return EventDraftChange.Done;
+        }, cancellationToken);
+
+    public Task<EventDraftChange> IssueOwnerInvitationAsync(Guid? venueId, Invitation invitation, CancellationToken cancellationToken)
+    {
+        var eventId = invitation.EventId!.Value;
+        return ChangeAsync(eventId, venueId, evenWithOwner: false, async () =>
+        {
+            // Locked before any invitation row, in the same order as deactivating the venue.
+            var eventVenueId = await db.Events.Where(item => item.Id == eventId)
+                .Select(item => item.VenueOrganizationId!.Value).SingleAsync(cancellationToken);
+            if (!await db.LockActiveVenueAsync(eventVenueId, cancellationToken))
+                return EventDraftChange.VenueUnavailable;
+
+            await PendingOwnerInvitations(eventId, invitation.CreatedAtUtc).RevokeAsync(invitation.CreatedAtUtc, cancellationToken);
+            db.Invitations.Add(invitation);
+            await db.SaveChangesAsync(cancellationToken);
+            return EventDraftChange.Done;
+        }, cancellationToken);
+    }
+
+    public async Task<bool> RevokeOwnerInvitationAsync(Guid eventId, Guid? venueId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        if (!await InScope(venueId).AnyAsync(item => item.Id == eventId, cancellationToken))
+            return false;
+
+        // An invitation accepted in the meantime is no longer pending and stays accepted.
+        await PendingOwnerInvitations(eventId, now).RevokeAsync(now, cancellationToken);
+        return true;
+    }
+
+    // Runs a change to an event in scope, by default only to a draft without an owner. The event row
+    // lock serializes it with accepting an invitation (which locks the event first as well), so an
+    // organizer cannot take over a draft that is being changed or deleted, and a new link and an
+    // acceptance of the old one cannot both succeed.
+    private async Task<EventDraftChange> ChangeAsync(
+        Guid eventId, Guid? venueId, bool evenWithOwner, Func<Task<EventDraftChange>> change, CancellationToken cancellationToken)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (!await db.LockEventAsync(eventId, cancellationToken) || !await InScope(venueId).AnyAsync(item => item.Id == eventId, cancellationToken))
+            return EventDraftChange.NotFound;
+
+        if (!evenWithOwner && await db.EventMemberships.AnyAsync(
+                membership => membership.EventId == eventId && membership.IsActive && membership.Role == EventRole.Owner, cancellationToken))
+            return EventDraftChange.HasOwner;
+
+        var result = await change();
+        if (result == EventDraftChange.Done)
+            await transaction.CommitAsync(cancellationToken);
+        return result;
+    }
+
+    private IQueryable<Event> InScope(Guid? venueId) =>
+        db.Events.Where(item => item.VenueOrganizationId != null && (venueId == null || item.VenueOrganizationId == venueId));
+
+    private IQueryable<Invitation> PendingOwnerInvitations(Guid eventId, DateTimeOffset now) =>
+        db.PendingOwnerHandovers(now).Where(invitation => invitation.EventId == eventId);
+
+    private IQueryable<VenueEvent> Query(Guid? venueId, DateTimeOffset now, Guid? eventId = null) =>
+        from item in InScope(venueId).AsNoTracking()
+        where eventId == null || item.Id == eventId
+        join venue in db.Venues on item.VenueOrganizationId equals (Guid?)venue.Id
+        orderby item.Date, item.Name, item.Id
+        select new VenueEvent(item.Id, item.Name, item.Date, item.Lifecycle, venue.Id, venue.Name, venue.IsActive, item.CreatedAtUtc,
+            (from membership in db.EventMemberships
+             where membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner
+             join user in db.Users on membership.UserId equals user.Id
+             orderby user.DisplayName, user.Id
+             select new EventOrganizer(user.Id, user.DisplayName, user.Email)).ToList(),
+            // Inlined (a helper method call inside the projection could not be translated to SQL): the
+            // handover invitation, only while the event has no owner (see PendingOwnerHandovers).
+            (from invitation in db.Invitations
+             where invitation.EventId == item.Id && invitation.EventRole == EventRole.Owner &&
+                 invitation.AcceptedAtUtc == null && invitation.RevokedAtUtc == null && invitation.ExpiresAtUtc > now &&
+                 !db.EventMemberships.Any(membership =>
+                     membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner)
+             join creator in db.Users on invitation.CreatedByUserId equals creator.Id
+             orderby invitation.CreatedAtUtc descending
+             select new PendingInvitation(invitation.CreatedAtUtc, invitation.ExpiresAtUtc, creator.DisplayName))
+                .FirstOrDefault());
+}

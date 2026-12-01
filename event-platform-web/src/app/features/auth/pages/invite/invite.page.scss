@@ -1,8 +1,27 @@
 @use '../../auth-page';
 
 .invite-detail {
+  display: grid;
+  gap: var(--ep-space-sm);
   margin: 0;
   padding: var(--ep-space-md);
   border-radius: var(--ep-radius-sm);
   background: var(--ep-color-surface-subtle);
+}
+
+.invite-detail dt {
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+  line-height: var(--ep-line-height-small);
+}
+
+.invite-detail dd {
+  margin: 0;
+  font-weight: var(--ep-font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.invite-note {
+  margin: 0;
+  color: var(--ep-color-text-muted);
 }

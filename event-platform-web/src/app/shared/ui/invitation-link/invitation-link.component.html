@@ -1,0 +1,30 @@
+<div *transloco="let t; prefix: 'common.invitationLink'" class="grid gap-4">
+  <div class="ep-field">
+    <label class="ep-field-label" [for]="inputId">{{ t('label') }}</label>
+    <mat-form-field>
+      <input [id]="inputId" matInput readonly type="url" [value]="link().url" (focus)="$any($event.target).select()" />
+      <mat-hint>{{ t('shownOnce', { date: expiresLabel() }) }}</mat-hint>
+    </mat-form-field>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    <button matButton="filled" type="button" (click)="copy()">
+      <mat-icon aria-hidden="true" svgIcon="content_copy"></mat-icon>
+      {{ t('copy') }}
+    </button>
+    @if (canRevoke()) {
+      <button
+        matButton="text"
+        type="button"
+        class="ep-button-danger"
+        disabledInteractive
+        [disabled]="revoking()"
+        [showProgress]="revoking()"
+        (click)="requestRevoke()"
+      >
+        <mat-spinner progressIndicator />
+        {{ t('revoke') }}
+      </button>
+    }
+  </div>
+</div>

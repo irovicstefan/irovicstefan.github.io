@@ -111,6 +111,10 @@ $ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberatio
   --ep-sidebar-width: 15rem;
   --ep-sidebar-collapsed-width: 4rem;
   --ep-header-height: 3.5rem;
+  // Header workspace switcher: a long venue name is shortened, also on a phone.
+  --ep-context-switcher-max-width: min(17.5rem, 45vw);
+  // Its menu: Material's maximum menu width, fixed so long names are shortened inside it.
+  --ep-context-switcher-menu-width: 17.5rem;
   --ep-content-max-width: 80rem;
 }
 

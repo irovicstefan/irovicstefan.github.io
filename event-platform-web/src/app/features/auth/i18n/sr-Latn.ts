@@ -31,12 +31,56 @@ export default {
     back: 'Nazad na prijavu',
   },
   invite: {
-    prototypeNote: 'Primer poziva. Ne dodeljuje pristup događaju.',
     title: 'Pozvani ste',
-    message: '{{ venue }} vas poziva da na Event Platform pripremite događaj „{{ event }}“.',
-    detail: 'Vi uređujete goste, raspored i stranicu za goste; restoran vidi raspored koji potvrdite.',
+    message: '{{ venue }} vas poziva da na Event Platform pripremite svoj događaj.',
+    messageNoVenue: 'Pozvani ste da na Event Platform pripremite događaj.',
+    messageCollaborator: '{{ name }} vas poziva da zajedno na Event Platform pripremate događaj.',
+    event: 'Događaj',
+    date: 'Datum',
+    venue: 'Objekat',
+    detail:
+      'Prihvatanjem postajete vlasnik događaja: uređujete goste, raspored i stranicu za goste i možete da pozovete saradnike. Link važi do {{ date }} i može se iskoristiti jednom.',
+    messageVenueTeam: '{{ name }} vas poziva u tim objekta {{ venue }} na Event Platform.',
+    acceptedVenue: 'Poziv je prihvaćen. Dobrodošli u tim objekta.',
+    venueDetail: {
+      owner:
+        'Prihvatanjem postajete vlasnik objekta: upravljate događajima, pozivate organizatore i upravljate timom. Link važi do {{ date }} i može se iskoristiti jednom.',
+      coordinator:
+        'Prihvatanjem postajete koordinator objekta i vidite njegove događaje. Link važi do {{ date }} i može se iskoristiti jednom.',
+    },
+    role: 'Vaša uloga',
+    collaboratorDetail: {
+      owner:
+        'Prihvatanjem postajete vlasnik događaja, sa istim pravima kao onaj ko vas je pozvao. Link važi do {{ date }} i može se iskoristiti jednom.',
+      editor:
+        'Prihvatanjem možete da uređujete goste, raspored i ostale delove događaja. Link važi do {{ date }} i može se iskoristiti jednom.',
+      viewer: 'Prihvatanjem vidite događaj, bez izmena. Link važi do {{ date }} i može se iskoristiti jednom.',
+    },
     accept: 'Prihvati poziv',
-    noAccount: 'Još nemate nalog? Prvo ga napravite, pa prihvatite poziv.',
+    accepted: 'Poziv je prihvaćen. Dobrodošli u svoj događaj.',
+    acceptError: 'Poziv nije prihvaćen',
+    signedInAs: 'Prijavljeni ste kao {{ name }} ({{ email }}).',
+    signInToAccept: 'Prijavite se i prihvatite',
+    noAccount: 'Još nemate nalog?',
     register: 'Napravite nalog',
+    notFound: 'Link za poziv nije ispravan',
+    notFoundText: 'Proverite da li ste otvorili ceo link ili zatražite novi od onoga ko vas je pozvao.',
+    loadError: 'Poziv nije učitan',
+    home: 'Na početnu stranicu',
+    myEvents: 'Moji događaji',
+    status: {
+      accepted: {
+        title: 'Poziv je već prihvaćen',
+        text: 'Ovaj link je već iskorišćen. Ako ste ga vi prihvatili, događaj je među vašim događajima.',
+      },
+      revoked: {
+        title: 'Poziv je opozvan',
+        text: 'Ovaj link više ne važi. Zatražite novi link od onoga ko vas je pozvao.',
+      },
+      expired: {
+        title: 'Poziv je istekao',
+        text: 'Ovaj link više ne važi. Zatražite novi link od onoga ko vas je pozvao.',
+      },
+    },
   },
 } satisfies typeof en;

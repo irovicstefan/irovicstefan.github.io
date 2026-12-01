@@ -38,6 +38,14 @@ export default {
     allGuests: 'Svi gosti',
     backLinkHint: 'Strelica je poravnata sa sadržajem ispod; površina pri prelazu mišem širi se ulevo.',
   },
+  team: {
+    title: 'Članovi i pozivi',
+    hint: 'Jedini način upravljanja ljudima: članovi i pozivi koji čekaju u istoj tabeli, mesta u zaglavlju, isti dijalog za poziv svuda. Link se prikazuje jednom, odmah posle pravljenja.',
+    heading: 'Saradnici',
+    description: 'Svi koji sa vama pripremaju događaj.',
+    inviteTitle: 'Poziv saradniku',
+    inviteText: 'Napravite link i pošaljite ga sami.',
+  },
   formFields: {
     title: 'Polja forme',
     hint: 'Labela je uvek vidljiva iznad polja. Svako polje je visoko 40px, uključujući opcije u padajućoj listi.',
@@ -96,6 +104,12 @@ export default {
     moveToTable: 'Premesti za drugi sto',
     delete: 'Obriši',
     tooltip: 'Tooltip',
+    sideNavigation: 'Leva navigacija',
+    sideNavigationHint:
+      'Jedna lista za ceo nalog: sekcija za svaku vrstu pristupa (objekat, događaj, administracija), uvek ovim redom, sa izabranim objektom ili događajem u naslovu. Kad ima više sekcija, naslov skuplja svoju sekciju; izbor u headeru određuje na šta sekcije pokazuju.',
+    contextSwitcher: 'Izbor u headeru',
+    contextSwitcherHint:
+      'Na kraju headera, za svaki nalog koji negde radi: objekti, događaji (prvo predstojeći) i administracija. Izbor mesta usmerava njegovu sekciju navigacije na to mesto; uz više od osam mesta meni dobija pretragu.',
     download: 'Preuzmi raspored sedenja kao PDF',
     linkList: 'Lista linkova',
     eventMeta: 'Gosti: {{ guests }} · stolovi: {{ tables }}',

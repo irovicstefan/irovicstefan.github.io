@@ -1,0 +1,145 @@
+<section *transloco="let t" class="ep-table-shell" [attr.aria-labelledby]="headingId">
+  <div class="ep-surface-header">
+    <div>
+      <h2 [id]="headingId">{{ heading() }}</h2>
+      @if (description(); as description) {
+        <p>{{ description }}</p>
+      }
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      @if (memberLimit() !== null && !loading() && !errorMessage()) {
+        <app-status-badge [tone]="full() ? 'warning' : 'neutral'">{{
+          t(full() ? 'common.team.seatsFull' : 'common.team.seats', { taken: seatsTaken(), limit: memberLimit() })
+        }}</app-status-badge>
+      }
+      <ng-content select="[teamActions]" />
+      @if (inviteAvailable()) {
+        <button
+          matButton="outlined"
+          type="button"
+          class="ep-button-sm"
+          disabledInteractive
+          [disabled]="busy() !== null || loading() || !!errorMessage() || full()"
+          [matTooltip]="full() ? t('common.team.fullHint') : ''"
+          (click)="invite.emit()"
+        >
+          <mat-icon aria-hidden="true" svgIcon="person_add"></mat-icon>
+          {{ inviteLabel() || t('common.team.invite') }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (errorMessage(); as message) {
+    <app-error-state [title]="t('common.team.loadError')" [description]="message" [traceId]="traceId()">
+      <button matButton="outlined" type="button" (click)="retry.emit()">{{ t('common.retry') }}</button>
+    </app-error-state>
+  } @else if (loading()) {
+    <app-loading-state />
+  } @else if (rows().length) {
+    <div class="ep-table-scroll" tabindex="0" role="region" [attr.aria-labelledby]="headingId">
+      <table mat-table class="ep-table" [dataSource]="rows()" [trackBy]="trackRow">
+        <ng-container matColumnDef="person">
+          <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap">{{ t('common.team.person') }}</th>
+          <td mat-cell *matCellDef="let row" class="ep-table-nowrap">
+            @if (row.kind === 'member') {
+              <div>
+                @if (memberLinkBase(); as base) {
+                  <a [routerLink]="[base, row.member.userId]">{{ row.member.displayName }}</a>
+                } @else {
+                  {{ row.member.displayName }}
+                }
+                @if (row.member.userId === currentUserId()) {
+                  <app-status-badge class="ms-2">{{ t('common.team.you') }}</app-status-badge>
+                }
+              </div>
+              <div class="ep-text-muted">{{ row.member.email }}</div>
+            } @else {
+              <div>{{ t('common.team.invitationLink') }}</div>
+              <div class="ep-text-muted">
+                {{ t('common.team.createdBy', { name: row.invitation.createdByName, date: formatDate(row.invitation.createdAtUtc) }) }}
+              </div>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap">{{ t('common.team.role') }}</th>
+          <td mat-cell *matCellDef="let row" class="ep-table-nowrap">
+            @let role = row.kind === 'member' ? row.member.role : row.invitation.role;
+            <app-status-badge [tone]="role === ownerRole() ? 'info' : 'neutral'">{{ roleLabel(role) }}</app-status-badge>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap">{{ t('common.team.status') }}</th>
+          <td mat-cell *matCellDef="let row" class="ep-table-nowrap">
+            @if (row.kind === 'invitation') {
+              <app-status-badge tone="info" dot>{{ t('common.team.pending') }}</app-status-badge>
+              <div class="ep-text-muted">{{ t('common.team.validUntil', { date: formatDate(row.invitation.expiresAtUtc) }) }}</div>
+            } @else if (row.member.accountIsActive) {
+              <app-status-badge tone="success" dot>{{ t('common.team.active') }}</app-status-badge>
+            } @else {
+              <app-status-badge tone="warning" dot>{{ t('common.team.accountInactive') }}</app-status-badge>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="ep-table-actions">
+            <span class="sr-only">{{ t('common.team.actions') }}</span>
+          </th>
+          <td mat-cell *matCellDef="let row" class="ep-table-actions">
+            @if (isBusy(row)) {
+              <mat-spinner diameter="20" [attr.aria-label]="t('common.team.saving')" />
+            } @else if (hasActions(row)) {
+              <button
+                matIconButton
+                type="button"
+                disabledInteractive
+                [disabled]="busy() !== null"
+                [attr.aria-label]="
+                  row.kind === 'member'
+                    ? t('common.team.actionsFor', { name: row.member.displayName })
+                    : t('common.team.invitationActions', { role: roleLabel(row.invitation.role) })
+                "
+                [matMenuTriggerFor]="rowMenu"
+                [matMenuTriggerData]="{ row }"
+              >
+                <mat-icon aria-hidden="true" svgIcon="more_vert"></mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+  } @else {
+    <p class="ep-surface-body m-0 ep-text-muted">{{ t('common.team.empty') }}</p>
+  }
+
+  <mat-menu #rowMenu="matMenu" xPosition="before">
+    <ng-template matMenuContent let-row="row">
+      @if (row.kind === 'member') {
+        @for (role of roles(); track role) {
+          @if (role !== row.member.role) {
+            <button mat-menu-item type="button" (click)="requestRoleChange(row.member, role)">
+              <mat-icon aria-hidden="true" svgIcon="manage_accounts"></mat-icon>
+              <span>{{ t('common.team.makeRole', { role: roleLabel(role) }) }}</span>
+            </button>
+          }
+        }
+        @if (roles().length > 1) {
+          <mat-divider />
+        }
+        <button mat-menu-item type="button" class="ep-menu-item-danger" (click)="requestRemove(row.member)">
+          <mat-icon aria-hidden="true" svgIcon="person_remove"></mat-icon>
+          <span>{{ t('common.team.remove.confirm') }}</span>
+        </button>
+      } @else {
+        <button mat-menu-item type="button" class="ep-menu-item-danger" (click)="requestRevoke(row.invitation)">
+          <mat-icon aria-hidden="true" svgIcon="link_off"></mat-icon>
+          <span>{{ t('common.team.revoke.confirm') }}</span>
+        </button>
+      }
+    </ng-template>
+  </mat-menu>
+</section>

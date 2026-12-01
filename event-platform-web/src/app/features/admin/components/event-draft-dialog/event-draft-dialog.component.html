@@ -1,0 +1,88 @@
+<form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title>{{ t(editing ? 'admin.event.edit.title' : 'admin.events.create') }}</h2>
+  <mat-dialog-content>
+    <p class="ep-dialog-description">{{ t(editing ? 'admin.event.edit.intro' : 'admin.events.createIntro') }}</p>
+    <div class="ep-dialog-fields">
+      @if (!editing) {
+        <div class="ep-field">
+          <label id="event-draft-venue-label" class="ep-field-label" for="event-draft-venue">
+            {{ t('admin.venues.venue') }}<span class="ep-field-required" aria-hidden="true">*</span>
+          </label>
+          <mat-form-field>
+            <mat-select
+              id="event-draft-venue"
+              formControlName="venueId"
+              required
+              aria-labelledby="event-draft-venue-label"
+              [placeholder]="t(venues.isLoading() ? 'common.loading' : 'admin.events.venuePlaceholder')"
+            >
+              @for (venue of activeVenues(); track venue.id) {
+                <mat-option [value]="venue.id">{{ venue.name }} · {{ venue.city }}</mat-option>
+              }
+            </mat-select>
+            @if (venues.error()) {
+              <mat-error>{{ t('admin.venues.loadError') }}</mat-error>
+            } @else if (form.controls.venueId.hasError('required')) {
+              <mat-error>{{ t('admin.events.venueRequired') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      }
+      <div class="ep-field">
+        <label class="ep-field-label" for="event-draft-name">
+          {{ t('admin.events.name') }}<span class="ep-field-required" aria-hidden="true">*</span>
+        </label>
+        <mat-form-field>
+          <input
+            id="event-draft-name"
+            matInput
+            formControlName="name"
+            autocomplete="off"
+            required
+            [maxlength]="nameMaxLength"
+            [readonly]="saving()"
+          />
+          <mat-hint>{{ t('admin.events.nameHint') }}</mat-hint>
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>{{ t('admin.events.nameRequired') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      <div class="ep-field">
+        <label class="ep-field-label" for="event-draft-date">
+          {{ t('admin.events.date') }}<span class="ep-field-required" aria-hidden="true">*</span>
+        </label>
+        <mat-form-field>
+          <input
+            id="event-draft-date"
+            matInput
+            formControlName="date"
+            required
+            [min]="minDate"
+            [matDatepicker]="datePicker"
+            [readonly]="saving()"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="datePicker" [disabled]="saving()" [aria-label]="t('admin.events.openCalendar')" />
+          <mat-datepicker #datePicker />
+          @if (form.controls.date.hasError('matDatepickerParse')) {
+            <mat-error>{{ t('admin.events.dateInvalid') }}</mat-error>
+          } @else if (form.controls.date.hasError('matDatepickerMin')) {
+            <mat-error>{{ t('admin.events.datePast') }}</mat-error>
+          } @else if (form.controls.date.hasError('required')) {
+            <mat-error>{{ t('admin.events.dateRequired') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      @if (errorMessage(); as message) {
+        <app-error-state [title]="t(editing ? 'admin.event.edit.error' : 'admin.events.createError')" [description]="message" />
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" mat-dialog-close [disabled]="saving()">{{ t('common.cancel') }}</button>
+    <button matButton="filled" type="submit" disabledInteractive [disabled]="saving()" [showProgress]="saving()">
+      <mat-spinner progressIndicator />
+      {{ t(editing ? 'admin.event.edit.submit' : 'admin.events.submit') }}
+    </button>
+  </mat-dialog-actions>
+</form>

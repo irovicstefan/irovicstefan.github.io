@@ -12,8 +12,9 @@ import { getApiProblemDetails } from '../../../../core/http/api-problem-details'
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 import { AdminApi } from '../../data-access/admin.api';
 import { CreatedVenue } from '../../data-access/admin.types';
-import { requiredText, venueCityMaxLength, venueNameMaxLength } from '../../venue-form';
+import { venueCityMaxLength, venueNameMaxLength } from '../../venue-form';
 import { AccountPickerComponent, accountPickerControl } from '../account-picker/account-picker.component';
+import { requiredText } from '../../../../shared/forms/required-text';
 
 // Creates a partner venue with its first owner; closes with the created venue.
 @Component({

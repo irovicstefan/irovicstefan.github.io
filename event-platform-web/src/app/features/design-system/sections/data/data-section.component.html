@@ -148,4 +148,24 @@
       </mat-menu>
     </app-ds-example>
   </app-ds-section>
+
+  <app-ds-section [heading]="t('designSystem.team.title')" [hint]="t('designSystem.team.hint')">
+    <app-team-table
+      [heading]="t('designSystem.team.heading')"
+      [description]="t('designSystem.team.description')"
+      [members]="team().members"
+      [invitations]="team().invitations"
+      [memberLimit]="team().memberLimit"
+      [roles]="teamRoles"
+      roleKeyPrefix="workspace.roles"
+      ownerRole="owner"
+      currentUserId="ds-you"
+      canManageMembers
+      canManageInvitations
+      (invite)="inviteToTeam()"
+      (roleChange)="changeTeamRole($event)"
+      (remove)="removeTeamMember($event)"
+      (revoke)="revokeTeamInvitation($event)"
+    />
+  </app-ds-section>
 </ng-container>

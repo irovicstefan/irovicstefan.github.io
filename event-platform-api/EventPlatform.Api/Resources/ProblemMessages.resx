@@ -28,6 +28,20 @@
   <data name="VENUE_LAST_OWNER_Detail" xml:space="preserve"><value>A venue must keep at least one active owner. Add another owner first.</value></data>
   <data name="ADMIN_SELF_CHANGE_Title" xml:space="preserve"><value>Not allowed for your own account</value></data>
   <data name="ADMIN_SELF_CHANGE_Detail" xml:space="preserve"><value>Another admin has to change your account or admin role.</value></data>
+  <data name="VENUE_UNAVAILABLE_Title" xml:space="preserve"><value>Venue not available</value></data>
+  <data name="VENUE_UNAVAILABLE_Detail" xml:space="preserve"><value>The venue does not exist or is deactivated. Choose an active venue.</value></data>
+  <data name="EVENT_HAS_OWNER_Title" xml:space="preserve"><value>Event already has an organizer</value></data>
+  <data name="EVENT_HAS_OWNER_Detail" xml:space="preserve"><value>The organizer accepted the invitation and now manages the event.</value></data>
+  <data name="VENUE_HAS_EVENTS_Title" xml:space="preserve"><value>Venue has events</value></data>
+  <data name="VENUE_HAS_EVENTS_Detail" xml:space="preserve"><value>A venue with events cannot be deleted. Deactivate it instead.</value></data>
+  <data name="EVENT_LAST_OWNER_Title" xml:space="preserve"><value>Event needs an owner</value></data>
+  <data name="EVENT_LAST_OWNER_Detail" xml:space="preserve"><value>An event must keep at least one active owner. Make another member an owner first.</value></data>
+  <data name="TEAM_LIMIT_REACHED_Title" xml:space="preserve"><value>Team is full</value></data>
+  <data name="TEAM_LIMIT_REACHED_Detail" xml:space="preserve"><value>Every seat of this team is taken by a member or a pending invitation. Remove a member or revoke an invitation first.</value></data>
+  <data name="INVITATION_DAILY_LIMIT_Title" xml:space="preserve"><value>Too many invitations today</value></data>
+  <data name="INVITATION_DAILY_LIMIT_Detail" xml:space="preserve"><value>You have created the maximum number of invitations for today. Try again tomorrow.</value></data>
+  <data name="INVITATION_UNAVAILABLE_Title" xml:space="preserve"><value>Invitation no longer valid</value></data>
+  <data name="INVITATION_UNAVAILABLE_Detail" xml:space="preserve"><value>The invitation link was already used, revoked or has expired. Ask for a new link.</value></data>
   <data name="UNEXPECTED_ERROR_Title" xml:space="preserve"><value>Unexpected error</value></data>
   <data name="UNEXPECTED_ERROR_Detail" xml:space="preserve"><value>Try again later.</value></data>
 </root>

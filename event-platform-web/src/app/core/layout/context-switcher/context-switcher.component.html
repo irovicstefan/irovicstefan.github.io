@@ -1,0 +1,63 @@
+<ng-container *transloco="let t">
+  @let selected = current();
+  @let currentLabel = selected ? label(selected) : t('header.workspaces');
+  <button
+    matButton="text"
+    class="context-button"
+    type="button"
+    [attr.aria-label]="t('header.switchContext', { current: currentLabel })"
+    [matMenuTriggerFor]="menu"
+    (menuOpened)="onOpened()"
+  >
+    <span class="context-label">{{ currentLabel }}</span>
+    <mat-icon iconPositionEnd aria-hidden="true" svgIcon="keyboard_arrow_down"></mat-icon>
+  </button>
+
+  <mat-menu #menu="matMenu" xPosition="before" class="ep-context-switcher-menu" (closed)="query.set('')">
+    @if (searchable()) {
+      <!-- A click in the field would close the menu, and typing would move to a matching item. -->
+      <div class="context-search" (click)="$event.stopPropagation()" (keydown)="keepKeyInField($event)">
+        <mat-form-field class="ep-search-field">
+          <span matPrefix class="ep-form-field-prefix">
+            <mat-icon class="ep-form-field-icon" aria-hidden="true" svgIcon="search"></mat-icon>
+          </span>
+          <input
+            #searchInput
+            matInput
+            type="search"
+            autocomplete="off"
+            [value]="query()"
+            [placeholder]="t('header.searchWorkspaces')"
+            [attr.aria-label]="t('header.searchWorkspaces')"
+            (input)="query.set(searchInput.value)"
+          />
+        </mat-form-field>
+      </div>
+    }
+
+    @for (group of groups(); track group.labelKey ?? $index) {
+      @if (group.labelKey) {
+        <div class="ep-menu-heading">{{ t(group.labelKey) }}</div>
+      } @else if (!$first) {
+        <mat-divider />
+      }
+      @for (item of group.items; track item.url) {
+        @let itemLabel = label(item);
+        <a
+          mat-menu-item
+          role="menuitemradio"
+          [routerLink]="item.url"
+          [class.ep-menu-item-selected]="item.selected"
+          [attr.aria-checked]="item.selected"
+        >
+          <mat-icon [class.invisible]="!item.selected" aria-hidden="true" svgIcon="check"></mat-icon>
+          <!-- One line: the menu has a fixed width, so a long name is shortened and the full name
+               with the detail (the city or the date) is in the title. -->
+          <span class="context-item-label" [title]="item.detail ? itemLabel + ' · ' + item.detail : itemLabel">{{ itemLabel }}</span>
+        </a>
+      }
+    } @empty {
+      <p class="context-no-matches" role="status">{{ t('header.noWorkspaceMatches') }}</p>
+    }
+  </mat-menu>
+</ng-container>

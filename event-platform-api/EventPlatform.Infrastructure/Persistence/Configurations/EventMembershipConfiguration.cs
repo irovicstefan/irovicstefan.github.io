@@ -12,7 +12,7 @@ internal sealed class EventMembershipConfiguration : IEntityTypeConfiguration<Ev
         builder.HasKey(member => new { member.EventId, member.UserId });
         builder.Property(member => member.Role).HasConversion<string>().HasMaxLength(32);
         builder.Property(member => member.CreatedAtUtc).HasDefaultValueSql("CURRENT_TIMESTAMP");
-        builder.HasOne<Event>().WithMany().HasForeignKey(member => member.EventId);
+        builder.HasOne<Event>().WithMany().HasForeignKey(member => member.EventId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<AppUser>().WithMany().HasForeignKey(member => member.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 }

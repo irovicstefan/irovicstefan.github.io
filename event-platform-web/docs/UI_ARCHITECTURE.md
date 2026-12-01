@@ -170,6 +170,8 @@ Datepicker and timepicker use the native date adapter from `provideMaterialDefau
 | `.ep-form-error` | form-level error text |
 | `.ep-snackbar--{success,info,warning,error}` | snackbar `panelClass` |
 | `.ep-menu-item-danger` | destructive menu item |
+| `.ep-menu-item-selected` | selected item of a single-choice menu (`role="menuitemradio"`): primary check and semibold label; unselected items keep an invisible check so labels align |
+| `.ep-menu-heading` | small muted heading above a group of menu items |
 
 Page structure:
 
@@ -197,6 +199,12 @@ Page structure:
 | `ConfirmationDialogService.confirm({ title, message, confirmLabel, tone })` | confirming an action; emits `true` only when confirmed |
 | `NotificationService.success / info / warning / error(message)` | short feedback after an action; errors stay until dismissed and are announced assertively |
 | `matchesSearch(query, ...texts)` (`shared/text`) | client-side search that ignores case and diacritics, including "đ" / "dj" |
+| `<app-team-table heading roleKeyPrefix [members] [invitations] [memberLimit] [roles] ownerRole [canManageMembers] [canManageInvitations] (invite) (roleChange) (remove) (revoke)>` + `teamActions` content | the only way people are managed (event collaborators, venue team, organizer handover, admin views): members and pending invitations in one table with Member, Role and Status columns and a row menu, seats taken in the header; confirms removing, revoking and granting `ownerRole`; the own row has no actions; the parent loads the team (`Team` in `team.types.ts`) and performs the requests. `ownerHandover()` maps an event's organizers and handover invitation to its rows |
+| `TeamInviteDialogComponent` with `TeamInviteDialogData` | inviting into any team: role choice (skipped for a single role) with a hint, then the link shown once in `<app-invitation-link [link] canRevoke (revoke)>` for copying; shows the API problem (full team, daily limit) in the dialog |
+| `requiredText` (`shared/forms`) | required text validator that does not accept whitespace alone |
+| `toDateOnly`, `fromDateOnly`, `dateOnlyFormat` (`shared/date`) | API calendar dates (`"yyyy-MM-dd"`): convert to and from a datepicker value and format without shifting a day |
+
+Entity screens follow one shape (plan 16.7.2): a list page is a table with search, status filter and the primary action at the top right, and a row opens the detail. A detail page shows, in this order, the header (name and status), the details form, table sections (e.g. the team) and the dangerous actions at the bottom.
 
 For a quick local refresh use a small inline spinner; for actions use the async button. A failure that blocks a page is an `app-error-state`, not a notification.
 
@@ -207,27 +215,28 @@ The `/design-system` page is split into one component per area (`features/design
 ```text
 AppShellComponent
 ├── skip link
-├── AppHeaderComponent       toggle · product · portal name ········· theme · language
+├── AppHeaderComponent       toggle · product ········· workspace switcher · theme · language · account
 └── mat-sidenav-container
-    ├── SideNavigationComponent   sections, footer items, rail mode
+    ├── SideNavigationComponent   Venue, Event, Administration sections, Profile, rail mode
     └── <main id="main-content">  routed page
 ```
 
 - At 960px and wider: persistent navigation (240px) that collapses to a 64px icon rail; the choice is remembered.
 - The header toggle and all navigation icons share one vertical axis: the middle of the collapsed rail (`--ep-sidebar-collapsed-width / 2`). Icons line up with the header icon and do not shift when the navigation collapses; section headings start where the icons start.
 - Below 960px: overlay drawer opened by the menu button, closed after navigating.
-- With the persistent navigation (expanded or rail), the header's brand area is always as wide as the expanded navigation: the short divider sits right above the navigation's edge, with the product name right-aligned before it and the portal name after it (12px gap on both sides). The header looks the same in both states, so nothing in it moves when the navigation is toggled. On a phone, the divider follows the product name.
-- Header below 768px hides the language label; below 480px it hides the portal name.
-- Navigation items have an icon and a label, `aria-current="page"` when active, tooltips in rail mode, and labels that stay available to screen readers.
+- With the persistent navigation (expanded or rail), the header's brand area is always as wide as the expanded navigation: the short divider sits right above the navigation's edge, with the product name right-aligned before it (12px gap). The header looks the same in both states, so nothing in it moves when the navigation is toggled. On a phone, the divider follows the product name.
+- Header below 768px hides the language label; below 480px it hides the product name, so the workspace switcher keeps its room (the icon stays as the link home).
+- Navigation items have an icon and a label, `aria-current="page"` when active, tooltips in rail mode ("Section · Item" when there are several sections, since every section has an overview), and labels that stay available to screen readers.
+- A section heading is one 40px row: the kind (semibold, muted) and the selected venue or event (shortened, full text on hover). With several sections it is a button with `aria-expanded` and a chevron that collapses the section; the rail shows every icon and separates sections with dividers.
 - Show only navigation for features that exist in the current phase (plan 14.2); event navigation will follow the event's enabled modules.
 
-The header's account menu (Profile, Sign out) is part of every signed-in page, and the product name links to `/` (the start page). The side navigation names kinds of things (Events, Venues, Administration), never a resource: a portal starts with a back link to its list when the account has another workspace, and every navigation ends with Profile, which opens inside the current shell so the navigation does not change. The resource name is shown only in the header. Pages without an account (staff links) set `[signedIn]="false"`.
+The header's account menu (Profile, Sign out) is part of every signed-in page, and the product name links to `/` (the start page). The side navigation is the same for the whole account (plan 16.7.2): the Venue, Event and Administration sections the account has access to, always in this order, and Profile at the bottom. Moving between a venue, an event and administration does not change it; only the selected venue or event changes. `app-context-switcher` at the end of the header selects that: the button names the current place and the menu groups Venues (each venue, with the city), Events (each event, upcoming first, with the date) and Administration. A menu with more than eight places starts with a search field. It appears for every account that works somewhere; the list is loaded again when the menu opens. Pages without an account (staff links) set `[signedIn]="false"`.
 
 Layouts per area (docs/ARCHITECTURE.md lists the URLs):
 
 | Layout | Used by | Contents |
 |---|---|---|
-| `AppShellComponent` | every signed-in page: admin, venue and event portals, my events, my venues, profile | header with navigation toggle and portal name, side navigation (back link, portal items, Profile), main |
+| `AppShellComponent` | every signed-in page, one instance: admin, venue and event portals, profile | header with navigation toggle and workspace switcher, side navigation (sections by access, Profile), main |
 | `PublicLayoutComponent` | landing, privacy, terms | product header (Sign in, Create an event), main, footer with legal links |
 | `AuthLayoutComponent` | sign in, register, forgot password, invitation | product name and a centered card |
 | guest page | `/e/:publicToken`, `/i/:invitationToken` | mobile-first page in plain HTML and tokens, no Angular Material; later themed by the event |

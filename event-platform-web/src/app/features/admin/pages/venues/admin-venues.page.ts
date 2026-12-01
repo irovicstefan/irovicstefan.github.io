@@ -1,7 +1,8 @@
-import { Component, DestroyRef, computed, inject } from '@angular/core';
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,7 +21,17 @@ import { NotificationService } from '../../../../shared/ui/notification/notifica
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
 import { CreateVenueDialogComponent } from '../../components/create-venue-dialog/create-venue-dialog.component';
 import { AdminApi } from '../../data-access/admin.api';
-import { CreatedVenue } from '../../data-access/admin.types';
+import { AdminVenue, CreatedVenue } from '../../data-access/admin.types';
+
+// Search and filters apply to the loaded list in the browser.
+const venueFilters = {
+  all: () => true,
+  active: (venue: AdminVenue) => venue.isActive,
+  inactive: (venue: AdminVenue) => !venue.isActive,
+  noOwner: (venue: AdminVenue) => venue.owners.length === 0,
+} satisfies Record<string, (venue: AdminVenue) => boolean>;
+
+type VenueFilter = keyof typeof venueFilters;
 
 // Partner venues (plan 8.1 ADM-01). A new venue opens right away, so its members can be completed.
 @Component({
@@ -30,6 +41,7 @@ import { CreatedVenue } from '../../data-access/admin.types';
     ErrorStateComponent,
     LoadingStateComponent,
     MatButtonModule,
+    MatButtonToggleModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
@@ -55,17 +67,27 @@ export class AdminVenuesPage {
   protected readonly problem = computed(() => getApiProblemDetails(this.venues.error()));
   protected readonly search = new FormControl('', { nonNullable: true });
   private readonly query = toSignal(this.search.valueChanges, { initialValue: '' });
+  protected readonly filters = Object.keys(venueFilters) as VenueFilter[];
+  protected readonly filter = signal<VenueFilter>('all');
   protected readonly rows = computed(() => {
     const format = new Intl.DateTimeFormat(this.language.active(), { dateStyle: 'medium' });
     const query = this.query();
+    const matchesFilter = venueFilters[this.filter()];
     return this.venues
       .value()
-      .filter((venue) =>
-        matchesSearch(query, venue.name, venue.city, ...venue.owners.flatMap(({ displayName, email }) => [displayName, email])),
+      .filter(
+        (venue) =>
+          matchesFilter(venue) &&
+          matchesSearch(query, venue.name, venue.city, ...venue.owners.flatMap(({ displayName, email }) => [displayName, email])),
       )
       .map((venue) => ({ ...venue, createdLabel: format.format(new Date(venue.createdAtUtc)) }));
   });
   protected readonly columns = ['venue', 'owners', 'status', 'createdAt'];
+
+  protected showAll(): void {
+    this.search.setValue('');
+    this.filter.set('all');
+  }
 
   protected createVenue(): void {
     this.dialog

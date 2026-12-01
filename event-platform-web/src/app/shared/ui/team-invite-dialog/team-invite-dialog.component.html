@@ -1,0 +1,49 @@
+<form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title>{{ data.title }}</h2>
+  <mat-dialog-content>
+    @if (issued(); as link) {
+      <p class="ep-dialog-description">
+        {{ t('common.team.issuedText', { role: t(data.roleKeyPrefix + '.' + link.source.role) }) }}
+      </p>
+      <app-invitation-link [link]="link" canRevoke [revoking]="running() === 'revoke'" (revoke)="revoke(link)" />
+    } @else {
+      <p class="ep-dialog-description">{{ data.description }}</p>
+      <div class="ep-dialog-fields">
+        <div class="ep-field">
+          <span class="ep-field-label" id="team-invite-role">{{ t('common.team.role') }}</span>
+          @if (data.roles.length > 1) {
+            <mat-form-field>
+              <mat-select formControlName="role" aria-labelledby="team-invite-role">
+                @for (role of data.roles; track role) {
+                  <mat-option [value]="role">{{ t(data.roleKeyPrefix + '.' + role) }}</mat-option>
+                }
+              </mat-select>
+              @if (data.roleHintKeyPrefix) {
+                <mat-hint>{{ t(data.roleHintKeyPrefix + '.' + form.controls.role.value) }}</mat-hint>
+              }
+            </mat-form-field>
+          } @else {
+            <p class="m-0">{{ t(data.roleKeyPrefix + '.' + form.controls.role.value) }}</p>
+            @if (data.roleHintKeyPrefix) {
+              <p class="m-0 ep-text-muted">{{ t(data.roleHintKeyPrefix + '.' + form.controls.role.value) }}</p>
+            }
+          }
+        </div>
+      </div>
+    }
+    @if (errorMessage(); as message) {
+      <app-error-state [title]="t('common.team.inviteError')" [description]="message" [traceId]="traceId()" />
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    @if (issued()) {
+      <button matButton="filled" type="button" mat-dialog-close [disabled]="running() !== null">{{ t('common.close') }}</button>
+    } @else {
+      <button matButton="text" type="button" mat-dialog-close [disabled]="running() !== null">{{ t('common.cancel') }}</button>
+      <button matButton="filled" type="submit" disabledInteractive [disabled]="running() !== null" [showProgress]="running() === 'invite'">
+        <mat-spinner progressIndicator />
+        {{ t('common.team.createLink') }}
+      </button>
+    }
+  </mat-dialog-actions>
+</form>

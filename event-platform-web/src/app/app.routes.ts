@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
-import { exactPaths, firstSegmentIn } from './core/routing/url-matchers';
+import { firstSegmentIn } from './core/routing/url-matchers';
 
 // Applications and URLs (docs/ARCHITECTURE.md, plan 16.7). One Angular app, one lazy route group
-// per area. Portal URLs mirror the API surfaces (/api/admin, /api/venues/{id}, /api/events/{id}).
+// per area.
 // Paths are English and carry no language; the language is chosen on the page.
 export const routes: Routes = [
   // Public product site: /, /privacy, /terms
@@ -25,25 +25,10 @@ export const routes: Routes = [
     matcher: firstSegmentIn('s'),
     loadChildren: () => import('./features/staff/staff.routes').then(({ staffRoutes }) => staffRoutes),
   },
-  // The account's own area, in the portal shell like every signed-in page: /events and /venues
-  // (lists of the account's events and venues) and /account (profile). Exact paths, so these
-  // never take the portal routes below (/events/:eventId, /venues/:venueId).
+  // Signed-in area, one shell: /admin, /venues/:venueId, /events/:eventId, /account
   {
-    matcher: exactPaths('events', 'venues', 'account'),
-    loadChildren: () => import('./features/home/home.routes').then(({ homeRoutes }) => homeRoutes),
-  },
-  // Portals
-  {
-    path: 'events/:eventId',
-    loadChildren: () => import('./features/event/event.routes').then(({ eventRoutes }) => eventRoutes),
-  },
-  {
-    path: 'venues/:venueId',
-    loadChildren: () => import('./features/venue/venue.routes').then(({ venueRoutes }) => venueRoutes),
-  },
-  {
-    path: 'admin',
-    loadChildren: () => import('./features/admin/admin.routes').then(({ adminRoutes }) => adminRoutes),
+    matcher: firstSegmentIn('admin', 'venues', 'events', 'account'),
+    loadChildren: () => import('./signed-in.routes').then(({ signedInRoutes }) => signedInRoutes),
   },
   // Development reference of the shared UI (linked from the admin portal).
   {

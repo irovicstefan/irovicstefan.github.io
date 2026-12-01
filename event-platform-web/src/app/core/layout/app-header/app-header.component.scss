@@ -38,8 +38,13 @@
 }
 
 .header-end {
-  flex-shrink: 0;
+  // Only the workspace switcher shrinks; the icon buttons keep their size.
+  flex-shrink: 1;
   gap: var(--ep-space-xs);
+
+  > :not(app-context-switcher) {
+    flex: none;
+  }
 }
 
 .brand {
@@ -111,19 +116,6 @@
   overflow-wrap: anywhere;
 }
 
-// Selected item of a single-choice menu: primary check plus semibold label, so the choice is not
-// shown by color alone.
-[mat-menu-item].is-selected {
-  font-weight: var(--ep-font-weight-semibold);
-
-  @include mat.menu-overrides(
-    (
-      item-icon-color: var(--ep-color-primary),
-      item-label-text-weight: var(--ep-font-weight-semibold),
-    )
-  );
-}
-
 // Below 768px the language button shows only its icon. Padding and icon spacing come from
 // Material tokens; min-width has no token, so it is set directly to keep a square 40px target.
 @media (max-width: 47.99rem) {
@@ -145,7 +137,12 @@
 }
 
 @media (max-width: 29.99rem) {
-  .portal-title:not(.portal-resource-name) {
+  .portal-title {
+    display: none;
+  }
+
+  // The workspace switcher needs the room; the brand icon stays as the link home (with its label).
+  .has-context-switcher .brand-name {
     display: none;
   }
 }

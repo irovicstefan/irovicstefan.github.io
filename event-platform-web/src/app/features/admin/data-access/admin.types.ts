@@ -57,21 +57,14 @@ export interface AdminVenue {
   readonly owners: readonly AdminVenueOwner[];
 }
 
-export interface AdminVenueMember {
-  readonly userId: string;
-  readonly displayName: string;
-  readonly email: string;
-  readonly role: VenueRole;
-  readonly accountIsActive: boolean;
-}
-
 export interface AdminVenueDetail {
   readonly id: string;
   readonly name: string;
   readonly city: string;
   readonly isActive: boolean;
   readonly createdAtUtc: string;
-  readonly members: readonly AdminVenueMember[];
+  // Events that are not deleted; a venue with events can be deactivated but not deleted.
+  readonly eventCount: number;
 }
 
 export interface VenueDetailsRequest {
@@ -85,4 +78,41 @@ export interface CreateVenueRequest extends VenueDetailsRequest {
 
 export interface CreatedVenue extends CreateVenueRequest {
   readonly id: string;
+}
+
+export interface AdminEventOrganizer {
+  readonly userId: string;
+  readonly displayName: string;
+  readonly email: string;
+}
+
+// An event draft of a partner venue: basics, organizers and the pending owner invitation.
+export interface AdminEvent {
+  readonly id: string;
+  readonly name: string;
+  // "yyyy-MM-dd"
+  readonly date: string;
+  readonly lifecycle: 'draft' | 'active' | 'completed' | 'cancelled' | 'archived';
+  readonly venueId: string;
+  readonly venueName: string;
+  readonly venueIsActive: boolean;
+  readonly createdAtUtc: string;
+  readonly organizers: readonly AdminEventOrganizer[];
+  readonly ownerInvitation: { readonly createdAtUtc: string; readonly expiresAtUtc: string; readonly createdByName: string } | null;
+}
+
+// Name and date of a draft, for editing it.
+export interface EventDraftRequest {
+  readonly name: string;
+  readonly date: string;
+}
+
+export interface CreateEventRequest extends EventDraftRequest {
+  readonly venueId: string;
+}
+
+// Returned once, when the link is created; the server keeps only a hash of the token.
+export interface OwnerInvitationLink {
+  readonly token: string;
+  readonly expiresAtUtc: string;
 }
