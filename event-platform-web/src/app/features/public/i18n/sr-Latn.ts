@@ -12,7 +12,7 @@ export default {
   stepsTitle: 'Kako funkcioniše',
   steps: {
     inviteTitle: 'Restoran vas poziva',
-    inviteText: 'Vaš restoran ili sala kreira događaj i šalje vam link za poziv.',
+    inviteText: 'Vaš restoran ili sala kreira događaj i šalje vam poziv mejlom.',
     prepareTitle: 'Vi pripremate događaj',
     prepareText: 'Gosti, grupe, obroci, raspored i program. Priprema je besplatna i sve možete da menjate.',
     activateTitle: 'Aktivirate događaj',

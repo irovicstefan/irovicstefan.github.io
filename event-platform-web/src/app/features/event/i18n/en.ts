@@ -12,10 +12,9 @@ export default {
   },
   team: {
     members: 'Collaborators',
-    membersText: 'Everyone who prepares the event with you. Invite others with a link and choose what they may do.',
+    membersText: 'Everyone who prepares the event with you. Invite others by email and choose what they may do.',
     inviteTitle: 'Invite a collaborator',
-    inviteText:
-      'Create a link and send it yourself, e.g. by message or email. Whoever opens it signs in and joins the event with the chosen role.',
+    inviteText: 'We email the invitation. Whoever accepts it with an account for that address joins the event with the chosen role.',
     roleHints: {
       owner: 'Same rights as you: every module, publishing, collaborators and the event itself.',
       editor: 'Edits guests, seating and the other modules; does not manage collaborators or the event itself.',

@@ -22,7 +22,11 @@ import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-sta
 import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
-import { EventDraftDialogComponent, EventDraftDialogData } from '../../components/event-draft-dialog/event-draft-dialog.component';
+import {
+  EventDraftDialogComponent,
+  EventDraftDialogData,
+  EventDraftDialogResult,
+} from '../../components/event-draft-dialog/event-draft-dialog.component';
 import { VenuesApi } from '../../data-access/venues.api';
 import { VenueEvent } from '../../data-access/venues.types';
 import { organizerState, organizerStateTone } from '../../venue-events';
@@ -121,16 +125,31 @@ export class VenueEventsPage {
 
   protected createEvent(): void {
     this.dialog
-      .open<EventDraftDialogComponent, EventDraftDialogData, VenueEvent>(EventDraftDialogComponent, {
+      .open<EventDraftDialogComponent, EventDraftDialogData, EventDraftDialogResult>(EventDraftDialogComponent, {
         data: { venueId: this.venueId() },
         width: '32rem',
         maxWidth: 'calc(100vw - 2rem)',
       })
       .afterClosed()
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe((event) => {
-        this.notification.success(this.transloco.translate('venuePortal.create.created', { name: event.name }));
+      .subscribe(({ event, invitation }) => {
+        this.announceCreated(event.name, invitation);
         void this.router.navigate([event.id], { relativeTo: this.route });
       });
+  }
+
+  // One message for the new event and, when an address was given, its invitation.
+  private announceCreated(name: string, invitation: EventDraftDialogResult['invitation']): void {
+    const t = (key: string, params: Record<string, string> = {}) =>
+      this.transloco.translate(`venuePortal.create.${key}`, { name, ...params });
+    if (!invitation) {
+      this.notification.success(t('created'));
+    } else if (invitation.outcome === 'failed') {
+      this.notification.warning(t('createdNotInvited', { reason: invitation.reason }));
+    } else if (invitation.outcome === 'sent') {
+      this.notification.success(t('createdInvited', { email: invitation.email }));
+    } else {
+      this.notification.warning(t('createdNotSent'));
+    }
   }
 }

@@ -55,7 +55,7 @@
               </div>
               <div class="ep-text-muted">{{ row.member.email }}</div>
             } @else {
-              <div>{{ t('common.team.invitationLink') }}</div>
+              <div>{{ row.invitation.email }}</div>
               <div class="ep-text-muted">
                 {{ t('common.team.createdBy', { name: row.invitation.createdByName, date: formatDate(row.invitation.createdAtUtc) }) }}
               </div>
@@ -98,7 +98,7 @@
                 [attr.aria-label]="
                   row.kind === 'member'
                     ? t('common.team.actionsFor', { name: row.member.displayName })
-                    : t('common.team.invitationActions', { role: roleLabel(row.invitation.role) })
+                    : t('common.team.invitationActions', { email: row.invitation.email })
                 "
                 [matMenuTriggerFor]="rowMenu"
                 [matMenuTriggerData]="{ row }"
@@ -135,6 +135,11 @@
           <span>{{ t('common.team.remove.confirm') }}</span>
         </button>
       } @else {
+        <button mat-menu-item type="button" (click)="resend.emit(row.invitation)">
+          <mat-icon aria-hidden="true" svgIcon="forward_to_inbox"></mat-icon>
+          <span>{{ t('common.team.sendAgain') }}</span>
+        </button>
+        <mat-divider />
         <button mat-menu-item type="button" class="ep-menu-item-danger" (click)="requestRevoke(row.invitation)">
           <mat-icon aria-hidden="true" svgIcon="link_off"></mat-icon>
           <span>{{ t('common.team.revoke.confirm') }}</span>

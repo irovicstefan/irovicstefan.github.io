@@ -8,12 +8,12 @@ namespace EventPlatform.Infrastructure.Persistence;
 
 internal sealed class InvitationStore(EventPlatformDbContext db) : IInvitationStore
 {
-    public async Task<InvitationPreview?> FindAsync(byte[] tokenHash, DateTimeOffset now, CancellationToken cancellationToken)
+    public async Task<InvitationDetails?> FindAsync(byte[] tokenHash, CancellationToken cancellationToken)
     {
         var found = await (
                 from invitation in db.Invitations.AsNoTracking()
                 where invitation.TokenHash == tokenHash
-                // Deleted rows too: deleting revokes the link, so it reports "revoked" without any details.
+                // Deleted rows too: deleting revokes the link, so it reports "revoked" instead of "not found".
                 join item in db.Events.IgnoreQueryFilters([SoftDeleteConfiguration.Filter])
                     on invitation.EventId equals (Guid?)item.Id into items
                 from item in items.DefaultIfEmpty()
@@ -34,17 +34,11 @@ internal sealed class InvitationStore(EventPlatformDbContext db) : IInvitationSt
                         membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner)
                 })
             .SingleOrDefaultAsync(cancellationToken);
-        if (found is null)
-            return null;
 
-        var link = found.Invitation;
-        var status = link.StatusAt(now);
-        if (status != InvitationStatus.Pending)
-            return new InvitationPreview(status, link.ExpiresAtUtc, null, null, null, null, null, null);
-
-        var fromTeam = link.VenueOrganizationId is not null || found.EventHasOwner;
-        return new InvitationPreview(status, link.ExpiresAtUtc, found.EventName, found.EventDate, found.VenueName,
-            link.EventRole, link.VenueRole, fromTeam ? found.CreatorName : null);
+        return found is null
+            ? null
+            : new InvitationDetails(found.Invitation, found.EventName, found.EventDate, found.VenueName, found.CreatorName,
+                IsHandover: found.Invitation.EventId is not null && !found.EventHasOwner);
     }
 
     public async Task<AcceptedInvitation?> AcceptAsync(byte[] tokenHash, Guid userId, DateTimeOffset now, CancellationToken cancellationToken)

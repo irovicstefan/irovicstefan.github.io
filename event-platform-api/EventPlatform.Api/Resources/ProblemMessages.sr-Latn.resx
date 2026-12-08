@@ -21,7 +21,7 @@
   <data name="REQUEST_REJECTED_Title" xml:space="preserve"><value>Zahtev je odbijen</value></data>
   <data name="REQUEST_REJECTED_Detail" xml:space="preserve"><value>Zahtev nije mogao da se obradi.</value></data>
   <data name="VENUE_MEMBER_UNAVAILABLE_Title" xml:space="preserve"><value>Nalog nije dostupan</value></data>
-  <data name="VENUE_MEMBER_UNAVAILABLE_Detail" xml:space="preserve"><value>Izaberite aktivan nalog.</value></data>
+  <data name="VENUE_MEMBER_UNAVAILABLE_Detail" xml:space="preserve"><value>Nalog sa ovom email adresom je deaktiviran. Prvo ga aktivirajte ili unesite drugu adresu.</value></data>
   <data name="VENUE_LAST_OWNER_Title" xml:space="preserve"><value>Objektu je potreban vlasnik</value></data>
   <data name="VENUE_LAST_OWNER_Detail" xml:space="preserve"><value>Objekat mora imati bar jednog aktivnog vlasnika. Prvo dodajte drugog vlasnika.</value></data>
   <data name="ADMIN_SELF_CHANGE_Title" xml:space="preserve"><value>Nije dozvoljeno za sopstveni nalog</value></data>
@@ -40,10 +40,14 @@
   <data name="HALL_CHANGED_Detail" xml:space="preserve"><value>Neko je u međuvremenu sačuvao šemu ove sale. Učitajte trenutnu šemu i ponovite izmene.</value></data>
   <data name="TEAM_LIMIT_REACHED_Title" xml:space="preserve"><value>Tim je popunjen</value></data>
   <data name="TEAM_LIMIT_REACHED_Detail" xml:space="preserve"><value>Sva mesta u timu zauzimaju članovi ili pozivi koji čekaju. Prvo uklonite člana ili opozovite poziv.</value></data>
+  <data name="TEAM_MEMBER_EXISTS_Title" xml:space="preserve"><value>Već je član</value></data>
+  <data name="TEAM_MEMBER_EXISTS_Detail" xml:space="preserve"><value>Osoba sa ovom email adresom je već član ovog tima.</value></data>
   <data name="INVITATION_DAILY_LIMIT_Title" xml:space="preserve"><value>Previše poziva danas</value></data>
   <data name="INVITATION_DAILY_LIMIT_Detail" xml:space="preserve"><value>Danas ste napravili najveći dozvoljeni broj poziva. Pokušajte ponovo sutra.</value></data>
   <data name="INVITATION_UNAVAILABLE_Title" xml:space="preserve"><value>Poziv više ne važi</value></data>
-  <data name="INVITATION_UNAVAILABLE_Detail" xml:space="preserve"><value>Link za poziv je već iskorišćen, opozvan ili je istekao. Zatražite novi link.</value></data>
+  <data name="INVITATION_UNAVAILABLE_Detail" xml:space="preserve"><value>Link za poziv je već iskorišćen, opozvan ili je istekao. Zatražite novi poziv.</value></data>
+  <data name="INVITATION_WRONG_ACCOUNT_Title" xml:space="preserve"><value>Poziv je za drugu adresu</value></data>
+  <data name="INVITATION_WRONG_ACCOUNT_Detail" xml:space="preserve"><value>Ovaj poziv je poslat na drugu email adresu. Prijavite se tom adresom da biste ga prihvatili.</value></data>
   <data name="UNEXPECTED_ERROR_Title" xml:space="preserve"><value>Neočekivana greška</value></data>
   <data name="UNEXPECTED_ERROR_Detail" xml:space="preserve"><value>Pokušajte ponovo kasnije.</value></data>
   <data name="SIGN_IN_CODE_INVALID_Title" xml:space="preserve"><value>Kod nije ispravan</value></data>

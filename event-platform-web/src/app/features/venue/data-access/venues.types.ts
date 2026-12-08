@@ -13,8 +13,9 @@ export interface EventOrganizer {
   readonly email: string;
 }
 
-// The handover invitation of an event; its link is shown only once, when it is issued.
+// The handover invitation of an event and the organizer's address; its link is shown only once, when it is issued.
 export interface PendingInvitation {
+  readonly email: string;
   readonly createdAtUtc: string;
   readonly expiresAtUtc: string;
   readonly createdByName: string;
@@ -41,8 +42,11 @@ export interface EventDraftRequest {
   readonly date: string;
 }
 
-// Returned once, when the link is created; the server keeps only a hash of the token.
+// Returned once, when the invitation is sent; the server keeps only a hash of the token. `emailSent` is
+// false when the email could not be sent; the invitation is valid anyway.
 export interface OwnerInvitationLink {
+  readonly email: string;
   readonly token: string;
   readonly expiresAtUtc: string;
+  readonly emailSent: boolean;
 }

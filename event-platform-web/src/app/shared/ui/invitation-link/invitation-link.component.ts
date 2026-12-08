@@ -18,9 +18,10 @@ export interface IssuedInvitationLink {
 
 let nextId = 0;
 
-// A single-use invitation link right after it was issued, for copying. The server stores only a
-// hash, so this is the only time the link is shown; afterwards the team table lists it as pending.
-// Revoking is confirmed here; the parent performs the request.
+// A single-use invitation link right after it was issued, for copying, e.g. to send it by message as
+// well as by email. The server stores only a hash, so this is the only time the link is shown;
+// afterwards the team table lists the invitation as pending. Revoking is confirmed here; the parent
+// performs the request.
 @Component({
   selector: 'app-invitation-link',
   imports: [MatButtonModule, MatFormFieldModule, MatIconModule, MatInputModule, MatProgressSpinnerModule, TranslocoDirective],

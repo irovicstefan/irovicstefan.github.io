@@ -116,6 +116,6 @@ internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventSt
                      membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner)
              join creator in db.Users on invitation.CreatedByUserId equals creator.Id
              orderby invitation.CreatedAtUtc descending
-             select new PendingInvitation(invitation.CreatedAtUtc, invitation.ExpiresAtUtc, creator.DisplayName ?? creator.Email))
+             select new PendingInvitation(invitation.Email, invitation.CreatedAtUtc, invitation.ExpiresAtUtc, creator.DisplayName ?? creator.Email))
                 .FirstOrDefault());
 }

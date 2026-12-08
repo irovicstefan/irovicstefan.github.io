@@ -12,5 +12,7 @@ public enum TeamChange
     // The account to add does not exist or is deactivated.
     AccountUnavailable,
     // The venue is deactivated, so it takes no new invitations.
-    Unavailable
+    Unavailable,
+    // The invited address belongs to an active member already.
+    AlreadyMember
 }

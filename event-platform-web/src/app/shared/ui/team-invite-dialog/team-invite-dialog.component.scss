@@ -1,0 +1,5 @@
+// The result takes focus programmatically so screen readers announce it; it is not a control,
+// so it does not show the keyboard focus outline.
+.invite-result:focus {
+  outline: none;
+}

@@ -1,3 +1,4 @@
+using System.Globalization;
 using EventPlatform.Api.Errors;
 using EventPlatform.Api.Security;
 using EventPlatform.Application.Features.Events;
@@ -63,16 +64,19 @@ public sealed class EventsController(
         (await AuthorizeEventAsync(eventId, ApiAuthorization.ManageEvent, cancellationToken)).Denied ??
         (await team.GetAsync(eventId, cancellationToken)).ToActionResult(this);
 
-    // A single-use link for another owner, an editor or a viewer; several may be pending. The token is
-    // returned only here. 409 TEAM_LIMIT_REACHED when every seat is taken, 429 INVITATION_DAILY_LIMIT.
+    // An emailed, single-use invitation for another owner, an editor or a viewer; several may be pending,
+    // one per address (a new one to the same address replaces it, so this also sends it again). The token
+    // is returned only here. 409 TEAM_LIMIT_REACHED when every seat is taken, TEAM_MEMBER_EXISTS for a
+    // member's address; 429 INVITATION_DAILY_LIMIT.
     [HttpPost("{eventId:guid}/invitations")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
-    public async Task<ActionResult<TeamInvitationLink<EventRole>>> Invite(Guid eventId, EventRoleRequest request, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<TeamInvitationLink<EventRole>>> Invite(Guid eventId, EventInvitationRequest request, CancellationToken cancellationToken) =>
         (await AuthorizeEventAsync(eventId, ApiAuthorization.ManageEvent, cancellationToken)).Denied ??
-        (await team.InviteAsync(eventId, request.Role!.Value, account.Id, cancellationToken)).ToActionResult(this);
+        (await team.InviteAsync(eventId, request.Email, request.Role!.Value, account.Id, CultureInfo.CurrentUICulture, cancellationToken))
+            .ToActionResult(this);
 
     [HttpDelete("{eventId:guid}/invitations/{invitationId:guid}")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]

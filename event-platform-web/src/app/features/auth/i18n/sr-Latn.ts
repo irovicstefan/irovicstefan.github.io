@@ -55,28 +55,34 @@ export default {
     date: 'Datum',
     venue: 'Objekat',
     detail:
-      'Prihvatanjem postajete vlasnik događaja: uređujete goste, raspored i stranicu za goste i možete da pozovete saradnike. Link važi do {{ date }} i može se iskoristiti jednom.',
+      'Prihvatanjem postajete vlasnik događaja: uređujete goste, raspored i stranicu za goste i možete da pozovete saradnike. Poziv važi do {{ date }} i može se iskoristiti jednom.',
     messageVenueTeam: '{{ name }} vas poziva u tim objekta {{ venue }} na Event Platform.',
     acceptedVenue: 'Poziv je prihvaćen. Dobrodošli u tim objekta.',
     venueDetail: {
       owner:
-        'Prihvatanjem postajete vlasnik objekta: upravljate događajima, pozivate organizatore i upravljate timom. Link važi do {{ date }} i može se iskoristiti jednom.',
+        'Prihvatanjem postajete vlasnik objekta: upravljate događajima, pozivate organizatore i upravljate timom. Poziv važi do {{ date }} i može se iskoristiti jednom.',
       coordinator:
-        'Prihvatanjem postajete koordinator objekta i vidite njegove događaje. Link važi do {{ date }} i može se iskoristiti jednom.',
+        'Prihvatanjem postajete koordinator objekta i vidite njegove događaje. Poziv važi do {{ date }} i može se iskoristiti jednom.',
     },
     role: 'Vaša uloga',
     collaboratorDetail: {
       owner:
-        'Prihvatanjem postajete vlasnik događaja, sa istim pravima kao onaj ko vas je pozvao. Link važi do {{ date }} i može se iskoristiti jednom.',
+        'Prihvatanjem postajete vlasnik događaja, sa istim pravima kao onaj ko vas je pozvao. Poziv važi do {{ date }} i može se iskoristiti jednom.',
       editor:
-        'Prihvatanjem možete da uređujete goste, raspored i ostale delove događaja. Link važi do {{ date }} i može se iskoristiti jednom.',
-      viewer: 'Prihvatanjem vidite događaj, bez izmena. Link važi do {{ date }} i može se iskoristiti jednom.',
+        'Prihvatanjem možete da uređujete goste, raspored i ostale delove događaja. Poziv važi do {{ date }} i može se iskoristiti jednom.',
+      viewer: 'Prihvatanjem vidite događaj, bez izmena. Poziv važi do {{ date }} i može se iskoristiti jednom.',
     },
     accept: 'Prihvati poziv',
     accepted: 'Poziv je prihvaćen. Dobrodošli u svoj događaj.',
     acceptError: 'Poziv nije prihvaćen',
     signedInAs: 'Prijavljeni ste kao {{ name }} ({{ email }}).',
     accountHint: 'Nemate nalog? Napravićemo ga pri prvoj prijavi.',
+    invitedAddress: 'Poziv je poslat na {{ email }}. Prijavite se tom adresom da biste ga prihvatili.',
+    wrongAccount: {
+      title: 'Ovaj poziv je za drugu adresu',
+      text: 'Poslat je na {{ email }}, a prijavljeni ste kao {{ current }}. Prijavite se pozvanom adresom da biste ga prihvatili.',
+      action: 'Prijavi se drugom adresom',
+    },
     signInToAccept: 'Prijavite se i prihvatite',
     notFound: 'Link za poziv nije ispravan',
     notFoundText: 'Proverite da li ste otvorili ceo link ili zatražite novi od onoga ko vas je pozvao.',
@@ -90,11 +96,11 @@ export default {
       },
       revoked: {
         title: 'Poziv je opozvan',
-        text: 'Ovaj link više ne važi. Zatražite novi link od onoga ko vas je pozvao.',
+        text: 'Ovaj link više ne važi. Zatražite novi poziv od onoga ko vas je pozvao.',
       },
       expired: {
         title: 'Poziv je istekao',
-        text: 'Ovaj link više ne važi. Zatražite novi link od onoga ko vas je pozvao.',
+        text: 'Ovaj link više ne važi. Zatražite novi poziv od onoga ko vas je pozvao.',
       },
     },
   },

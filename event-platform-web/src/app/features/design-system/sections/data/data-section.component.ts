@@ -19,7 +19,7 @@ import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../sha
 import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
 import { HallEditorComponent } from '../../../../core/venues/halls/hall-editor/hall-editor.component';
 import { HallDetail, HallLayoutRequest } from '../../../../core/venues/halls/hall.types';
-import { Team, TeamInvitation, TeamMember, TeamRoleChange } from '../../../../shared/ui/team-table/team.types';
+import { Team, TeamInvitation, TeamInviteResult, TeamMember, TeamRoleChange } from '../../../../shared/ui/team-table/team.types';
 import { DsExampleComponent } from '../../components/ds-example/ds-example.component';
 import { DsSectionComponent } from '../../components/ds-section/ds-section.component';
 
@@ -66,6 +66,7 @@ const sampleTeam: Team = {
   invitations: [
     {
       id: 'ds-invitation',
+      email: 'nikola@example.test',
       role: 'editor',
       createdAtUtc: new Date(Date.now() - 2 * day).toISOString(),
       expiresAtUtc: new Date(Date.now() + 12 * day).toISOString(),
@@ -147,7 +148,8 @@ export class DataSectionComponent {
   protected readonly team = signal<Team>(sampleTeam);
   protected readonly teamRoles = ['owner', 'editor', 'viewer'];
 
-  protected inviteToTeam(): void {
+  // Addresses that start with "fail" show the dialog as when the email could not be sent.
+  protected inviteToTeam(resend?: TeamInvitation): void {
     this.dialog.open<TeamInviteDialogComponent, TeamInviteDialogData>(TeamInviteDialogComponent, {
       data: {
         title: this.transloco.translate('designSystem.team.inviteTitle'),
@@ -155,7 +157,21 @@ export class DataSectionComponent {
         roles: this.teamRoles,
         defaultRole: 'editor',
         roleKeyPrefix: 'workspace.roles',
-        invite: (role) => of({ id: 'ds-new', token: 'example-token', role, expiresAtUtc: new Date(Date.now() + 14 * day).toISOString() }),
+        resend,
+        // "added…" shows the admin adding an existing account at once, "fail…" an email that was not sent.
+        invite: (email, role) =>
+          of<TeamInviteResult>(
+            email.startsWith('added')
+              ? { member: { userId: 'ds-added', displayName: 'Nikola Primer', email, role, accountIsActive: true }, emailSent: true }
+              : {
+                  id: 'ds-new',
+                  email,
+                  token: 'example-token',
+                  role,
+                  expiresAtUtc: new Date(Date.now() + 14 * day).toISOString(),
+                  emailSent: !email.startsWith('fail'),
+                },
+          ),
         revoke: () => of(null),
       },
       width: '32rem',

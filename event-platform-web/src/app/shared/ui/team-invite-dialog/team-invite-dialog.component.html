@@ -1,14 +1,67 @@
 <form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
-  <h2 mat-dialog-title>{{ data.title }}</h2>
+  <h2 mat-dialog-title>{{ data.resend ? t('common.team.resend.title') : data.title }}</h2>
   <mat-dialog-content>
-    @if (issued(); as link) {
-      <p class="ep-dialog-description">
-        {{ t('common.team.issuedText', { role: t(data.roleKeyPrefix + '.' + link.source.role) }) }}
+    @if (added(); as addition) {
+      <p #result tabindex="-1" class="invite-result ep-dialog-description">
+        {{
+          t('common.team.added', {
+            name: addition.member.displayName,
+            email: addition.member.email,
+            role: t(data.roleKeyPrefix + '.' + addition.member.role),
+          })
+        }}
+        {{ t(addition.emailSent ? 'common.team.addedNotified' : 'common.team.addedNotNotified') }}
       </p>
+    } @else if (issued(); as link) {
+      <div #result tabindex="-1" class="invite-result grid gap-4">
+        @if (link.source.emailSent) {
+          <p class="ep-dialog-description">
+            {{ t('common.team.sentTo') }} <strong class="break-all">{{ link.source.email }}</strong>. {{ t('common.team.sentHint') }}
+          </p>
+        } @else {
+          <app-error-state [title]="t('common.team.notSent')" [description]="t('common.team.notSentText', { email: link.source.email })">
+            <button
+              matButton="outlined"
+              type="button"
+              disabledInteractive
+              [disabled]="running() !== null"
+              [showProgress]="running() === 'invite'"
+              (click)="sendAgain(link)"
+            >
+              <mat-spinner progressIndicator />
+              {{ t('common.team.sendAgain') }}
+            </button>
+          </app-error-state>
+        }
+      </div>
       <app-invitation-link [link]="link" canRevoke [revoking]="running() === 'revoke'" (revoke)="revoke(link)" />
     } @else {
-      <p class="ep-dialog-description">{{ data.description }}</p>
+      <p class="ep-dialog-description">{{ data.resend ? t('common.team.resend.text') : data.description }}</p>
       <div class="ep-dialog-fields">
+        <div class="ep-field">
+          <label class="ep-field-label" for="team-invite-email">
+            {{ t('common.team.email') }}<span class="ep-field-required" aria-hidden="true">*</span>
+          </label>
+          <mat-form-field>
+            <input
+              id="team-invite-email"
+              matInput
+              type="email"
+              inputmode="email"
+              autocomplete="off"
+              formControlName="email"
+              required
+              [maxlength]="emailMaxLength"
+              [readonly]="!!data.resend || running() !== null"
+            />
+            <mat-hint>{{ t(data.addsExistingAccounts ? 'common.team.addEmailHint' : 'common.team.emailHint') }}</mat-hint>
+            @if (form.controls.email.hasError('required')) {
+              <mat-error>{{ t('common.team.emailRequired') }}</mat-error>
+            } @else if (form.controls.email.hasError('email')) {
+              <mat-error>{{ t('common.team.emailInvalid') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
         <div class="ep-field">
           <span class="ep-field-label" id="team-invite-role">{{ t('common.team.role') }}</span>
           @if (data.roles.length > 1) {
@@ -32,17 +85,17 @@
       </div>
     }
     @if (errorMessage(); as message) {
-      <app-error-state [title]="t('common.team.inviteError')" [description]="message" [traceId]="traceId()" />
+      <app-error-state [title]="t(errorTitleKey)" [description]="message" [traceId]="traceId()" />
     }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
-    @if (issued()) {
+    @if (issued() || added()) {
       <button matButton="filled" type="button" mat-dialog-close [disabled]="running() !== null">{{ t('common.close') }}</button>
     } @else {
       <button matButton="text" type="button" mat-dialog-close [disabled]="running() !== null">{{ t('common.cancel') }}</button>
       <button matButton="filled" type="submit" disabledInteractive [disabled]="running() !== null" [showProgress]="running() === 'invite'">
         <mat-spinner progressIndicator />
-        {{ t('common.team.createLink') }}
+        {{ t(data.resend ? 'common.team.sendAgain' : data.addsExistingAccounts ? 'common.team.addSubmit' : 'common.team.send') }}
       </button>
     }
   </mat-dialog-actions>

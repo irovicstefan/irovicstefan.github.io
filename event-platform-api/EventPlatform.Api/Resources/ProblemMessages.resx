@@ -21,7 +21,7 @@
   <data name="REQUEST_REJECTED_Title" xml:space="preserve"><value>Request rejected</value></data>
   <data name="REQUEST_REJECTED_Detail" xml:space="preserve"><value>The request could not be processed.</value></data>
   <data name="VENUE_MEMBER_UNAVAILABLE_Title" xml:space="preserve"><value>Account unavailable</value></data>
-  <data name="VENUE_MEMBER_UNAVAILABLE_Detail" xml:space="preserve"><value>Select an active account.</value></data>
+  <data name="VENUE_MEMBER_UNAVAILABLE_Detail" xml:space="preserve"><value>The account with this email address is deactivated. Reactivate it first or enter another address.</value></data>
   <data name="VENUE_LAST_OWNER_Title" xml:space="preserve"><value>Venue needs an owner</value></data>
   <data name="VENUE_LAST_OWNER_Detail" xml:space="preserve"><value>A venue must keep at least one active owner. Add another owner first.</value></data>
   <data name="ADMIN_SELF_CHANGE_Title" xml:space="preserve"><value>Not allowed for your own account</value></data>
@@ -40,10 +40,14 @@
   <data name="HALL_CHANGED_Detail" xml:space="preserve"><value>Someone saved this hall's scheme meanwhile. Load the current scheme and make your changes again.</value></data>
   <data name="TEAM_LIMIT_REACHED_Title" xml:space="preserve"><value>Team is full</value></data>
   <data name="TEAM_LIMIT_REACHED_Detail" xml:space="preserve"><value>Every seat of this team is taken by a member or a pending invitation. Remove a member or revoke an invitation first.</value></data>
+  <data name="TEAM_MEMBER_EXISTS_Title" xml:space="preserve"><value>Already a member</value></data>
+  <data name="TEAM_MEMBER_EXISTS_Detail" xml:space="preserve"><value>The person with this email address is already a member of this team.</value></data>
   <data name="INVITATION_DAILY_LIMIT_Title" xml:space="preserve"><value>Too many invitations today</value></data>
   <data name="INVITATION_DAILY_LIMIT_Detail" xml:space="preserve"><value>You have created the maximum number of invitations for today. Try again tomorrow.</value></data>
   <data name="INVITATION_UNAVAILABLE_Title" xml:space="preserve"><value>Invitation no longer valid</value></data>
-  <data name="INVITATION_UNAVAILABLE_Detail" xml:space="preserve"><value>The invitation link was already used, revoked or has expired. Ask for a new link.</value></data>
+  <data name="INVITATION_UNAVAILABLE_Detail" xml:space="preserve"><value>The invitation link was already used, revoked or has expired. Ask for a new invitation.</value></data>
+  <data name="INVITATION_WRONG_ACCOUNT_Title" xml:space="preserve"><value>Invitation for another address</value></data>
+  <data name="INVITATION_WRONG_ACCOUNT_Detail" xml:space="preserve"><value>This invitation was sent to another email address. Sign in with that address to accept it.</value></data>
   <data name="UNEXPECTED_ERROR_Title" xml:space="preserve"><value>Unexpected error</value></data>
   <data name="UNEXPECTED_ERROR_Detail" xml:space="preserve"><value>Try again later.</value></data>
   <data name="SIGN_IN_CODE_INVALID_Title" xml:space="preserve"><value>The code is not valid</value></data>

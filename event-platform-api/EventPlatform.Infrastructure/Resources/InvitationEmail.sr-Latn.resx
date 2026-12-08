@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Subject_VenueTeam" xml:space="preserve"><value>{0} vas poziva u tim objekta {1}</value></data>
+  <data name="Subject_EventTeam" xml:space="preserve"><value>{0} vas poziva na događaj „{1}“</value></data>
+  <data name="Subject_Handover" xml:space="preserve"><value>{0} vas poziva da preuzmete događaj „{1}“</value></data>
+  <data name="Intro_VenueTeam" xml:space="preserve"><value>{0} vas poziva da se pridružite timu objekta {1} na Event Platform, sa ulogom: {3}.</value></data>
+  <data name="Intro_EventTeam" xml:space="preserve"><value>{0} vas poziva da sarađujete na događaju „{1}“ ({2}) na Event Platform, sa ulogom: {3}.</value></data>
+  <data name="Intro_Handover" xml:space="preserve"><value>{0} vas poziva da preuzmete događaj „{1}“ ({2}) na Event Platform. Kao vlasnik događaja pripremate spisak gostiju, raspored sedenja i informacije za goste.</value></data>
+  <data name="EventRole_Owner" xml:space="preserve"><value>vlasnik</value></data>
+  <data name="EventRole_Editor" xml:space="preserve"><value>urednik</value></data>
+  <data name="EventRole_Viewer" xml:space="preserve"><value>čitalac</value></data>
+  <data name="VenueRole_Owner" xml:space="preserve"><value>vlasnik</value></data>
+  <data name="VenueRole_Coordinator" xml:space="preserve"><value>koordinator</value></data>
+  <data name="LinkIntro" xml:space="preserve"><value>Otvorite poziv da biste ga prihvatili:</value></data>
+  <data name="LinkLabel" xml:space="preserve"><value>Pogledaj poziv</value></data>
+  <data name="Account" xml:space="preserve"><value>Prijavite se adresom {0}; poziv važi samo za nju. Ako još nemate nalog, nastaće pri prvoj prijavi, bez lozinke.</value></data>
+  <data name="Validity" xml:space="preserve"><value>Poziv važi {0} dana i može se iskoristiti jednom.</value></data>
+  <data name="Ignore" xml:space="preserve"><value>Ako ne očekujete ovaj poziv, zanemarite ovaj mejl.</value></data>
+  <data name="Signature" xml:space="preserve"><value>Event Platform</value></data>
+</root>

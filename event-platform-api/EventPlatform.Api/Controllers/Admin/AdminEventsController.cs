@@ -1,3 +1,4 @@
+using System.Globalization;
 using EventPlatform.Api.Errors;
 using EventPlatform.Api.Controllers.Events;
 using EventPlatform.Api.Security;
@@ -53,13 +54,17 @@ public sealed class AdminEventsController(VenueEventService events, CurrentAccou
     public async Task<ActionResult> Delete(Guid eventId, CancellationToken cancellationToken) =>
         (await events.DeleteAsync(eventId, null, account.Id, cancellationToken)).ToActionResult(this);
 
-    // A new link replaces the pending one (409 VENUE_UNAVAILABLE for a deactivated venue). The token is returned only here.
+    // Emails the organizer; a new invitation replaces the pending one, so this also sends it again
+    // (409 VENUE_UNAVAILABLE for a deactivated venue). The token is returned only here.
     [HttpPost("{eventId:guid}/owner-invitation")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<OwnerInvitationLink>> IssueOwnerInvitation(Guid eventId, CancellationToken cancellationToken) =>
-        (await events.IssueOwnerInvitationAsync(eventId, null, account.Id, cancellationToken)).ToActionResult(this);
+    public async Task<ActionResult<OwnerInvitationLink>> IssueOwnerInvitation(
+        Guid eventId, OwnerInvitationRequest request, CancellationToken cancellationToken) =>
+        (await events.IssueOwnerInvitationAsync(eventId, null, request.Email, account.Id, CultureInfo.CurrentUICulture, cancellationToken))
+            .ToActionResult(this);
 
     [HttpDelete("{eventId:guid}/owner-invitation")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

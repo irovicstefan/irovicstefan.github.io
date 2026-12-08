@@ -44,11 +44,11 @@ export default {
   },
   team: {
     title: 'Članovi i pozivi',
-    hint: 'Jedini način upravljanja ljudima: članovi i pozivi koji čekaju u istoj tabeli, mesta u zaglavlju, isti dijalog za poziv svuda. Link se prikazuje jednom, odmah posle pravljenja.',
+    hint: 'Jedini način upravljanja ljudima: članovi i pozivi koji čekaju u istoj tabeli, mesta u zaglavlju, isti dijalog za poziv svuda. Pozivi idu mejlom; link se prikazuje jednom, odmah posle slanja, za kopiranje. Adresa koja počinje sa „fail“ prikazuje stanje kada mejl nije poslat, a sa „added“ kako platformski admin odmah dodaje postojeći nalog.',
     heading: 'Saradnici',
     description: 'Svi koji sa vama pripremaju događaj.',
     inviteTitle: 'Poziv saradniku',
-    inviteText: 'Napravite link i pošaljite ga sami.',
+    inviteText: 'Pozivnicu šaljemo mejlom.',
   },
   formFields: {
     title: 'Polja forme',

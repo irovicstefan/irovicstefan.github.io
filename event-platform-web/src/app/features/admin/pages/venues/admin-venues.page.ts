@@ -33,7 +33,8 @@ const venueFilters = {
 
 type VenueFilter = keyof typeof venueFilters;
 
-// Partner venues (plan 8.1 ADM-01). A new venue opens right away, so its members can be completed.
+// Partner venues (plan 8.1 ADM-01). A new venue opens right away, so its members can be completed. A venue
+// whose owner has not accepted the invitation yet has no owner (plan 16.9); the list shows the invitation.
 @Component({
   selector: 'app-admin-venues-page',
   imports: [
@@ -78,7 +79,13 @@ export class AdminVenuesPage {
       .filter(
         (venue) =>
           matchesFilter(venue) &&
-          matchesSearch(query, venue.name, venue.city, ...venue.owners.flatMap(({ displayName, email }) => [displayName, email])),
+          matchesSearch(
+            query,
+            venue.name,
+            venue.city,
+            ...venue.owners.flatMap(({ displayName, email }) => [displayName, email]),
+            ...venue.pendingOwnerEmails,
+          ),
       )
       .map((venue) => ({ ...venue, createdLabel: format.format(new Date(venue.createdAtUtc)) }));
   });
@@ -98,8 +105,16 @@ export class AdminVenuesPage {
       .afterClosed()
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe((venue) => {
-        this.notification.success(this.transloco.translate('admin.venues.created', { name: venue.name }));
+        this.announceCreated(venue);
         void this.router.navigate([venue.id], { relativeTo: this.route });
       });
+  }
+
+  // Says what happened to the owner; a missing email is a warning, because the owner does not know yet.
+  private announceCreated({ name, ownerEmail: email, ownerAdded, emailSent }: CreatedVenue): void {
+    const key = ownerAdded ? (emailSent ? 'createdOwnerAdded' : 'createdOwnerNotNotified') : emailSent ? 'createdInvited' : 'createdNotSent';
+    const message = this.transloco.translate(`admin.venues.${key}`, { name, email });
+    if (emailSent) this.notification.success(message);
+    else this.notification.warning(message);
   }
 }

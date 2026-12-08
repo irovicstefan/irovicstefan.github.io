@@ -43,11 +43,11 @@ export default {
   },
   team: {
     title: 'Members and invitations',
-    hint: 'The one way people are managed: members and pending invitations in one table, seats in the header, the same invite dialog everywhere. The link is shown once, right after it is created.',
+    hint: 'The one way people are managed: members and pending invitations in one table, seats in the header, the same invite dialog everywhere. Invitations go by email; the link is shown once, right after sending, for copying. An address starting with "fail" shows the state when the email could not be sent, one starting with "added" how the platform admin adds an existing account at once.',
     heading: 'Collaborators',
     description: 'Everyone who prepares the event with you.',
     inviteTitle: 'Invite a collaborator',
-    inviteText: 'Create a link and send it yourself.',
+    inviteText: 'We email the invitation.',
   },
   formFields: {
     title: 'Form fields',

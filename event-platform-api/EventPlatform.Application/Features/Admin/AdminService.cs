@@ -1,4 +1,6 @@
+using System.Globalization;
 using EventPlatform.Application.Features.Auth;
+using EventPlatform.Application.Features.Invitations;
 using EventPlatform.Application.Features.Venues;
 using EventPlatform.Application.Results;
 
@@ -6,7 +8,14 @@ namespace EventPlatform.Application.Features.Admin;
 
 // Platform administration of accounts and partner venues (plan 8.1 ADM-01, ADM-05; 19.1). Venue teams
 // are managed through VenueTeamService, like in the venue portal.
-public sealed class AdminService(IAdminDirectory directory, IUserSessionStore sessions, TimeProvider time)
+public sealed class AdminService(
+    IAdminDirectory directory,
+    IAccountStore accounts,
+    IUserSessionStore sessions,
+    InvitationQuota quota,
+    InvitationSender sender,
+    VenueMemberNotifier notifier,
+    TimeProvider time)
 {
     public Task<IReadOnlyList<AdminUserSummary>> SearchUsersAsync(string? query, bool activeOnly, CancellationToken cancellationToken) =>
         directory.SearchUsersAsync(query?.Trim(), activeOnly, cancellationToken);
@@ -29,23 +38,39 @@ public sealed class AdminService(IAdminDirectory directory, IUserSessionStore se
         ChangeUserAsync(actorId, userId, user => user.PlatformRole = isAdmin ? PlatformRole.Admin : null, cancellationToken);
 
     public Task<IReadOnlyList<AdminVenueSummary>> ListVenuesAsync(CancellationToken cancellationToken) =>
-        directory.ListVenuesAsync(cancellationToken);
+        directory.ListVenuesAsync(time.GetUtcNow(), cancellationToken);
 
     public async Task<Result<AdminVenueDetail>> GetVenueAsync(Guid venueId, CancellationToken cancellationToken) =>
         await directory.FindVenueAsync(venueId, cancellationToken) is { } venue
             ? Result<AdminVenueDetail>.Success(venue)
             : Result<AdminVenueDetail>.Failure(AppErrors.NotFound);
 
-    public async Task<Result<CreatedVenue>> CreateVenueAsync(string name, string city, Guid ownerUserId, CancellationToken cancellationToken)
+    // The owner is given by email (plan 16.9): an existing account becomes the owner at once and is
+    // notified; for any other address the venue starts without an owner and the address gets an owner
+    // invitation, which counts toward the admin's daily invitations. Emails go out after saving.
+    public async Task<Result<CreatedVenue>> CreateVenueAsync(
+        string name, string city, string? ownerEmail, Guid actorId, CultureInfo culture, CancellationToken cancellationToken)
     {
-        if (!TryNormalize(ref name, ref city) || ownerUserId == Guid.Empty)
+        if (!TryNormalize(ref name, ref city) || EmailAddresses.TryNormalize(ownerEmail) is not { } address)
             return Result<CreatedVenue>.Failure(AppErrors.InvalidRequest);
 
         var venue = new VenueOrganization { Name = name, City = city };
-        if (!await directory.CreateVenueAsync(venue, ownerUserId, cancellationToken))
-            return Result<CreatedVenue>.Failure(AppErrors.VenueMemberUnavailable);
+        if (await accounts.FindByEmailAsync(address, cancellationToken) is { } owner)
+        {
+            if (!await directory.CreateVenueAsync(venue, owner.Id, cancellationToken))
+                return Result<CreatedVenue>.Failure(AppErrors.VenueMemberUnavailable);
 
-        return Result<CreatedVenue>.Success(new CreatedVenue(venue.Id, venue.Name, venue.City, ownerUserId));
+            var noticeSent = await notifier.NotifyAsync(venue.Id, owner.Id, actorId, culture, cancellationToken);
+            return Result<CreatedVenue>.Success(new CreatedVenue(venue.Id, venue.Name, venue.City, address, OwnerAdded: true, noticeSent));
+        }
+
+        if (!await quota.AllowsAsync(actorId, cancellationToken))
+            return Result<CreatedVenue>.Failure(AppErrors.InvitationDailyLimit);
+
+        var (token, invitation) = Invitation.ForVenue(venue.Id, VenueRole.Owner, address, actorId, time.GetUtcNow());
+        await directory.CreateVenueAsync(venue, invitation, cancellationToken);
+        var emailSent = await sender.SendAsync(invitation, token, culture, cancellationToken);
+        return Result<CreatedVenue>.Success(new CreatedVenue(venue.Id, venue.Name, venue.City, address, OwnerAdded: false, emailSent));
     }
 
     // Name and city identify the partner, so only the admin changes them; the profile is shared with

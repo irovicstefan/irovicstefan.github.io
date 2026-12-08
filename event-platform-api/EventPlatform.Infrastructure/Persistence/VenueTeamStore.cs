@@ -24,7 +24,7 @@ internal sealed class VenueTeamStore(EventPlatformDbContext db) : IVenueTeamStor
                 where invitation.VenueOrganizationId == venueId
                 join user in db.Users on invitation.CreatedByUserId equals user.Id
                 orderby invitation.CreatedAtUtc descending, invitation.Id
-                select new TeamInvitation<VenueRole>(invitation.Id, invitation.VenueRole!.Value, invitation.CreatedAtUtc,
+                select new TeamInvitation<VenueRole>(invitation.Id, invitation.Email, invitation.VenueRole!.Value, invitation.CreatedAtUtc,
                     invitation.ExpiresAtUtc, user.DisplayName ?? user.Email))
             .ToListAsync(cancellationToken);
         return new Team<VenueRole>(members, invitations, memberLimit);
@@ -38,6 +38,13 @@ internal sealed class VenueTeamStore(EventPlatformDbContext db) : IVenueTeamStor
             // Deactivating a venue revokes its pending invitations, so it takes no new ones.
             if (!await db.Venues.AnyAsync(venue => venue.Id == venueId && venue.IsActive, cancellationToken))
                 return TeamChange.Unavailable;
+            if (await HasActiveMemberAsync(venueId, invitation.Email, cancellationToken))
+                return TeamChange.AlreadyMember;
+
+            // A pending invitation to the same address is replaced, so its seat passes to the new one.
+            await db.Invitations.Pending(now)
+                .Where(pending => pending.VenueOrganizationId == venueId && pending.Email == invitation.Email)
+                .RevokeAsync(now, cancellationToken);
             if (await SeatsTakenAsync(venueId, now, cancellationToken) >= memberLimit)
                 return TeamChange.LimitReached;
 
@@ -67,7 +74,13 @@ internal sealed class VenueTeamStore(EventPlatformDbContext db) : IVenueTeamStor
             var membership = await db.VenueMemberships.SingleOrDefaultAsync(
                 membership => membership.VenueOrganizationId == venueId && membership.UserId == userId, cancellationToken);
             if (membership is { IsActive: true })
-                return await ChangeRoleAsync(membership, role, cancellationToken);
+                return TeamChange.AlreadyMember;
+
+            // The membership replaces a pending invitation to the same address, so its seat passes on.
+            var email = await db.Users.Where(user => user.Id == userId).Select(user => user.Email).SingleAsync(cancellationToken);
+            await db.Invitations.Pending(now)
+                .Where(pending => pending.VenueOrganizationId == venueId && pending.Email == email)
+                .RevokeAsync(now, cancellationToken);
             if (await SeatsTakenAsync(venueId, now, cancellationToken) >= memberLimit)
                 return TeamChange.LimitReached;
 
@@ -110,6 +123,16 @@ internal sealed class VenueTeamStore(EventPlatformDbContext db) : IVenueTeamStor
             return TeamChange.Done;
         }, cancellationToken);
 
+    public Task<VenueMemberNotice?> FindNoticeAsync(Guid venueId, Guid userId, Guid actorId, CancellationToken cancellationToken) =>
+        (from membership in db.VenueMemberships.AsNoTracking()
+         where membership.VenueOrganizationId == venueId && membership.UserId == userId && membership.IsActive
+         join venue in db.Venues on membership.VenueOrganizationId equals venue.Id
+         join user in db.Users on membership.UserId equals user.Id
+         from actor in db.Users
+         where actor.Id == actorId
+         select new VenueMemberNotice(venue.Id, venue.Name, user.Email, membership.Role, actor.DisplayName ?? actor.Email))
+        .SingleOrDefaultAsync(cancellationToken);
+
     private async Task<TeamChange> ChangeRoleAsync(VenueMembership membership, VenueRole role, CancellationToken cancellationToken)
     {
         if (membership.Role == VenueRole.Owner && role != VenueRole.Owner &&
@@ -137,6 +160,14 @@ internal sealed class VenueTeamStore(EventPlatformDbContext db) : IVenueTeamStor
     private async Task<int> SeatsTakenAsync(Guid venueId, DateTimeOffset now, CancellationToken cancellationToken) =>
         await db.VenueMemberships.CountAsync(membership => membership.VenueOrganizationId == venueId && membership.IsActive, cancellationToken) +
         await db.Invitations.Pending(now).CountAsync(invitation => invitation.VenueOrganizationId == venueId, cancellationToken);
+
+    // A member whose account is deactivated counts too: a new invitation would not change anything.
+    private Task<bool> HasActiveMemberAsync(Guid venueId, string email, CancellationToken cancellationToken) =>
+        (from membership in db.VenueMemberships
+         where membership.VenueOrganizationId == venueId && membership.IsActive
+         join user in db.Users on membership.UserId equals user.Id
+         where user.Email == email
+         select membership).AnyAsync(cancellationToken);
 
     private Task<VenueMembership?> FindActiveMembershipAsync(Guid venueId, Guid userId, CancellationToken cancellationToken) =>
         db.VenueMemberships.SingleOrDefaultAsync(

@@ -127,7 +127,7 @@ Form fields use the outline appearance and dynamic subscript sizing (from `provi
 
 Field icons have one meaning each, so users learn them once:
 
-- **Leading icon only for search.** A field where the user types to find something gets the search icon as prefix (`.ep-form-field-prefix` with `.ep-form-field-icon`): toolbar search, filters and pick-from-results fields such as the account picker. A typed value can be cleared with a trailing × button (`.ep-form-field-action`) that returns focus to the input.
+- **Leading icon only for search.** A field where the user types to find something gets the search icon as prefix (`.ep-form-field-prefix` with `.ep-form-field-icon`): toolbar search, filters and pick-from-results fields. A typed value can be cleared with a trailing × button (`.ep-form-field-action`) that returns focus to the input.
 - **No leading icon on data-entry fields** (name, city, email, phone, note): the label above already says what to enter, and an icon costs width on phones. Use the right input `type` (`email`, `tel`) for the keyboard instead.
 - **Date, time and select fields** keep only Material's trailing toggle (calendar, clock, arrow).
 - **Trailing content** is either a unit as text (`matTextSuffix`, e.g. "RSD", "min") or an icon button for an action on the value (clear, copy link, show password).

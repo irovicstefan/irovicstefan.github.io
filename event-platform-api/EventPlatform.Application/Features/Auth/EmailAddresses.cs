@@ -16,4 +16,12 @@ public static class EmailAddresses
         var at = email.LastIndexOf('@');
         return at > 0 && at < email.Length - 1 && email.IndexOf('@') == at && email[(at + 1)..].Contains('.') ? email : null;
     }
+
+    // A hint that lets the owner of a normalized address recognize it without revealing it to others
+    // ("a•••@gmail.com"), for pages that anyone with a link can open.
+    public static string Mask(string email)
+    {
+        var at = email.LastIndexOf('@');
+        return at > 0 ? $"{email[0]}•••{email[at..]}" : "•••";
+    }
 }

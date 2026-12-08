@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Subject_VenueTeam" xml:space="preserve"><value>{0} invited you to the team of {1}</value></data>
+  <data name="Subject_EventTeam" xml:space="preserve"><value>{0} invited you to the event “{1}”</value></data>
+  <data name="Subject_Handover" xml:space="preserve"><value>{0} invited you to take over the event “{1}”</value></data>
+  <data name="Intro_VenueTeam" xml:space="preserve"><value>{0} invited you to join the team of {1} on Event Platform as {3}.</value></data>
+  <data name="Intro_EventTeam" xml:space="preserve"><value>{0} invited you to work on the event “{1}” ({2}) on Event Platform as {3}.</value></data>
+  <data name="Intro_Handover" xml:space="preserve"><value>{0} invited you to take over the event “{1}” ({2}) on Event Platform. As its owner, you prepare the guest list, the seating plan and the information for guests.</value></data>
+  <data name="EventRole_Owner" xml:space="preserve"><value>an owner</value></data>
+  <data name="EventRole_Editor" xml:space="preserve"><value>an editor</value></data>
+  <data name="EventRole_Viewer" xml:space="preserve"><value>a viewer</value></data>
+  <data name="VenueRole_Owner" xml:space="preserve"><value>an owner</value></data>
+  <data name="VenueRole_Coordinator" xml:space="preserve"><value>a coordinator</value></data>
+  <data name="LinkIntro" xml:space="preserve"><value>Open the invitation to accept it:</value></data>
+  <data name="LinkLabel" xml:space="preserve"><value>View the invitation</value></data>
+  <data name="Account" xml:space="preserve"><value>Sign in with {0}; the invitation works only for this address. If you do not have an account yet, it is created when you first sign in, without a password.</value></data>
+  <data name="Validity" xml:space="preserve"><value>The invitation is valid for {0} days and can be used once.</value></data>
+  <data name="Ignore" xml:space="preserve"><value>If you were not expecting this invitation, you can ignore this email.</value></data>
+  <data name="Signature" xml:space="preserve"><value>Event Platform</value></data>
+</root>

@@ -49,8 +49,9 @@ export class EventsApi {
     return this.http.get<Team<EventRole>>(`${this.eventUrl(eventId)}/team`, this.options);
   }
 
-  invite(eventId: string, role: EventRole) {
-    return this.http.post<TeamInvitationLink<EventRole>>(`${this.eventUrl(eventId)}/invitations`, { role }, this.options);
+  // Emails the invitation; one pending to the same address is replaced (also to send it again).
+  invite(eventId: string, email: string, role: EventRole) {
+    return this.http.post<TeamInvitationLink<EventRole>>(`${this.eventUrl(eventId)}/invitations`, { email, role }, this.options);
   }
 
   revokeInvitation(eventId: string, invitationId: string) {

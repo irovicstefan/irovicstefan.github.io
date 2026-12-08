@@ -5,8 +5,9 @@ using EventPlatform.Application.Features.Venues;
 namespace EventPlatform.Application.Features.Invitations;
 
 // A revocable, expiring link that grants one role (plan 17.2 AccessToken / Invitation). Generic on
-// purpose (plan 19.1): it targets an event now and a venue later (coordinators, VEN-12); the
-// database allows exactly one target. Only the SHA-256 hash of the token is stored.
+// purpose (plan 19.1): it targets an event or a venue team; the database allows exactly one target.
+// It is sent to one email address and only the account with that address may accept it (plan 16.9),
+// so a forwarded or leaked link is of no use to anyone else. Only the SHA-256 hash of the token is stored.
 public sealed class Invitation
 {
     // Every link is valid for 14 days and works once (plan 19.1).
@@ -14,6 +15,8 @@ public sealed class Invitation
 
     public Guid Id { get; init; } = Guid.NewGuid();
     public required byte[] TokenHash { get; init; }
+    // Normalized (EmailAddresses.TryNormalize), like the email of an account.
+    public required string Email { get; init; }
     public Guid? EventId { get; init; }
     public EventRole? EventRole { get; init; }
     public Guid? VenueOrganizationId { get; init; }
@@ -26,23 +29,25 @@ public sealed class Invitation
     public DateTimeOffset? RevokedAtUtc { get; set; }
 
     // A new invitation into an event and its token; only the token's hash is stored.
-    public static (string Token, Invitation Invitation) ForEvent(Guid eventId, EventRole role, Guid createdByUserId, DateTimeOffset now)
+    public static (string Token, Invitation Invitation) ForEvent(
+        Guid eventId, EventRole role, string email, Guid createdByUserId, DateTimeOffset now)
     {
         var (token, hash) = UrlToken.Create();
         return (token, new Invitation
         {
-            TokenHash = hash, EventId = eventId, EventRole = role,
+            TokenHash = hash, Email = email, EventId = eventId, EventRole = role,
             CreatedByUserId = createdByUserId, CreatedAtUtc = now, ExpiresAtUtc = now + Lifetime
         });
     }
 
     // A new invitation into a venue team and its token; only the token's hash is stored.
-    public static (string Token, Invitation Invitation) ForVenue(Guid venueId, VenueRole role, Guid createdByUserId, DateTimeOffset now)
+    public static (string Token, Invitation Invitation) ForVenue(
+        Guid venueId, VenueRole role, string email, Guid createdByUserId, DateTimeOffset now)
     {
         var (token, hash) = UrlToken.Create();
         return (token, new Invitation
         {
-            TokenHash = hash, VenueOrganizationId = venueId, VenueRole = role,
+            TokenHash = hash, Email = email, VenueOrganizationId = venueId, VenueRole = role,
             CreatedByUserId = createdByUserId, CreatedAtUtc = now, ExpiresAtUtc = now + Lifetime
         });
     }

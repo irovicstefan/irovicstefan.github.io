@@ -1,19 +1,46 @@
 using EventPlatform.Application.Common;
+using EventPlatform.Application.Features.Auth;
 using EventPlatform.Application.Results;
 
 namespace EventPlatform.Application.Features.Invitations;
 
-// Opening and accepting an invitation link (/invite/:token, plan 7.1, 16.7). Anyone with the link
-// may accept it with their own account; the link is the secret, so it is single use and expires.
+// Opening and accepting an invitation link (/invite/:token, plan 7.1, 16.7, 16.9). The link is the
+// secret, so it is single use and expires; it is accepted only by the account with the invited address.
 public sealed class InvitationService(IInvitationStore store, TimeProvider time)
 {
-    public async Task<Result<InvitationPreview>> PreviewAsync(string token, CancellationToken cancellationToken) =>
-        UrlToken.TryHash(token) is { } tokenHash && await store.FindAsync(tokenHash, time.GetUtcNow(), cancellationToken) is { } preview
-            ? Result<InvitationPreview>.Success(preview)
-            : Result<InvitationPreview>.Failure(AppErrors.NotFound);
+    // `accountEmail` is the email of the signed-in account, or null when no one is signed in.
+    public async Task<Result<InvitationPreview>> PreviewAsync(string token, string? accountEmail, CancellationToken cancellationToken)
+    {
+        if (UrlToken.TryHash(token) is not { } tokenHash || await store.FindAsync(tokenHash, cancellationToken) is not { } details)
+            return Result<InvitationPreview>.Failure(AppErrors.NotFound);
 
-    public async Task<Result<AcceptedInvitation>> AcceptAsync(string token, Guid userId, CancellationToken cancellationToken) =>
-        UrlToken.TryHash(token) is { } tokenHash && await store.AcceptAsync(tokenHash, userId, time.GetUtcNow(), cancellationToken) is { } accepted
+        var invitation = details.Invitation;
+        var status = invitation.StatusAt(time.GetUtcNow());
+        if (status != InvitationStatus.Pending)
+            return Result<InvitationPreview>.Success(
+                new InvitationPreview(status, invitation.ExpiresAtUtc, null, null, null, null, null, null, null, null));
+
+        return Result<InvitationPreview>.Success(new InvitationPreview(
+            status, invitation.ExpiresAtUtc, details.EventName, details.EventDate, details.VenueName,
+            invitation.EventRole, invitation.VenueRole, details.IsHandover ? null : details.CreatedByName,
+            EmailAddresses.Mask(invitation.Email), accountEmail is null ? null : accountEmail == invitation.Email));
+    }
+
+    public async Task<Result<AcceptedInvitation>> AcceptAsync(string token, Guid userId, string userEmail, CancellationToken cancellationToken)
+    {
+        var now = time.GetUtcNow();
+        if (UrlToken.TryHash(token) is not { } tokenHash ||
+            await store.FindAsync(tokenHash, cancellationToken) is not { } details ||
+            details.Invitation.StatusAt(now) != InvitationStatus.Pending)
+            return Result<AcceptedInvitation>.Failure(AppErrors.InvitationUnavailable);
+
+        // Checked before the atomic accept: neither the invited address nor the email of an account
+        // changes (plan 16.8), so it cannot differ by the time the invitation is accepted.
+        if (details.Invitation.Email != userEmail)
+            return Result<AcceptedInvitation>.Failure(AppErrors.InvitationWrongAccount);
+
+        return await store.AcceptAsync(tokenHash, userId, now, cancellationToken) is { } accepted
             ? Result<AcceptedInvitation>.Success(accepted)
             : Result<AcceptedInvitation>.Failure(AppErrors.InvitationUnavailable);
+    }
 }

@@ -1,3 +1,5 @@
+using System.Globalization;
+using EventPlatform.Application.Features.Auth;
 using EventPlatform.Application.Features.Invitations;
 using EventPlatform.Application.Results;
 
@@ -9,9 +11,8 @@ namespace EventPlatform.Application.Features.Events;
 // Once an organizer owns the event, they manage it (plan 6.2): the venue no longer edits its name and
 // date or invites. The venue owner, who created the event, can still delete it, and so can the
 // platform admin (support and clean-up, plan 8.1 ADM-09).
-public sealed class VenueEventService(IVenueEventStore store, InvitationQuota quota, TimeProvider time)
+public sealed class VenueEventService(IVenueEventStore store, InvitationQuota quota, InvitationSender sender, TimeProvider time)
 {
-
     public Task<IReadOnlyList<VenueEvent>> ListAsync(Guid? venueId, CancellationToken cancellationToken) =>
         store.ListAsync(venueId, time.GetUtcNow(), cancellationToken);
 
@@ -53,19 +54,23 @@ public sealed class VenueEventService(IVenueEventStore store, InvitationQuota qu
     }
 
     // An owner invitation is for an event without an owner; the owner invites collaborators later (EVT-03).
-    // Replacing the link does not take a seat (the old one is revoked), but counts toward the daily quota.
+    // It is emailed to the organizer (plan 16.9). A new one, to the same or another address, replaces the
+    // pending one, so sending again renews the link; it does not take a seat but counts toward the daily quota.
     public async Task<Result<OwnerInvitationLink>> IssueOwnerInvitationAsync(
-        Guid eventId, Guid? venueId, Guid actorId, CancellationToken cancellationToken)
+        Guid eventId, Guid? venueId, string? email, Guid actorId, CultureInfo culture, CancellationToken cancellationToken)
     {
+        if (EmailAddresses.TryNormalize(email) is not { } address)
+            return Result<OwnerInvitationLink>.Failure(AppErrors.InvalidRequest);
         if (!await quota.AllowsAsync(actorId, cancellationToken))
             return Result<OwnerInvitationLink>.Failure(AppErrors.InvitationDailyLimit);
 
-        var (token, invitation) = Invitation.ForEvent(eventId, EventRole.Owner, actorId, time.GetUtcNow());
-
+        var (token, invitation) = Invitation.ForEvent(eventId, EventRole.Owner, address, actorId, time.GetUtcNow());
         var change = await store.IssueOwnerInvitationAsync(venueId, invitation, cancellationToken);
-        return change == EventDraftChange.Done
-            ? Result<OwnerInvitationLink>.Success(new OwnerInvitationLink(token, invitation.ExpiresAtUtc))
-            : Result<OwnerInvitationLink>.Failure(ToError(change));
+        if (change != EventDraftChange.Done)
+            return Result<OwnerInvitationLink>.Failure(ToError(change));
+
+        var emailSent = await sender.SendAsync(invitation, token, culture, cancellationToken);
+        return Result<OwnerInvitationLink>.Success(new OwnerInvitationLink(address, token, invitation.ExpiresAtUtc, emailSent));
     }
 
     public async Task<Result<VenueEvent>> RevokeOwnerInvitationAsync(Guid eventId, Guid? venueId, CancellationToken cancellationToken) =>

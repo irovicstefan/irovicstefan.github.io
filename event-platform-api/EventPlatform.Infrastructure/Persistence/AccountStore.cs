@@ -10,6 +10,9 @@ internal sealed class AccountStore(EventPlatformDbContext db) : IAccountStore
     public Task<AppUser?> FindAsync(Guid userId, CancellationToken cancellationToken) =>
         db.Users.AsNoTracking().SingleOrDefaultAsync(user => user.Id == userId, cancellationToken);
 
+    public Task<AppUser?> FindByEmailAsync(string email, CancellationToken cancellationToken) =>
+        db.Users.AsNoTracking().SingleOrDefaultAsync(user => user.Email == email, cancellationToken);
+
     public async Task<AppUser?> SetDisplayNameAsync(Guid userId, string displayName, CancellationToken cancellationToken)
     {
         var user = await db.Users.SingleOrDefaultAsync(user => user.Id == userId, cancellationToken);

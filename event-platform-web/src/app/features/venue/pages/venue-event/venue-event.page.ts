@@ -28,10 +28,15 @@ import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loadi
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
 import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../shared/ui/team-invite-dialog/team-invite-dialog.component';
-import { ownerHandover } from '../../../../shared/ui/team-table/owner-handover';
+import { handoverInvitationId, ownerHandover } from '../../../../shared/ui/team-table/owner-handover';
+import { TeamInvitation } from '../../../../shared/ui/team-table/team.types';
 import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
 import { StaffLinkCardComponent } from '../../components/staff-link-card/staff-link-card.component';
-import { EventDraftDialogComponent, EventDraftDialogData } from '../../components/event-draft-dialog/event-draft-dialog.component';
+import {
+  EventDraftDialogComponent,
+  EventDraftDialogData,
+  EventDraftDialogResult,
+} from '../../components/event-draft-dialog/event-draft-dialog.component';
 import { VenuesApi } from '../../data-access/venues.api';
 import { VenueEvent } from '../../data-access/venues.types';
 import { organizerState, organizerStateTone, venueProblemMessage } from '../../venue-events';
@@ -43,8 +48,8 @@ interface TableRow {
 }
 
 // The venue's view of one event. Before activation (organizer payment) it shows only the basics
-// and the handover to the organizer in the shared team table: owners invite the organizer with a
-// single-use link (plan 7.1, 8.2 VEN-03), and edit the draft until the organizer accepts. Owners can delete the event also
+// and the handover to the organizer in the shared team table: owners invite the organizer by email
+// (plan 7.1, 8.2 VEN-03, 16.9), and edit the draft until the organizer accepts. Owners can delete the event also
 // afterwards, as they created it. The guest list, seating, exports and staff access unlock after
 // activation (plan 15.1);
 // until those exist, the "demo" venue shows them with prototype data.
@@ -116,7 +121,8 @@ export class VenueEventPage {
     const event = this.venueEvent.value();
     return event ? ownerHandover(event.organizers, event.ownerInvitation) : { members: [], invitations: [] };
   });
-  // One handover at a time: a new link only while the event has neither an organizer nor a pending link.
+  // One handover at a time: a new invitation only while the event has neither an organizer nor a pending
+  // invitation; the pending one is sent again from its row.
   protected readonly canInviteOrganizer = computed(() => this.handover().members.length === 0 && this.handover().invitations.length === 0);
   protected readonly running = signal<'revoke' | null>(null);
   protected readonly deleting = signal(false);
@@ -156,7 +162,8 @@ export class VenueEventPage {
       .map(([token, link]) => ({ token, role: link.role as StaffRole })),
   );
 
-  protected inviteOrganizer(): void {
+  // Also sends the pending invitation again (`resend`), which replaces it.
+  protected inviteOrganizer(resend?: TeamInvitation): void {
     const ids = this.ids();
     if (!ids || this.busy()) return;
 
@@ -169,8 +176,11 @@ export class VenueEventPage {
           defaultRole: 'owner',
           roleKeyPrefix: 'workspace.roles',
           roleHintKeyPrefix: 'venuePortal.invitation.roleHints',
-          invite: () =>
-            this.api.issueOwnerInvitation(ids.venueId, ids.eventId).pipe(map((link) => ({ ...link, id: 'handover', role: 'owner' }))),
+          resend,
+          invite: (email) =>
+            this.api
+              .issueOwnerInvitation(ids.venueId, ids.eventId, email)
+              .pipe(map((link) => ({ ...link, id: handoverInvitationId, role: 'owner' }))),
           revoke: () => this.api.revokeOwnerInvitation(ids.venueId, ids.eventId),
         },
         width: '32rem',
@@ -205,14 +215,14 @@ export class VenueEventPage {
     if (this.busy()) return;
 
     this.dialog
-      .open<EventDraftDialogComponent, EventDraftDialogData, VenueEvent>(EventDraftDialogComponent, {
+      .open<EventDraftDialogComponent, EventDraftDialogData, EventDraftDialogResult>(EventDraftDialogComponent, {
         data: { venueId: this.venueId(), event },
         width: '32rem',
         maxWidth: 'calc(100vw - 2rem)',
       })
       .afterClosed()
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe((saved) => {
+      .subscribe(({ event: saved }) => {
         this.venueEvent.set(saved);
         this.notifications.success(this.transloco.translate('venuePortal.edit.saved'));
       });

@@ -1,5 +1,6 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
 import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor';
 import { APP_CONFIG } from '../../../core/config/app-config';
 import { VenueRole } from '../../../core/workspaces/workspace.types';
@@ -15,8 +16,9 @@ import {
   CreatedVenue,
   OwnerInvitationLink,
   UpdateVenueRequest,
+  VenueTeamAddition,
 } from './admin.types';
-import { Team, TeamInvitationLink } from '../../../shared/ui/team-table/team.types';
+import { Team, TeamInviteResult } from '../../../shared/ui/team-table/team.types';
 import { HallDetail, HallSummary, HallsClient } from '../../../core/venues/halls/hall.types';
 
 // Platform administration (plan 8.1, 19.1). Every change returns the updated detail.
@@ -75,16 +77,20 @@ export class AdminApi {
     return this.http.get<Team<VenueRole>>(`${this.url}/venues/${venueId}/team`, this.options);
   }
 
-  inviteToVenue(venueId: string, role: VenueRole) {
-    return this.http.post<TeamInvitationLink<VenueRole>>(`${this.url}/venues/${venueId}/invitations`, { role }, this.options);
+  // An existing account joins at once and is notified; any other address gets an invitation, which
+  // replaces a pending one to the same address (also to send it again). Answers in the shape of the
+  // shared team invite dialog.
+  addToVenueTeam(venueId: string, email: string, role: VenueRole): Observable<TeamInviteResult<VenueRole>> {
+    return this.http
+      .post<VenueTeamAddition>(`${this.url}/venues/${venueId}/team`, { email, role }, this.options)
+      .pipe(map((addition) => (addition.member === null ? addition.invitation : { member: addition.member, emailSent: addition.emailSent })));
   }
 
   revokeVenueInvitation(venueId: string, invitationId: string) {
     return this.http.delete<Team<VenueRole>>(`${this.url}/venues/${venueId}/invitations/${invitationId}`, this.options);
   }
 
-  // Adds an existing active account to the venue, or changes the role of a member.
-  setVenueMember(venueId: string, userId: string, role: VenueRole) {
+  setVenueMemberRole(venueId: string, userId: string, role: VenueRole) {
     return this.http.put<Team<VenueRole>>(`${this.url}/venues/${venueId}/members/${userId}`, { role }, this.options);
   }
 
@@ -127,9 +133,9 @@ export class AdminApi {
     return this.http.delete<void>(`${this.url}/events/${eventId}`, this.options);
   }
 
-  // Replaces the pending link; the token is returned only here.
-  issueOwnerInvitation(eventId: string) {
-    return this.http.post<OwnerInvitationLink>(`${this.url}/events/${eventId}/owner-invitation`, null, this.options);
+  // Emails the organizer and replaces the pending invitation (also to send it again); the token is returned only here.
+  issueOwnerInvitation(eventId: string, email: string) {
+    return this.http.post<OwnerInvitationLink>(`${this.url}/events/${eventId}/owner-invitation`, { email }, this.options);
   }
 
   revokeOwnerInvitation(eventId: string) {

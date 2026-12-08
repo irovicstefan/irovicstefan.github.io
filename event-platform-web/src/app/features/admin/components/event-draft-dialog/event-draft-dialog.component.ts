@@ -9,9 +9,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { finalize } from 'rxjs';
+import { Observable, catchError, finalize, map, of, switchMap } from 'rxjs';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { fromDateOnly, startOfToday, toDateOnly } from '../../../../shared/date/date-only';
+import { emailAddress, emailAddressMaxLength } from '../../../../shared/forms/email-address';
 import { requiredText } from '../../../../shared/forms/required-text';
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 import { adminProblemMessage } from '../../admin-problem';
@@ -24,8 +25,18 @@ export interface EventDraftDialogData {
   readonly event?: AdminEvent;
 }
 
-// Creates an event draft for a partner venue the admin picks (plan 5.2, 8.3 EVT-01), or edits the
-// name and date of one; closes with the saved event.
+// The saved event and, for a new one with an organizer address, how the invitation went. The event
+// exists even when the invitation did not go out; it can be sent again from the event page.
+export interface EventDraftDialogResult {
+  readonly event: AdminEvent;
+  readonly invitation?:
+    | { readonly email: string; readonly outcome: 'sent' | 'notSent' }
+    | { readonly email: string; readonly outcome: 'failed'; readonly reason: string };
+}
+
+// Creates an event draft for a partner venue the admin picks (plan 5.2, 8.3 EVT-01), optionally
+// inviting its organizer by email right away (plan 16.9), or edits the name and date of one; closes
+// with the saved event.
 @Component({
   selector: 'app-admin-event-draft-dialog',
   imports: [
@@ -46,7 +57,7 @@ export class EventDraftDialogComponent {
   private readonly api = inject(AdminApi);
   private readonly event = inject<EventDraftDialogData | null>(MAT_DIALOG_DATA, { optional: true })?.event;
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dialogRef = inject<MatDialogRef<EventDraftDialogComponent, AdminEvent>>(MatDialogRef);
+  private readonly dialogRef = inject<MatDialogRef<EventDraftDialogComponent, EventDraftDialogResult>>(MatDialogRef);
   private readonly transloco = inject(TranslocoService);
 
   protected readonly editing = !!this.event;
@@ -59,6 +70,7 @@ export class EventDraftDialogComponent {
   protected readonly activeVenues = computed(() => this.venues.value().filter((venue) => venue.isActive));
   protected readonly nameMaxLength = eventNameMaxLength;
   protected readonly minDate = startOfToday();
+  protected readonly emailMaxLength = emailAddressMaxLength;
   protected readonly form = new FormGroup({
     // Disabled (and so not validated) when editing.
     venueId: new FormControl({ value: '', disabled: this.editing }, { nonNullable: true, validators: Validators.required }),
@@ -67,6 +79,8 @@ export class EventDraftDialogComponent {
       validators: [requiredText, Validators.maxLength(eventNameMaxLength)],
     }),
     date: new FormControl<Date | null>(this.event ? fromDateOnly(this.event.date) : null, Validators.required),
+    // Only for a new draft.
+    organizerEmail: new FormControl('', { nonNullable: true, validators: emailAddress }),
   });
   protected readonly saving = signal(false);
   private readonly submitError = signal<unknown>(null);
@@ -79,19 +93,25 @@ export class EventDraftDialogComponent {
     if (this.saving()) return;
 
     this.form.markAllAsTouched();
-    const { venueId, name, date } = this.form.getRawValue();
+    const { venueId, name, date, organizerEmail } = this.form.getRawValue();
     if (this.form.invalid || !date) return;
 
     const request = { name: name.trim(), date: toDateOnly(date) };
+    const email = organizerEmail.trim();
     this.submitError.set(null);
     this.setSaving(true);
-    (this.event ? this.api.updateEvent(this.event.id, request) : this.api.createEvent({ ...request, venueId }))
+    (this.event
+      ? this.api.updateEvent(this.event.id, request).pipe(map((saved): EventDraftDialogResult => ({ event: saved })))
+      : this.api
+          .createEvent({ ...request, venueId })
+          .pipe(switchMap((created) => (email ? this.invite(created, email) : of({ event: created }))))
+    )
       .pipe(
         finalize(() => this.setSaving(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (saved) => this.dialogRef.close(saved),
+        next: (result) => this.dialogRef.close(result),
         error: (error: unknown) => {
           this.submitError.set(error);
           // The venue was deactivated meanwhile: refresh the choices.
@@ -101,6 +121,19 @@ export class EventDraftDialogComponent {
           }
         },
       });
+  }
+
+  // A failed invitation does not undo the new event: the dialog closes and the page says what happened.
+  private invite(event: AdminEvent, email: string): Observable<EventDraftDialogResult> {
+    return this.api.issueOwnerInvitation(event.id, email).pipe(
+      map((link): EventDraftDialogResult => ({ event, invitation: { email, outcome: link.emailSent ? 'sent' : 'notSent' } })),
+      catchError((error: unknown) =>
+        of<EventDraftDialogResult>({
+          event,
+          invitation: { email, outcome: 'failed', reason: adminProblemMessage(error, this.transloco) },
+        }),
+      ),
+    );
   }
 
   // The dialog stays open while the request runs, so its result is never lost.

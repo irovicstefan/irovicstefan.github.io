@@ -14,7 +14,7 @@ import { EventsApi } from '../../data-access/events.api';
 import { eventRoles } from '../../event-roles';
 
 // The event's collaborators for its owners (plan 8.3 EVT-03) in the shared team table: members,
-// pending invitations and the event's seats. The API keeps at least one active owner.
+// pending invitations (sent by email, plan 16.9) and the event's seats. The API keeps at least one active owner.
 @Component({
   selector: 'app-event-team',
   imports: [TeamTableComponent, TranslocoDirective],
@@ -36,7 +36,7 @@ export class EventTeamComponent {
   protected readonly busy = signal<string | null>(null);
   protected readonly roles = eventRoles;
 
-  protected invite(): void {
+  protected invite(resend?: TeamInvitation): void {
     const eventId = this.eventId();
     this.dialog
       .open<TeamInviteDialogComponent, TeamInviteDialogData>(TeamInviteDialogComponent, {
@@ -47,7 +47,8 @@ export class EventTeamComponent {
           defaultRole: 'editor',
           roleKeyPrefix: 'workspace.roles',
           roleHintKeyPrefix: 'eventPortal.team.roleHints',
-          invite: (role) => this.api.invite(eventId, role as EventRole),
+          resend,
+          invite: (email, role) => this.api.invite(eventId, email, role as EventRole),
           revoke: ({ id }) => this.api.revokeInvitation(eventId, id),
         },
         width: '32rem',
@@ -55,7 +56,7 @@ export class EventTeamComponent {
       })
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      // A link issued in the dialog is pending now.
+      // An invitation sent in the dialog is pending now.
       .subscribe(() => this.team.reload());
   }
 

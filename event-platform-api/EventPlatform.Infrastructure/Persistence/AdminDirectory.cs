@@ -74,7 +74,7 @@ internal sealed class AdminDirectory(EventPlatformDbContext db) : IAdminDirector
         return AdminChange.Done;
     }
 
-    public async Task<IReadOnlyList<AdminVenueSummary>> ListVenuesAsync(CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<AdminVenueSummary>> ListVenuesAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
         await db.Venues.AsNoTracking()
             .OrderBy(venue => venue.Name).ThenBy(venue => venue.City).ThenBy(venue => venue.Id)
             .Select(venue => new AdminVenueSummary(venue.Id, venue.Name, venue.City, venue.IsActive, venue.CreatedAtUtc,
@@ -82,7 +82,12 @@ internal sealed class AdminDirectory(EventPlatformDbContext db) : IAdminDirector
                  where membership.VenueOrganizationId == venue.Id && membership.IsActive && membership.Role == VenueRole.Owner
                  join user in db.Users on membership.UserId equals user.Id
                  orderby user.DisplayName ?? user.Email, user.Id
-                 select new AdminVenueOwner(user.Id, user.DisplayName ?? user.Email, user.Email)).ToList()))
+                 select new AdminVenueOwner(user.Id, user.DisplayName ?? user.Email, user.Email)).ToList(),
+                db.Invitations.Pending(now)
+                    .Where(invitation => invitation.VenueOrganizationId == venue.Id && invitation.VenueRole == VenueRole.Owner)
+                    .OrderBy(invitation => invitation.Email)
+                    .Select(invitation => invitation.Email)
+                    .ToList()))
             .ToListAsync(cancellationToken);
 
     public Task<AdminVenueDetail?> FindVenueAsync(Guid venueId, CancellationToken cancellationToken) =>
@@ -109,6 +114,13 @@ internal sealed class AdminDirectory(EventPlatformDbContext db) : IAdminDirector
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
         return true;
+    }
+
+    public async Task CreateVenueAsync(VenueOrganization venue, Invitation ownerInvitation, CancellationToken cancellationToken)
+    {
+        db.Venues.Add(venue);
+        db.Invitations.Add(ownerInvitation);
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     public async Task<AdminChange> UpdateVenueAsync(Guid venueId, Action<VenueOrganization> update, CancellationToken cancellationToken)

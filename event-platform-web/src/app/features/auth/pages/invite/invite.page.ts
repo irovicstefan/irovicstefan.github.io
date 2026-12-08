@@ -15,9 +15,10 @@ import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loadi
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
 import { InvitationsApi } from '../../data-access/invitations.api';
 
-// Invitation link (/invite/:token, plan 7.1): explains the invitation, lets the visitor sign in or
-// create an account (returning here), and accepting makes the account the event owner. A used,
-// revoked or expired link explains what happened instead.
+// Invitation link (/invite/:token, plan 7.1, 16.9): explains the invitation, lets the visitor sign in or
+// create an account (returning here), and accepting makes the account a member. Only the account with
+// the invited address may accept it, so the page hints at that address and, for another account,
+// offers to sign out and come back. A used, revoked or expired link explains what happened instead.
 @Component({
   selector: 'app-invite-page',
   imports: [ErrorStateComponent, LoadingStateComponent, MatButtonModule, MatProgressSpinnerModule, RouterLink, TranslocoDirective],
@@ -42,8 +43,12 @@ export class InvitePage {
   // Without a working session the page still explains the invitation and offers sign-in.
   protected readonly session = rxResource({ stream: () => this.auth.loadSession().pipe(catchError(() => of(null))) });
   protected readonly user = computed(() => this.session.value() ?? null);
-  // The sign-in brings the person back here to accept.
-  protected readonly signInQuery = computed(() => ({ returnUrl: `/invite/${encodeURIComponent(this.token())}` }));
+  // The sign-in, and signing out to use another address, bring the person back here.
+  protected readonly returnPath = computed(() => `/invite/${encodeURIComponent(this.token())}`);
+  protected readonly signInQuery = computed(() => ({ returnUrl: this.returnPath() }));
+  protected readonly logoutUrl = this.auth.logoutUrl;
+  // Loading the session sets the antiforgery cookie that the sign-out form posts.
+  protected readonly logoutToken = computed(() => (this.user() ? this.auth.logoutToken() : ''));
   protected readonly labels = computed(() => {
     const invitation = this.invitation.value();
     if (!invitation) return undefined;
@@ -78,8 +83,9 @@ export class InvitePage {
           void this.router.navigate(venueId ? ['/venues', venueId] : ['/events', eventId]);
         },
         error: (error: unknown) => {
-          // Used, revoked or expired meanwhile: the reloaded preview explains it.
-          if (getApiProblemDetails(error)?.code === 'INVITATION_UNAVAILABLE') {
+          // Used, revoked or expired meanwhile, or for another address: the reloaded preview explains it.
+          const code = getApiProblemDetails(error)?.code;
+          if (code === 'INVITATION_UNAVAILABLE' || code === 'INVITATION_WRONG_ACCOUNT') {
             this.invitation.reload();
           } else {
             this.acceptError.set(error);

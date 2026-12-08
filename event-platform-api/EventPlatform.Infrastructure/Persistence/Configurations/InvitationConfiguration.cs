@@ -17,6 +17,7 @@ internal sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitat
             "(event_id IS NULL AND event_role IS NULL AND venue_organization_id IS NOT NULL AND venue_role IS NOT NULL)"));
         builder.Property(invitation => invitation.TokenHash).HasMaxLength(32);
         builder.HasIndex(invitation => invitation.TokenHash).IsUnique();
+        builder.Property(invitation => invitation.Email).HasMaxLength(EmailAddresses.MaxLength);
         builder.Property(invitation => invitation.EventRole).HasConversion<string>().HasMaxLength(32);
         builder.Property(invitation => invitation.VenueRole).HasConversion<string>().HasMaxLength(32);
         builder.HasOne<Event>().WithMany().HasForeignKey(invitation => invitation.EventId).OnDelete(DeleteBehavior.Restrict);

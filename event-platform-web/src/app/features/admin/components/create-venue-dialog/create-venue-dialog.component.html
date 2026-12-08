@@ -26,19 +26,33 @@
         </mat-form-field>
       </div>
       <div class="ep-field">
-        <label class="ep-field-label" for="create-venue-owner">
-          {{ t('admin.venues.owner') }}<span class="ep-field-required" aria-hidden="true">*</span>
+        <label class="ep-field-label" for="create-venue-owner-email">
+          {{ t('admin.venues.ownerEmail') }}<span class="ep-field-required" aria-hidden="true">*</span>
         </label>
-        <app-account-picker inputId="create-venue-owner" [control]="form.controls.owner" [readonly]="saving()" />
+        <mat-form-field>
+          <input
+            id="create-venue-owner-email"
+            matInput
+            type="email"
+            inputmode="email"
+            autocomplete="off"
+            formControlName="ownerEmail"
+            required
+            [maxlength]="emailMaxLength"
+            [readonly]="saving()"
+          />
+          <mat-hint>{{ t('admin.venues.ownerEmailHint') }}</mat-hint>
+          @if (form.controls.ownerEmail.hasError('required')) {
+            <mat-error>{{ t('admin.venues.ownerEmailRequired') }}</mat-error>
+          } @else if (form.controls.ownerEmail.hasError('email')) {
+            <mat-error>{{ t('common.team.emailInvalid') }}</mat-error>
+          }
+        </mat-form-field>
       </div>
       @if (submitError()) {
         <app-error-state
           [title]="t('admin.venues.createError')"
-          [description]="
-            problem()?.code === 'VENUE_MEMBER_UNAVAILABLE'
-              ? t('admin.venues.ownerUnavailable')
-              : problem()?.detail || t('navigationError.genericDescription')
-          "
+          [description]="problem()?.detail || t('navigationError.genericDescription')"
           [traceId]="problem()?.traceId"
         />
       }

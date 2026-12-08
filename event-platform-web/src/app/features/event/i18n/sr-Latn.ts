@@ -14,10 +14,9 @@ export default {
   },
   team: {
     members: 'Saradnici',
-    membersText: 'Svi koji sa vama pripremaju događaj. Pozovite druge linkom i izaberite šta smeju da rade.',
+    membersText: 'Svi koji sa vama pripremaju događaj. Pozovite druge mejlom i izaberite šta smeju da rade.',
     inviteTitle: 'Poziv saradniku',
-    inviteText:
-      'Napravite link i pošaljite ga sami, npr. porukom ili emailom. Ko ga otvori, prijavljuje se i ulazi u događaj sa izabranom ulogom.',
+    inviteText: 'Pozivnicu šaljemo mejlom. Ko je prihvati nalogom sa tom adresom, ulazi u događaj sa izabranom ulogom.',
     roleHints: {
       owner: 'Ista prava kao vi: svi moduli, objava, saradnici i sam događaj.',
       editor: 'Uređuje goste, raspored i ostale module; ne upravlja saradnicima ni samim događajem.',

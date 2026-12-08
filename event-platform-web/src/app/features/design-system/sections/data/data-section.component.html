@@ -163,6 +163,7 @@
       canManageMembers
       canManageInvitations
       (invite)="inviteToTeam()"
+      (resend)="inviteToTeam($event)"
       (roleChange)="changeTeamRole($event)"
       (remove)="removeTeamMember($event)"
       (revoke)="revokeTeamInvitation($event)"

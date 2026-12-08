@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Subject" xml:space="preserve"><value>Dodati ste u tim objekta {0}</value></data>
+  <data name="Intro" xml:space="preserve"><value>{0} vas je dodao/la u tim objekta {1} na Event Platform, sa ulogom: {2}.</value></data>
+  <data name="Role_Owner" xml:space="preserve"><value>vlasnik</value></data>
+  <data name="Role_Coordinator" xml:space="preserve"><value>koordinator</value></data>
+  <data name="LinkIntro" xml:space="preserve"><value>Otvorite portal objekta:</value></data>
+  <data name="LinkLabel" xml:space="preserve"><value>Otvori objekat</value></data>
+  <data name="Account" xml:space="preserve"><value>Prijavite se adresom {0}.</value></data>
+  <data name="Unexpected" xml:space="preserve"><value>Ako ovo niste očekivali, javite se objektu.</value></data>
+  <data name="Signature" xml:space="preserve"><value>Event Platform</value></data>
+</root>

@@ -10,7 +10,7 @@ export default {
   stepsTitle: 'How it works',
   steps: {
     inviteTitle: 'The venue invites you',
-    inviteText: 'Your restaurant or hall creates the event and sends you an invitation link.',
+    inviteText: 'Your restaurant or hall creates the event and sends you an invitation by email.',
     prepareTitle: 'You prepare the event',
     prepareText: 'Guests, groups, meals, seating and the schedule. Preparing is free and you can change everything.',
     activateTitle: 'You activate it',

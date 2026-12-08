@@ -30,12 +30,15 @@ public static class DependencyInjection
         services.AddScoped<IVenueReader, VenueReader>();
         services.AddScoped<IVenueTeamStore, VenueTeamStore>();
 
-        // Sign-in (plan 16.8). EmailSettings and TurnstileSettings are registered by the host, which
-        // binds and validates them.
+        // Sign-in and invitation emails (plan 16.8, 16.9). EmailSettings and TurnstileSettings are
+        // registered by the host, which binds and validates them.
         services.AddScoped<ILoginChallengeStore, LoginChallengeStore>();
         services.AddScoped<IUserSessionStore, UserSessionStore>();
         services.AddScoped<IAuthEventStore, AuthEventStore>();
+        services.AddScoped<SmtpTransport>();
         services.AddScoped<ISignInMailer, SmtpSignInMailer>();
+        services.AddScoped<IInvitationMailer, SmtpInvitationMailer>();
+        services.AddScoped<IVenueMemberMailer, SmtpVenueMemberMailer>();
         services.AddHttpClient<IBotCheck, TurnstileBotCheck>(client => client.Timeout = TimeSpan.FromSeconds(10));
         services.AddHostedService<AuthRetentionService>();
         return services;

@@ -41,6 +41,8 @@ Use EF CLI 10 and keep the migration and snapshot under `EventPlatform.Infrastru
 
 There are no passwords (plan 16.8). Open http://localhost:4200, choose **Sign in**, enter an email address and type the six-digit code from the email, or open the link in it. In development every email lands in Mailpit at http://localhost:8025, so any address works. The first sign-in creates the account and asks for a name. The address in `Auth:BootstrapAdminEmail` becomes the platform admin when it signs in while there is no active admin.
 
+Invitations into a venue team, the handover of an event to its organizer and collaborator invitations are emailed too (plan 16.9), in the sender's language, and land in Mailpit as well. An invitation works only for the account with the invited address, so sign in with that address to accept it.
+
 ### Synthetic development data
 
 After applying the migration, sign in once with each of two separate test addresses. Use their local `id` values from `/api/auth/me`. Run the seed against the local Compose database:
@@ -97,7 +99,7 @@ For deployment, use environment variables. Outside Development the API refuses t
 
 Further platform admins are assigned under **Admin → Users** by an admin.
 
-To onboard a venue, have its first owner sign in once to create their local account. Under **Admin → Users**, search for the account by name or email. Under **Admin → Venues**, enter the venue name and city and select the active account. On their next sign-in the owner lands in the venue portal; the venue is also listed in the workspace menu in the header.
+To onboard a venue, open **Admin → Venues** and enter the venue name, the city and the owner's email address. If an account has that address, it becomes the owner at once and gets a notice by email; otherwise the address gets an owner invitation, and the venue has no owner until it is accepted. On their next sign-in the owner lands in the venue portal; the venue is also listed in the workspace menu in the header. More members are added the same way on the venue page.
 
 For forwarded HTTPS and client IP information, set `ReverseProxy__KnownProxies__0` to Caddy's trusted IP address or `ReverseProxy__KnownNetworks__0` to the CIDR of a dedicated Docker network shared by Caddy and the API (for example, `172.18.0.0/16`). Use the subnet configured for that network and limit membership to trusted containers.
 

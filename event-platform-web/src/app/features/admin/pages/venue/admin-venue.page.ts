@@ -25,11 +25,6 @@ import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.
 import { HallListComponent } from '../../../../core/venues/halls/hall-list/hall-list.component';
 import { Team, TeamInvitation, TeamMember, TeamRoleChange } from '../../../../shared/ui/team-table/team.types';
 import { adminProblemMessage } from '../../admin-problem';
-import {
-  AddMemberDialogComponent,
-  AddMemberDialogData,
-  AddMemberDialogResult,
-} from '../../components/add-member-dialog/add-member-dialog.component';
 import { AdminApi } from '../../data-access/admin.api';
 import { AdminVenueDetail } from '../../data-access/admin.types';
 import { venueCityMaxLength, venueNameMaxLength } from '../../venue-form';
@@ -41,8 +36,9 @@ type VenueAction = 'details' | 'active' | 'delete';
 const venueRoles: readonly VenueRole[] = ['owner', 'coordinator'];
 
 // Partner venue detail for the platform admin (plan 19.1), in the detail order of plan 16.7.2:
-// details, the team (shared team table: invitations by link, or an existing account), then status
-// and deletion. The API keeps at least one active owner and serializes team changes.
+// details, the team (shared team table; an existing account joins at once, any other address is
+// invited, plan 16.9), then status and deletion. The API serializes team changes and keeps an active
+// owner once the venue has one.
 @Component({
   selector: 'app-admin-venue-page',
   imports: [
@@ -130,18 +126,20 @@ export class AdminVenuePage {
     );
   }
 
-  protected invite(): void {
+  protected invite(resend?: TeamInvitation): void {
     const venueId = this.venueId();
     this.dialog
       .open<TeamInviteDialogComponent, TeamInviteDialogData>(TeamInviteDialogComponent, {
         data: {
           title: this.transloco.translate('admin.venue.inviteTitle'),
           description: this.transloco.translate('admin.venue.inviteText'),
+          addsExistingAccounts: true,
           roles: venueRoles,
           defaultRole: 'owner',
           roleKeyPrefix: 'workspace.roles',
           roleHintKeyPrefix: 'admin.venue.roleHints',
-          invite: (role) => this.api.inviteToVenue(venueId, role as VenueRole),
+          resend,
+          invite: (email, role) => this.api.addToVenueTeam(venueId, email, role as VenueRole),
           revoke: ({ id }) => this.api.revokeVenueInvitation(venueId, id),
         },
         width: '32rem',
@@ -149,29 +147,12 @@ export class AdminVenuePage {
       })
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      // A link issued in the dialog is pending now.
+      // A member added or an invitation sent in the dialog shows in the team now.
       .subscribe(() => this.team.reload());
   }
 
-  protected addMember(venue: AdminVenueDetail, team: Team<VenueRole>): void {
-    if (this.teamBusy()) return;
-
-    this.dialog
-      .open<AddMemberDialogComponent, AddMemberDialogData, AddMemberDialogResult>(AddMemberDialogComponent, {
-        data: { venueId: venue.id, venueName: venue.name, memberIds: team.members.map(({ userId }) => userId) },
-        width: '32rem',
-        maxWidth: 'calc(100vw - 2rem)',
-      })
-      .afterClosed()
-      .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ team: updated, memberName }) => {
-        this.team.set(updated);
-        this.notification.success(this.transloco.translate('admin.venue.memberAdded', { name: memberName }));
-      });
-  }
-
   protected changeRole({ member, role }: TeamRoleChange): void {
-    this.applyTeam(member.userId, this.api.setVenueMember(this.venueId(), member.userId, role as VenueRole), 'common.team.roleChanged', {
+    this.applyTeam(member.userId, this.api.setVenueMemberRole(this.venueId(), member.userId, role as VenueRole), 'common.team.roleChanged', {
       name: member.displayName,
     });
   }

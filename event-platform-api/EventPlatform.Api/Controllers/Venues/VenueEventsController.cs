@@ -1,3 +1,4 @@
+using System.Globalization;
 using EventPlatform.Api.Controllers.Events;
 using EventPlatform.Api.Errors;
 using EventPlatform.Api.Security;
@@ -60,14 +61,18 @@ public sealed class VenueEventsController(VenueAccess access, VenueEventService 
         await access.DenyAsync(this, venueId, ApiAuthorization.ManageVenue, cancellationToken) ??
         (await events.DeleteAsync(eventId, venueId, account.Id, cancellationToken)).ToActionResult(this);
 
-    // A new link replaces the pending one. The token is returned only here.
+    // Emails the organizer; a new invitation replaces the pending one, so this also sends it again.
+    // The token is returned only here.
     [HttpPost("{eventId:guid}/owner-invitation")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<OwnerInvitationLink>> IssueOwnerInvitation(Guid venueId, Guid eventId, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<OwnerInvitationLink>> IssueOwnerInvitation(
+        Guid venueId, Guid eventId, OwnerInvitationRequest request, CancellationToken cancellationToken) =>
         await access.DenyAsync(this, venueId, ApiAuthorization.ManageVenue, cancellationToken) ??
-        (await events.IssueOwnerInvitationAsync(eventId, venueId, account.Id, cancellationToken)).ToActionResult(this);
+        (await events.IssueOwnerInvitationAsync(eventId, venueId, request.Email, account.Id, CultureInfo.CurrentUICulture, cancellationToken))
+            .ToActionResult(this);
 
     [HttpDelete("{eventId:guid}/owner-invitation")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]

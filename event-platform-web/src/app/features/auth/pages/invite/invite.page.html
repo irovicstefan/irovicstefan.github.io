@@ -76,25 +76,43 @@
       }
 
       @if (user(); as user) {
-        <div class="auth-form">
-          <button
-            matButton="filled"
-            type="button"
-            disabledInteractive
-            [disabled]="accepting()"
-            [showProgress]="accepting()"
-            (click)="accept()"
+        @if (invitation.forCurrentAccount === false) {
+          <app-error-state
+            [title]="t('auth.invite.wrongAccount.title')"
+            [description]="t('auth.invite.wrongAccount.text', { email: invitation.maskedEmail, current: user.email })"
           >
-            <mat-spinner progressIndicator />
-            {{ t('auth.invite.accept') }}
-          </button>
-        </div>
-        <p class="auth-links">{{ t('auth.invite.signedInAs', { name: user.displayName ?? user.email, email: user.email }) }}</p>
+            <form method="post" [attr.action]="logoutUrl">
+              <input type="hidden" name="__RequestVerificationToken" [value]="logoutToken()" />
+              <input type="hidden" name="returnUrl" [value]="returnPath()" />
+              <button matButton="filled" type="submit">{{ t('auth.invite.wrongAccount.action') }}</button>
+            </form>
+          </app-error-state>
+        } @else {
+          <div class="auth-form">
+            <button
+              matButton="filled"
+              type="button"
+              disabledInteractive
+              [disabled]="accepting()"
+              [showProgress]="accepting()"
+              (click)="accept()"
+            >
+              <mat-spinner progressIndicator />
+              {{ t('auth.invite.accept') }}
+            </button>
+          </div>
+          <p class="auth-links">{{ t('auth.invite.signedInAs', { name: user.displayName ?? user.email, email: user.email }) }}</p>
+        }
       } @else {
         <div class="auth-form">
           <a matButton="filled" routerLink="/login" [queryParams]="signInQuery()">{{ t('auth.invite.signInToAccept') }}</a>
         </div>
-        <p class="auth-links">{{ t('auth.invite.accountHint') }}</p>
+        <p class="auth-links">
+          @if (invitation.maskedEmail) {
+            {{ t('auth.invite.invitedAddress', { email: invitation.maskedEmail }) }}
+          }
+          {{ t('auth.invite.accountHint') }}
+        </p>
       }
     } @else {
       <div>

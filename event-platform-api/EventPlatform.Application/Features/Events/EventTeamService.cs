@@ -1,34 +1,42 @@
+using System.Globalization;
+using EventPlatform.Application.Features.Auth;
 using EventPlatform.Application.Features.Invitations;
 using EventPlatform.Application.Features.Teams;
 using EventPlatform.Application.Results;
 
 namespace EventPlatform.Application.Features.Events;
 
-// Collaborators of an event (plan 8.3 EVT-03, 19.1). Callers authorize first: only the event's owners
-// manage its members. An owner invites another owner, an editor or a viewer with a single-use link;
-// members and pending links share the event's seats (TeamLimits), and the event always keeps at least
-// one active owner.
-public sealed class EventTeamService(IEventTeamStore store, InvitationQuota quota, TeamLimits limits, TimeProvider time)
+// Collaborators of an event (plan 8.3 EVT-03, 16.9, 19.1). Callers authorize first: only the event's
+// owners manage its members. An owner invites another owner, an editor or a viewer by email, with a
+// single-use link; members and pending invitations share the event's seats (TeamLimits), and the event
+// always keeps at least one active owner.
+public sealed class EventTeamService(
+    IEventTeamStore store, InvitationQuota quota, InvitationSender sender, TeamLimits limits, TimeProvider time)
 {
     public async Task<Result<Team<EventRole>>> GetAsync(Guid eventId, CancellationToken cancellationToken) =>
         await store.FindAsync(eventId, limits.EventMembers, time.GetUtcNow(), cancellationToken) is { } team
             ? Result<Team<EventRole>>.Success(team)
             : Result<Team<EventRole>>.Failure(AppErrors.NotFound);
 
+    // Replaces a pending invitation to the same address, so sending again renews the link and its
+    // expiry without taking another seat.
     public async Task<Result<TeamInvitationLink<EventRole>>> InviteAsync(
-        Guid eventId, EventRole role, Guid actorId, CancellationToken cancellationToken)
+        Guid eventId, string? email, EventRole role, Guid actorId, CultureInfo culture, CancellationToken cancellationToken)
     {
-        if (!Enum.IsDefined(role))
+        if (EmailAddresses.TryNormalize(email) is not { } address || !Enum.IsDefined(role))
             return Result<TeamInvitationLink<EventRole>>.Failure(AppErrors.InvalidRequest);
         if (!await quota.AllowsAsync(actorId, cancellationToken))
             return Result<TeamInvitationLink<EventRole>>.Failure(AppErrors.InvitationDailyLimit);
 
         var now = time.GetUtcNow();
-        var (token, invitation) = Invitation.ForEvent(eventId, role, actorId, now);
+        var (token, invitation) = Invitation.ForEvent(eventId, role, address, actorId, now);
         var change = await store.AddInvitationAsync(invitation, limits.EventMembers, now, cancellationToken);
-        return change == TeamChange.Done
-            ? Result<TeamInvitationLink<EventRole>>.Success(new TeamInvitationLink<EventRole>(invitation.Id, token, role, invitation.ExpiresAtUtc))
-            : Result<TeamInvitationLink<EventRole>>.Failure(ToError(change));
+        if (change != TeamChange.Done)
+            return Result<TeamInvitationLink<EventRole>>.Failure(ToError(change));
+
+        var emailSent = await sender.SendAsync(invitation, token, culture, cancellationToken);
+        return Result<TeamInvitationLink<EventRole>>.Success(
+            new TeamInvitationLink<EventRole>(invitation.Id, address, token, role, invitation.ExpiresAtUtc, emailSent));
     }
 
     public async Task<Result<Team<EventRole>>> RevokeInvitationAsync(Guid eventId, Guid invitationId, CancellationToken cancellationToken) =>
@@ -56,6 +64,7 @@ public sealed class EventTeamService(IEventTeamStore store, InvitationQuota quot
         TeamChange.NotFound => AppErrors.NotFound,
         TeamChange.LastOwner => AppErrors.EventLastOwner,
         TeamChange.LimitReached => AppErrors.TeamLimitReached,
+        TeamChange.AlreadyMember => AppErrors.TeamMemberExists,
         _ => AppErrors.Unexpected
     };
 }

@@ -180,6 +180,7 @@
       [inviteLabel]="t('venuePortal.invitation.invite')"
       [busy]="running() ? 'handover' : null"
       (invite)="inviteOrganizer()"
+      (resend)="inviteOrganizer($event)"
       (revoke)="revokeInvitation()"
     />
 

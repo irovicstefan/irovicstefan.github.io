@@ -18,7 +18,7 @@ import { VenuesApi } from '../../data-access/venues.api';
 import { venueRoles } from '../../venue-roles';
 
 // The venue team for its owners (plan 8.2 VEN-12): owners and coordinators in the shared team
-// table, invited by link. Coordinators do not see the team. The API keeps at least one active owner.
+// table, invited by email (plan 16.9). Coordinators do not see the team. The API keeps at least one active owner.
 @Component({
   selector: 'app-venue-team-page',
   imports: [EmptyStateComponent, ErrorStateComponent, LoadingStateComponent, MatButtonModule, TeamTableComponent, TranslocoDirective],
@@ -51,7 +51,7 @@ export class VenueTeamPage {
   protected readonly busy = signal<string | null>(null);
   protected readonly roles = venueRoles;
 
-  protected invite(): void {
+  protected invite(resend?: TeamInvitation): void {
     const venueId = this.venueId();
     this.dialog
       .open<TeamInviteDialogComponent, TeamInviteDialogData>(TeamInviteDialogComponent, {
@@ -62,7 +62,8 @@ export class VenueTeamPage {
           defaultRole: 'coordinator',
           roleKeyPrefix: 'workspace.roles',
           roleHintKeyPrefix: 'venuePortal.team.roleHints',
-          invite: (role) => this.api.invite(venueId, role as VenueRole),
+          resend,
+          invite: (email, role) => this.api.invite(venueId, email, role as VenueRole),
           revoke: ({ id }) => this.api.revokeInvitation(venueId, id),
         },
         width: '32rem',
@@ -70,7 +71,7 @@ export class VenueTeamPage {
       })
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      // A link issued in the dialog is pending now.
+      // An invitation sent in the dialog is pending now.
       .subscribe(() => this.team.reload());
   }
 

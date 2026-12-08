@@ -49,9 +49,9 @@ export class VenuesApi {
     return this.http.delete<void>(this.eventUrl(venueId, eventId), this.options);
   }
 
-  // Replaces the pending link; the token is returned only here.
-  issueOwnerInvitation(venueId: string, eventId: string) {
-    return this.http.post<OwnerInvitationLink>(`${this.eventUrl(venueId, eventId)}/owner-invitation`, null, this.options);
+  // Emails the organizer and replaces the pending invitation (also to send it again); the token is returned only here.
+  issueOwnerInvitation(venueId: string, eventId: string, email: string) {
+    return this.http.post<OwnerInvitationLink>(`${this.eventUrl(venueId, eventId)}/owner-invitation`, { email }, this.options);
   }
 
   revokeOwnerInvitation(venueId: string, eventId: string) {
@@ -63,8 +63,9 @@ export class VenuesApi {
     return this.http.get<Team<VenueRole>>(`${this.venueUrl(venueId)}/team`, this.options);
   }
 
-  invite(venueId: string, role: VenueRole) {
-    return this.http.post<TeamInvitationLink<VenueRole>>(`${this.venueUrl(venueId)}/invitations`, { role }, this.options);
+  // Emails the invitation; one pending to the same address is replaced (also to send it again).
+  invite(venueId: string, email: string, role: VenueRole) {
+    return this.http.post<TeamInvitationLink<VenueRole>>(`${this.venueUrl(venueId)}/invitations`, { email, role }, this.options);
   }
 
   revokeInvitation(venueId: string, invitationId: string) {

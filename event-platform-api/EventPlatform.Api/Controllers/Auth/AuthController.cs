@@ -107,10 +107,12 @@ public sealed class AuthController(
             : ApiProblems.ToActionResult(HttpContext, result.Error);
     }
 
-    // Ends this session. A same-origin form post, so an expired session can still sign out.
+    // Ends this session. A same-origin form post, so an expired session can still sign out. `returnUrl`
+    // (a page of the app) is where the browser goes next, e.g. back to an invitation to sign in with
+    // another address; otherwise the home page.
     [AllowAnonymous]
     [HttpPost("logout")]
-    public async Task<IActionResult> Logout(CancellationToken cancellationToken)
+    public async Task<IActionResult> Logout([FromForm] string? returnUrl, CancellationToken cancellationToken)
     {
         if (!origin.Allows(Request))
             return LocalRedirect("/");
@@ -119,7 +121,7 @@ public sealed class AuthController(
             await signIn.SignOutAsync(user.Id, sessionId, SignInRequest(), cancellationToken);
         await HttpContext.SignOutAsync(ApiAuthentication.CookieScheme);
         Response.Cookies.Delete("XSRF-TOKEN", new CookieOptions { Path = "/" });
-        return LocalRedirect("/");
+        return LocalRedirect(IsAppReturnPath(returnUrl) ? returnUrl! : "/");
     }
 
     // "Sign out everywhere else": every session of the account except this one.

@@ -16,6 +16,7 @@
   [errorMessage]="team.error() ? problem()?.detail || t('navigationError.genericDescription') : null"
   [traceId]="problem()?.traceId"
   (invite)="invite()"
+  (resend)="invite($event)"
   (roleChange)="changeRole($event)"
   (remove)="removeMember($event)"
   (revoke)="revokeInvitation($event)"

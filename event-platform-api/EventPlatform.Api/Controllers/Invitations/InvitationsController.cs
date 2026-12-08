@@ -6,8 +6,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EventPlatform.Api.Controllers.Invitations;
 
-// Invitation links (/invite/:token). The preview is public, so the page can explain the invitation
-// before sign-in; accepting needs an active account.
+// Invitation links (/invite/:token, plan 16.9). The preview is public, so the page can explain the
+// invitation before sign-in; accepting needs the active account with the invited address
+// (403 INVITATION_WRONG_ACCOUNT for any other).
 [ApiController]
 [Route("api/invitations/{token}")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
@@ -17,12 +18,13 @@ public sealed class InvitationsController(InvitationService invitations, Current
     [AllowAnonymous]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<InvitationPreview>> Preview(string token, CancellationToken cancellationToken) =>
-        (await invitations.PreviewAsync(token, cancellationToken)).ToActionResult(this);
+        (await invitations.PreviewAsync(token, account.IsSignedIn ? account.Email : null, cancellationToken)).ToActionResult(this);
 
     [HttpPost("accept")]
     [Authorize]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<AcceptedInvitation>> Accept(string token, CancellationToken cancellationToken) =>
-        (await invitations.AcceptAsync(token, account.Id, cancellationToken)).ToActionResult(this);
+        (await invitations.AcceptAsync(token, account.Id, account.Email, cancellationToken)).ToActionResult(this);
 }

@@ -82,7 +82,14 @@
                     <span class="ep-text-muted"> · {{ owner.email }}</span>
                   </div>
                 } @empty {
-                  <app-status-badge tone="warning">{{ t('admin.venues.noOwner') }}</app-status-badge>
+                  @for (email of venue.pendingOwnerEmails; track email) {
+                    <div>
+                      <app-status-badge tone="info" dot>{{ t('common.team.pending') }}</app-status-badge>
+                      <span class="ep-text-muted"> · {{ email }}</span>
+                    </div>
+                  } @empty {
+                    <app-status-badge tone="warning">{{ t('admin.venues.noOwner') }}</app-status-badge>
+                  }
                 }
               </td>
             </ng-container>

@@ -20,7 +20,9 @@ public static class DependencyInjection
         services.AddScoped<HallService>();
         services.AddScoped<InvitationService>();
         services.AddScoped<InvitationQuota>();
+        services.AddScoped<InvitationSender>();
         services.AddScoped<VenueEventService>();
+        services.AddScoped<VenueMemberNotifier>();
         services.AddScoped<VenueService>();
         services.AddScoped<VenueTeamService>();
         return services;

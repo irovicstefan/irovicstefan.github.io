@@ -53,6 +53,27 @@
           }
         </mat-form-field>
       </div>
+      @if (mode === 'create') {
+        <div class="ep-field">
+          <label class="ep-field-label" for="event-draft-organizer-email">{{ t('venuePortal.create.organizerEmail') }}</label>
+          <mat-form-field>
+            <input
+              id="event-draft-organizer-email"
+              matInput
+              type="email"
+              inputmode="email"
+              autocomplete="off"
+              formControlName="organizerEmail"
+              [maxlength]="emailMaxLength"
+              [readonly]="saving()"
+            />
+            <mat-hint>{{ t('venuePortal.create.organizerEmailHint') }}</mat-hint>
+            @if (form.controls.organizerEmail.hasError('email')) {
+              <mat-error>{{ t('common.team.emailInvalid') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      }
       @if (errorMessage(); as message) {
         <app-error-state [title]="t('venuePortal.' + mode + '.error')" [description]="message" />
       }

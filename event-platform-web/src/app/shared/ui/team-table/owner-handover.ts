@@ -7,7 +7,7 @@ export const handoverInvitationId = 'handover';
 
 export function ownerHandover(
   organizers: readonly { readonly userId: string; readonly displayName: string; readonly email: string }[],
-  pending: { readonly createdAtUtc: string; readonly expiresAtUtc: string; readonly createdByName: string } | null,
+  pending: { readonly email: string; readonly createdAtUtc: string; readonly expiresAtUtc: string; readonly createdByName: string } | null,
 ): { readonly members: readonly TeamMember[]; readonly invitations: readonly TeamInvitation[] } {
   return {
     members: organizers.map(({ userId, displayName, email }) => ({ userId, displayName, email, role: 'owner', accountIsActive: true })),

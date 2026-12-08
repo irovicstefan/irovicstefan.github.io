@@ -1,5 +1,6 @@
 import { VenueProfileRequest } from '../../../core/venues/venue-profile';
 import { EventRole, VenueRole } from '../../../core/workspaces/workspace.types';
+import { TeamInvitationLink, TeamMember } from '../../../shared/ui/team-table/team.types';
 
 export interface AdminUser {
   readonly id: string;
@@ -53,6 +54,8 @@ export interface AdminVenue {
   readonly isActive: boolean;
   readonly createdAtUtc: string;
   readonly owners: readonly AdminVenueOwner[];
+  // Addresses of pending owner invitations, e.g. of a new venue whose owner has not accepted yet.
+  readonly pendingOwnerEmails: readonly string[];
 }
 
 export interface AdminVenueDetail {
@@ -78,13 +81,24 @@ export interface VenueDetailsRequest {
 // Name and city plus the profile the venue owners also maintain (VEN-01).
 export interface UpdateVenueRequest extends VenueDetailsRequest, VenueProfileRequest {}
 
+// The owner is given by email (plan 16.9).
 export interface CreateVenueRequest extends VenueDetailsRequest {
-  readonly ownerUserId: string;
+  readonly ownerEmail: string;
 }
 
+// The account with `ownerEmail` became the owner at once and was notified (`ownerAdded`), or an owner
+// invitation was sent to that address. `emailSent` is false when that email could not be sent.
 export interface CreatedVenue extends CreateVenueRequest {
   readonly id: string;
+  readonly ownerAdded: boolean;
+  readonly emailSent: boolean;
 }
+
+// Adding someone to a venue team by email: an existing account joins at once (`member`), any other
+// address gets an invitation (`invitation`); exactly one is set. `emailSent` covers either email.
+export type VenueTeamAddition =
+  | { readonly member: TeamMember<VenueRole>; readonly invitation: null; readonly emailSent: boolean }
+  | { readonly member: null; readonly invitation: TeamInvitationLink<VenueRole>; readonly emailSent: boolean };
 
 export interface AdminEventOrganizer {
   readonly userId: string;
@@ -104,7 +118,12 @@ export interface AdminEvent {
   readonly venueIsActive: boolean;
   readonly createdAtUtc: string;
   readonly organizers: readonly AdminEventOrganizer[];
-  readonly ownerInvitation: { readonly createdAtUtc: string; readonly expiresAtUtc: string; readonly createdByName: string } | null;
+  readonly ownerInvitation: {
+    readonly email: string;
+    readonly createdAtUtc: string;
+    readonly expiresAtUtc: string;
+    readonly createdByName: string;
+  } | null;
 }
 
 // Name and date of a draft, for editing it.
@@ -117,8 +136,11 @@ export interface CreateEventRequest extends EventDraftRequest {
   readonly venueId: string;
 }
 
-// Returned once, when the link is created; the server keeps only a hash of the token.
+// Returned once, when the invitation is sent; the server keeps only a hash of the token. `emailSent` is
+// false when the email could not be sent; the invitation is valid anyway.
 export interface OwnerInvitationLink {
+  readonly email: string;
   readonly token: string;
   readonly expiresAtUtc: string;
+  readonly emailSent: boolean;
 }

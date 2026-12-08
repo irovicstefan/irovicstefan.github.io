@@ -25,7 +25,7 @@ internal sealed class EventTeamStore(EventPlatformDbContext db) : IEventTeamStor
                 where invitation.EventId == eventId
                 join user in db.Users on invitation.CreatedByUserId equals user.Id
                 orderby invitation.CreatedAtUtc descending, invitation.Id
-                select new TeamInvitation<EventRole>(invitation.Id, invitation.EventRole!.Value, invitation.CreatedAtUtc,
+                select new TeamInvitation<EventRole>(invitation.Id, invitation.Email, invitation.EventRole!.Value, invitation.CreatedAtUtc,
                     invitation.ExpiresAtUtc, user.DisplayName ?? user.Email))
             .ToListAsync(cancellationToken);
         return new Team<EventRole>(members, invitations, memberLimit);
@@ -36,6 +36,13 @@ internal sealed class EventTeamStore(EventPlatformDbContext db) : IEventTeamStor
         var eventId = invitation.EventId!.Value;
         return await WriteAsync(eventId, async () =>
         {
+            if (await HasActiveMemberAsync(eventId, invitation.Email, cancellationToken))
+                return TeamChange.AlreadyMember;
+
+            // A pending invitation to the same address is replaced, so its seat passes to the new one.
+            await db.Invitations.Pending(now)
+                .Where(pending => pending.EventId == eventId && pending.Email == invitation.Email)
+                .RevokeAsync(now, cancellationToken);
             if (await SeatsTakenAsync(eventId, now, cancellationToken) >= memberLimit)
                 return TeamChange.LimitReached;
 
@@ -102,6 +109,14 @@ internal sealed class EventTeamStore(EventPlatformDbContext db) : IEventTeamStor
     private async Task<int> SeatsTakenAsync(Guid eventId, DateTimeOffset now, CancellationToken cancellationToken) =>
         await db.EventMemberships.CountAsync(membership => membership.EventId == eventId && membership.IsActive, cancellationToken) +
         await db.Invitations.Pending(now).CountAsync(invitation => invitation.EventId == eventId, cancellationToken);
+
+    // A member whose account is deactivated counts too: a new invitation would not change anything.
+    private Task<bool> HasActiveMemberAsync(Guid eventId, string email, CancellationToken cancellationToken) =>
+        (from membership in db.EventMemberships
+         where membership.EventId == eventId && membership.IsActive
+         join user in db.Users on membership.UserId equals user.Id
+         where user.Email == email
+         select membership).AnyAsync(cancellationToken);
 
     private Task<EventMembership?> FindActiveMembershipAsync(Guid eventId, Guid userId, CancellationToken cancellationToken) =>
         db.EventMemberships.SingleOrDefaultAsync(

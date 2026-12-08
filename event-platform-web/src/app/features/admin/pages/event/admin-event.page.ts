@@ -16,16 +16,21 @@ import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loadi
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
 import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../shared/ui/team-invite-dialog/team-invite-dialog.component';
-import { ownerHandover } from '../../../../shared/ui/team-table/owner-handover';
+import { handoverInvitationId, ownerHandover } from '../../../../shared/ui/team-table/owner-handover';
+import { TeamInvitation } from '../../../../shared/ui/team-table/team.types';
 import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
 import { adminProblemMessage } from '../../admin-problem';
-import { EventDraftDialogComponent, EventDraftDialogData } from '../../components/event-draft-dialog/event-draft-dialog.component';
+import {
+  EventDraftDialogComponent,
+  EventDraftDialogData,
+  EventDraftDialogResult,
+} from '../../components/event-draft-dialog/event-draft-dialog.component';
 import { AdminApi } from '../../data-access/admin.api';
 import { AdminEvent } from '../../data-access/admin.types';
 import { organizerState, organizerStateTone } from '../../event-form';
 
 // One event draft with the handover to its organizer (plan 7.1) in the shared team table: a
-// single-use invitation link that makes whoever accepts it the event owner (only for an active venue). Until then the admin can
+// single-use invitation, emailed to the organizer, that makes them the event owner (only for an active venue). Until then the admin can
 // edit the draft; deleting stays possible afterwards for support and clean-up (soft delete).
 // Event content (guests, seating) is not shown here.
 @Component({
@@ -75,13 +80,15 @@ export class AdminEventPage {
     const event = this.event.value();
     return event ? ownerHandover(event.organizers, event.ownerInvitation) : { members: [], invitations: [] };
   });
-  // One handover at a time: a new link only while the event has neither an organizer nor a pending link.
+  // One handover at a time: a new invitation only while the event has neither an organizer nor a pending
+  // invitation; the pending one is sent again from its row.
   protected readonly canInviteOrganizer = computed(() => this.handover().members.length === 0 && this.handover().invitations.length === 0);
   protected readonly running = signal<'revoke' | null>(null);
   protected readonly deleting = signal(false);
   protected readonly busy = computed(() => this.running() !== null || this.deleting());
 
-  protected inviteOrganizer(): void {
+  // Also sends the pending invitation again (`resend`), which replaces it.
+  protected inviteOrganizer(resend?: TeamInvitation): void {
     if (this.busy()) return;
 
     const eventId = this.eventId();
@@ -94,7 +101,9 @@ export class AdminEventPage {
           defaultRole: 'owner',
           roleKeyPrefix: 'workspace.roles',
           roleHintKeyPrefix: 'admin.event.roleHints',
-          invite: () => this.api.issueOwnerInvitation(eventId).pipe(map((link) => ({ ...link, id: 'handover', role: 'owner' }))),
+          resend,
+          invite: (email) =>
+            this.api.issueOwnerInvitation(eventId, email).pipe(map((link) => ({ ...link, id: handoverInvitationId, role: 'owner' }))),
           revoke: () => this.api.revokeOwnerInvitation(eventId),
         },
         width: '32rem',
@@ -128,14 +137,14 @@ export class AdminEventPage {
     if (this.busy()) return;
 
     this.dialog
-      .open<EventDraftDialogComponent, EventDraftDialogData, AdminEvent>(EventDraftDialogComponent, {
+      .open<EventDraftDialogComponent, EventDraftDialogData, EventDraftDialogResult>(EventDraftDialogComponent, {
         data: { event },
         width: '32rem',
         maxWidth: 'calc(100vw - 2rem)',
       })
       .afterClosed()
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe((saved) => {
+      .subscribe(({ event: saved }) => {
         this.event.set(saved);
         this.notification.success(this.transloco.translate('admin.event.edit.saved'));
       });

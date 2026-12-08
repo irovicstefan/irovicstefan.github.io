@@ -113,26 +113,12 @@
       [errorMessage]="team.error() ? teamProblem()?.detail || t('navigationError.genericDescription') : null"
       [traceId]="teamProblem()?.traceId"
       (invite)="invite()"
+      (resend)="invite($event)"
       (roleChange)="changeRole($event)"
       (remove)="removeMember($event)"
       (revoke)="revokeInvitation($event)"
       (retry)="team.reload()"
-    >
-      @if (team.hasValue()) {
-        <button
-          teamActions
-          matButton="text"
-          type="button"
-          class="ep-button-sm"
-          disabledInteractive
-          [disabled]="teamBusy() !== null || team.value().members.length + team.value().invitations.length >= team.value().memberLimit"
-          (click)="addMember(venue, team.value())"
-        >
-          <mat-icon aria-hidden="true" svgIcon="person_search"></mat-icon>
-          {{ t('admin.venue.addMember') }}
-        </button>
-      }
-    </app-team-table>
+    />
 
     <app-hall-list [client]="halls()" [canManage]="true" [hallLink]="hallLink" [description]="t('admin.venue.hallsNote')" />
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Subject" xml:space="preserve"><value>You were added to the team of {0}</value></data>
+  <data name="Intro" xml:space="preserve"><value>{0} added you to the team of {1} on Event Platform as {2}.</value></data>
+  <data name="Role_Owner" xml:space="preserve"><value>an owner</value></data>
+  <data name="Role_Coordinator" xml:space="preserve"><value>a coordinator</value></data>
+  <data name="LinkIntro" xml:space="preserve"><value>Open the venue portal:</value></data>
+  <data name="LinkLabel" xml:space="preserve"><value>Open the venue</value></data>
+  <data name="Account" xml:space="preserve"><value>Sign in with {0}.</value></data>
+  <data name="Unexpected" xml:space="preserve"><value>If you were not expecting this, let the venue know.</value></data>
+  <data name="Signature" xml:space="preserve"><value>Event Platform</value></data>
+</root>

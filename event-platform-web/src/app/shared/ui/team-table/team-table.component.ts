@@ -21,8 +21,9 @@ type TeamRow =
   | { readonly kind: 'invitation'; readonly key: string; readonly invitation: TeamInvitation };
 
 // The one way people are managed (plan 16.7.2): a team of an event or venue in a table section.
-// Pending invitations are rows next to the members, and the header shows the seats taken and the
-// invite action. The parent loads the team and performs the requests; removing a member, revoking an
+// Pending invitations are rows next to the members, with the address they were sent to, and the
+// header shows the seats taken and the invite action. The parent loads the team and performs the
+// requests (sending an invitation again opens its invite dialog); removing a member, revoking an
 // invitation and granting `ownerRole` are confirmed here. Role names are shown through
 // `<roleKeyPrefix>.<role>` translation keys. Content marked `teamActions` goes next to the invite
 // button (e.g. adding an existing account).
@@ -78,6 +79,7 @@ export class TeamTableComponent {
   readonly roleChange = output<TeamRoleChange>();
   readonly remove = output<TeamMember>();
   readonly revoke = output<TeamInvitation>();
+  readonly resend = output<TeamInvitation>();
   readonly retry = output<void>();
 
   protected readonly columns = ['person', 'role', 'status', 'actions'];
@@ -128,7 +130,7 @@ export class TeamTableComponent {
   }
 
   protected requestRevoke(invitation: TeamInvitation): void {
-    this.confirm('revoke', { role: this.roleLabel(invitation.role) }, 'danger', () => this.revoke.emit(invitation));
+    this.confirm('revoke', { email: invitation.email }, 'danger', () => this.revoke.emit(invitation));
   }
 
   // Asks with the texts under `common.team.<kind>.title|message|confirm`.

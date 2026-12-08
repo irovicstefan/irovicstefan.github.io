@@ -1,3 +1,4 @@
+using System.Globalization;
 using EventPlatform.Api.Errors;
 using EventPlatform.Api.Security;
 using EventPlatform.Application.Features.Teams;
@@ -7,9 +8,9 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EventPlatform.Api.Controllers.Venues;
 
-// The venue team for its owners (plan 8.2 VEN-12): members, invitations by link, roles. Coordinators
-// get 403. The venue keeps at least one active owner (409 VENUE_LAST_OWNER); members and pending
-// invitations share the venue's seats (409 TEAM_LIMIT_REACHED).
+// The venue team for its owners (plan 8.2 VEN-12, 16.9): members, invitations by email, roles.
+// Coordinators get 403. The venue keeps at least one active owner (409 VENUE_LAST_OWNER); members and
+// pending invitations share the venue's seats (409 TEAM_LIMIT_REACHED).
 [ApiController]
 [Authorize]
 [Route("api/venues/{venueId:guid}")]
@@ -24,14 +25,16 @@ public sealed class VenueTeamController(VenueAccess access, VenueTeamService tea
         await access.DenyAsync(this, venueId, ApiAuthorization.ManageVenue, cancellationToken) ??
         (await team.GetAsync(venueId, cancellationToken)).ToActionResult(this);
 
-    // The token is returned only here (429 INVITATION_DAILY_LIMIT).
+    // Emails the invitation in the caller's language; a pending one to the same address is replaced, so
+    // this also sends it again. The token is returned only here. 409 TEAM_MEMBER_EXISTS, 429 INVITATION_DAILY_LIMIT.
     [HttpPost("invitations")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
-    public async Task<ActionResult<TeamInvitationLink<VenueRole>>> Invite(Guid venueId, VenueRoleRequest request, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<TeamInvitationLink<VenueRole>>> Invite(Guid venueId, VenueTeamRequest request, CancellationToken cancellationToken) =>
         await access.DenyAsync(this, venueId, ApiAuthorization.ManageVenue, cancellationToken) ??
-        (await team.InviteAsync(venueId, request.Role!.Value, account.Id, cancellationToken)).ToActionResult(this);
+        (await team.InviteAsync(venueId, request.Email, request.Role!.Value, account.Id, CultureInfo.CurrentUICulture, cancellationToken))
+            .ToActionResult(this);
 
     [HttpDelete("invitations/{invitationId:guid}")]
     public async Task<ActionResult<Team<VenueRole>>> RevokeInvitation(Guid venueId, Guid invitationId, CancellationToken cancellationToken) =>

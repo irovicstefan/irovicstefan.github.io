@@ -53,28 +53,34 @@ export default {
     date: 'Date',
     venue: 'Venue',
     detail:
-      'By accepting, you become the event owner: you manage guests, seating and the guest page, and can invite collaborators. The link is valid until {{ date }} and works once.',
+      'By accepting, you become the event owner: you manage guests, seating and the guest page, and can invite collaborators. The invitation is valid until {{ date }} and works once.',
     messageVenueTeam: '{{ name }} invites you to the team of {{ venue }} on Event Platform.',
     acceptedVenue: 'Invitation accepted. Welcome to the venue team.',
     venueDetail: {
       owner:
-        'By accepting, you become an owner of the venue: you manage its events, invite organizers and manage the team. The link is valid until {{ date }} and works once.',
+        'By accepting, you become an owner of the venue: you manage its events, invite organizers and manage the team. The invitation is valid until {{ date }} and works once.',
       coordinator:
-        'By accepting, you become a coordinator of the venue and see its events. The link is valid until {{ date }} and works once.',
+        'By accepting, you become a coordinator of the venue and see its events. The invitation is valid until {{ date }} and works once.',
     },
     role: 'Your role',
     collaboratorDetail: {
       owner:
-        'By accepting, you become an owner of the event, with the same rights as whoever invited you. The link is valid until {{ date }} and works once.',
+        'By accepting, you become an owner of the event, with the same rights as whoever invited you. The invitation is valid until {{ date }} and works once.',
       editor:
-        'By accepting, you can edit guests, seating and the other parts of the event. The link is valid until {{ date }} and works once.',
-      viewer: 'By accepting, you can see the event without making changes. The link is valid until {{ date }} and works once.',
+        'By accepting, you can edit guests, seating and the other parts of the event. The invitation is valid until {{ date }} and works once.',
+      viewer: 'By accepting, you can see the event without making changes. The invitation is valid until {{ date }} and works once.',
     },
     accept: 'Accept invitation',
     accepted: 'Invitation accepted. Welcome to your event.',
     acceptError: 'Could not accept the invitation',
     signedInAs: 'Signed in as {{ name }} ({{ email }}).',
     accountHint: 'No account yet? It is created when you sign in for the first time.',
+    invitedAddress: 'The invitation was sent to {{ email }}. Sign in with that address to accept it.',
+    wrongAccount: {
+      title: 'This invitation is for another address',
+      text: 'It was sent to {{ email }}, and you are signed in as {{ current }}. Sign in with the invited address to accept it.',
+      action: 'Sign in with another address',
+    },
     signInToAccept: 'Sign in to accept',
     notFound: 'Invitation link not valid',
     notFoundText: 'Check that you opened the whole link, or ask whoever invited you for a new one.',
@@ -88,11 +94,11 @@ export default {
       },
       revoked: {
         title: 'Invitation revoked',
-        text: 'This link no longer works. Ask whoever invited you for a new link.',
+        text: 'This link no longer works. Ask whoever invited you for a new invitation.',
       },
       expired: {
         title: 'Invitation expired',
-        text: 'This link is no longer valid. Ask whoever invited you for a new link.',
+        text: 'This link is no longer valid. Ask whoever invited you for a new invitation.',
       },
     },
   },
