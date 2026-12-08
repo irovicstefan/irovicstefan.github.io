@@ -40,6 +40,11 @@ export const eventRoutes: Routes = [
     ],
     children: [
       {
+        path: 'seating',
+        title: 'navigation.seating',
+        loadComponent: () => import('./pages/seating/event-seating.page').then(({ EventSeatingPage }) => EventSeatingPage),
+      },
+      {
         path: 'settings',
         title: 'navigation.eventSettings',
         loadComponent: () => import('./pages/settings/event-settings.page').then(({ EventSettingsPage }) => EventSettingsPage),

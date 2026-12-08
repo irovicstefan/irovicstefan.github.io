@@ -1,0 +1,54 @@
+<div *transloco="let t; prefix: 'halls'" class="contents" [formGroup]="form()">
+  <div class="ep-field">
+    <label class="ep-field-label" [for]="idPrefix() + '-name'">
+      {{ t('name') }}<span class="ep-field-required" aria-hidden="true">*</span>
+    </label>
+    <mat-form-field>
+      <input
+        [id]="idPrefix() + '-name'"
+        matInput
+        formControlName="name"
+        autocomplete="off"
+        required
+        [maxlength]="limits.name"
+        [readonly]="readonly()"
+      />
+      @if (form().controls.name.hasError('required')) {
+        <mat-error>{{ t('nameRequired') }}</mat-error>
+      }
+    </mat-form-field>
+  </div>
+  <div class="ep-field">
+    <label class="ep-field-label" [for]="idPrefix() + '-level'">{{ t('level') }}</label>
+    <mat-form-field>
+      <input
+        [id]="idPrefix() + '-level'"
+        matInput
+        formControlName="level"
+        autocomplete="off"
+        [maxlength]="limits.level"
+        [placeholder]="t('levelPlaceholder')"
+        [readonly]="readonly()"
+      />
+    </mat-form-field>
+  </div>
+  <div class="ep-field md:col-span-2">
+    <mat-checkbox formControlName="isStepFree">{{ t('stepFree') }}</mat-checkbox>
+  </div>
+  <div class="ep-field md:col-span-2">
+    <label class="ep-field-label" [for]="idPrefix() + '-notes'">{{ t('notes') }}</label>
+    <mat-form-field>
+      <textarea
+        [id]="idPrefix() + '-notes'"
+        matInput
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="2"
+        cdkAutosizeMaxRows="5"
+        formControlName="notes"
+        [maxlength]="limits.notes"
+        [readonly]="readonly()"
+      ></textarea>
+      <mat-hint align="end">{{ form().controls.notes.value.length }} / {{ limits.notes }}</mat-hint>
+    </mat-form-field>
+  </div>
+</div>

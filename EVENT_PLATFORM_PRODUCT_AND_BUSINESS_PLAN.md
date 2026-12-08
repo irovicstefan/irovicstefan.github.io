@@ -311,10 +311,10 @@ MVP ne zahteva kompleksan CMS, billing engine ili full analytics platformu. Jedn
 
 | ID | Funkcionalnost | Obim |
 |---|---|---|
-| VEN-01 | Profil partnera | Naziv, logo, adresa, kontakt, fotografije, informacije o dolasku i parkingu |
+| VEN-01 | Profil partnera | Naziv, logo, adresa, kontakt, fotografije, informacije o dolasku i parkingu. U MVP-u prvo adresa, kontakt telefon i email, kratak opis i informacije o dolasku i parkingu; organizator ih vidi u svom događaju. |
 | VEN-02 | Upravljanje događajima | Vlasnik objekta kreira nacrt za svoj objekat. Pregled i pretraga povezanih događaja po datumu. |
 | VEN-03 | Pozivanje organizatora | Vlasnik objekta ili platformski admin izdaje poziv za vlasnika konkretnog događaja. U prvoj verziji može da kopira link. Poziv može da istekne ili da se opozove. |
-| VEN-04 | Izbor rasporeda | Odabir predefinisane sale i njenog šablona; priprema kopije za događaj |
+| VEN-04 | Sale i izbor rasporeda | Vlasnik objekta crta šemu svake sale na mreži; pri kreiranju događaja bira salu, a događaj dobija sopstvenu kopiju šeme |
 | VEN-05 | Pregled gostiju | Ukupan broj, pretraga po imenu/stolu, neraspoređeni, otkazani/aktivni i relevantne napomene |
 | VEN-06 | Vizuelni raspored | Broj stolova, kapacitet, zauzetost, lista po stolu i mapa |
 | VEN-07 | Pregled obroka | Zbir po tipu i stolu, posebne napomene dostupne samo ovlašćenim osobama |
@@ -326,7 +326,7 @@ MVP ne zahteva kompleksan CMS, billing engine ili full analytics platformu. Jedn
 
 **Šta restoran vidi pre aktivacije.** Dok organizator ne aktivira (plati) događaj, restoran vidi samo osnovne podatke i brojeve: naziv, datum, organizatora, broj gostiju i broj stolova. Spisak gostiju, pretraga po imenu i stolu, raspored po stolovima, obroci (ni zbir po tipu), izvozi i linkovi za doček i kuhinju otključavaju se aktivacijom (8.11). Restoran može podsetiti organizatora na aktivaciju. Namerno ne prikazujemo ni zbir obroka pre uplate, da bi organizator imao jasan razlog da događaj aktivira na vreme.
 
-Restoran ne mora da ponovo crta salu niti održava paralelne Excel tabele. U prvoj verziji mi pripremamo ili proveravamo 1–3 tipična šablona prostora sa partnerom; slobodno crtanje dolazi kasnije. Izmene standardnog šablona primenjuju se na nove događaje, ne automatski na postojeće.
+Restoran ne mora da ponovo crta salu za svaki događaj niti održava paralelne Excel tabele. Vlasnik objekta jednom nacrta šemu svake sale na mreži (usvojeno 1.12.2026, vidi 8.5); pri uvođenju novog objekta admin to može da uradi zajedno sa partnerom. Izmene šeme primenjuju se na nove događaje, ne automatski na postojeće.
 
 ### 8.3. Event Portal — kreiranje i osnovna podešavanja
 
@@ -358,15 +358,31 @@ Restoran ne mora da ponovo crta salu niti održava paralelne Excel tabele. U prv
 
 ### 8.5. Seating Plan — najvažniji modul
 
-**Šablon prostora:** stolovi imaju stabilne identifikatore, broj/naziv, oblik, kapacitet i poziciju. Šema može prikazivati ulaz, šank, binu, podijum, plesni prostor i druge orijentire. Za MVP su dovoljni jednostavni prikaz i konfiguracija od strane admina; nema potrebe za univerzalnim CAD editorom.
+**Šema sale (usvojeno 1.12.2026):** vlasnik objekta (i admin) sam crta šemu svake sale na mreži, bez CAD editora:
+
+- Sala ima naziv, nivo (npr. prizemlje, sprat, terasa), oznaku da li je dostupna bez stepenica, napomenu i dimenzije mreže (kolone × redovi). Objekat može imati više sala; jedna sala ima jednu šemu, bez varijanti (varijante kasnije, ako ih pilot traži).
+- Na mreži su stolovi i orijentiri. Sto ima stabilan ID, oznaku/broj, oblik (okrugli, kvadratni, dugački vodoravno ili uspravno), veličinu u poljima mreže, **najveći broj mesta** i opcionu oznaku „poseban sto“ (mladenci, deca). Orijentiri su mali skup: ulaz, bina/mladenci, šank, plesni podijum i stub. Stolovi i orijentiri se ne preklapaju i lepe se za polja mreže.
+- Brz unos: „dodaj N stolova istog oblika i maksimuma“; novi stolovi zauzimaju prva slobodna polja, pa se razmeste prevlačenjem. Zbir najvećeg broja mesta svih stolova je kapacitet sale.
+- Prevlačenje nikad nije jedini način: pored mape uvek postoji tabela stolova, a izmena kroz dijalog (oznaka, oblik, maksimum, položaj) i pomeranje strelicama rade i tastaturom. Uređivanje je za tablet i računar; na telefonu su lista i mapa za čitanje.
+- Tehnički: editor koristi gridstack (kao DataBobIQ) i učitava se samo u portalima; mapa za čitanje je običan CSS grid iz istih podataka, pa ne opterećuje stranicu za goste.
+
+**Raspored događaja:** pri kreiranju događaja (ili kasnije) vlasnik objekta bira salu; ako objekat ima jednu salu, bira se automatski. Događaj dobija sopstvenu kopiju šeme. Dok nijedan gost nije raspoređen, kopija se može ponovo uzeti iz šeme sale. Podela posla:
+
+| Radnja na rasporedu događaja | Organizator (vlasnik ili urednik događaja) | Vlasnik objekta i admin |
+|---|---|---|
+| Označiti sto kao „ne koristimo“ i vratiti ga | da | da |
+| Raspoređivati goste za stolove | da | ne |
+| Pomerati, dodavati i uklanjati stolove, menjati najveći broj mesta | ne | da |
+
+Organizator vidi sve stolove i ne mora sve da koristi. Broj ljudi za stolom je broj raspoređenih gostiju (do najvećeg broja mesta), pa objekat iz toga zna koliko stolica postavlja. Kad je raspored gostiju gotov, objekat prilagođava salu (pomera stolove, uklanja nekorišćene). Objekat ne može da ukloni sto na kome su gosti niti da mu smanji maksimum ispod broja raspoređenih gostiju; pomeranje je uvek dozvoljeno. Obe strane menjaju isti raspored, pa čuvanje proverava verziju: izmena napravljena u međuvremenu se ne prepisuje, nego se korisniku kaže da učita novo stanje. Posle potvrde restoranu (VEN-09) svaka izmena pravi novu verziju.
 
 **Rad organizatora:**
 
-- Izaberi predefinisani raspored sale; događaj dobija sopstvenu kopiju stolova i geometrije.
+- Vidi raspored sale koji je objekat izabrao (sopstvena kopija događaja) i isključi stolove koji mu ne trebaju.
 - Dodaj gosta na sto iz spiska, prevuci između stolova gde je praktično ili koristi dostupnu komandu iz menija (drag & drop ne sme biti jedini način).
 - Prikaz neraspoređenih gostiju, slobodnih mesta, zauzetosti i broja posebnih obroka po stolu.
 - Dodeljivanje pojedinačno ili za grupu; premeštanje gosta/grupe, uklanjanje dodele, pretraga i filtriranje.
-- Upozorenje pri prekoračenju kapaciteta i pokušaju duple dodele; predlog je da se takva verzija ne potvrđuje dok se greške ne reše. Ovlašćeni partner može odobriti promenu fizičkog kapaciteta ako je zaista moguća.
+- Upozorenje pri prekoračenju kapaciteta i pokušaju duple dodele; predlog je da se takva verzija ne potvrđuje dok se greške ne reše. Fizički kapacitet (najveći broj mesta) menja samo objekat.
 - Pregled sale, detalji stola na klik, prikaz legende i oznaka stolova, mogućnost zumiranja/pomeranja na manjim ekranima.
 - Na početku dodeljujemo **sto**, ne tačnu numerisanu stolicu; numerisane stolice mogu se dodati kada postoji potreba.
 - Događaj sa nepartnerskom lokacijom može imati listu stolova bez grafičkog plana. Gost tada dobija naziv/broj stola, ne izmišljenu mapu.
@@ -527,7 +543,7 @@ Pravila fallback-a i izbor locale-a dokumentovati, obezbediti prevodne ključeve
 
 ### 10.4. Advanced Seating Editor
 
-- Drag & drop i jednostavno pomeranje stolova, promena dimenzija i rotacije, okrugli/pravougaoni stolovi i drugi oblici.
+- Osnovni editor na mreži (stolovi, orijentiri, prevlačenje, veličina u poljima) ulazi u MVP (8.5, usvojeno 1.12.2026). Ovde ostaje napredno: rotacija pod proizvoljnim uglom, slobodni oblici i dimenzije izvan mreže.
 - Vizuelni elementi: ulaz, izlaz, bina, šank, plesni podijum i druge oznake prostora; ne predstavljati grafički editor kao sertifikovanu bezbednosnu ili evakuacionu mapu.
 - Promena broja i kapaciteta stolova uz dogovorenu autorizaciju partnera; numerisane stolice ako su stvarno potrebne.
 - Više varijanti rasporeda za isti događaj, kopiranje, poređenje i objava jedne verzije. Undo/redo, osnovni snap/grid i prečice gde su korisne.
@@ -1104,15 +1120,15 @@ Dijagram prikazuje konceptualne relacije, ne kompletnu fizičku šemu. U prvoj v
 | User | Identitet i preferirani locale, autentifikacija odvojeno od domenskih uloga |
 | VenueOrganization | Partnerski nalog, naziv, status verifikacije, logo, osnovna podešavanja |
 | VenueMembership | User, partner, uloga, aktivnost i audit |
-| VenueLocation | Fizička adresa, kontakti, vremenska zona, informacije o parkingu |
-| Hall | Sala, kapacitet i orijentiri, pripadnost lokaciji |
-| HallLayoutTemplate | Verzija šablona, geometrija i podrazumevani raspored |
-| TemplateTable | Stabilni ID u šablonu, oznaka, oblik, pozicija, kapacitet |
+| VenueLocation | Fizička adresa, kontakti, vremenska zona, informacije o parkingu. U MVP-u (jedna lokacija po objektu) adresa, kontakt, opis i dolazak/parking stoje na samom objektu, kao i grad; zasebna lokacija uvodi se sa drugom lokacijom |
+| Hall | Sala objekta: naziv, nivo, pristupačnost, napomena i dimenzije mreže; jedna šema po sali u MVP-u |
+| HallLayoutTemplate | Varijante šeme sale; u MVP-u nije potrebna, jer je šema deo sale |
+| HallItem | Sto ili orijentir šeme: stabilni ID, vrsta, oznaka, oblik, položaj i veličina na mreži, najveći broj mesta i oznaka posebnog stola |
 | Event | ID, proizvoljan naziv, opcioni type code, datum/vreme, timezone, lifecycle, default locale, enabled modules |
 | EventMembership | Vlasnik/uređivač/čitalac i konkretna prava u jednom događaju |
 | EventVenueAccess | Veza događaja sa partnerskim objektom i opseg prava. Operativni pristup zahteva aktivno pravo korišćenja događaja. |
-| EventLayout | Kopija šablona ili ručni plan, verzija, status, izvorni template ID opciono |
-| EventTable | Sto specifičan za događaj, oznaka, geometrija, kapacitet, poreklo opciono |
+| EventLayout | Raspored događaja: kopija šeme sale, izvorna sala, dimenzije mreže, verzija za proveru istovremenih izmena; kasnije potvrđene verzije |
+| EventLayoutItem | Sto ili orijentir događaja: kopija stavke šeme (poreklo opciono), oznaka, položaj, najveći broj mesta i oznaka „ne koristimo“ |
 | GuestGroup / Household | Porodica, grupa, domaćinstvo ili pratnja; naziv, opcioni RSVP grupni token kasnije |
 | Guest | Događaj, grupa opciono, originalno ime, status, kategorija, needsSeat, needsMeal, relevantne napomene |
 | TableAssignment | Guest, EventLayout, EventTable, opciona istorija; ne mora biti numerisana stolica |
@@ -1197,7 +1213,7 @@ Najveći poslovni rizik nije da dizajn nema dovoljno efekata, nego da gost ne mo
 | 1 | Foundation | Repo, CI/CD, baza, Identity, autorizacija, i18n i design system |
 | 2 | Venues & Events | Vlasnik objekta ili platformski admin kreira nacrt za partnerski objekat. Organizator prihvata poziv i postaje vlasnik događaja. |
 | 3 | Guests & Meals | Unos/import, grupe, statusi, meniji, validacija i brojanje |
-| 4 | Seating | Kopiranje šablona, dodela, tabela, mapa, kapacitet i konkurentne izmene |
+| 4 | Seating | Šema sale na mreži, kopija za događaj, dodela, tabela, mapa, kapacitet i konkurentne izmene |
 | 5 | Timeline & Information | Protokol, lokacije, sekcije, teme i prevodi sadržaja |
 | 6 | Publishing & Guest UI | Preview, QR, objava, ograničeni lookup, mobilni UI i fallback jezici |
 | 7 | Venue Operations | Potvrda, snapshot, promene, PDF/Excel, pregled restorana i kuhinje |
@@ -1224,6 +1240,15 @@ Ograničenja timova (usvojeno 1.12.2026), da broj naloga u Auth0 ne raste bez ko
 - Jedan nalog može da napravi najviše 20 poziva u 24 sata, bez obzira na to za koji događaj ili objekat.
 - Limiti važe i za admina. Vrednosti su u podešavanjima API-ja (`TeamLimits`), sa ugrađenim podrazumevanim vrednostima; kasnije mogu da se vežu za paket ili admin podešavanja.
 - Kad je limit dostignut, API vraća `TEAM_LIMIT_REACHED` (409), odnosno `INVITATION_DAILY_LIMIT` (429); dugme „Pozovi“ je onemogućeno uz objašnjenje.
+
+Sale i raspored pre gostiju (usvojeno 1.12.2026). Organizator pre unosa gostiju treba da vidi objekat i dostupne stolove, pa se šema sale radi pre koraka 3, u fazama koje se pojedinačno proveravaju:
+
+1. **Profil objekta (VEN-01, osnovno):** adresa, kontakt, kratak opis, dolazak i parking; menja vlasnik objekta (stavka „Profil objekta“) i admin, a organizator ih vidi na stranici „Raspored sedenja“ svog događaja.
+2. **Sale i šeme:** stavka „Sale i rasporedi“ u portalu objekta i sale u admin portalu: lista sala, detalj sale sa podacima, editorom na mreži i tabelom stolova.
+3. **Raspored događaja:** izbor sale pri kreiranju događaja ili kasnije, kopija šeme, editor za objekat; mapa i „ne koristimo“ za organizatora.
+4. Zatim gosti (P1-09) i raspoređivanje za stolove (P1-11), sa brojem gostiju po stolu i upozorenjem na prekoračenje maksimuma.
+
+Ograničenja, kao kod timova: najviše 10 sala po objektu i 150 stavki (stolova i orijentira) po šemi; vrednosti su u podešavanjima API-ja.
 
 Brisanje, deaktivacija i pristup:
 

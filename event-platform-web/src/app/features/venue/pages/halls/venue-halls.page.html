@@ -1,0 +1,14 @@
+<div *transloco="let t" class="ep-page">
+  <header class="ep-page-header">
+    <div>
+      <h1>{{ t('navigation.halls') }}</h1>
+      <p>{{ t('venuePortal.halls.intro') }}</p>
+    </div>
+  </header>
+
+  @if (isDemo()) {
+    <app-empty-state icon="table_restaurant" [title]="t('venuePortal.halls.prototype')" />
+  } @else {
+    <app-hall-list [client]="client()" [canManage]="canManage()" [hallLink]="hallLink" />
+  }
+</div>

@@ -44,7 +44,9 @@ public sealed class AdminVenuesController(AdminService admin, VenueTeamService t
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AdminVenueDetail>> Update(
         Guid venueId, UpdateVenueRequest request, CancellationToken cancellationToken) =>
-        (await admin.UpdateVenueAsync(venueId, request.Name, request.City, cancellationToken)).ToActionResult(this);
+        (await admin.UpdateVenueAsync(venueId, request.Name, request.City,
+            VenueProfileDetails.TryNormalize(request.Address, request.Phone, request.Email, request.Description, request.ArrivalInfo),
+            cancellationToken)).ToActionResult(this);
 
     // Soft delete of a venue without events (409 VENUE_HAS_EVENTS); a venue with events is deactivated instead.
     [HttpDelete("{venueId:guid}")]

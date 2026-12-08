@@ -1,4 +1,16 @@
 export default {
+  halls: {
+    intro: 'Draw each hall once: its tables, how many people each seats, and landmarks. Every event of the venue starts from it.',
+    prototype: 'Halls are not available in the example venue.',
+  },
+  profile: {
+    intro: 'What the organizers of your events see about the venue.',
+    prototype: 'The profile is not available in the example venue.',
+    loadError: 'Could not load the venue profile',
+    ownerText: 'The organizers of your events see this. The name and city are changed by the platform admin.',
+    ownerOnly: 'Only a venue owner can change the profile.',
+    saved: 'Venue profile saved.',
+  },
   team: {
     intro: 'The people who run the venue on Event Platform.',
     prototype: 'The team is not available in the example venue.',

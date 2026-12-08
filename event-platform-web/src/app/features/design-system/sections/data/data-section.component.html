@@ -168,4 +168,8 @@
       (revoke)="revokeTeamInvitation($event)"
     />
   </app-ds-section>
+
+  <app-ds-section [heading]="t('designSystem.hallScheme.title')" [hint]="t('designSystem.hallScheme.hint')">
+    <app-hall-editor [hall]="hall()" canEdit (save)="saveHall($event)" />
+  </app-ds-section>
 </ng-container>

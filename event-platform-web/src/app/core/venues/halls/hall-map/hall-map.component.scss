@@ -1,0 +1,37 @@
+// The map may sit in a grid or flex layout: without a zero minimum width it would push the page
+// wider than the screen instead of scrolling.
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+// A phone does not shrink the scheme below readable cells (--ep-hall-cell-min); it scrolls sideways.
+.hall-map-scroll {
+  overflow-x: auto;
+  border-radius: var(--ep-radius-lg);
+
+  &:focus-visible {
+    outline: 3px solid var(--ep-color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.hall-map {
+  display: grid;
+  min-inline-size: calc(var(--hall-columns) * var(--ep-hall-cell-min));
+  grid-template-columns: repeat(var(--hall-columns), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--hall-rows), minmax(0, 1fr));
+  gap: 2px;
+  aspect-ratio: var(--hall-columns) / var(--hall-rows);
+  inline-size: 100%;
+  padding: var(--ep-space-xs);
+  border: 1px solid var(--ep-color-border);
+  border-radius: var(--ep-radius-lg);
+  // The cells as a faint grid, so empty space reads as room, not as nothing.
+  background-color: var(--ep-color-surface-subtle);
+  background-image:
+    linear-gradient(to right, var(--ep-color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ep-color-border) 1px, transparent 1px);
+  background-size: calc(100% / var(--hall-columns)) calc(100% / var(--hall-rows));
+  background-origin: content-box;
+}

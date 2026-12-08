@@ -1,0 +1,54 @@
+<form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title>{{ t('halls.createTitle') }}</h2>
+  <mat-dialog-content>
+    <p class="ep-dialog-description">{{ t('halls.createText') }}</p>
+    <div class="ep-dialog-fields grid gap-x-5 md:grid-cols-2">
+      <app-hall-fields [form]="form.controls.details" idPrefix="hall-create" [readonly]="saving()" />
+      <div class="ep-field">
+        <label class="ep-field-label" for="hall-create-columns">{{ t('halls.columns') }}</label>
+        <mat-form-field>
+          <input
+            id="hall-create-columns"
+            matInput
+            type="number"
+            formControlName="columns"
+            [min]="limits.minGrid"
+            [max]="limits.maxGrid"
+            [readonly]="saving()"
+          />
+          @if (form.controls.columns.invalid) {
+            <mat-error>{{ t('halls.gridRange', { min: limits.minGrid, max: limits.maxGrid }) }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      <div class="ep-field">
+        <label class="ep-field-label" for="hall-create-rows">{{ t('halls.rows') }}</label>
+        <mat-form-field>
+          <input
+            id="hall-create-rows"
+            matInput
+            type="number"
+            formControlName="rows"
+            [min]="limits.minGrid"
+            [max]="limits.maxGrid"
+            [readonly]="saving()"
+          />
+          @if (form.controls.rows.invalid) {
+            <mat-error>{{ t('halls.gridRange', { min: limits.minGrid, max: limits.maxGrid }) }}</mat-error>
+          }
+          <mat-hint>{{ t('halls.gridHint') }}</mat-hint>
+        </mat-form-field>
+      </div>
+    </div>
+    @if (errorMessage(); as message) {
+      <app-error-state [title]="t('halls.createError')" [description]="message" [traceId]="traceId()" />
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" mat-dialog-close [disabled]="saving()">{{ t('common.cancel') }}</button>
+    <button matButton="filled" type="submit" disabledInteractive [disabled]="saving()" [showProgress]="saving()">
+      <mat-spinner progressIndicator />
+      {{ t('halls.create') }}
+    </button>
+  </mat-dialog-actions>
+</form>

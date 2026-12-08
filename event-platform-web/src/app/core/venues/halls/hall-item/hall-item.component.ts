@@ -1,0 +1,31 @@
+import { Component, booleanAttribute, computed, input } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { hallIconOnlyTypes, hallItemIcons, isHallTable } from '../hall-rules';
+import { HallLayoutItem } from '../hall.types';
+
+// One table or landmark as drawn on the scheme, in the editor and in the read-only map alike. It
+// fills its grid area; round tables are circles, landmarks are muted with an icon. A pillar is only
+// an icon, named in a tooltip; the editor's aria-label and the item list name it for keyboard users.
+@Component({
+  selector: 'app-hall-item',
+  imports: [MatIconModule, MatTooltipModule, TranslocoDirective],
+  templateUrl: './hall-item.component.html',
+  styleUrl: './hall-item.component.scss',
+  host: {
+    class: 'hall-item',
+    '[attr.data-type]': 'item().type',
+    '[class.is-table]': 'isTable()',
+    '[class.is-special]': 'item().isSpecial',
+    '[class.is-selected]': 'selected()',
+  },
+})
+export class HallItemComponent {
+  readonly item = input.required<HallLayoutItem>();
+  readonly selected = input(false, { transform: booleanAttribute });
+
+  protected readonly isTable = computed(() => isHallTable(this.item().type));
+  protected readonly icon = computed(() => hallItemIcons[this.item().type]);
+  protected readonly iconOnly = computed(() => hallIconOnlyTypes.includes(this.item().type));
+}

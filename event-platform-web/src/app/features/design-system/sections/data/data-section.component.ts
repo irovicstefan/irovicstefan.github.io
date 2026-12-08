@@ -17,6 +17,8 @@ import { StatusBadgeComponent, StatusBadgeTone } from '../../../../shared/ui/sta
 import { matchesSearch } from '../../../../shared/text/search-text';
 import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../shared/ui/team-invite-dialog/team-invite-dialog.component';
 import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
+import { HallEditorComponent } from '../../../../core/venues/halls/hall-editor/hall-editor.component';
+import { HallDetail, HallLayoutRequest } from '../../../../core/venues/halls/hall.types';
 import { Team, TeamInvitation, TeamMember, TeamRoleChange } from '../../../../shared/ui/team-table/team.types';
 import { DsExampleComponent } from '../../components/ds-example/ds-example.component';
 import { DsSectionComponent } from '../../components/ds-section/ds-section.component';
@@ -72,6 +74,37 @@ const sampleTeam: Team = {
   ],
 };
 
+// Synthetic hall scheme: six round tables, a long table for the couple and three landmarks, none overlapping.
+const sampleHall: HallDetail = {
+  id: 'ds-hall',
+  venueId: 'ds-venue',
+  name: 'Velika sala',
+  level: 'Prizemlje',
+  isStepFree: true,
+  notes: null,
+  columns: 16,
+  rows: 12,
+  version: 1,
+  itemLimit: 150,
+  items: [
+    { id: 'ds-stage', type: 'stage', label: null, x: 5, y: 0, width: 6, height: 1, maxSeats: null, isSpecial: false },
+    { id: 'ds-couple', type: 'longTable', label: 'Mladenci', x: 5, y: 1, width: 6, height: 1, maxSeats: 8, isSpecial: true },
+    ...[0, 1, 2, 3, 4, 5].map((index) => ({
+      id: `ds-table-${index + 1}`,
+      type: 'roundTable' as const,
+      label: String(index + 1),
+      x: 1 + (index % 3) * 5,
+      y: 3 + Math.floor(index / 3) * 3,
+      width: 2,
+      height: 2,
+      maxSeats: 10,
+      isSpecial: false,
+    })),
+    { id: 'ds-floor', type: 'danceFloor', label: null, x: 5, y: 9, width: 6, height: 2, maxSeats: null, isSpecial: false },
+    { id: 'ds-entrance', type: 'entrance', label: null, x: 7, y: 11, width: 2, height: 1, maxSeats: null, isSpecial: false },
+  ],
+};
+
 @Component({
   selector: 'app-data-section',
   imports: [
@@ -89,6 +122,7 @@ const sampleTeam: Team = {
     ReactiveFormsModule,
     StatusBadgeComponent,
     TeamTableComponent,
+    HallEditorComponent,
     TranslocoDirective,
   ],
   templateUrl: './data-section.component.html',
@@ -96,6 +130,18 @@ const sampleTeam: Team = {
 export class DataSectionComponent {
   private readonly dialog = inject(MatDialog);
   private readonly transloco = inject(TranslocoService);
+
+  // Hall scheme editor: saving keeps the draft in the page only.
+  protected readonly hall = signal<HallDetail>(sampleHall);
+
+  protected saveHall(request: HallLayoutRequest): void {
+    this.hall.update((hall) => ({
+      ...hall,
+      ...request,
+      version: hall.version + 1,
+      items: request.items.map((item, index) => ({ ...item, id: item.id ?? `ds-new-${hall.version}-${index}` })),
+    }));
+  }
 
   // Team table: every action changes the local sample, so the confirmations can be tried.
   protected readonly team = signal<Team>(sampleTeam);

@@ -1,0 +1,118 @@
+<div *transloco="let t" class="ep-page">
+  <div>
+    <a matButton="text" class="ep-back-link" [routerLink]="listLink()">
+      <mat-icon aria-hidden="true" svgIcon="arrow_back"></mat-icon>
+      {{ t('halls.back') }}
+    </a>
+  </div>
+
+  @if (hall.error()) {
+    <app-error-state
+      [title]="t(problem()?.status === 404 ? 'halls.notFound' : 'halls.loadError')"
+      [description]="problem()?.status === 404 ? t('halls.notFoundText') : problem()?.detail || t('navigationError.genericDescription')"
+      [traceId]="problem()?.traceId"
+    >
+      @if (problem()?.status !== 404) {
+        <button matButton="outlined" type="button" (click)="hall.reload()">{{ t('common.retry') }}</button>
+      }
+    </app-error-state>
+  } @else if (hall.hasValue()) {
+    @let current = hall.value();
+    <header class="ep-page-header">
+      <div>
+        <h1>{{ current.name }}</h1>
+        <p>
+          @if (current.level) {
+            {{ current.level }} ·
+          }
+          {{ t('halls.stats', { tables: stats()?.tables, seats: stats()?.seats }) }}
+        </p>
+      </div>
+      @if (current.isStepFree) {
+        <app-status-badge tone="success" dot>{{ t('halls.stepFreeShort') }}</app-status-badge>
+      }
+    </header>
+
+    <section class="ep-surface-shell" aria-labelledby="hall-details-heading">
+      <div class="ep-surface-header">
+        <div>
+          <h2 id="hall-details-heading">{{ t('halls.details') }}</h2>
+        </div>
+      </div>
+      <div class="ep-surface-body">
+        @if (canManage()) {
+          <form class="grid max-w-3xl gap-5" [formGroup]="form" (ngSubmit)="saveDetails()">
+            <div class="grid gap-x-5 md:grid-cols-2">
+              <app-hall-fields [form]="form" idPrefix="hall-details" [readonly]="running() === 'details'" />
+            </div>
+            <div>
+              <button
+                matButton="filled"
+                type="submit"
+                disabledInteractive
+                [disabled]="running() !== null || form.pristine"
+                [showProgress]="running() === 'details'"
+              >
+                <mat-spinner progressIndicator />
+                {{ t('common.save') }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <dl class="grid gap-4 m-0 sm:grid-cols-2">
+            <div>
+              <dt class="ep-text-muted">{{ t('halls.level') }}</dt>
+              <dd>{{ current.level || t('venueProfile.notProvided') }}</dd>
+            </div>
+            <div>
+              <dt class="ep-text-muted">{{ t('halls.stepFreeLabel') }}</dt>
+              <dd>{{ t(current.isStepFree ? 'halls.yes' : 'halls.no') }}</dd>
+            </div>
+            @if (current.notes) {
+              <div class="sm:col-span-2">
+                <dt class="ep-text-muted">{{ t('halls.notes') }}</dt>
+                <dd class="whitespace-pre-line">{{ current.notes }}</dd>
+              </div>
+            }
+          </dl>
+        }
+      </div>
+    </section>
+
+    <app-hall-editor [hall]="current" [canEdit]="canManage()" [saving]="running() === 'layout'" (save)="saveLayout($event)" />
+
+    @if (canManage()) {
+      <section class="ep-surface-shell" aria-labelledby="hall-delete-heading">
+        <div class="ep-surface-header">
+          <div>
+            <h2 id="hall-delete-heading">{{ t('halls.delete.section') }}</h2>
+          </div>
+        </div>
+        <div class="ep-surface-body ep-setting-fields">
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <strong>{{ t('halls.delete.confirm') }}</strong>
+              <span>{{ t('halls.delete.text') }}</span>
+            </div>
+            <div class="sm:justify-self-end">
+              <button
+                matButton="text"
+                type="button"
+                class="ep-button-danger"
+                disabledInteractive
+                [disabled]="running() !== null"
+                [showProgress]="running() === 'delete'"
+                (click)="delete()"
+              >
+                <mat-spinner progressIndicator />
+                {{ t('halls.delete.confirm') }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    }
+  } @else {
+    <app-loading-state />
+  }
+</div>

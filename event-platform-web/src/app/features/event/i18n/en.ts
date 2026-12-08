@@ -1,4 +1,15 @@
 export default {
+  seating: {
+    intro: 'The venue of your event and its tables.',
+    prototype: 'The seating plan is not available in the example event.',
+    venue: 'Venue',
+    venueText: 'Entered by the venue. Ask the venue if something is missing or outdated.',
+    noVenue: 'The event is not linked to a venue',
+    loadError: 'Could not load the venue',
+    tables: 'Tables',
+    tablesPending: 'The venue has not prepared the table plan yet',
+    tablesPendingText: 'Once the venue chooses the hall, you will see every table and how many people it seats.',
+  },
   team: {
     members: 'Collaborators',
     membersText: 'Everyone who prepares the event with you. Invite others with a link and choose what they may do.',

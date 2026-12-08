@@ -11,6 +11,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Observable, filter, finalize } from 'rxjs';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
+import { venueProfileFormGroup, venueProfileRequest, venueProfileValue } from '../../../../core/venues/venue-profile';
+import { VenueProfileFieldsComponent } from '../../../../core/venues/venue-profile-fields/venue-profile-fields.component';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { VenueRole } from '../../../../core/workspaces/workspace.types';
 import { ConfirmationDialogService } from '../../../../shared/ui/confirmation-dialog/confirmation-dialog.service';
@@ -20,6 +22,7 @@ import { NotificationService } from '../../../../shared/ui/notification/notifica
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
 import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../shared/ui/team-invite-dialog/team-invite-dialog.component';
 import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
+import { HallListComponent } from '../../../../core/venues/halls/hall-list/hall-list.component';
 import { Team, TeamInvitation, TeamMember, TeamRoleChange } from '../../../../shared/ui/team-table/team.types';
 import { adminProblemMessage } from '../../admin-problem';
 import {
@@ -44,6 +47,7 @@ const venueRoles: readonly VenueRole[] = ['owner', 'coordinator'];
   selector: 'app-admin-venue-page',
   imports: [
     ErrorStateComponent,
+    HallListComponent,
     LoadingStateComponent,
     MatButtonModule,
     MatFormFieldModule,
@@ -55,6 +59,7 @@ const venueRoles: readonly VenueRole[] = ['owner', 'coordinator'];
     StatusBadgeComponent,
     TeamTableComponent,
     TranslocoDirective,
+    VenueProfileFieldsComponent,
   ],
   templateUrl: './admin-venue.page.html',
 })
@@ -80,6 +85,8 @@ export class AdminVenuePage {
   protected readonly running = signal<VenueAction | null>(null);
   protected readonly team = rxResource({ params: () => this.venueId(), stream: ({ params }) => this.api.getVenueTeam(params) });
   protected readonly teamProblem = computed(() => getApiProblemDetails(this.team.error()));
+  protected readonly halls = computed(() => this.api.venueHalls(this.venueId()));
+  protected readonly hallLink = (hallId: string) => ['/admin/venues', this.venueId(), 'halls', hallId];
   // The member (userId) or invitation (id) being changed.
   protected readonly teamBusy = signal<string | null>(null);
   protected readonly roles = venueRoles;
@@ -89,15 +96,16 @@ export class AdminVenuePage {
   protected readonly detailsForm = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [requiredText, Validators.maxLength(venueNameMaxLength)] }),
     city: new FormControl('', { nonNullable: true, validators: [requiredText, Validators.maxLength(venueCityMaxLength)] }),
+    profile: venueProfileFormGroup(),
   });
 
-  // Saved name and city; the form follows them, but not other changes such as members.
+  // Saved details and profile; the form follows them, but not other changes such as the status.
   private readonly savedDetails = computed(
     () => {
       const venue = this.venue.value();
-      return venue ? { name: venue.name, city: venue.city } : null;
+      return venue ? { name: venue.name, city: venue.city, profile: venueProfileValue(venue) } : null;
     },
-    { equal: (a, b) => a?.name === b?.name && a?.city === b?.city },
+    { equal: (a, b) => JSON.stringify(a) === JSON.stringify(b) },
   );
 
   constructor() {
@@ -114,8 +122,12 @@ export class AdminVenuePage {
     if (this.detailsForm.invalid) return;
     if (this.detailsForm.pristine) return;
 
-    const { name, city } = this.detailsForm.getRawValue();
-    this.apply('details', this.api.updateVenue(this.venueId(), { name: name.trim(), city: city.trim() }), 'admin.venue.saved');
+    const { name, city, profile } = this.detailsForm.getRawValue();
+    this.apply(
+      'details',
+      this.api.updateVenue(this.venueId(), { name: name.trim(), city: city.trim(), ...venueProfileRequest(profile) }),
+      'admin.venue.saved',
+    );
   }
 
   protected invite(): void {

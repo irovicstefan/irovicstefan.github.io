@@ -30,6 +30,11 @@ export const adminRoutes: Routes = [
             title: 'pageTitle.venueDetail',
             loadComponent: () => import('./pages/venue/admin-venue.page').then(({ AdminVenuePage }) => AdminVenuePage),
           },
+          {
+            path: ':venueId/halls/:hallId',
+            title: 'pageTitle.hallDetail',
+            loadComponent: () => import('./pages/hall/admin-hall.page').then(({ AdminHallPage }) => AdminHallPage),
+          },
         ],
       },
       {

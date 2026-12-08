@@ -1,6 +1,18 @@
 import type en from './en';
 
 export default {
+  halls: {
+    intro: 'Svaku salu nacrtajte jednom: stolove, koliko ljudi može da sedne za svaki i orijentire. Svaki događaj objekta polazi od nje.',
+    prototype: 'Sale nisu dostupne u primeru objekta.',
+  },
+  profile: {
+    intro: 'Šta organizatori vaših događaja vide o objektu.',
+    prototype: 'Profil nije dostupan u primeru objekta.',
+    loadError: 'Profil objekta nije učitan',
+    ownerText: 'Ovo vide organizatori vaših događaja. Naziv i grad menja administrator platforme.',
+    ownerOnly: 'Profil može da menja samo vlasnik objekta.',
+    saved: 'Profil objekta je sačuvan.',
+  },
   team: {
     intro: 'Ljudi koji vode objekat na Event Platform.',
     prototype: 'Tim nije dostupan u primeru objekta.',

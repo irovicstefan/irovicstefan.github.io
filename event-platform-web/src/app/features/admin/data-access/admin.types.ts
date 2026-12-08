@@ -1,3 +1,4 @@
+import { VenueProfileRequest } from '../../../core/venues/venue-profile';
 import { EventRole, VenueRole } from '../../../core/workspaces/workspace.types';
 
 export type SignInMethod = 'google' | 'password' | 'other';
@@ -65,12 +66,20 @@ export interface AdminVenueDetail {
   readonly createdAtUtc: string;
   // Events that are not deleted; a venue with events can be deactivated but not deleted.
   readonly eventCount: number;
+  readonly address: string | null;
+  readonly phone: string | null;
+  readonly email: string | null;
+  readonly description: string | null;
+  readonly arrivalInfo: string | null;
 }
 
 export interface VenueDetailsRequest {
   readonly name: string;
   readonly city: string;
 }
+
+// Name and city plus the profile the venue owners also maintain (VEN-01).
+export interface UpdateVenueRequest extends VenueDetailsRequest, VenueProfileRequest {}
 
 export interface CreateVenueRequest extends VenueDetailsRequest {
   readonly ownerUserId: string;

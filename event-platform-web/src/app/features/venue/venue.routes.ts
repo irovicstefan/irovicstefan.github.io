@@ -46,6 +46,27 @@ export const venueRoutes: Routes = [
         ],
       },
       {
+        path: 'halls',
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            title: 'navigation.halls',
+            loadComponent: () => import('./pages/halls/venue-halls.page').then(({ VenueHallsPage }) => VenueHallsPage),
+          },
+          {
+            path: ':hallId',
+            title: 'pageTitle.hallDetail',
+            loadComponent: () => import('./pages/hall/venue-hall.page').then(({ VenueHallPage }) => VenueHallPage),
+          },
+        ],
+      },
+      {
+        path: 'profile',
+        title: 'navigation.venueProfile',
+        loadComponent: () => import('./pages/profile/venue-profile.page').then(({ VenueProfilePage }) => VenueProfilePage),
+      },
+      {
         path: 'team',
         title: 'navigation.venueTeam',
         loadComponent: () => import('./pages/team/venue-team.page').then(({ VenueTeamPage }) => VenueTeamPage),

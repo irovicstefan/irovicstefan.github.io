@@ -14,9 +14,10 @@ import {
   CreateVenueRequest,
   CreatedVenue,
   OwnerInvitationLink,
-  VenueDetailsRequest,
+  UpdateVenueRequest,
 } from './admin.types';
 import { Team, TeamInvitationLink } from '../../../shared/ui/team-table/team.types';
+import { HallDetail, HallSummary, HallsClient } from '../../../core/venues/halls/hall.types';
 
 // Platform administration (plan 8.1, 19.1). Every change returns the updated detail.
 @Service()
@@ -56,7 +57,7 @@ export class AdminApi {
     return this.http.get<AdminVenueDetail>(`${this.url}/venues/${venueId}`, this.options);
   }
 
-  updateVenue(venueId: string, request: VenueDetailsRequest) {
+  updateVenue(venueId: string, request: UpdateVenueRequest) {
     return this.http.put<AdminVenueDetail>(`${this.url}/venues/${venueId}`, request, this.options);
   }
 
@@ -89,6 +90,19 @@ export class AdminApi {
 
   removeVenueMember(venueId: string, userId: string) {
     return this.http.delete<Team<VenueRole>>(`${this.url}/venues/${venueId}/members/${userId}`, this.options);
+  }
+
+  // Halls of any venue (onboarding and support), as in the venue portal.
+  venueHalls(venueId: string): HallsClient {
+    const url = `${this.url}/venues/${venueId}/halls`;
+    return {
+      list: () => this.http.get<readonly HallSummary[]>(url, this.options),
+      create: (request) => this.http.post<HallDetail>(url, request, this.options),
+      get: (hallId) => this.http.get<HallDetail>(`${url}/${hallId}`, this.options),
+      updateDetails: (hallId, request) => this.http.put<HallDetail>(`${url}/${hallId}`, request, this.options),
+      saveLayout: (hallId, request) => this.http.put<HallDetail>(`${url}/${hallId}/layout`, request, this.options),
+      delete: (hallId) => this.http.delete<void>(`${url}/${hallId}`, this.options),
+    };
   }
 
   listEvents() {

@@ -8,6 +8,11 @@
   color: var(--ep-color-text-muted);
 }
 
+// A problem stated next to the action it blocks (e.g. in a dialog), with role="alert".
+.ep-text-danger {
+  color: var(--ep-color-danger);
+}
+
 // Icons
 
 [matIconButton] > mat-icon,

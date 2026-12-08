@@ -1,0 +1,17 @@
+<div *transloco="let t" class="hall-map-scroll" tabindex="0" role="region" [attr.aria-label]="t('halls.mapRegion')">
+  <div
+    class="hall-map"
+    role="img"
+    [attr.aria-label]="t('halls.mapLabel', { tables: stats().tables, seats: stats().seats })"
+    [style.--hall-columns]="columns()"
+    [style.--hall-rows]="rows()"
+  >
+    @for (item of items(); track $index) {
+      <app-hall-item
+        [item]="item"
+        [style.grid-column]="item.x + 1 + ' / span ' + item.width"
+        [style.grid-row]="item.y + 1 + ' / span ' + item.height"
+      />
+    }
+  </div>
+</div>

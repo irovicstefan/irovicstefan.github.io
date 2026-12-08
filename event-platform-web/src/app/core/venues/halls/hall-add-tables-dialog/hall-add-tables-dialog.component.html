@@ -1,0 +1,59 @@
+<form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title>{{ t('halls.addTablesTitle') }}</h2>
+  <mat-dialog-content>
+    <p class="ep-dialog-description">{{ t('halls.addTablesText') }}</p>
+    <div class="ep-dialog-fields grid gap-x-5 sm:grid-cols-2">
+      <div class="ep-field">
+        <span class="ep-field-label" id="hall-add-type">{{ t('halls.type') }}</span>
+        <mat-form-field>
+          <mat-select formControlName="type" aria-labelledby="hall-add-type">
+            @for (type of types; track type) {
+              <mat-option [value]="type">{{ t('halls.types.' + type) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      @if (isLong()) {
+        <div class="ep-field">
+          <span class="ep-field-label" id="hall-add-orientation">{{ t('halls.orientation') }}</span>
+          <mat-button-toggle-group formControlName="orientation" aria-labelledby="hall-add-orientation">
+            <mat-button-toggle value="horizontal">{{ t('halls.horizontal') }}</mat-button-toggle>
+            <mat-button-toggle value="vertical">{{ t('halls.vertical') }}</mat-button-toggle>
+          </mat-button-toggle-group>
+        </div>
+      }
+      <div class="ep-field">
+        <label class="ep-field-label" for="hall-add-count">{{ t('halls.count') }}</label>
+        <mat-form-field>
+          <input id="hall-add-count" matInput type="number" formControlName="count" min="1" [max]="maxCount" />
+          @if (form.controls.count.invalid) {
+            <mat-error>{{ t('halls.countRange', { max: maxCount }) }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      <div class="ep-field">
+        <label class="ep-field-label" for="hall-add-seats">{{ t('halls.maxSeats') }}</label>
+        <mat-form-field>
+          <input id="hall-add-seats" matInput type="number" formControlName="maxSeats" min="1" [max]="limits.maxSeats" />
+          @if (form.controls.maxSeats.invalid) {
+            <mat-error>{{ t('halls.seatsRange', { max: limits.maxSeats }) }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      <div class="ep-field">
+        <label class="ep-field-label" for="hall-add-first">{{ t('halls.firstNumber') }}</label>
+        <mat-form-field>
+          <input id="hall-add-first" matInput type="number" formControlName="firstNumber" min="1" />
+          <mat-hint>{{ t('halls.firstNumberHint') }}</mat-hint>
+        </mat-form-field>
+      </div>
+    </div>
+    @if (noRoom()) {
+      <p class="m-0 ep-text-danger" role="alert">{{ t('halls.noRoom') }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" mat-dialog-close>{{ t('common.cancel') }}</button>
+    <button matButton="filled" type="submit">{{ t('halls.addTablesConfirm') }}</button>
+  </mat-dialog-actions>
+</form>

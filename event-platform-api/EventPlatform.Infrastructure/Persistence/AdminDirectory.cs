@@ -89,7 +89,8 @@ internal sealed class AdminDirectory(EventPlatformDbContext db) : IAdminDirector
         db.Venues.AsNoTracking()
             .Where(venue => venue.Id == venueId)
             .Select(venue => new AdminVenueDetail(venue.Id, venue.Name, venue.City, venue.IsActive, venue.CreatedAtUtc,
-                db.Events.Count(item => item.VenueOrganizationId == venue.Id)))
+                db.Events.Count(item => item.VenueOrganizationId == venue.Id),
+                venue.Address, venue.Phone, venue.Email, venue.Description, venue.ArrivalInfo))
             .SingleOrDefaultAsync(cancellationToken);
 
     public async Task<bool> CreateVenueAsync(VenueOrganization venue, Guid ownerUserId, CancellationToken cancellationToken)

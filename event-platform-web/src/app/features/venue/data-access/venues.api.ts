@@ -4,6 +4,8 @@ import { APP_CONFIG } from '../../../core/config/app-config';
 import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor';
 import { VenueRole } from '../../../core/workspaces/workspace.types';
 import { Team, TeamInvitationLink } from '../../../shared/ui/team-table/team.types';
+import { HallDetail, HallSummary, HallsClient } from '../../../core/venues/halls/hall.types';
+import { VenueProfile, VenueProfileRequest } from '../../../core/venues/venue-profile';
 import { EventDraftRequest, OwnerInvitationLink, VenueEvent, VenueSummary } from './venues.types';
 
 @Service()
@@ -14,6 +16,15 @@ export class VenuesApi {
 
   get(venueId: string) {
     return this.http.get<VenueSummary>(this.venueUrl(venueId), this.options);
+  }
+
+  getProfile(venueId: string) {
+    return this.http.get<VenueProfile>(`${this.venueUrl(venueId)}/profile`, this.options);
+  }
+
+  // Owners only.
+  updateProfile(venueId: string, request: VenueProfileRequest) {
+    return this.http.put<VenueProfile>(`${this.venueUrl(venueId)}/profile`, request, this.options);
   }
 
   listEvents(venueId: string) {
@@ -66,6 +77,20 @@ export class VenuesApi {
 
   removeMember(venueId: string, userId: string) {
     return this.http.delete<Team<VenueRole>>(`${this.venueUrl(venueId)}/members/${encodeURIComponent(userId)}`, this.options);
+  }
+
+  // The venue's halls and schemes (VEN-04): the team reads them, owners change them.
+  halls(venueId: string): HallsClient {
+    const url = `${this.venueUrl(venueId)}/halls`;
+    const hallUrl = (hallId: string) => `${url}/${encodeURIComponent(hallId)}`;
+    return {
+      list: () => this.http.get<readonly HallSummary[]>(url, this.options),
+      create: (request) => this.http.post<HallDetail>(url, request, this.options),
+      get: (hallId) => this.http.get<HallDetail>(hallUrl(hallId), this.options),
+      updateDetails: (hallId, request) => this.http.put<HallDetail>(hallUrl(hallId), request, this.options),
+      saveLayout: (hallId, request) => this.http.put<HallDetail>(`${hallUrl(hallId)}/layout`, request, this.options),
+      delete: (hallId) => this.http.delete<void>(hallUrl(hallId), this.options),
+    };
   }
 
   private venueUrl(venueId: string): string {

@@ -55,13 +55,16 @@
                 "glob": "*.svg",
                 "input": "node_modules/@material-symbols/svg-400/outlined",
                 "output": "icons",
-                "ignore": [
-                  "*-fill.svg"
-                ]
+                "ignore": ["*-fill.svg"]
               }
             ],
             "styles": [
-              "src/styles.scss"
+              "src/styles.scss",
+              {
+                "input": "node_modules/gridstack/dist/gridstack.min.css",
+                "bundleName": "gridstack",
+                "inject": false
+              }
             ]
           },
           "configurations": {

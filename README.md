@@ -75,6 +75,8 @@ Create or fill in `event-platform-api/EventPlatform.Api/appsettings.json`:
 
 Team sizes and invitation volume have built-in defaults (10 seats per event, 10 per venue, 20 invitations per account in 24 hours, plan 19.1). Override them with a `TeamLimits` section (`EventMembers`, `VenueMembers`, `InvitationsPerAccountPerDay`) or environment variables such as `TeamLimits__EventMembers`.
 
+Halls have defaults as well (10 halls per venue, 150 tables and landmarks per scheme); override them with a `HallLimits` section (`HallsPerVenue`, `ItemsPerHall`).
+
 Git and publish output exclude this file. ASP.NET Core environment variables override its values. Restart the API after changing startup settings.
 
 In Development the API can start with incomplete Auth0 settings and logs a sign-in availability warning. Production requires Auth0 settings and a valid HTTPS `PublicOrigin` at startup.

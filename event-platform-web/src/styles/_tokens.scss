@@ -116,6 +116,9 @@ $ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberatio
   // Its menu: Material's maximum menu width, fixed so long names are shortened inside it.
   --ep-context-switcher-menu-width: 17.5rem;
   --ep-content-max-width: 80rem;
+  // Smallest cell of a hall scheme map: a 2 × 2 table keeps its number and seats readable on a phone;
+  // a wider grid scrolls sideways instead of shrinking.
+  --ep-hall-cell-min: 1.75rem;
 }
 
 :root[data-theme='light'] {

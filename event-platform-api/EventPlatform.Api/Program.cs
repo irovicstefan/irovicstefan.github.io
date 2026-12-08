@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using EventPlatform.Api.Errors;
 using EventPlatform.Api.Security;
 using EventPlatform.Application;
+using EventPlatform.Application.Features.Halls;
 using EventPlatform.Application.Features.Teams;
 using EventPlatform.Application.Results;
 using EventPlatform.Infrastructure;
@@ -21,6 +22,7 @@ if (builder.Configuration["Logging:LogLevel:Microsoft.AspNetCore"] is null)
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddSingleton(builder.Configuration.GetSection(TeamLimits.SectionName).Get<TeamLimits>() ?? new TeamLimits());
+builder.Services.AddSingleton(builder.Configuration.GetSection(HallLimits.SectionName).Get<HallLimits>() ?? new HallLimits());
 var authConfigured = builder.Services.AddEventPlatformAuthentication(builder.Configuration, builder.Environment);
 builder.Services.AddEventPlatformAuthorization();
 builder.Services.AddAntiforgery(options =>

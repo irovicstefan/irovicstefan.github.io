@@ -36,7 +36,7 @@
         </div>
       </div>
       <div class="ep-surface-body">
-        <form class="grid max-w-2xl gap-5" [formGroup]="detailsForm" (ngSubmit)="saveDetails()">
+        <form class="grid max-w-3xl gap-5" [formGroup]="detailsForm" (ngSubmit)="saveDetails()">
           <div class="grid gap-5 md:grid-cols-2">
             <div class="ep-field">
               <label class="ep-field-label" for="admin-venue-detail-name">
@@ -74,6 +74,11 @@
                 }
               </mat-form-field>
             </div>
+            <app-venue-profile-fields
+              [form]="detailsForm.controls.profile"
+              idPrefix="admin-venue-profile"
+              [readonly]="running() === 'details'"
+            />
           </div>
           <div>
             <button
@@ -128,6 +133,8 @@
         </button>
       }
     </app-team-table>
+
+    <app-hall-list [client]="halls()" [canManage]="true" [hallLink]="hallLink" [description]="t('admin.venue.hallsNote')" />
 
     <section class="ep-surface-shell" aria-labelledby="admin-venue-status">
       <div class="ep-surface-header">

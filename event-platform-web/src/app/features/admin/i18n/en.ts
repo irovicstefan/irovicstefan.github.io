@@ -236,6 +236,7 @@ export default {
       owner: 'Manages the venue, creates events and invites organizers.',
       coordinator: 'Follows the venue’s events.',
     },
+    hallsNote: 'Prepare the halls together with the partner when onboarding; the venue owners can change them afterwards.',
     memberAdded: '{{ name }} was added to the venue.',
     status: 'Venue status',
     activeTitle: 'The venue is active',

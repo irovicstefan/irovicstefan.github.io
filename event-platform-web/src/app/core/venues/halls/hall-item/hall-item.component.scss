@@ -1,0 +1,84 @@
+:host {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  container-type: size;
+}
+
+.hall-item-shape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ep-color-border-strong);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-surface);
+  color: var(--ep-color-text);
+  text-align: center;
+  line-height: var(--ep-line-height-caption);
+}
+
+:host([data-type='roundTable']) .hall-item-shape {
+  border-radius: var(--ep-radius-full);
+}
+
+// Tables are what the scheme is about: a strong outline makes them stand out from landmarks and the
+// grid, also on a small map.
+:host(.is-table) .hall-item-shape {
+  border-width: 2px;
+  border-color: var(--ep-color-primary);
+  background: var(--ep-color-info-surface);
+}
+
+// A double line needs at least three pixels to show both lines.
+:host(.is-special) .hall-item-shape {
+  border-width: 4px;
+  border-style: double;
+}
+
+:host(:not(.is-table)) .hall-item-shape {
+  border-style: dashed;
+  background: var(--ep-color-surface-subtle);
+  color: var(--ep-color-text-muted);
+}
+
+:host(.is-selected) .hall-item-shape {
+  outline: 3px solid var(--ep-color-focus);
+  outline-offset: 1px;
+}
+
+.hall-item-label {
+  max-inline-size: 100%;
+  overflow: hidden;
+  font-size: var(--ep-font-size-small);
+  font-weight: var(--ep-font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hall-item-seats {
+  font-size: var(--ep-font-size-caption);
+  color: var(--ep-color-text-muted);
+}
+
+.hall-item-icon {
+  inline-size: var(--ep-icon-size-sm);
+  block-size: var(--ep-icon-size-sm);
+}
+
+// Small cells (a 1×1 pillar, a dense grid) keep only the essentials.
+@container (max-height: 2.75rem) {
+  .hall-item-seats {
+    display: none;
+  }
+}
+
+@container (max-width: 2.5rem) {
+  .hall-item-label {
+    display: none;
+  }
+}

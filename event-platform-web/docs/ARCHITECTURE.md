@@ -74,6 +74,9 @@ src/
     ├── app.routes.ts               top-level lazy routes
     ├── core/
     │   ├── auth/                   session lookup, hosted sign-in URLs, route guards
+    │   ├── venues/                 venue profile (VEN-01) and halls (VEN-04, plan 8.5) shared by the venue, admin and event portals:
+    │   │                           profile form and view; hall types and rules, HallsClient, hall list and page, scheme editor
+    │   │                           (gridstack, lazy stylesheet) and read-only map (CSS grid)
     │   ├── workspaces/             memberships, start page, last used workspace, navigation sections and switcher
     │   ├── config/                 APP_CONFIG (API base URL)
     │   ├── http/                   problem details, navigation error handler

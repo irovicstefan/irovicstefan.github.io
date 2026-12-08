@@ -2,6 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { APP_CONFIG } from '../../../core/config/app-config';
 import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor';
+import { VenueProfile } from '../../../core/venues/venue-profile';
 import { EventRole } from '../../../core/workspaces/workspace.types';
 import { Team, TeamInvitationLink } from '../../../shared/ui/team-table/team.types';
 
@@ -26,6 +27,11 @@ export class EventsApi {
 
   get(eventId: string) {
     return this.http.get<EventSummary>(this.eventUrl(eventId), this.options);
+  }
+
+  // Where the event takes place (VEN-01), for every member; 404 when it has no venue.
+  getVenue(eventId: string) {
+    return this.http.get<VenueProfile>(`${this.eventUrl(eventId)}/venue`, this.options);
   }
 
   // Owner only.

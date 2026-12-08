@@ -42,15 +42,19 @@ public sealed class AdminService(IAdminDirectory directory, TimeProvider time)
         return Result<CreatedVenue>.Success(new CreatedVenue(venue.Id, venue.Name, venue.City, ownerUserId));
     }
 
-    public async Task<Result<AdminVenueDetail>> UpdateVenueAsync(Guid venueId, string name, string city, CancellationToken cancellationToken)
+    // Name and city identify the partner, so only the admin changes them; the profile is shared with
+    // the venue owners (VenueService.UpdateProfileAsync).
+    public async Task<Result<AdminVenueDetail>> UpdateVenueAsync(
+        Guid venueId, string name, string city, VenueProfileDetails? profile, CancellationToken cancellationToken)
     {
-        if (!TryNormalize(ref name, ref city))
+        if (!TryNormalize(ref name, ref city) || profile is null)
             return Result<AdminVenueDetail>.Failure(AppErrors.InvalidRequest);
 
         return await ChangeVenueAsync(venueId, directory.UpdateVenueAsync(venueId, venue =>
         {
             venue.Name = name;
             venue.City = city;
+            profile.ApplyTo(venue);
         }, cancellationToken), cancellationToken);
     }
 

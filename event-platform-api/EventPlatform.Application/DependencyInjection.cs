@@ -1,6 +1,7 @@
 using EventPlatform.Application.Features.Admin;
 using EventPlatform.Application.Features.Auth;
 using EventPlatform.Application.Features.Events;
+using EventPlatform.Application.Features.Halls;
 using EventPlatform.Application.Features.Invitations;
 using EventPlatform.Application.Features.Venues;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,7 @@ public static class DependencyInjection
         services.AddScoped<AccountService>();
         services.AddScoped<EventService>();
         services.AddScoped<EventTeamService>();
+        services.AddScoped<HallService>();
         services.AddScoped<InvitationService>();
         services.AddScoped<InvitationQuota>();
         services.AddScoped<VenueEventService>();

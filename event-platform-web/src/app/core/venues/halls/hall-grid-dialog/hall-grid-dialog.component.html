@@ -1,0 +1,37 @@
+<form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title>{{ t('halls.gridTitle') }}</h2>
+  <mat-dialog-content>
+    <p class="ep-dialog-description">{{ t('halls.gridText') }}</p>
+    <div class="ep-dialog-fields grid gap-x-5 sm:grid-cols-2">
+      <div class="ep-field">
+        <label class="ep-field-label" for="hall-grid-columns">{{ t('halls.columns') }}</label>
+        <mat-form-field>
+          <input
+            id="hall-grid-columns"
+            matInput
+            type="number"
+            formControlName="columns"
+            [min]="data.minimum.columns"
+            [max]="limits.maxGrid"
+          />
+          @if (form.controls.columns.invalid) {
+            <mat-error>{{ t('halls.gridRange', { min: data.minimum.columns, max: limits.maxGrid }) }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      <div class="ep-field">
+        <label class="ep-field-label" for="hall-grid-rows">{{ t('halls.rows') }}</label>
+        <mat-form-field>
+          <input id="hall-grid-rows" matInput type="number" formControlName="rows" [min]="data.minimum.rows" [max]="limits.maxGrid" />
+          @if (form.controls.rows.invalid) {
+            <mat-error>{{ t('halls.gridRange', { min: data.minimum.rows, max: limits.maxGrid }) }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" mat-dialog-close>{{ t('common.cancel') }}</button>
+    <button matButton="filled" type="submit">{{ t('halls.apply') }}</button>
+  </mat-dialog-actions>
+</form>

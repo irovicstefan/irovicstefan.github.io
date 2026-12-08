@@ -238,6 +238,7 @@ export default {
       owner: 'Upravlja objektom, kreira događaje i poziva organizatore.',
       coordinator: 'Prati događaje objekta.',
     },
+    hallsNote: 'Pri uvođenju objekta pripremite sale zajedno sa partnerom; vlasnici objekta ih posle menjaju sami.',
     memberAdded: 'Nalog {{ name }} je dodat u objekat.',
     status: 'Status objekta',
     activeTitle: 'Objekat je aktivan',

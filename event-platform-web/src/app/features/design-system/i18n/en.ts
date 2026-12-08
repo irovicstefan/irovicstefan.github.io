@@ -37,6 +37,10 @@ export default {
     allGuests: 'All guests',
     backLinkHint: 'The arrow lines up with the content below; the hover area extends to the left.',
   },
+  hallScheme: {
+    title: 'Hall scheme',
+    hint: 'Tables and landmarks on a grid (gridstack, editor only). Drag, use the arrow keys, or edit in the list; below the tablet width the scheme is the read-only CSS grid map. Saving here stays on this page.',
+  },
   team: {
     title: 'Members and invitations',
     hint: 'The one way people are managed: members and pending invitations in one table, seats in the header, the same invite dialog everywhere. The link is shown once, right after it is created.',

@@ -38,6 +38,10 @@ export default {
     allGuests: 'Svi gosti',
     backLinkHint: 'Strelica je poravnata sa sadržajem ispod; površina pri prelazu mišem širi se ulevo.',
   },
+  hallScheme: {
+    title: 'Šema sale',
+    hint: 'Stolovi i orijentiri na mreži (gridstack, samo u editoru). Prevlačenje, strelice ili izmena u listi; ispod širine tableta šema je mapa za čitanje (CSS grid). Čuvanje ovde ostaje na ovoj stranici.',
+  },
   team: {
     title: 'Članovi i pozivi',
     hint: 'Jedini način upravljanja ljudima: članovi i pozivi koji čekaju u istoj tabeli, mesta u zaglavlju, isti dijalog za poziv svuda. Link se prikazuje jednom, odmah posle pravljenja.',

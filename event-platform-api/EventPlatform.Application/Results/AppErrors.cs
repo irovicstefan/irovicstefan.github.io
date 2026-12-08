@@ -21,6 +21,8 @@ public static class AppErrors
     public static readonly AppError EventHasOwner = new(AppErrorKind.Conflict, "EVENT_HAS_OWNER");
     public static readonly AppError EventLastOwner = new(AppErrorKind.Conflict, "EVENT_LAST_OWNER");
     public static readonly AppError InvitationUnavailable = new(AppErrorKind.Conflict, "INVITATION_UNAVAILABLE");
+    public static readonly AppError HallLimitReached = new(AppErrorKind.Conflict, "HALL_LIMIT_REACHED");
+    public static readonly AppError HallChanged = new(AppErrorKind.Conflict, "HALL_CHANGED");
     public static readonly AppError TeamLimitReached = new(AppErrorKind.Conflict, "TEAM_LIMIT_REACHED");
     public static readonly AppError InvitationDailyLimit = new(AppErrorKind.RateLimited, "INVITATION_DAILY_LIMIT");
     public static readonly AppError AuthUnavailable = new(AppErrorKind.Unavailable, "AUTH_UNAVAILABLE");

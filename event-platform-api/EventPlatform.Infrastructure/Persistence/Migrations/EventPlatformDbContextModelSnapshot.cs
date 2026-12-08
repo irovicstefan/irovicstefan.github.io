@@ -177,6 +177,141 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     b.ToTable("event_memberships", (string)null);
                 });
 
+            modelBuilder.Entity("EventPlatform.Application.Features.Halls.Hall", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Columns")
+                        .HasColumnType("integer")
+                        .HasColumnName("columns");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at_utc")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at_utc");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by_user_id");
+
+                    b.Property<bool>("IsStepFree")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_step_free");
+
+                    b.Property<int>("LayoutVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("layout_version");
+
+                    b.Property<string>("Level")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("level");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("notes");
+
+                    b.Property<int>("Rows")
+                        .HasColumnType("integer")
+                        .HasColumnName("rows");
+
+                    b.Property<Guid>("VenueOrganizationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("venue_organization_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_halls");
+
+                    b.HasIndex("DeletedByUserId")
+                        .HasDatabaseName("ix_halls_deleted_by_user_id");
+
+                    b.HasIndex("VenueOrganizationId")
+                        .HasDatabaseName("ix_halls_venue_organization_id");
+
+                    b.ToTable("halls", (string)null);
+                });
+
+            modelBuilder.Entity("EventPlatform.Application.Features.Halls.HallItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at_utc");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by_user_id");
+
+                    b.Property<Guid>("HallId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hall_id");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<bool>("IsSpecial")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_special");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("label");
+
+                    b.Property<int?>("MaxSeats")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_seats");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.Property<int>("X")
+                        .HasColumnType("integer")
+                        .HasColumnName("x");
+
+                    b.Property<int>("Y")
+                        .HasColumnType("integer")
+                        .HasColumnName("y");
+
+                    b.HasKey("Id")
+                        .HasName("pk_hall_items");
+
+                    b.HasIndex("DeletedByUserId")
+                        .HasDatabaseName("ix_hall_items_deleted_by_user_id");
+
+                    b.HasIndex("HallId")
+                        .HasDatabaseName("ix_hall_items_hall_id");
+
+                    b.ToTable("hall_items", (string)null);
+                });
+
             modelBuilder.Entity("EventPlatform.Application.Features.Invitations.Invitation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -299,6 +434,16 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("address");
+
+                    b.Property<string>("ArrivalInfo")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("arrival_info");
+
                     b.Property<string>("City")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -319,6 +464,16 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("deleted_by_user_id");
 
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(254)
+                        .HasColumnType("character varying(254)")
+                        .HasColumnName("email");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -330,6 +485,11 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)")
                         .HasColumnName("name");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("phone");
 
                     b.HasKey("Id")
                         .HasName("pk_venues");
@@ -376,6 +536,38 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_event_memberships_users_user_id");
+                });
+
+            modelBuilder.Entity("EventPlatform.Application.Features.Halls.Hall", b =>
+                {
+                    b.HasOne("EventPlatform.Application.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_halls_users_deleted_by_user_id");
+
+                    b.HasOne("EventPlatform.Application.Features.Venues.VenueOrganization", null)
+                        .WithMany()
+                        .HasForeignKey("VenueOrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_halls_venues_venue_organization_id");
+                });
+
+            modelBuilder.Entity("EventPlatform.Application.Features.Halls.HallItem", b =>
+                {
+                    b.HasOne("EventPlatform.Application.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_hall_items_users_deleted_by_user_id");
+
+                    b.HasOne("EventPlatform.Application.Features.Halls.Hall", null)
+                        .WithMany()
+                        .HasForeignKey("HallId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_hall_items_halls_hall_id");
                 });
 
             modelBuilder.Entity("EventPlatform.Application.Features.Invitations.Invitation", b =>

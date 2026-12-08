@@ -7,4 +7,9 @@ public sealed record AdminVenueDetail(
     bool IsActive,
     DateTimeOffset CreatedAtUtc,
     // Events that are not deleted; a venue with events can be deactivated but not deleted.
-    int EventCount);
+    int EventCount,
+    string? Address,
+    string? Phone,
+    string? Email,
+    string? Description,
+    string? ArrivalInfo);

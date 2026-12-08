@@ -1,0 +1,59 @@
+<dl *transloco="let t; prefix: 'venueProfile'" class="grid gap-4 m-0 sm:grid-cols-2">
+  @let venue = profile();
+  <div>
+    <dt class="ep-text-muted">{{ t('address') }}</dt>
+    <dd>
+      @if (venue.address) {
+        <div>{{ venue.address }}, {{ venue.city }}</div>
+        @if (mapUrl(); as url) {
+          <a [href]="url" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1">
+            <mat-icon aria-hidden="true" svgIcon="map"></mat-icon>
+            {{ t('openMap') }}
+          </a>
+        }
+      } @else {
+        {{ venue.city }}
+      }
+    </dd>
+  </div>
+  <div>
+    <dt class="ep-text-muted">{{ t('phone') }}</dt>
+    <dd>
+      @if (venue.phone) {
+        <a [href]="'tel:' + venue.phone">{{ venue.phone }}</a>
+      } @else {
+        <span class="ep-text-muted">{{ t('notProvided') }}</span>
+      }
+    </dd>
+  </div>
+  <div>
+    <dt class="ep-text-muted">{{ t('email') }}</dt>
+    <dd class="break-all">
+      @if (venue.email) {
+        <a [href]="'mailto:' + venue.email">{{ venue.email }}</a>
+      } @else {
+        <span class="ep-text-muted">{{ t('notProvided') }}</span>
+      }
+    </dd>
+  </div>
+  <div class="sm:col-span-2">
+    <dt class="ep-text-muted">{{ t('description') }}</dt>
+    <dd class="whitespace-pre-line">
+      @if (venue.description) {
+        {{ venue.description }}
+      } @else {
+        <span class="ep-text-muted">{{ t('notProvided') }}</span>
+      }
+    </dd>
+  </div>
+  <div class="sm:col-span-2">
+    <dt class="ep-text-muted">{{ t('arrivalInfo') }}</dt>
+    <dd class="whitespace-pre-line">
+      @if (venue.arrivalInfo) {
+        {{ venue.arrivalInfo }}
+      } @else {
+        <span class="ep-text-muted">{{ t('notProvided') }}</span>
+      }
+    </dd>
+  </div>
+</dl>

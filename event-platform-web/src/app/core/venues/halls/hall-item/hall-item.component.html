@@ -1,0 +1,14 @@
+<ng-container *transloco="let t">
+  @let name = item().label || t('halls.types.' + item().type);
+  <div class="hall-item-shape" [matTooltip]="iconOnly() ? name : ''">
+    @if (isTable()) {
+      <span class="hall-item-label">{{ item().label }}</span>
+      <span class="hall-item-seats">{{ t('halls.seatsShort', { count: item().maxSeats }) }}</span>
+    } @else {
+      <mat-icon class="hall-item-icon" aria-hidden="true" [svgIcon]="icon()"></mat-icon>
+      @if (!iconOnly()) {
+        <span class="hall-item-label">{{ name }}</span>
+      }
+    }
+  </div>
+</ng-container>

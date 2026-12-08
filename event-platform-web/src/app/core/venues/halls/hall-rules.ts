@@ -1,0 +1,107 @@
+import { HallItemType, HallLandmarkType, HallLayoutItem, HallTableType } from './hall.types';
+
+// Same limits and rules as the API (Hall, HallItem, HallLayoutRules).
+export const hallLimits = {
+  name: 120,
+  level: 60,
+  notes: 500,
+  label: 40,
+  minGrid: 4,
+  maxGrid: 48,
+  maxSeats: 40,
+  maxTableSize: 8,
+  defaultColumns: 20,
+  defaultRows: 14,
+} as const;
+
+export const hallTableTypes: readonly HallTableType[] = ['roundTable', 'squareTable', 'longTable'];
+export const hallLandmarkTypes: readonly HallLandmarkType[] = ['entrance', 'stage', 'bar', 'danceFloor', 'pillar'];
+
+// Small landmarks are drawn as an icon only; their name is in a tooltip (and in the item list).
+export const hallIconOnlyTypes: readonly HallItemType[] = ['pillar'];
+
+export const hallItemIcons: Record<HallItemType, string> = {
+  roundTable: 'circle',
+  squareTable: 'square',
+  longTable: 'rectangle',
+  entrance: 'door_front',
+  stage: 'celebration',
+  bar: 'local_bar',
+  danceFloor: 'music_note',
+  pillar: 'view_column',
+};
+
+// The size a new item gets.
+export const hallDefaultSizes: Record<HallItemType, { readonly width: number; readonly height: number }> = {
+  roundTable: { width: 2, height: 2 },
+  squareTable: { width: 2, height: 2 },
+  longTable: { width: 4, height: 1 },
+  entrance: { width: 2, height: 1 },
+  stage: { width: 4, height: 2 },
+  bar: { width: 3, height: 1 },
+  danceFloor: { width: 4, height: 3 },
+  pillar: { width: 1, height: 1 },
+};
+
+export function isHallTable(type: HallItemType): type is HallTableType {
+  return (hallTableTypes as readonly string[]).includes(type);
+}
+
+// Round and square tables keep both sides equal.
+export function keepsSquare(type: HallItemType): boolean {
+  return type === 'roundTable' || type === 'squareTable';
+}
+
+export interface HallCell {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+export function overlaps(a: HallCell, b: HallCell): boolean {
+  return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+export function fitsGrid(cell: HallCell, columns: number, rows: number): boolean {
+  return cell.x >= 0 && cell.y >= 0 && cell.x + cell.width <= columns && cell.y + cell.height <= rows;
+}
+
+// Free when inside the grid and not on another item (`others` leaves out the item being placed).
+export function isFree(cell: HallCell, others: readonly HallCell[], columns: number, rows: number): boolean {
+  return fitsGrid(cell, columns, rows) && others.every((other) => !overlaps(cell, other));
+}
+
+// The first free position for a size, row by row from the top left; null when the grid is full.
+export function firstFree(
+  size: { readonly width: number; readonly height: number },
+  others: readonly HallCell[],
+  columns: number,
+  rows: number,
+): { readonly x: number; readonly y: number } | null {
+  for (let y = 0; y + size.height <= rows; y++) {
+    for (let x = 0; x + size.width <= columns; x++) {
+      if (isFree({ x, y, ...size }, others, columns, rows)) return { x, y };
+    }
+  }
+  return null;
+}
+
+// The smallest grid that still holds every item.
+export function minimumGrid(items: readonly HallCell[]): { readonly columns: number; readonly rows: number } {
+  return {
+    columns: Math.max(hallLimits.minGrid, ...items.map(({ x, width }) => x + width)),
+    rows: Math.max(hallLimits.minGrid, ...items.map(({ y, height }) => y + height)),
+  };
+}
+
+// The next free table number, after the highest numeric table label.
+export function nextTableNumber(items: readonly HallLayoutItem[]): number {
+  const numbers = items.filter(({ type }) => isHallTable(type)).map(({ label }) => Number.parseInt(label ?? '', 10));
+  return Math.max(0, ...numbers.filter((value) => Number.isFinite(value))) + 1;
+}
+
+export function tableStats(items: readonly HallLayoutItem[]): { readonly tables: number; readonly seats: number } {
+  const tables = items.filter(({ type }) => isHallTable(type));
+  return { tables: tables.length, seats: tables.reduce((sum, { maxSeats }) => sum + (maxSeats ?? 0), 0) };
+}

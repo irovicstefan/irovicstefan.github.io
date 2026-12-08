@@ -1,0 +1,65 @@
+<section *transloco="let t" class="ep-table-shell" aria-labelledby="hall-list-heading">
+  <div class="ep-surface-header">
+    <div>
+      <h2 id="hall-list-heading">{{ t('halls.title') }}</h2>
+      @if (description(); as description) {
+        <p>{{ description }}</p>
+      }
+    </div>
+    @if (canManage()) {
+      <button matButton="outlined" type="button" class="ep-button-sm" [disabled]="!halls.hasValue()" (click)="create()">
+        <mat-icon aria-hidden="true" svgIcon="add"></mat-icon>
+        {{ t('halls.create') }}
+      </button>
+    }
+  </div>
+
+  @if (halls.error()) {
+    <app-error-state
+      [title]="t('halls.loadError')"
+      [description]="problem()?.detail || t('navigationError.genericDescription')"
+      [traceId]="problem()?.traceId"
+    >
+      <button matButton="outlined" type="button" (click)="halls.reload()">{{ t('common.retry') }}</button>
+    </app-error-state>
+  } @else if (!halls.hasValue()) {
+    <app-loading-state />
+  } @else if (halls.value().length) {
+    <div class="ep-table-scroll">
+      <table mat-table class="ep-table" [dataSource]="halls.value()">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap">{{ t('halls.name') }}</th>
+          <td mat-cell *matCellDef="let hall" class="ep-table-nowrap">
+            <a [routerLink]="hallLink()(hall.id)">{{ hall.name }}</a>
+            @if (hall.isStepFree) {
+              <app-status-badge class="ms-2" tone="success">{{ t('halls.stepFreeShort') }}</app-status-badge>
+            }
+            @if (hall.level) {
+              <span class="block ep-text-muted">{{ hall.level }}</span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="tables">
+          <th mat-header-cell *matHeaderCellDef class="ep-table-number">{{ t('halls.tables') }}</th>
+          <td mat-cell *matCellDef="let hall" class="ep-table-number">{{ hall.tableCount }}</td>
+        </ng-container>
+        <ng-container matColumnDef="seats">
+          <th mat-header-cell *matHeaderCellDef class="ep-table-number">{{ t('halls.capacity') }}</th>
+          <td mat-cell *matCellDef="let hall" class="ep-table-number">{{ hall.seatCapacity }}</td>
+        </ng-container>
+        <ng-container matColumnDef="grid">
+          <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap">{{ t('halls.grid') }}</th>
+          <td mat-cell *matCellDef="let hall" class="ep-table-nowrap">{{ hall.columns }} × {{ hall.rows }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state
+      icon="table_restaurant"
+      [title]="t('halls.none')"
+      [description]="t(canManage() ? 'halls.noneManage' : 'halls.noneRead')"
+    />
+  }
+</section>

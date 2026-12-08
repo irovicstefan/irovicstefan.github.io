@@ -1,6 +1,17 @@
 import type en from './en';
 
 export default {
+  seating: {
+    intro: 'Objekat vašeg događaja i njegovi stolovi.',
+    prototype: 'Raspored sedenja nije dostupan u primeru događaja.',
+    venue: 'Objekat',
+    venueText: 'Podatke unosi objekat. Obratite se objektu ako nešto nedostaje ili nije tačno.',
+    noVenue: 'Događaj nije vezan za objekat',
+    loadError: 'Objekat nije učitan',
+    tables: 'Stolovi',
+    tablesPending: 'Objekat još nije pripremio raspored stolova',
+    tablesPendingText: 'Kad objekat izabere salu, ovde ćete videti sve stolove i koliko ljudi može da sedne za svaki.',
+  },
   team: {
     members: 'Saradnici',
     membersText: 'Svi koji sa vama pripremaju događaj. Pozovite druge linkom i izaberite šta smeju da rade.',

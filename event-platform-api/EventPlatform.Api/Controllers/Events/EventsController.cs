@@ -2,6 +2,7 @@ using EventPlatform.Api.Errors;
 using EventPlatform.Api.Security;
 using EventPlatform.Application.Features.Events;
 using EventPlatform.Application.Features.Teams;
+using EventPlatform.Application.Features.Venues;
 using EventPlatform.Application.Results;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -17,7 +18,8 @@ namespace EventPlatform.Api.Controllers.Events;
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
 public sealed class EventsController(
-    EventService events, EventTeamService team, CurrentAccount account, IAuthorizationService authorization) : ControllerBase
+    EventService events, EventTeamService team, VenueService venues, CurrentAccount account, IAuthorizationService authorization)
+    : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<EventSummary>>> List(CancellationToken cancellationToken)
@@ -47,6 +49,12 @@ public sealed class EventsController(
     public async Task<ActionResult> Delete(Guid eventId, CancellationToken cancellationToken) =>
         (await AuthorizeEventAsync(eventId, ApiAuthorization.ManageEvent, cancellationToken)).Denied ??
         (await events.DeleteAsync(eventId, account.Id, cancellationToken)).ToActionResult(this);
+
+    // Where the event takes place (VEN-01), for every member. 404 also for an event without a venue.
+    [HttpGet("{eventId:guid}/venue")]
+    public async Task<ActionResult<VenueProfile>> GetVenue(Guid eventId, CancellationToken cancellationToken) =>
+        (await AuthorizeEventAsync(eventId, ApiAuthorization.ReadEvent, cancellationToken)).Denied ??
+        (await venues.GetEventVenueAsync(eventId, cancellationToken)).ToActionResult(this);
 
     // Members and pending collaborator invitations, for the owners only (names and emails).
     [HttpGet("{eventId:guid}/team")]

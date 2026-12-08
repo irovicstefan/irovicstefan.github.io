@@ -1,0 +1,63 @@
+.hall-editor-board {
+  inline-size: 100%;
+  padding: var(--ep-space-xs);
+  border: 1px solid var(--ep-color-border);
+  border-radius: var(--ep-radius-lg);
+  background-color: var(--ep-color-surface-subtle);
+}
+
+.hall-editor-grid {
+  // The grid's cells as faint lines, so a free cell is visible as a place to drop.
+  background-image:
+    linear-gradient(to right, var(--ep-color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ep-color-border) 1px, transparent 1px);
+  background-size: calc(100% / var(--hall-columns)) calc(100% / var(--hall-rows));
+}
+
+.hall-editor-item {
+  cursor: grab;
+
+  &:focus-visible {
+    outline: none;
+
+    .hall-item-shape {
+      outline: 3px solid var(--ep-color-focus);
+      outline-offset: 1px;
+    }
+  }
+}
+
+.hall-editor .grid-stack-placeholder > .placeholder-content {
+  border: 2px dashed var(--ep-color-primary);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-action-hover);
+}
+
+.hall-editor-selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ep-space-sm);
+  padding: var(--ep-space-sm) var(--ep-space-md);
+  border: 1px solid var(--ep-color-border);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-surface-subtle);
+}
+
+.hall-editor tr.is-selected {
+  background: var(--ep-color-navigation-selected);
+}
+
+.hall-editor-list-toggle {
+  padding: var(--ep-space-xs) var(--ep-space-md);
+  border-block-start: 1px solid var(--ep-color-border);
+}
+
+.hall-editor-list-chevron {
+  transition: transform var(--ep-motion-duration-fast);
+
+  &.is-open {
+    transform: rotate(180deg);
+  }
+}

@@ -1,0 +1,79 @@
+<div *transloco="let t; prefix: 'venueProfile'" class="contents" [formGroup]="form()">
+  <div class="ep-field md:col-span-2">
+    <label class="ep-field-label" [for]="idPrefix() + '-address'">{{ t('address') }}</label>
+    <mat-form-field>
+      <input
+        [id]="idPrefix() + '-address'"
+        matInput
+        formControlName="address"
+        autocomplete="street-address"
+        [maxlength]="limits.address"
+        [readonly]="readonly()"
+      />
+    </mat-form-field>
+  </div>
+  <div class="ep-field">
+    <label class="ep-field-label" [for]="idPrefix() + '-phone'">{{ t('phone') }}</label>
+    <mat-form-field>
+      <input
+        [id]="idPrefix() + '-phone'"
+        matInput
+        type="tel"
+        formControlName="phone"
+        autocomplete="tel"
+        [maxlength]="limits.phone"
+        [readonly]="readonly()"
+      />
+    </mat-form-field>
+  </div>
+  <div class="ep-field">
+    <label class="ep-field-label" [for]="idPrefix() + '-email'">{{ t('email') }}</label>
+    <mat-form-field>
+      <input
+        [id]="idPrefix() + '-email'"
+        matInput
+        type="email"
+        formControlName="email"
+        autocomplete="email"
+        [maxlength]="limits.email"
+        [readonly]="readonly()"
+      />
+      @if (form().controls.email.hasError('email')) {
+        <mat-error>{{ t('emailInvalid') }}</mat-error>
+      }
+    </mat-form-field>
+  </div>
+  <div class="ep-field md:col-span-2">
+    <label class="ep-field-label" [for]="idPrefix() + '-description'">{{ t('description') }}</label>
+    <mat-form-field>
+      <textarea
+        [id]="idPrefix() + '-description'"
+        matInput
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="2"
+        cdkAutosizeMaxRows="6"
+        formControlName="description"
+        [maxlength]="limits.description"
+        [readonly]="readonly()"
+      ></textarea>
+      <mat-hint align="end">{{ form().controls.description.value.length }} / {{ limits.description }}</mat-hint>
+    </mat-form-field>
+  </div>
+  <div class="ep-field md:col-span-2">
+    <label class="ep-field-label" [for]="idPrefix() + '-arrival'">{{ t('arrivalInfo') }}</label>
+    <mat-form-field>
+      <textarea
+        [id]="idPrefix() + '-arrival'"
+        matInput
+        cdkTextareaAutosize
+        cdkAutosizeMinRows="2"
+        cdkAutosizeMaxRows="6"
+        formControlName="arrivalInfo"
+        [maxlength]="limits.arrivalInfo"
+        [readonly]="readonly()"
+      ></textarea>
+      <mat-hint>{{ t('arrivalInfoHint') }}</mat-hint>
+      <mat-hint align="end">{{ form().controls.arrivalInfo.value.length }} / {{ limits.arrivalInfo }}</mat-hint>
+    </mat-form-field>
+  </div>
+</div>

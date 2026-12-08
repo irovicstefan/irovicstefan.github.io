@@ -1,0 +1,216 @@
+<section *transloco="let t" class="ep-surface-shell hall-editor" aria-labelledby="hall-editor-heading">
+  <div class="ep-surface-header">
+    <div>
+      <h2 id="hall-editor-heading">{{ t('halls.scheme') }}</h2>
+      <p>
+        {{ t('halls.stats', { tables: stats().tables, seats: stats().seats }) }}
+        @if (canEdit()) {
+          · {{ t('halls.itemsUsed', { count: items().length, limit: hall().itemLimit }) }}
+        }
+      </p>
+    </div>
+    @if (canEdit()) {
+      <div class="flex flex-wrap items-center gap-2">
+        @if (dirty()) {
+          <app-status-badge tone="warning" dot>{{ t('halls.unsaved') }}</app-status-badge>
+        }
+        <button matButton="outlined" type="button" class="ep-button-sm" [disabled]="saving()" [matMenuTriggerFor]="addMenu">
+          <mat-icon aria-hidden="true" svgIcon="add"></mat-icon>
+          {{ t('halls.add') }}
+        </button>
+        <button matButton="text" type="button" class="ep-button-sm" [disabled]="saving()" (click)="resizeGrid()">
+          <mat-icon aria-hidden="true" svgIcon="grid_on"></mat-icon>
+          {{ t('halls.gridSize', { columns: columns(), rows: rows() }) }}
+        </button>
+        <button matButton="text" type="button" class="ep-button-sm" [disabled]="saving() || !dirty()" (click)="discard()">
+          {{ t('halls.discard') }}
+        </button>
+        <button
+          matButton="filled"
+          type="button"
+          class="ep-button-sm"
+          disabledInteractive
+          [disabled]="saving() || !dirty()"
+          [showProgress]="saving()"
+          (click)="submit()"
+        >
+          <mat-spinner progressIndicator />
+          {{ t('halls.saveScheme') }}
+        </button>
+      </div>
+    }
+  </div>
+
+  <div class="ep-surface-body grid gap-4">
+    @if (editing()) {
+      <p class="m-0 ep-text-muted">{{ t('halls.editorHint') }}</p>
+      <div class="hall-editor-board">
+        <!-- Rebuilt from the draft after outside changes. The wrapper keeps <gridstack> from being the
+             root of the removed view: gridstack removes its element from the parent when destroyed. -->
+        @for (current of [revision()]; track current) {
+          <div>
+            <gridstack
+              class="hall-editor-grid"
+              [style.--hall-columns]="columns()"
+              [style.--hall-rows]="rows()"
+              [options]="gridOptions()"
+              (changeCB)="onGridChange($event)"
+            >
+              @for (item of items(); track item.key) {
+                <gridstack-item [options]="widgetOptions().get(item.key)!">
+                  <app-hall-item
+                    class="hall-editor-item"
+                    tabindex="0"
+                    role="button"
+                    [attr.data-key]="item.key"
+                    [attr.aria-label]="describe(item)"
+                    [attr.aria-pressed]="selectedKey() === item.key"
+                    [item]="item"
+                    [selected]="selectedKey() === item.key"
+                    (click)="onItemClick($event, item)"
+                    (focus)="select(item)"
+                    (dblclick)="edit(item)"
+                    (keydown)="onItemKeydown($event, item)"
+                  />
+                </gridstack-item>
+              }
+            </gridstack>
+          </div>
+        }
+      </div>
+      @if (selected(); as item) {
+        <div
+          class="hall-editor-selection"
+          role="toolbar"
+          [attr.aria-label]="t('halls.selectedActions', { name: item.label || t('halls.types.' + item.type) })"
+        >
+          <span class="font-semibold">{{ describe(item) }}</span>
+          <div class="flex flex-wrap items-center gap-1">
+            <button matIconButton type="button" [attr.aria-label]="t('halls.moveLeft')" (click)="move(item, -1, 0)">
+              <mat-icon aria-hidden="true" svgIcon="arrow_back"></mat-icon>
+            </button>
+            <button matIconButton type="button" [attr.aria-label]="t('halls.moveUp')" (click)="move(item, 0, -1)">
+              <mat-icon aria-hidden="true" svgIcon="arrow_upward"></mat-icon>
+            </button>
+            <button matIconButton type="button" [attr.aria-label]="t('halls.moveDown')" (click)="move(item, 0, 1)">
+              <mat-icon aria-hidden="true" svgIcon="arrow_downward"></mat-icon>
+            </button>
+            <button matIconButton type="button" [attr.aria-label]="t('halls.moveRight')" (click)="move(item, 1, 0)">
+              <mat-icon aria-hidden="true" svgIcon="arrow_forward"></mat-icon>
+            </button>
+            <button matButton="text" type="button" class="ep-button-sm" (click)="edit(item)">
+              <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
+              {{ t('halls.edit') }}
+            </button>
+            <button matButton="text" type="button" class="ep-button-sm ep-button-danger" (click)="remove(item)">
+              <mat-icon aria-hidden="true" svgIcon="delete"></mat-icon>
+              {{ t('halls.remove') }}
+            </button>
+          </div>
+        </div>
+      }
+    } @else {
+      <app-hall-map [columns]="columns()" [rows]="rows()" [items]="items()" />
+    }
+    <p class="sr-only" aria-live="polite">{{ notice() }}</p>
+  </div>
+
+  @if (listed().length) {
+    <!-- The list repeats the map as text: closed by default, opened for details, phones and readers. -->
+    <div class="hall-editor-list-toggle">
+      <button
+        matButton="text"
+        type="button"
+        class="ep-button-sm"
+        aria-controls="hall-editor-list"
+        [attr.aria-expanded]="listOpen()"
+        (click)="listOpen.set(!listOpen())"
+      >
+        <mat-icon aria-hidden="true" svgIcon="keyboard_arrow_down" class="hall-editor-list-chevron" [class.is-open]="listOpen()"></mat-icon>
+        {{ t(listOpen() ? 'halls.hideList' : 'halls.showList', { count: listed().length }) }}
+      </button>
+    </div>
+    <div id="hall-editor-list" [hidden]="!listOpen()">
+      <div class="ep-table-scroll" tabindex="0" role="region" [attr.aria-label]="t('halls.itemList')">
+        <table mat-table class="ep-table" [dataSource]="listed()">
+          <ng-container matColumnDef="item">
+            <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap">{{ t('halls.item') }}</th>
+            <td mat-cell *matCellDef="let item" class="ep-table-nowrap">
+              <span class="inline-flex items-center gap-2">
+                <mat-icon aria-hidden="true" [svgIcon]="iconOf(item.type)"></mat-icon>
+                <span>
+                  <span class="font-semibold">{{ item.label || t('halls.types.' + item.type) }}</span>
+                  @if (item.isSpecial) {
+                    <app-status-badge class="ms-2" tone="info">{{ t('halls.specialShort') }}</app-status-badge>
+                  }
+                  <span class="block ep-text-muted">{{ t('halls.types.' + item.type) }}</span>
+                </span>
+              </span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="seats">
+            <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap ep-table-number">{{ t('halls.maxSeats') }}</th>
+            <td mat-cell *matCellDef="let item" class="ep-table-nowrap ep-table-number">{{ item.maxSeats ?? '–' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="place">
+            <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap">{{ t('halls.position') }}</th>
+            <td mat-cell *matCellDef="let item" class="ep-table-nowrap">
+              {{ t('halls.place', { column: item.x + 1, row: item.y + 1 }) }} · {{ item.width }} × {{ item.height }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="ep-table-actions">
+              <span class="sr-only">{{ t('halls.actions') }}</span>
+            </th>
+            <td mat-cell *matCellDef="let item" class="ep-table-actions">
+              @if (canEdit()) {
+                <button
+                  matIconButton
+                  type="button"
+                  [disabled]="saving()"
+                  [attr.aria-label]="t('halls.actionsFor', { name: item.label || t('halls.types.' + item.type) })"
+                  [matMenuTriggerFor]="itemMenu"
+                  [matMenuTriggerData]="{ item }"
+                >
+                  <mat-icon aria-hidden="true" svgIcon="more_vert"></mat-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="columnsShown"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnsShown" [class.is-selected]="row.key === selectedKey()"></tr>
+        </table>
+      </div>
+    </div>
+  } @else {
+    <p class="ep-surface-body m-0 ep-text-muted">{{ t(canEdit() ? 'halls.emptyEditable' : 'halls.empty') }}</p>
+  }
+
+  <mat-menu #addMenu="matMenu">
+    <button mat-menu-item type="button" [disabled]="remaining() <= 0" (click)="addTables()">
+      <mat-icon aria-hidden="true" svgIcon="table_restaurant"></mat-icon>
+      <span>{{ t('halls.addTables') }}</span>
+    </button>
+    <mat-divider />
+    @for (type of landmarkTypes; track type) {
+      <button mat-menu-item type="button" [disabled]="remaining() <= 0" (click)="addLandmark(type)">
+        <mat-icon aria-hidden="true" [svgIcon]="icons[type]"></mat-icon>
+        <span>{{ t('halls.addLandmark', { name: t('halls.types.' + type) }) }}</span>
+      </button>
+    }
+  </mat-menu>
+
+  <mat-menu #itemMenu="matMenu" xPosition="before">
+    <ng-template matMenuContent let-item="item">
+      <button mat-menu-item type="button" (click)="edit(item)">
+        <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
+        <span>{{ t('halls.edit') }}</span>
+      </button>
+      <mat-divider />
+      <button mat-menu-item type="button" class="ep-menu-item-danger" (click)="remove(item)">
+        <mat-icon aria-hidden="true" svgIcon="delete"></mat-icon>
+        <span>{{ t('halls.remove') }}</span>
+      </button>
+    </ng-template>
+  </mat-menu>
+</section>
