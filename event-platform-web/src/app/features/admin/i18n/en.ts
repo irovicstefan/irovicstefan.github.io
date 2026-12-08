@@ -1,10 +1,5 @@
 export default {
   role: 'Role',
-  signInMethods: {
-    google: 'Google',
-    password: 'Email and password',
-    other: 'Other',
-  },
   showAll: 'Show all',
   status: {
     label: 'Status',
@@ -34,7 +29,6 @@ export default {
     search: 'Search by name or email',
     clearSearch: 'Clear user search',
     account: 'Account',
-    signInMethod: 'Sign-in method',
     access: 'Access',
     memberships: 'Venues: {{ venues }} · Events: {{ events }}',
     noAccess: 'No access',

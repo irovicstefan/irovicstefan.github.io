@@ -6,7 +6,7 @@ namespace EventPlatform.Application.Features.Admin;
 
 // Platform administration of accounts and partner venues (plan 8.1 ADM-01, ADM-05; 19.1). Venue teams
 // are managed through VenueTeamService, like in the venue portal.
-public sealed class AdminService(IAdminDirectory directory, TimeProvider time)
+public sealed class AdminService(IAdminDirectory directory, IUserSessionStore sessions, TimeProvider time)
 {
     public Task<IReadOnlyList<AdminUserSummary>> SearchUsersAsync(string? query, bool activeOnly, CancellationToken cancellationToken) =>
         directory.SearchUsersAsync(query?.Trim(), activeOnly, cancellationToken);
@@ -16,8 +16,14 @@ public sealed class AdminService(IAdminDirectory directory, TimeProvider time)
             ? Result<AdminUserDetail>.Success(user)
             : Result<AdminUserDetail>.Failure(AppErrors.NotFound);
 
-    public Task<Result<AdminUserDetail>> SetUserActiveAsync(Guid actorId, Guid userId, bool isActive, CancellationToken cancellationToken) =>
-        ChangeUserAsync(actorId, userId, user => user.IsActive = isActive, cancellationToken);
+    // Deactivating also ends every session of the account at once (plan 16.8).
+    public async Task<Result<AdminUserDetail>> SetUserActiveAsync(Guid actorId, Guid userId, bool isActive, CancellationToken cancellationToken)
+    {
+        var result = await ChangeUserAsync(actorId, userId, user => user.IsActive = isActive, cancellationToken);
+        if (result.IsSuccess && !isActive)
+            await sessions.RevokeAllAsync(userId, null, time.GetUtcNow(), cancellationToken);
+        return result;
+    }
 
     public Task<Result<AdminUserDetail>> SetUserAdminAsync(Guid actorId, Guid userId, bool isAdmin, CancellationToken cancellationToken) =>
         ChangeUserAsync(actorId, userId, user => user.PlatformRole = isAdmin ? PlatformRole.Admin : null, cancellationToken);

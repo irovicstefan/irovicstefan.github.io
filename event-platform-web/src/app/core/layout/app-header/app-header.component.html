@@ -72,7 +72,7 @@
 
   <mat-menu #accountMenu="matMenu" xPosition="before">
     @if (auth.user(); as user) {
-      <div class="header-account-name">{{ user.displayName }}</div>
+      <div class="header-account-name">{{ user.displayName ?? user.email }}</div>
     }
     <a mat-menu-item routerLink="/account">
       <mat-icon aria-hidden="true" svgIcon="person"></mat-icon>

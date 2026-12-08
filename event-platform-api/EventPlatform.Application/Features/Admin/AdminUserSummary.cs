@@ -7,6 +7,5 @@ public sealed record AdminUserSummary(
     string Email,
     bool IsActive,
     bool IsAdmin,
-    string SignInMethod,
     int VenueCount,
     int EventCount);

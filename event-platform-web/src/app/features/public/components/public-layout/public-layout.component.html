@@ -8,8 +8,7 @@
       @if (user()) {
         <a matButton="filled" class="ep-button-sm" routerLink="/">{{ t('public.openApp') }}</a>
       } @else if (user() === null) {
-        <a matButton="text" [href]="auth.loginUrl()">{{ t('public.signIn') }}</a>
-        <a matButton="filled" class="ep-button-sm" [href]="auth.loginUrl(undefined, true)">{{ t('public.createAccount') }}</a>
+        <a matButton="filled" class="ep-button-sm" routerLink="/login">{{ t('public.signIn') }}</a>
       }
     </nav>
   </header>

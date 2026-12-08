@@ -14,16 +14,16 @@ With watch (rebuilds and restarts on code changes):
 dotnet watch --project event-platform-api/EventPlatform.Api
 ```
 
-The API runs at http://localhost:5249. Use http://localhost:4200 in the browser for the same-origin Auth0 callback and API proxy.
+The API runs at http://localhost:5249. Use http://localhost:4200 in the browser: the web dev server proxies `/api`, so the session cookie and the links in sign-in emails share one origin.
 
 ### PostgreSQL and the first migration
 
-Create the local settings file described below, then start PostgreSQL with `docker compose up -d db`. The development container binds PostgreSQL to loopback on port `54329`.
+Create the local settings file described below, then start PostgreSQL and Mailpit with `docker compose up -d db mail`. The containers bind to loopback: PostgreSQL on port `5432`, Mailpit SMTP on `1025` and its inbox on http://localhost:8025.
 
 Create and review the initial migration manually. Once the migration is in the repository, skip `migrations add` on subsequent checkouts.
 
 ```bash
-dotnet ef migrations add InitialAuth \
+dotnet ef migrations add Initial \
   --project event-platform-api/EventPlatform.Infrastructure \
   --startup-project event-platform-api/EventPlatform.Api \
   --context EventPlatformDbContext --output-dir Persistence/Migrations \
@@ -37,9 +37,13 @@ dotnet ef database update \
 
 Use EF CLI 10 and keep the migration and snapshot under `EventPlatform.Infrastructure/Persistence/Migrations`. Schema changes are applied explicitly by the operator.
 
+### Signing in
+
+There are no passwords (plan 16.8). Open http://localhost:4200, choose **Sign in**, enter an email address and type the six-digit code from the email, or open the link in it. In development every email lands in Mailpit at http://localhost:8025, so any address works. The first sign-in creates the account and asks for a name. The address in `Auth:BootstrapAdminEmail` becomes the platform admin when it signs in while there is no active admin.
+
 ### Synthetic development data
 
-After applying the migration, sign in once with each of two separate test accounts. Use their local `id` values from `/api/auth/me`. Run the seed against the local Compose database:
+After applying the migration, sign in once with each of two separate test addresses. Use their local `id` values from `/api/auth/me`. Run the seed against the local Compose database:
 
 ```bash
 docker compose exec -T db psql -U event_platform -d event_platform \
@@ -47,7 +51,7 @@ docker compose exec -T db psql -U event_platform -d event_platform \
   < event-platform-api/dev/seed-dev.sql
 ```
 
-The first account sees two demo events. The second sees one venue. A second demo venue is available for checking denied access. The seed uses local IDs because different sign-in methods can create different accounts with the same email. Rerunning it preserves existing rows and memberships.
+The first account sees two demo events. The second sees one venue. A second demo venue is available for checking denied access. The seed uses the local account IDs. Rerunning it preserves existing rows and memberships.
 
 ### Local API settings
 
@@ -57,7 +61,7 @@ Create or fill in `event-platform-api/EventPlatform.Api/appsettings.json`:
 {
   "PublicOrigin": "http://localhost:4200",
   "ConnectionStrings": {
-    "Default": "Host=localhost;Port=54329;Database=event_platform;Username=event_platform;Password=event-platform-local"
+    "Default": "Host=localhost;Port=5432;Database=event_platform;Username=event_platform;Password=event-platform-local"
   },
   "Logging": {
     "LogLevel": {
@@ -65,10 +69,8 @@ Create or fill in `event-platform-api/EventPlatform.Api/appsettings.json`:
       "Microsoft.AspNetCore": "Warning"
     }
   },
-  "Auth0": {
-    "Domain": "<tenant>.auth0.com",
-    "ClientId": "<client-id>",
-    "ClientSecret": "<client-secret>"
+  "Auth": {
+    "BootstrapAdminEmail": "you@example.com"
   }
 }
 ```
@@ -79,13 +81,21 @@ Halls have defaults as well (10 halls per venue, 150 tables and landmarks per sc
 
 Git and publish output exclude this file. ASP.NET Core environment variables override its values. Restart the API after changing startup settings.
 
-In Development the API can start with incomplete Auth0 settings and logs a sign-in availability warning. Production requires Auth0 settings and a valid HTTPS `PublicOrigin` at startup.
+In Development nothing else is needed: the code key is generated at startup (codes sent before a restart stop working), emails go to Mailpit and the Turnstile bot check is off.
 
-Set **Allowed Callback URLs** to `http://localhost:4200/api/auth/callback` and **Allowed Logout URLs** to `http://localhost:4200/`. Enable the Auth0 database connection, the `google-oauth2` connection with your Google OAuth credentials, and Serbian and English. Configure email verification, reset delivery and blocking for brute force and suspicious IPs on the tenant. Keep the client secret out of tracked settings.
+Sign-in limits have the defaults of plan 16.8 (codes valid 10 minutes, 5 attempts per code, a lock for an hour after 10 wrong codes per address in 24 hours, a new code after 60 seconds, at most 3 codes in 15 minutes and 10 per day, sessions 30 days from the last use). Override them in the `Auth` section (`CodeLifetime`, `MaxAttemptsPerCode`, `MaxFailedCodesPerAddress`, `AddressLockDuration`, `ResendDelay`, `MaxCodesPer15Minutes`, `MaxCodesPerDay`, `SessionLifetime`). The API also limits sign-in requests per IP address.
 
-For deployment, use environment variables. Set `PublicOrigin` to the HTTPS app origin, `ConnectionStrings__Default` to the database connection string, and `Auth0__Domain`, `Auth0__ClientId`, and `Auth0__ClientSecret` to the production Auth0 settings. Set `DataProtection__KeyPath` to a mounted persistent directory.
+For deployment, use environment variables. Outside Development the API refuses to start without a valid `PublicOrigin`, the code key, the email server and the Turnstile keys:
 
-To grant the first platform admin role in an environment, first sign in there and get the local account ID from `/api/auth/me`. Set `users.platform_role` to `Admin` for that ID in that environment's database. Active accounts with this role can open `/admin`.
+- `PublicOrigin`: the HTTPS app origin; links in sign-in emails point there.
+- `ConnectionStrings__Default`: the database connection string.
+- `Auth__CodeSecret`: at least 32 random characters, e.g. from `openssl rand -base64 48`; keep it stable, it keys the code hashes.
+- `Auth__BootstrapAdminEmail`: the first platform admin of the new environment.
+- `Email__Host`, `Email__Port`, `Email__Security` (`StartTls` or `SslOnConnect`), `Email__UserName`, `Email__Password` and `Email__From` (e.g. `Event Platform <no-reply@your-domain>`): the transactional email provider's SMTP server. Set up SPF, DKIM and DMARC for the sending domain so codes do not land in spam.
+- `Turnstile__SiteKey` and `Turnstile__SecretKey`: the Cloudflare Turnstile widget of the domain.
+- `DataProtection__KeyPath`: a mounted persistent directory, so sessions survive restarts.
+
+Further platform admins are assigned under **Admin → Users** by an admin.
 
 To onboard a venue, have its first owner sign in once to create their local account. Under **Admin → Users**, search for the account by name or email. Under **Admin → Venues**, enter the venue name and city and select the active account. On their next sign-in the owner lands in the venue portal; the venue is also listed in the workspace menu in the header.
 

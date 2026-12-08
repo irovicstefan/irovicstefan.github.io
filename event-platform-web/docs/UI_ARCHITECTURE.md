@@ -240,8 +240,8 @@ Layouts per area (docs/ARCHITECTURE.md lists the URLs):
 | Layout | Used by | Contents |
 |---|---|---|
 | `AppShellComponent` | every signed-in page, one instance: admin, venue and event portals, profile | header with navigation toggle and workspace switcher, side navigation (sections by access, Profile), main |
-| `PublicLayoutComponent` | landing, privacy, terms | product header (Sign in, Create an event), main, footer with legal links |
-| `AuthLayoutComponent` | sign in, register, forgot password, invitation | product name and a centered card |
+| `PublicLayoutComponent` | landing, privacy, terms | product header (Sign in), main, footer with legal links |
+| `AuthLayoutComponent` | sign-in (email and code), link from the email, name after the first sign-in, invitation | product name and a centered card |
 | guest page | `/e/:publicToken`, `/i/:invitationToken` | mobile-first page in plain HTML and tokens, no Angular Material; later themed by the event |
 | staff page | `/s/:staffToken` (reception, kitchen) | `AppHeaderComponent` with `[signedIn]="false"` (no account menu, product name not a link) and the role as portal name; PIN card, then the reception or kitchen view in `.ep-page` |
 

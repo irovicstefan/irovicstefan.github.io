@@ -15,19 +15,80 @@
       <div class="ep-surface-header">
         <div>
           <h2 id="profile-details">{{ t('account.details') }}</h2>
+          <p>{{ t('account.detailsText') }}</p>
         </div>
       </div>
       <div class="ep-surface-body">
-        <dl class="grid gap-4 sm:grid-cols-2">
-          <div>
-            <dt class="ep-text-muted">{{ t('account.name') }}</dt>
-            <dd>{{ user.displayName }}</dd>
+        <form class="grid max-w-3xl gap-5" [formGroup]="form" (ngSubmit)="saveName()">
+          <div class="grid gap-5 md:grid-cols-2">
+            <div class="ep-field">
+              <label class="ep-field-label" for="profile-name">
+                {{ t('account.name') }}<span class="ep-field-required" aria-hidden="true">*</span>
+              </label>
+              <mat-form-field>
+                <input
+                  id="profile-name"
+                  matInput
+                  formControlName="name"
+                  autocomplete="name"
+                  required
+                  [maxlength]="nameMaxLength"
+                  [readonly]="savingName()"
+                />
+                @if (form.controls.name.hasError('required')) {
+                  <mat-error>{{ t('account.nameRequired') }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+            <div class="ep-field">
+              <span class="ep-field-label">{{ t('account.email') }}</span>
+              <p class="m-0 break-all">{{ user.email }}</p>
+              <p class="m-0 ep-text-muted">{{ t('account.emailHint') }}</p>
+            </div>
           </div>
           <div>
-            <dt class="ep-text-muted">{{ t('account.email') }}</dt>
-            <dd class="break-all">{{ user.email }}</dd>
+            <button
+              matButton="filled"
+              type="submit"
+              disabledInteractive
+              [disabled]="savingName() || form.pristine"
+              [showProgress]="savingName()"
+            >
+              <mat-spinner progressIndicator />
+              {{ t('common.save') }}
+            </button>
           </div>
-        </dl>
+        </form>
+      </div>
+    </section>
+
+    <section class="ep-surface-shell" aria-labelledby="profile-sign-in">
+      <div class="ep-surface-header">
+        <div>
+          <h2 id="profile-sign-in">{{ t('account.signIn') }}</h2>
+        </div>
+      </div>
+      <div class="ep-surface-body ep-setting-fields">
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('account.signOutOthers.confirm') }}</strong>
+            <span>{{ t('account.signOutOthers.text') }}</span>
+          </div>
+          <div class="sm:justify-self-end">
+            <button
+              matButton="outlined"
+              type="button"
+              class="ep-button-danger"
+              disabledInteractive
+              [disabled]="signingOut()"
+              [showProgress]="signingOut()"
+              (click)="signOutOthers()"
+            >
+              <mat-spinner progressIndicator />
+              {{ t('account.signOutOthers.confirm') }}
+            </button>
+          </div>
+        </div>
       </div>
     </section>
   }

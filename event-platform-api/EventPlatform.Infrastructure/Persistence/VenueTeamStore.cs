@@ -16,8 +16,8 @@ internal sealed class VenueTeamStore(EventPlatformDbContext db) : IVenueTeamStor
                 from membership in db.VenueMemberships.AsNoTracking()
                 where membership.VenueOrganizationId == venueId && membership.IsActive
                 join user in db.Users on membership.UserId equals user.Id
-                orderby membership.Role == VenueRole.Owner ? 0 : 1, user.DisplayName, user.Id
-                select new TeamMember<VenueRole>(user.Id, user.DisplayName, user.Email, membership.Role, user.IsActive))
+                orderby membership.Role == VenueRole.Owner ? 0 : 1, user.DisplayName ?? user.Email, user.Id
+                select new TeamMember<VenueRole>(user.Id, user.DisplayName ?? user.Email, user.Email, membership.Role, user.IsActive))
             .ToListAsync(cancellationToken);
         var invitations = await (
                 from invitation in db.Invitations.AsNoTracking().Pending(now)
@@ -25,7 +25,7 @@ internal sealed class VenueTeamStore(EventPlatformDbContext db) : IVenueTeamStor
                 join user in db.Users on invitation.CreatedByUserId equals user.Id
                 orderby invitation.CreatedAtUtc descending, invitation.Id
                 select new TeamInvitation<VenueRole>(invitation.Id, invitation.VenueRole!.Value, invitation.CreatedAtUtc,
-                    invitation.ExpiresAtUtc, user.DisplayName))
+                    invitation.ExpiresAtUtc, user.DisplayName ?? user.Email))
             .ToListAsync(cancellationToken);
         return new Team<VenueRole>(members, invitations, memberLimit);
     }

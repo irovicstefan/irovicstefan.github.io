@@ -1,0 +1,15 @@
+@use '../../auth-page';
+
+// The code reads as one word of digits, easy to compare with the email.
+.sign-in-code {
+  font-family: var(--ep-font-mono);
+  font-size: var(--ep-font-size-section);
+  letter-spacing: 0.3em;
+}
+
+.sign-in-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ep-space-xs);
+}

@@ -2,11 +2,6 @@ import type en from './en';
 
 export default {
   role: 'Uloga',
-  signInMethods: {
-    google: 'Google',
-    password: 'Email i lozinka',
-    other: 'Drugo',
-  },
   showAll: 'Prikaži sve',
   status: {
     label: 'Status',
@@ -36,7 +31,6 @@ export default {
     search: 'Pretražite po imenu ili emailu',
     clearSearch: 'Obriši pretragu korisnika',
     account: 'Nalog',
-    signInMethod: 'Način prijave',
     access: 'Pristup',
     memberships: 'Objekti: {{ venues }} · Događaji: {{ events }}',
     noAccess: 'Bez pristupa',

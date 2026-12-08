@@ -1,0 +1,11 @@
+<ng-container *transloco="let t">
+  <div>
+    <h1>{{ t('auth.signInLink.title') }}</h1>
+  </div>
+  @if (error(); as problem) {
+    <app-error-state [title]="t('auth.signIn.failed')" [description]="problem.message" [traceId]="problem.traceId" />
+    <a matButton="filled" routerLink="/login">{{ t('auth.signInLink.newCode') }}</a>
+  } @else {
+    <app-loading-state [label]="t('auth.signInLink.signingIn')" />
+  }
+</ng-container>

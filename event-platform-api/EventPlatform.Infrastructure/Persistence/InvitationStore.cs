@@ -28,7 +28,7 @@ internal sealed class InvitationStore(EventPlatformDbContext db) : IInvitationSt
                     EventName = item == null ? null : item.Name,
                     EventDate = item == null ? (DateOnly?)null : item.Date,
                     VenueName = venue == null ? null : venue.Name,
-                    CreatorName = creator.DisplayName,
+                    CreatorName = creator.DisplayName ?? creator.Email,
                     // An event with an owner gets collaborator invitations only (see PendingOwnerHandovers).
                     EventHasOwner = item != null && db.EventMemberships.Any(membership =>
                         membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner)

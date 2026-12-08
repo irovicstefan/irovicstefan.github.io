@@ -10,7 +10,7 @@ export const routes: Routes = [
     matcher: firstSegmentIn('', 'privacy', 'terms'),
     loadChildren: () => import('./features/public/public.routes').then(({ publicRoutes }) => publicRoutes),
   },
-  // Account access: /login, /register, /forgot-password, /invite/:token
+  // Account access: /login, /login/verify, /login/name, /invite/:token (/register and /forgot-password lead to /login)
   {
     matcher: firstSegmentIn('login', 'register', 'forgot-password', 'invite'),
     loadChildren: () => import('./features/auth/auth.routes').then(({ authRoutes }) => authRoutes),

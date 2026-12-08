@@ -14,8 +14,6 @@
   <data name="RESOURCE_NOT_FOUND_Detail" xml:space="preserve"><value>Traženi resurs nije dostupan.</value></data>
   <data name="INVALID_XSRF_TOKEN_Title" xml:space="preserve"><value>Provera zahteva nije uspela</value></data>
   <data name="INVALID_XSRF_TOKEN_Detail" xml:space="preserve"><value>Osvežite stranicu i pokušajte ponovo.</value></data>
-  <data name="AUTH_UNAVAILABLE_Title" xml:space="preserve"><value>Prijava nije dostupna</value></data>
-  <data name="AUTH_UNAVAILABLE_Detail" xml:space="preserve"><value>Pokušajte ponovo kasnije.</value></data>
   <data name="METHOD_NOT_ALLOWED_Title" xml:space="preserve"><value>Metod nije dozvoljen</value></data>
   <data name="METHOD_NOT_ALLOWED_Detail" xml:space="preserve"><value>Proverite metod zahteva.</value></data>
   <data name="INVALID_REQUEST_Title" xml:space="preserve"><value>Zahtev nije ispravan</value></data>
@@ -48,4 +46,18 @@
   <data name="INVITATION_UNAVAILABLE_Detail" xml:space="preserve"><value>Link za poziv je već iskorišćen, opozvan ili je istekao. Zatražite novi link.</value></data>
   <data name="UNEXPECTED_ERROR_Title" xml:space="preserve"><value>Neočekivana greška</value></data>
   <data name="UNEXPECTED_ERROR_Detail" xml:space="preserve"><value>Pokušajte ponovo kasnije.</value></data>
+  <data name="SIGN_IN_CODE_INVALID_Title" xml:space="preserve"><value>Kod nije ispravan</value></data>
+  <data name="SIGN_IN_CODE_INVALID_Detail" xml:space="preserve"><value>Kod je pogrešan, iskorišćen ili je istekao. Proverite ga ili zatražite novi.</value></data>
+  <data name="SIGN_IN_LINK_INVALID_Title" xml:space="preserve"><value>Link nije ispravan</value></data>
+  <data name="SIGN_IN_LINK_INVALID_Detail" xml:space="preserve"><value>Link za prijavu je iskorišćen, zamenjen ili je istekao. Zatražite novi kod.</value></data>
+  <data name="SIGN_IN_BOT_CHECK_Title" xml:space="preserve"><value>Provera nije uspela</value></data>
+  <data name="SIGN_IN_BOT_CHECK_Detail" xml:space="preserve"><value>Provera da niste bot nije prošla. Pokušajte ponovo.</value></data>
+  <data name="SIGN_IN_LOCKED_Title" xml:space="preserve"><value>Prijava je privremeno zaustavljena</value></data>
+  <data name="SIGN_IN_LOCKED_Detail" xml:space="preserve"><value>Previše pogrešnih kodova za ovu adresu. Pokušajte ponovo za sat vremena.</value></data>
+  <data name="SIGN_IN_TOO_SOON_Title" xml:space="preserve"><value>Sačekajte malo</value></data>
+  <data name="SIGN_IN_TOO_SOON_Detail" xml:space="preserve"><value>Kod je upravo poslat. Sačekajte minut pre nego što zatražite novi.</value></data>
+  <data name="SIGN_IN_RATE_LIMITED_Title" xml:space="preserve"><value>Previše zahteva</value></data>
+  <data name="SIGN_IN_RATE_LIMITED_Detail" xml:space="preserve"><value>Previše zahteva za prijavu. Pokušajte ponovo kasnije.</value></data>
+  <data name="EMAIL_UNAVAILABLE_Title" xml:space="preserve"><value>Mejl nije poslat</value></data>
+  <data name="EMAIL_UNAVAILABLE_Detail" xml:space="preserve"><value>Mejl sa kodom trenutno ne može da se pošalje. Pokušajte ponovo za minut.</value></data>
 </root>

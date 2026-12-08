@@ -829,7 +829,7 @@ Javni API je logički izdvojena površina istog backend-a, ne obavezan poseban s
 | Data access | EF Core, migracije i transakcije |
 | Database | PostgreSQL |
 | Frontend | Angular + Angular Material, zajednički design system |
-| Authentication | Auth0 Universal Login (email i lozinka ili Google), OIDC i sesijski kolačić koji izdaje ASP.NET Core |
+| Authentication | Sopstvena prijava bez lozinke: jednokratni kod i link na email, sesija u bazi i sesijski kolačić koji izdaje ASP.NET Core (16.8). Google prijava kasnije |
 | Authorization | Resource-based policies i članstva na nivou organizacije i događaja |
 | Storage | Object storage za slike, PDF i kasnije album; privatni bucket i kratkotrajni linkovi gde je potrebno; za pilot Cloudflare R2 (vidi 16.6) |
 | Background processing | Jednostavni pozadinski poslovi (`BackgroundService`) za izvoz, obaveštenja, retention; durable queue tek prema potrebama |
@@ -837,7 +837,7 @@ Javni API je logički izdvojena površina istog backend-a, ne obavezan poseban s
 | Deployment | Jedan Docker image (API + Angular build), Docker Compose na jednom Hetzner VPS-u, Caddy za HTTPS, CI/CD preko GitHub Actions (vidi 16.6) |
 | Observability | Strukturisani logovi bez osetljivih podataka, health checks, monitoring i alerting |
 
-Hosting za pilot je izabran (16.6). Auth0 upravlja prijavom, a korisnici i članstva u događajima i objektima čuvaju se u PostgreSQL-u. Frontend koristi Transloco za višejezičnost. Bez microservices-a, Kubernetes-a, zasebne baze za svakog partnera, enterprise message bus-a i native iOS/Android aplikacija u prvoj fazi.
+Hosting za pilot je izabran (16.6). Prijavu radi sama aplikacija, bez spoljnog servisa za identitet (16.8); korisnici, sesije i članstva u događajima i objektima čuvaju se u PostgreSQL-u. Frontend koristi Transloco za višejezičnost. Bez microservices-a, Kubernetes-a, zasebne baze za svakog partnera, enterprise message bus-a i native iOS/Android aplikacija u prvoj fazi.
 
 ### 16.3. Modularni monolit
 
@@ -969,7 +969,7 @@ volumes:
 | Namena | Izbor za pilot | Trošak |
 |---|---|---|
 | Object storage (slike, PDF, backup baze) | Cloudflare R2, privatni bucket | Besplatno do 10 GB, bez naplate saobraćaja |
-| Transakcioni mejlovi (pozivi, reset lozinke) | Resend ili Brevo | Besplatni nivo dovoljan za pilot |
+| Transakcioni mejlovi (kodovi za prijavu, kasnije obaveštenja) | Resend ili Brevo; u razvoju Mailpit u Docker Compose-u | Besplatni nivo dovoljan za pilot |
 | Container registry | GitHub Container Registry (ghcr.io) | Besplatno uz GitHub nalog |
 | CI/CD | GitHub Actions | Besplatno u okviru limita |
 | Monitoring dostupnosti | UptimeRobot ili sličan servis, provera `/health` | Besplatno |
@@ -1026,7 +1026,7 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 | Deo | URL | Ko | Prijava |
 |---|---|---|---|
 | Javni sajt proizvoda | `/`, `/pricing` (kasnije), `/privacy`, `/terms` | svi | ne |
-| Nalog | `/login`, `/register`, `/forgot-password`, `/invite/:token` | svi | ne |
+| Nalog | `/login` (email, kod; link iz mejla `/login/verify`), `/invite/:token`; registracija je ista prijava, a lozinke nema (16.8) | svi | ne |
 | Stranica za goste | `/e/:publicToken` | gosti | ne |
 | Lična pozivnica i RSVP (faza 2) | `/i/:invitationToken` | jedno domaćinstvo | ne |
 | Portal događaja | `/events/:eventId/...` | vlasnik, urednik, posmatrač | da |
@@ -1058,14 +1058,14 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 #### 16.7.3. Prototip toka
 
 ```text
-/  →  „Napravi nalog“ → Auth0 registracija → / → početno mesto
-/  →  „Prijava“ → Auth0 prijava → / → početno mesto (admin | objekat | događaj | profil bez pristupa)
+/  →  „Prijava“ → /login → email → kod iz mejla (ili link iz mejla) → / → početno mesto (admin | objekat | događaj | profil bez pristupa)
+prva prijava → „Kako da vas zovemo?“ (ime i prezime) → početno mesto
 /events → tabela → izbor reda → portal događaja
 header: naziv trenutnog mesta → meni (objekti, događaji, administracija) → isto mesto u istoj levoj navigaciji
 / (već prijavljen) → početno mesto, bez javne stranice
 /  →  „Pogledaj primer“ → /e/:publicToken (stranica za goste)
 Portal objekta (vlasnik) ili /admin → kreiranje nacrta i poziv organizatoru
-/invite/:token → prijava ili registracija po potrebi → „Prihvati poziv“ → portal događaja
+/invite/:token → prijava kodom po potrebi (nalog nastaje pri prvoj prijavi) → „Prihvati poziv“ → portal događaja ili objekta
 Leva navigacija: sekcije Objekat, Događaj, Administracija (prema pristupu), na dnu Profil
 Meni naloga u header-u: Profil, Odjavi se (→ /)
 
@@ -1076,6 +1076,59 @@ Aktivacija (plaćanje) i dan proslave:
 /s/:staffToken → PIN → doček (pretraga gost → sto) ili kuhinja (obroci po stolovima i ukupno)
                      (pre aktivacije: „Događaj još nije aktiviran“)
 ```
+
+### 16.8. Prijava i sesije — odluka (usvojeno 8.12.2026)
+
+**Odluka.** Aplikacija sama radi prijavu, bez Auth0 i bez lozinki: korisnik unese email, dobije jednokratni kod i link na taj email i time se prijavi. Nalog nastaje pri prvoj uspešnoj prijavi, pa registracija i prijava su isti tok. Google prijava se dodaje kasnije, kroz istu sesiju i isti model naloga (tabela spoljnih prijava); ostali social login-i po potrebi. Auth0 se gasi u potpunosti.
+
+**Zašto.** Organizatori i osoblje objekata uglavnom nisu tehnički korisnici i zaboravljaju lozinke; kod iz mejla im je lakši (isti obrazac koriste Slack, Notion, Linear, Substack). Bez lozinki nema čuvanja, resetovanja ni curenja lozinki. Sesiju je i do sada izdavao naš API, pa se menja samo ulaz u aplikaciju. Nema zavisnosti od spoljnog servisa ni troška kada broj korisnika poraste.
+
+**Polazno stanje.** Aplikacija još nema stvarnih korisnika ni podataka: postojeća baza i migracije se brišu, modeli se prilagođavaju bez prenosa naloga, a početna migracija se pravi iznova.
+
+**Status:** implementirano 8.12.2026 (faze 1–4 iz 19.1): nova početna migracija, API prijave sa mejlovima preko SMTP-a (Mailpit u razvoju), web stranice prijave, ime i odjava sa drugih uređaja u profilu. Auth0 je uklonjen iz koda i podešavanja. Za produkciju ostaju nalog kod servisa za mejlove, DNS zapisi domena (SPF, DKIM, DMARC) i Turnstile ključevi.
+
+**Tok prijave (`/login`):**
+
+1. Korisnik unese email (uz Cloudflare Turnstile proveru) i dobije odgovor koji je uvek isti: „Ako je adresa ispravna, poslali smo kod.“ Odgovor ne otkriva da li nalog postoji.
+2. Mejl na jeziku korisnika sadrži šestocifreni kod i link za prijavu jednim klikom. Kod služi kada je mejl otvoren na drugom uređaju, link kada je na istom.
+3. Korisnik unese kod (polje prima i nalepljen kod) ili otvori link. „Pošalji ponovo“ je dostupno posle 60 sekundi, „Promeni adresu“ vraća na prvi korak.
+4. Posle uspešne provere server izdaje sesiju. Pri prvoj prijavi korisnik unosi ime i prezime („Kako da vas zovemo?“), koje se kasnije menja u profilu; email je identitet naloga.
+5. Prijava vraća korisnika tamo odakle je krenuo (npr. na `/invite/:token`), inače na početno mesto (16.7.2).
+
+**Kod i link:**
+
+- Kod ima 6 cifara, važi 10 minuta i može se iskoristiti jednom; čuva se samo heš sa tajnim ključem servera, pa ni ukradena baza ne otkriva kod. Novi kod za istu adresu poništava prethodni.
+- Link nosi nasumičan token od 256 bita (kao pozivi), čuva se samo njegov heš i važi isto kao kod; iskorišćen link ili kod poništava oba.
+- Posle 5 pogrešnih unosa kod prestaje da važi. Posle 10 pogrešnih unosa za istu adresu u 24 sata adresa se zaključava na sat vremena, uz neutralnu poruku.
+
+**Zaštita od zloupotrebe:**
+
+| Rizik | Zaštita |
+|---|---|
+| Pogađanje koda | 5 pokušaja po kodu, 10 promašaja po adresi dnevno pa zaključavanje, kod važi 10 minuta |
+| Masovno pravljenje naloga | Nalog nastaje tek posle potvrde koda, dakle tek kada osoba dokaže da poseduje adresu; zahtev za kod ne pravi nalog |
+| Zatrpavanje nečijeg mejla kodovima | Najviše 3 koda u 15 minuta i 10 dnevno po adresi; ograničenje po IP adresi (npr. 20 zahteva na sat) |
+| Botovi | Cloudflare Turnstile na zahtevu za kod (besplatan, bez slagalica i praćenja); u razvoju se može isključiti |
+| Otkrivanje postojećih naloga | Isti odgovor i isto ponašanje za postojeću i nepostojeću adresu |
+| Ukraden kolačić, deaktiviran nalog | Sesije se čuvaju u bazi i mogu se odmah poništiti |
+
+Ograničenja koriste ugrađeni ASP.NET Core rate limiting i brojače u bazi; vrednosti su u podešavanjima API-ja. Svaka prijava i neuspeh beleže se u evidenciju prijava (vreme, ishod, nalog ili adresa, IP), bez kodova i tokena, sa rokom čuvanja od 90 dana.
+
+**Sesija:**
+
+- Ista za sve naloge, uključujući platformske administratore: važi 30 dana od poslednjeg korišćenja i produžava se korišćenjem.
+- Kolačić `EventPlatform.Session` je HttpOnly, Secure (u produkciji) i SameSite=Lax i nosi samo referencu na sesiju u bazi; postojeća CSRF zaštita (antiforgery) ostaje.
+- Sesija u bazi: nalog, vreme nastanka i poslednjeg korišćenja (beleži se najviše na nekoliko minuta), ističe i opoziv. Odjava poništava trenutnu sesiju, a u profilu postoji „Odjavi me sa svih drugih uređaja“ za uređaj na kome je korisnik ostao prijavljen; lista sesija se ne prikazuje (usvojeno 8.12.2026), jer jedno dugme pokriva taj slučaj. Deaktivacija naloga poništava sve njegove sesije.
+
+**Nalozi i uloge:**
+
+- Email je jedinstven (čuva se normalizovan, malim slovima). Admin ne menja email korisnika; promena sopstvenog emaila (potvrda kodom na novu adresu) dolazi kasnije.
+- Prvi platformski admin određuje se podešavanjem API-ja (adresa koja pri prvoj prijavi dobija ulogu `Admin`); ostale admine dodeljuje admin u admin portalu, kao i do sada.
+- Ko izgubi pristup svom emailu, gubi pristup nalogu; tada pomaže admin, ručnim postupkom.
+
+**Mejlovi:** transakcioni servis (Resend ili Brevo) sa domenom podešenim za slanje (SPF, DKIM, DMARC), tekstualna i HTML verzija, naslov sa kodom radi lakšeg unosa. U razvoju mejlove hvata Mailpit u Docker Compose-u, pa se kod čita u pregledaču.
+
+**Šta svesno nije deo prve verzije:** Google i ostali social login-i, promena emaila, dodatni drugi faktor (kod iz mejla je već dokaz posedovanja adrese), lista zabranjenih privremenih email domena.
 
 ## 17. Model podataka i poslovna pravila
 
@@ -1117,7 +1170,11 @@ Dijagram prikazuje konceptualne relacije, ne kompletnu fizičku šemu. U prvoj v
 
 | Entitet | Namena / primer atributa |
 |---|---|
-| User | Identitet i preferirani locale, autentifikacija odvojeno od domenskih uloga |
+| User | Nalog: jedinstven email (identitet), ime i prezime, preferirani locale, aktivnost, uloga `Admin`, poslednja prijava; autentifikacija odvojeno od domenskih uloga |
+| LoginChallenge | Zahtev za prijavu (16.8): email, heš koda i heš tokena za link, ističe, broj pokušaja, iskorišćen |
+| UserSession | Sesija (16.8): nalog, nastala, poslednje korišćenje, ističe, opozvana |
+| ExternalLogin | Kasnije: spoljna prijava (npr. Google) vezana za nalog, provajder i njegov ID korisnika |
+| AuthEvent | Evidencija prijava (16.8): vreme, ishod, nalog ili adresa, IP; čuva se 90 dana |
 | VenueOrganization | Partnerski nalog, naziv, status verifikacije, logo, osnovna podešavanja |
 | VenueMembership | User, partner, uloga, aktivnost i audit |
 | VenueLocation | Fizička adresa, kontakti, vremenska zona, informacije o parkingu. U MVP-u (jedna lokacija po objektu) adresa, kontakt, opis i dolazak/parking stoje na samom objektu, kao i grad; zasebna lokacija uvodi se sa drugom lokacijom |
@@ -1182,7 +1239,7 @@ Ovo su projektne preporuke, ne pravna procena konkretnog poslovanja.
 
 - HTTPS, sigurni kolačići/sesije, zaštita od CSRF gde je primenljivo, pravilna CORS politika, validacija ulaza, output encoding, CSP i sanitizacija korisničkog sadržaja.
 - Autentifikacija i resource-based authorization na svakom privatnom endpointu; ulogu nikad ne uzimati iz neproverenog klijentskog zahteva. Izolacija podataka i testovi protiv IDOR/BOLA propusta između događaja i partnera.
-- Minimalna prava za platformske i venue administratore. Platformsku administraciju mogu da otvore aktivni nalozi sa lokalnom ulogom `Admin`; uloga se dodeljuje ručno, samo poznatim nalozima (u pilotu jedan). Admin se prijavljuje Google nalogom sa uključenom verifikacijom u dva koraka, pa druga potvrda dolazi od Google-a. Vlasnici i timovi objekata i događaja prijavljuju se Google-om (preporučeni put) ili lozinkom uz Auth0 pravila jačine lozinke; njihov pristup je ograničen na sopstvene objekte i događaje, a nalog se blokira deaktivacijom (`is_active`). Auth0 MFA nije deo pilota (Pro MFA nije u besplatnom planu); razmatra se kada admin dobije pristup podacima gostiju, kada bude više admina ili pri prelasku na plaćeni Auth0 plan, i tada je podešavanje tenant-a (MFA obavezan za admin naloge, opcion za ostale), bez izmena u aplikaciji. Auth0 upravlja oporavkom naloga i ograničava pokušaje prijave kroz Brute-Force Protection i Suspicious IP Throttling. Aplikacija ograničava pokušaje prihvatanja poziva, pretrage gosta i unosa PIN-a kada se ti tokovi povežu sa API-jem.
+- Minimalna prava za platformske i venue administratore. Platformsku administraciju mogu da otvore aktivni nalozi sa lokalnom ulogom `Admin`; uloga se dodeljuje ručno, samo poznatim nalozima (u pilotu jedan), a prvi admin se određuje podešavanjem API-ja. Svi se prijavljuju kodom iz mejla (16.8); pristup vlasnika i timova je ograničen na sopstvene objekte i događaje, a nalog se blokira deaktivacijom (`is_active`), koja poništava i sve njegove sesije. Pokušaje prijave ograničava aplikacija (kod, adresa, IP, Turnstile; 16.8). Dodatni drugi faktor za admine razmatra se kada admin dobije pristup podacima gostiju ili kada bude više admina. Aplikacija ograničava i pokušaje prihvatanja poziva, pretrage gosta i unosa PIN-a kada se ti tokovi povežu sa API-jem.
 - Tokeni za pozive, RSVP i privatne linkove su dovoljno nasumični, vremenski ograničeni i opozivi. Javni ulazni QR ne sme odavati pristup administraciji ili personalizovanom RSVP-u. Ne upisivati tajne tokene u logove ili analytics.
 - Javni lookup ne vraća spisak gostiju, posebne obroke, privatne napomene, kontakte ili listu kandidata. Rate limiting po događaju i odgovarajućim signalima, kontrola pokušaja i sprečavanje enumeracije; opcioni individualni kod/link za privatnije događaje. Kod neuspeha dati neutralnu poruku i uputiti na osoblje.
 - Šifrovanje u transportu i pri skladištenju prema izabranim servisima, secrets van repozitorijuma, kontrola pristupa bazi/storage-u, rotacija ključeva i zakrpe zavisnosti.
@@ -1222,7 +1279,7 @@ Najveći poslovni rizik nije da dizajn nema dovoljno efekata, nego da gost ne mo
 
 Pre nacrta događaja ide administracija naloga i objekata (ADM-01, ADM-05), redom:
 
-1. **Korisnici** (`/admin/users/:id`): detalj naloga sa načinom prijave, poslednjom prijavom i svim članstvima; aktivacija i deaktivacija; dodela i uklanjanje uloge `Admin`. Server ne dozvoljava da admin deaktivira sebe ili sebi ukloni ulogu i uvek ostavlja bar jednog aktivnog admina. Admin ne kreira naloge (nastaju registracijom ili pozivom), ne menja ime i email (dolaze iz Auth0 pri prijavi) i ne briše naloge; deaktivacija važi od sledećeg zahteva.
+1. **Korisnici** (`/admin/users/:id`): detalj naloga sa poslednjom prijavom i svim članstvima; aktivacija i deaktivacija; dodela i uklanjanje uloge `Admin`. Server ne dozvoljava da admin deaktivira sebe ili sebi ukloni ulogu i uvek ostavlja bar jednog aktivnog admina. Admin ne kreira naloge (nastaju registracijom ili pozivom), ne menja ime i email (ime unosi korisnik, email je identitet naloga) i ne briše naloge; deaktivacija važi od sledećeg zahteva.
 2. **Objekti** (`/admin/venues/:id`): izmena naziva i grada, aktivacija i deaktivacija objekta (deaktiviran objekat se ne otvara u portalu, a podaci ostaju), brisanje objekta bez događaja i upravljanje članovima: dodavanje postojećeg naloga kao `Owner` ili `Coordinator`, promena uloge i uklanjanje (članstvo se deaktivira). Objekat uvek ima bar jednog aktivnog vlasnika; dozvole su uloge, bez pojedinačnih prava u MVP-u.
 3. **Audit log** promena pristupa (18.2) odložen je za kraj projekta.
 
@@ -1234,7 +1291,7 @@ Pravila saradnika (EVT-03, usvojeno 1.12.2026): saradnicima upravlja samo vlasni
 
 Tim objekta (VEN-12, usvojeno 1.12.2026): vlasnik objekta u stavci „Tim“ poziva linkom vlasnike i koordinatore, menja uloge i uklanja članove; koordinator tim ne vidi. Admin isto radi u admin portalu i može i da doda postojeći nalog. Objekat uvek ima bar jednog aktivnog vlasnika, a svoju ulogu niko ne menja sam. Za deaktiviran objekat ne mogu se praviti pozivi, a pozivi koji čekaju se opozivaju.
 
-Ograničenja timova (usvojeno 1.12.2026), da broj naloga u Auth0 ne raste bez kontrole:
+Ograničenja timova (usvojeno 1.12.2026), da broj naloga, poslatih mejlova i poziva ne raste bez kontrole:
 
 - Događaj ima najviše 10 mesta, objekat najviše 10. Mesto zauzima aktivan član ili poziv koji čeka; opozvan ili istekao poziv oslobađa mesto, pa se ne može napraviti neograničen broj linkova. Postojeći članovi preko limita ostaju, samo se ne mogu dodati novi.
 - Jedan nalog može da napravi najviše 20 poziva u 24 sata, bez obzira na to za koji događaj ili objekat.
@@ -1249,6 +1306,13 @@ Sale i raspored pre gostiju (usvojeno 1.12.2026). Organizator pre unosa gostiju 
 4. Zatim gosti (P1-09) i raspoređivanje za stolove (P1-11), sa brojem gostiju po stolu i upozorenjem na prekoračenje maksimuma.
 
 Ograničenja, kao kod timova: najviše 10 sala po objektu i 150 stavki (stolova i orijentira) po šemi; vrednosti su u podešavanjima API-ja.
+
+Sopstvena prijava pre faze 3 (usvojeno 8.12.2026). Pošto se baza ionako briše, prijava iz 16.8 radi se pre rasporeda događaja, u fazama koje se pojedinačno proveravaju:
+
+1. **Model i baza:** nalog bez Auth0 identifikatora (email kao identitet), zahtevi za prijavu, sesije i evidencija prijava; postojeće migracije se brišu i pravi se nova početna migracija za ceo model; prvi admin iz podešavanja.
+2. **API prijave:** zahtev za kod (Turnstile, ograničenja, isti odgovor), provera koda i linka, sesija u bazi, odjava i „odjavi me sa svih drugih uređaja“; slanje mejlova (Mailpit u razvoju, Resend ili Brevo u produkciji); uklanjanje Auth0 iz API-ja i podešavanja.
+3. **Web:** stranica `/login` (email, kod, ponovno slanje, promena adrese), prijava linkom, „Kako da vas zovemo?“ pri prvoj prijavi, ime i „Odjavi me sa svih drugih uređaja“ u profilu; uklanjanje registracije i zaboravljene lozinke; povratak na poziv posle prijave.
+4. **Dokumentacija i pokretanje:** README (Mailpit, Turnstile, podešavanja), arhitektura i provera celog toka od praznog sistema.
 
 Brisanje, deaktivacija i pristup:
 
@@ -1368,7 +1432,7 @@ Ovaj backlog je konsolidovana lista funkcionalnosti, namenjena planiranju i dalj
 
 ### Faza 1 — Core MVP (svi tipovi događaja)
 
-- [ ] P1-01 — Identity, login, pozivi i resource-based permissions
+- [ ] P1-01 — Identity, prijava kodom iz mejla (16.8), pozivi i resource-based permissions
 - [ ] P1-02 — Platform Admin: partneri, lokacije, sale, šabloni, korisnici i događaji
 - [ ] P1-03 — Multi-tenant izolacija + nezavisno članstvo događaja
 - [ ] P1-04 — Generički Event, opcioni tip, proizvoljan naziv, datum/timezone

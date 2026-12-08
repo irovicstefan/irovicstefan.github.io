@@ -91,11 +91,11 @@ export default {
     noWorkspaceMatches: 'Nema rezultata',
   },
   pageTitle: {
+    signInLink: 'Prijava',
+    signInName: 'Vaše ime',
     hallDetail: 'Sala',
     landing: 'Proslave, organizovane zajedno',
     login: 'Prijava',
-    register: 'Registracija',
-    forgotPassword: 'Zaboravljena lozinka',
     invite: 'Poziv',
     privacy: 'Privatnost',
     terms: 'Uslovi korišćenja',

@@ -89,16 +89,12 @@
             {{ t('auth.invite.accept') }}
           </button>
         </div>
-        <p class="auth-links">{{ t('auth.invite.signedInAs', { name: user.displayName, email: user.email }) }}</p>
+        <p class="auth-links">{{ t('auth.invite.signedInAs', { name: user.displayName ?? user.email, email: user.email }) }}</p>
       } @else {
         <div class="auth-form">
-          <a matButton="filled" [href]="loginUrl()">{{ t('auth.invite.signInToAccept') }}</a>
+          <a matButton="filled" routerLink="/login" [queryParams]="signInQuery()">{{ t('auth.invite.signInToAccept') }}</a>
         </div>
-        <p class="auth-links">
-          <span
-            >{{ t('auth.invite.noAccount') }} <a [href]="registerUrl()">{{ t('auth.invite.register') }}</a></span
-          >
-        </p>
+        <p class="auth-links">{{ t('auth.invite.accountHint') }}</p>
       }
     } @else {
       <div>

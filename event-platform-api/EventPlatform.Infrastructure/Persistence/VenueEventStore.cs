@@ -105,8 +105,8 @@ internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventSt
             (from membership in db.EventMemberships
              where membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner
              join user in db.Users on membership.UserId equals user.Id
-             orderby user.DisplayName, user.Id
-             select new EventOrganizer(user.Id, user.DisplayName, user.Email)).ToList(),
+             orderby user.DisplayName ?? user.Email, user.Id
+             select new EventOrganizer(user.Id, user.DisplayName ?? user.Email, user.Email)).ToList(),
             // Inlined (a helper method call inside the projection could not be translated to SQL): the
             // handover invitation, only while the event has no owner (see PendingOwnerHandovers).
             (from invitation in db.Invitations
@@ -116,6 +116,6 @@ internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventSt
                      membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner)
              join creator in db.Users on invitation.CreatedByUserId equals creator.Id
              orderby invitation.CreatedAtUtc descending
-             select new PendingInvitation(invitation.CreatedAtUtc, invitation.ExpiresAtUtc, creator.DisplayName))
+             select new PendingInvitation(invitation.CreatedAtUtc, invitation.ExpiresAtUtc, creator.DisplayName ?? creator.Email))
                 .FirstOrDefault());
 }

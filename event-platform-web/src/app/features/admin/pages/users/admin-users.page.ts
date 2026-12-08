@@ -69,5 +69,5 @@ export class AdminUsersPage {
   protected readonly filters = Object.keys(userFilters) as UserFilter[];
   protected readonly filter = signal<UserFilter>('all');
   protected readonly rows = computed(() => this.users.value().filter(userFilters[this.filter()]));
-  protected readonly columns = ['name', 'signInMethod', 'access', 'status'];
+  protected readonly columns = ['name', 'access', 'status'];
 }

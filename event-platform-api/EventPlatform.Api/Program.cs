@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using EventPlatform.Api.Errors;
 using EventPlatform.Api.Security;
 using EventPlatform.Application;
+using EventPlatform.Application.Features.Auth;
 using EventPlatform.Application.Features.Halls;
 using EventPlatform.Application.Features.Teams;
 using EventPlatform.Application.Results;
@@ -23,7 +24,12 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddSingleton(builder.Configuration.GetSection(TeamLimits.SectionName).Get<TeamLimits>() ?? new TeamLimits());
 builder.Services.AddSingleton(builder.Configuration.GetSection(HallLimits.SectionName).Get<HallLimits>() ?? new HallLimits());
-var authConfigured = builder.Services.AddEventPlatformAuthentication(builder.Configuration, builder.Environment);
+var authSettings = SignInConfiguration.ReadAuthSettings(builder.Configuration, builder.Environment, out var generatedCodeSecret);
+builder.Services.AddSingleton(authSettings);
+builder.Services.AddSingleton(SignInConfiguration.ReadEmailSettings(builder.Configuration, builder.Environment));
+builder.Services.AddSingleton(SignInConfiguration.ReadTurnstileSettings(builder.Configuration, builder.Environment));
+builder.Services.AddEventPlatformAuthentication(builder.Configuration, builder.Environment, authSettings);
+builder.Services.AddEventPlatformRateLimiting();
 builder.Services.AddEventPlatformAuthorization();
 builder.Services.AddAntiforgery(options =>
 {
@@ -57,8 +63,8 @@ builder.Services.AddControllers(options => options.Filters.Add<ApiAntiforgeryFil
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
-if (!authConfigured)
-    app.Logger.LogWarning("Auth0 sign-in is unavailable. Configure Auth0:Domain, Auth0:ClientId, and Auth0:ClientSecret for development.");
+if (generatedCodeSecret)
+    app.Logger.LogWarning("Auth:CodeSecret is not set; a random key is used, so codes sent before a restart stop working.");
 var serveWeb = app.Environment.WebRootFileProvider.GetFileInfo("index.html").Exists;
 
 // Localization runs outside the exception handler so that 500 responses use the request language.
@@ -75,6 +81,7 @@ if (serveWeb)
 }
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
     app.MapOpenApi("/api/openapi/{documentName}.json");

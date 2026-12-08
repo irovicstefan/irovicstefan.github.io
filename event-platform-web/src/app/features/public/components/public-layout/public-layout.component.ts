@@ -8,8 +8,9 @@ import { catchError, of } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 
 // Layout of the public product site (/, /privacy, /terms): product header, content, and a footer
-// with the legal pages. Signed out: sign-in and sign-up go straight to Auth0. Signed in: one link
-// back into the app ("/" resolves the account's workspace). Actions appear once the session is known.
+// with the legal pages. Signed out: one sign-in link (/login; the first sign-in creates the account).
+// Signed in: one link back into the app ("/" resolves the account's workspace). Actions appear once
+// the session is known.
 @Component({
   selector: 'app-public-layout',
   imports: [MatButtonModule, MatIconModule, RouterLink, RouterOutlet, TranslocoDirective],

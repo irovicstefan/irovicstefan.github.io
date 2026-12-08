@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Subject" xml:space="preserve"><value>Vaš kod za prijavu na Event Platform: {0}</value></data>
+  <data name="Intro" xml:space="preserve"><value>Unesite ovaj kod da biste se prijavili na Event Platform:</value></data>
+  <data name="LinkIntro" xml:space="preserve"><value>Ili se prijavite jednim klikom na ovom uređaju:</value></data>
+  <data name="LinkLabel" xml:space="preserve"><value>Prijavi me na Event Platform</value></data>
+  <data name="Validity" xml:space="preserve"><value>Kod i link važe {0} minuta i mogu se iskoristiti jednom.</value></data>
+  <data name="Ignore" xml:space="preserve"><value>Ako niste tražili prijavu, zanemarite ovaj mejl. Bez koda niko ne može da se prijavi.</value></data>
+  <data name="Signature" xml:space="preserve"><value>Event Platform</value></data>
+</root>

@@ -14,8 +14,6 @@
   <data name="RESOURCE_NOT_FOUND_Detail" xml:space="preserve"><value>The requested resource is unavailable.</value></data>
   <data name="INVALID_XSRF_TOKEN_Title" xml:space="preserve"><value>Request verification failed</value></data>
   <data name="INVALID_XSRF_TOKEN_Detail" xml:space="preserve"><value>Reload the page and try again.</value></data>
-  <data name="AUTH_UNAVAILABLE_Title" xml:space="preserve"><value>Sign-in unavailable</value></data>
-  <data name="AUTH_UNAVAILABLE_Detail" xml:space="preserve"><value>Try again later.</value></data>
   <data name="METHOD_NOT_ALLOWED_Title" xml:space="preserve"><value>Method not allowed</value></data>
   <data name="METHOD_NOT_ALLOWED_Detail" xml:space="preserve"><value>Check the request method.</value></data>
   <data name="INVALID_REQUEST_Title" xml:space="preserve"><value>Invalid request</value></data>
@@ -48,4 +46,18 @@
   <data name="INVITATION_UNAVAILABLE_Detail" xml:space="preserve"><value>The invitation link was already used, revoked or has expired. Ask for a new link.</value></data>
   <data name="UNEXPECTED_ERROR_Title" xml:space="preserve"><value>Unexpected error</value></data>
   <data name="UNEXPECTED_ERROR_Detail" xml:space="preserve"><value>Try again later.</value></data>
+  <data name="SIGN_IN_CODE_INVALID_Title" xml:space="preserve"><value>The code is not valid</value></data>
+  <data name="SIGN_IN_CODE_INVALID_Detail" xml:space="preserve"><value>The code is wrong, used or expired. Check it or ask for a new one.</value></data>
+  <data name="SIGN_IN_LINK_INVALID_Title" xml:space="preserve"><value>The link is not valid</value></data>
+  <data name="SIGN_IN_LINK_INVALID_Detail" xml:space="preserve"><value>The sign-in link is used, replaced or expired. Ask for a new code.</value></data>
+  <data name="SIGN_IN_BOT_CHECK_Title" xml:space="preserve"><value>Verification failed</value></data>
+  <data name="SIGN_IN_BOT_CHECK_Detail" xml:space="preserve"><value>The check that you are not a bot did not pass. Try again.</value></data>
+  <data name="SIGN_IN_LOCKED_Title" xml:space="preserve"><value>Sign-in paused</value></data>
+  <data name="SIGN_IN_LOCKED_Detail" xml:space="preserve"><value>Too many wrong codes for this address. Try again in an hour.</value></data>
+  <data name="SIGN_IN_TOO_SOON_Title" xml:space="preserve"><value>Please wait</value></data>
+  <data name="SIGN_IN_TOO_SOON_Detail" xml:space="preserve"><value>A code was sent a moment ago. Wait a minute before asking for a new one.</value></data>
+  <data name="SIGN_IN_RATE_LIMITED_Title" xml:space="preserve"><value>Too many requests</value></data>
+  <data name="SIGN_IN_RATE_LIMITED_Detail" xml:space="preserve"><value>Too many sign-in requests. Try again later.</value></data>
+  <data name="EMAIL_UNAVAILABLE_Title" xml:space="preserve"><value>Email could not be sent</value></data>
+  <data name="EMAIL_UNAVAILABLE_Detail" xml:space="preserve"><value>The email with the code could not be sent right now. Try again in a minute.</value></data>
 </root>

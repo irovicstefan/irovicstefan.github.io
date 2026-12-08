@@ -9,9 +9,13 @@ public static class AppErrors
     public static readonly AppError AuthenticationRequired = new(AppErrorKind.Unauthorized, "AUTH_REQUIRED");
     public static readonly AppError AccessDenied = new(AppErrorKind.Forbidden, "ACCESS_DENIED");
     public static readonly AppError AccountDisabled = new(AppErrorKind.Forbidden, "ACCOUNT_DISABLED");
-    public static readonly AppError EmailUnverified = new(AppErrorKind.Forbidden, "EMAIL_UNVERIFIED");
-    public static readonly AppError AuthFailed = new(AppErrorKind.Unauthorized, "AUTH_FAILED");
-    public static readonly AppError AuthCancelled = new(AppErrorKind.Unauthorized, "AUTH_CANCELLED");
+    public static readonly AppError SignInCodeInvalid = new(AppErrorKind.Validation, "SIGN_IN_CODE_INVALID");
+    public static readonly AppError SignInLinkInvalid = new(AppErrorKind.Validation, "SIGN_IN_LINK_INVALID");
+    public static readonly AppError SignInBotCheck = new(AppErrorKind.Validation, "SIGN_IN_BOT_CHECK");
+    public static readonly AppError SignInLocked = new(AppErrorKind.RateLimited, "SIGN_IN_LOCKED");
+    public static readonly AppError SignInTooSoon = new(AppErrorKind.RateLimited, "SIGN_IN_TOO_SOON");
+    public static readonly AppError SignInRateLimited = new(AppErrorKind.RateLimited, "SIGN_IN_RATE_LIMITED");
+    public static readonly AppError EmailUnavailable = new(AppErrorKind.Unavailable, "EMAIL_UNAVAILABLE");
     public static readonly AppError NotFound = new(AppErrorKind.NotFound, "RESOURCE_NOT_FOUND");
     public static readonly AppError VenueMemberUnavailable = new(AppErrorKind.Conflict, "VENUE_MEMBER_UNAVAILABLE");
     public static readonly AppError VenueLastOwner = new(AppErrorKind.Conflict, "VENUE_LAST_OWNER");
@@ -25,6 +29,5 @@ public static class AppErrors
     public static readonly AppError HallChanged = new(AppErrorKind.Conflict, "HALL_CHANGED");
     public static readonly AppError TeamLimitReached = new(AppErrorKind.Conflict, "TEAM_LIMIT_REACHED");
     public static readonly AppError InvitationDailyLimit = new(AppErrorKind.RateLimited, "INVITATION_DAILY_LIMIT");
-    public static readonly AppError AuthUnavailable = new(AppErrorKind.Unavailable, "AUTH_UNAVAILABLE");
     public static readonly AppError Unexpected = new(AppErrorKind.Unexpected, "UNEXPECTED_ERROR");
 }

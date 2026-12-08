@@ -21,13 +21,13 @@ internal sealed class AdminDirectory(EventPlatformDbContext db) : IAdminDirector
             var pattern = $"%{escaped}%";
             var matchesId = Guid.TryParse(query, out var userId);
             users = users.Where(user => (matchesId && user.Id == userId) ||
-                EF.Functions.ILike(user.DisplayName, pattern) || EF.Functions.ILike(user.Email, pattern));
+                EF.Functions.ILike(user.DisplayName ?? user.Email, pattern) || EF.Functions.ILike(user.Email, pattern));
         }
 
-        return await users.OrderBy(user => user.DisplayName).ThenBy(user => user.Email).ThenBy(user => user.Id)
+        return await users.OrderBy(user => user.DisplayName ?? user.Email).ThenBy(user => user.Email).ThenBy(user => user.Id)
             .Take(25)
-            .Select(user => new AdminUserSummary(user.Id, user.DisplayName, user.Email, user.IsActive,
-                user.PlatformRole == PlatformRole.Admin, SignInMethod(user.Subject),
+            .Select(user => new AdminUserSummary(user.Id, user.DisplayName ?? user.Email, user.Email, user.IsActive,
+                user.PlatformRole == PlatformRole.Admin,
                 // Joined, so memberships of deleted venues and events are not counted.
                 db.VenueMemberships.Count(membership => membership.UserId == user.Id && membership.IsActive &&
                     db.Venues.Any(venue => venue.Id == membership.VenueOrganizationId)),
@@ -39,7 +39,7 @@ internal sealed class AdminDirectory(EventPlatformDbContext db) : IAdminDirector
     public Task<AdminUserDetail?> FindUserAsync(Guid userId, CancellationToken cancellationToken) =>
         db.Users.AsNoTracking()
             .Where(user => user.Id == userId)
-            .Select(user => new AdminUserDetail(user.Id, user.DisplayName, user.Email, SignInMethod(user.Subject),
+            .Select(user => new AdminUserDetail(user.Id, user.DisplayName ?? user.Email, user.Email,
                 user.IsActive, user.PlatformRole == PlatformRole.Admin, user.CreatedAtUtc, user.LastSignInAtUtc,
                 (from membership in db.VenueMemberships
                  where membership.UserId == user.Id && membership.IsActive
@@ -81,8 +81,8 @@ internal sealed class AdminDirectory(EventPlatformDbContext db) : IAdminDirector
                 (from membership in db.VenueMemberships
                  where membership.VenueOrganizationId == venue.Id && membership.IsActive && membership.Role == VenueRole.Owner
                  join user in db.Users on membership.UserId equals user.Id
-                 orderby user.DisplayName, user.Id
-                 select new AdminVenueOwner(user.Id, user.DisplayName, user.Email)).ToList()))
+                 orderby user.DisplayName ?? user.Email, user.Id
+                 select new AdminVenueOwner(user.Id, user.DisplayName ?? user.Email, user.Email)).ToList()))
             .ToListAsync(cancellationToken);
 
     public Task<AdminVenueDetail?> FindVenueAsync(Guid venueId, CancellationToken cancellationToken) =>
@@ -164,10 +164,4 @@ internal sealed class AdminDirectory(EventPlatformDbContext db) : IAdminDirector
              db.Events.Any(item => item.Id == invitation.EventId && item.VenueOrganizationId == venueId) &&
              !db.EventMemberships.Any(membership =>
                  membership.EventId == invitation.EventId && membership.IsActive && membership.Role == EventRole.Owner)));
-
-    // Derived from the Auth0 subject prefix; evaluated on the client in the final projection.
-    private static string SignInMethod(string subject) =>
-        subject.StartsWith("google-oauth2|", StringComparison.Ordinal) ? "google"
-        : subject.StartsWith("auth0|", StringComparison.Ordinal) ? "password"
-        : "other";
 }

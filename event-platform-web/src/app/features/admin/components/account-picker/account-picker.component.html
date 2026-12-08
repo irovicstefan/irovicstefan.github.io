@@ -41,9 +41,7 @@
     <mat-autocomplete #accountOptions="matAutocomplete" [displayWith]="display">
       @if (!pending() && !accounts.error() && text().length >= 2) {
         @for (account of options(); track account.id) {
-          <mat-option [value]="account">
-            {{ account.displayName }} · {{ account.email }} · {{ t('admin.signInMethods.' + account.signInMethod) }}
-          </mat-option>
+          <mat-option [value]="account"> {{ account.displayName }} · {{ account.email }} </mat-option>
         }
       }
     </mat-autocomplete>

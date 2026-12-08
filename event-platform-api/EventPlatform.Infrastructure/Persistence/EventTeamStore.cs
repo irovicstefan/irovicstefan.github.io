@@ -17,8 +17,8 @@ internal sealed class EventTeamStore(EventPlatformDbContext db) : IEventTeamStor
                 where membership.EventId == eventId && membership.IsActive
                 join user in db.Users on membership.UserId equals user.Id
                 // Roles are stored as text, so their order is spelled out: owners, editors, viewers.
-                orderby membership.Role == EventRole.Owner ? 0 : membership.Role == EventRole.Editor ? 1 : 2, user.DisplayName, user.Id
-                select new TeamMember<EventRole>(user.Id, user.DisplayName, user.Email, membership.Role, user.IsActive))
+                orderby membership.Role == EventRole.Owner ? 0 : membership.Role == EventRole.Editor ? 1 : 2, user.DisplayName ?? user.Email, user.Id
+                select new TeamMember<EventRole>(user.Id, user.DisplayName ?? user.Email, user.Email, membership.Role, user.IsActive))
             .ToListAsync(cancellationToken);
         var invitations = await (
                 from invitation in db.Invitations.AsNoTracking().Pending(now)
@@ -26,7 +26,7 @@ internal sealed class EventTeamStore(EventPlatformDbContext db) : IEventTeamStor
                 join user in db.Users on invitation.CreatedByUserId equals user.Id
                 orderby invitation.CreatedAtUtc descending, invitation.Id
                 select new TeamInvitation<EventRole>(invitation.Id, invitation.EventRole!.Value, invitation.CreatedAtUtc,
-                    invitation.ExpiresAtUtc, user.DisplayName))
+                    invitation.ExpiresAtUtc, user.DisplayName ?? user.Email))
             .ToListAsync(cancellationToken);
         return new Team<EventRole>(members, invitations, memberLimit);
     }

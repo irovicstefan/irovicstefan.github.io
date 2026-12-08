@@ -4,6 +4,7 @@ using EventPlatform.Application.Features.Events;
 using EventPlatform.Application.Features.Halls;
 using EventPlatform.Application.Features.Invitations;
 using EventPlatform.Application.Features.Venues;
+using EventPlatform.Infrastructure.Auth;
 using EventPlatform.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -28,6 +29,15 @@ public static class DependencyInjection
         services.AddScoped<IVenueProfileStore, VenueProfileStore>();
         services.AddScoped<IVenueReader, VenueReader>();
         services.AddScoped<IVenueTeamStore, VenueTeamStore>();
+
+        // Sign-in (plan 16.8). EmailSettings and TurnstileSettings are registered by the host, which
+        // binds and validates them.
+        services.AddScoped<ILoginChallengeStore, LoginChallengeStore>();
+        services.AddScoped<IUserSessionStore, UserSessionStore>();
+        services.AddScoped<IAuthEventStore, AuthEventStore>();
+        services.AddScoped<ISignInMailer, SmtpSignInMailer>();
+        services.AddHttpClient<IBotCheck, TurnstileBotCheck>(client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddHostedService<AuthRetentionService>();
         return services;
     }
 }

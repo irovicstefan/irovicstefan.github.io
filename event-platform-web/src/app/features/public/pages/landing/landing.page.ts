@@ -1,9 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { AuthService } from '../../../../core/auth/auth.service';
 import { exampleGuestPageUrl } from '../../../../core/config/prototype-links';
 
 // Short product page for the partner flow (plan 7.1): the venue creates the event and invites the
@@ -15,9 +14,7 @@ import { exampleGuestPageUrl } from '../../../../core/config/prototype-links';
   styleUrl: './landing.page.scss',
 })
 export class LandingPage {
-  private readonly auth = inject(AuthService);
   protected readonly exampleGuestPageUrl = exampleGuestPageUrl;
-  protected readonly registerUrl = computed(() => this.auth.loginUrl(undefined, true));
   protected readonly steps = [
     { icon: 'mail', titleKey: 'public.steps.inviteTitle', textKey: 'public.steps.inviteText' },
     { icon: 'edit_note', titleKey: 'public.steps.prepareTitle', textKey: 'public.steps.prepareText' },

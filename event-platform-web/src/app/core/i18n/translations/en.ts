@@ -89,11 +89,11 @@ export default {
     noWorkspaceMatches: 'No matches',
   },
   pageTitle: {
+    signInLink: 'Signing in',
+    signInName: 'Your name',
     hallDetail: 'Hall',
     landing: 'Celebrations, organized together',
     login: 'Sign in',
-    register: 'Create an account',
-    forgotPassword: 'Forgot password',
     invite: 'Invitation',
     privacy: 'Privacy',
     terms: 'Terms of use',

@@ -9,7 +9,7 @@ One Angular application and one deployment serve every user group (plan 16.6, 16
 | Area | URL | Users | Sign-in | Feature folder | Layout |
 |---|---|---|---|---|---|
 | Public product site | `/`, `/privacy`, `/terms` (`/pricing` later) | everyone | no | `features/public` | `PublicLayoutComponent` |
-| Account | `/login`, `/register`, `/forgot-password`, `/invite/:token` | everyone | no | `features/auth` | `AuthLayoutComponent` (centered card) |
+| Account | `/login`, `/login/verify`, `/login/name`, `/invite/:token` (`/register` and `/forgot-password` redirect to `/login`) | everyone | no | `features/auth` | `AuthLayoutComponent` (centered card) |
 | Guest page | `/e/:publicToken` | guests | no | `features/guest` | own page, no Material |
 | Personal invitation (phase 2) | `/i/:invitationToken` | one household | no | `features/guest` | own page, no Material |
 | Profile | `/account` | anyone signed in | yes | `features/account` | `AppShellComponent` |
@@ -35,20 +35,23 @@ One Angular application and one deployment serve every user group (plan 16.6, 16
 
 Areas that own several unrelated paths use matchers from `core/routing/url-matchers.ts`, so a group's code loads only for its own URLs (the guest page never loads portal or Material code):
 
-- `firstSegmentIn('', 'privacy', 'terms')`, `firstSegmentIn('login', 'register', 'forgot-password', 'invite')`, `firstSegmentIn('e', 'i')`, `firstSegmentIn('s')`: match on the first segment; children declare the full paths.
+- `firstSegmentIn('', 'privacy', 'terms')`, `firstSegmentIn('login', 'register', 'forgot-password', 'invite')` (the last two only redirect to `/login`), `firstSegmentIn('e', 'i')`, `firstSegmentIn('s')`: match on the first segment; children declare the full paths.
 - `firstSegmentIn('admin', 'venues', 'events', 'account')`: the signed-in area (`signed-in.routes.ts`), one shell with the portals and `/account` as children.
 
 ### Sign-in and demo boundary
 
-`/login`, `/register` and `/forgot-password` navigate through the API to Auth0 Universal Login. The public header and landing link straight to the API sign-in URL; `/login` and `/register` show a page only for a sign-in error (`?code=...`) and otherwise continue to Auth0 (`continueSignIn`). The ASP.NET Core callback provisions the local account and issues the session cookie. `core/auth` loads `/api/auth/me` for the session guard, displays the local account in the header, and posts sign-out with the antiforgery token. The API enforces resource access. The admin guard calls `/api/admin/access`, which requires an active account with the local `Admin` role.
+Sign-in has no passwords (plan 16.8). `/login` (`SignInPage`) asks for the email address, with a Cloudflare Turnstile widget when the API reports a site key (`GET /api/auth/options`), and then for the six-digit code from the email (pasted codes are cleaned, six digits submit at once, a new code after the countdown, another address). The link in the same email opens `/login/verify`, which posts its token to the API, so mail scanners that open links do not use it up. A successful check sets the session cookie; `afterSignIn()` reloads the session and continues to `/login/name` when the account has no name yet, otherwise to the `returnUrl` the sign-in was asked from (only paths of this app), otherwise to the start page, replacing the sign-in pages in the history. `requireSession` sends every account without a name to `/login/name`, so teams always show names. Problem codes of the sign-in have their own texts (`sign-in-problem.ts`).
 
-Signed-in accounts never see the landing page or a sign-in page: `redirectSignedIn` and `continueSignIn` send them to their start page, and the API's default sign-in target is `/`. `core/workspaces/WorkspaceService` loads the memberships (`/api/events`, `/api/venues` and `canAccessAdmin` from `/api/auth/me`) and picks the start page: the last workspace used (stored per account in `localStorage` when the shell's place changes, together with the last venue and event) if it is still available, otherwise the first workspace, otherwise `/account`. `WorkspaceService.loaded` holds the memberships last loaded; the shell builds the navigation sections and the header switcher from them and the current place (`core/workspaces/workspace-navigation.ts`), so every reload (opening the switcher, a rename, an accepted invitation, the start page) updates both. Until the memberships load, or if loading fails, the current portal still shows its section.
+`core/auth/AuthService` loads `/api/auth/me` once (cached until `reloadSession()`), shows the account in the header, saves the name and posts sign-out with the antiforgery token. Without a session the guards and the session-expired interceptor (a 401 on a request marked `REQUIRES_SESSION`) open `/login?returnUrl=...`. The profile (`/account`) edits the name and offers "Sign out everywhere else" for a device left signed in. The API enforces resource access and checks the session in its database on every request. The admin guard calls `/api/admin/access`, which requires an active account with the local `Admin` role.
+
+Signed-in accounts never see the landing page or a sign-in page: `redirectSignedIn` and `redirectSignedInFromLogin` send them to their start page (or to the `returnUrl` of the sign-in page). `core/workspaces/WorkspaceService` loads the memberships (`/api/events`, `/api/venues` and `canAccessAdmin` from `/api/auth/me`) and picks the start page: the last workspace used (stored per account in `localStorage` when the shell's place changes, together with the last venue and event) if it is still available, otherwise the first workspace, otherwise `/account`. `WorkspaceService.loaded` holds the memberships last loaded; the shell builds the navigation sections and the header switcher from them and the current place (`core/workspaces/workspace-navigation.ts`), so every reload (opening the switcher, a rename, an accepted invitation, the start page) updates both. Until the memberships load, or if loading fails, the current portal still shows its section.
 
 The event and venue routes resolve the resource name (`workspaceName`, shown in the section heading and the switcher) from the scoped read endpoints, which also checks access before a page opens. A missing or inaccessible resource uses the standard not-found error. Event creation starts at the venue (plan 7.1) and arrives with the next delivery. The remaining demo flow uses synthetic data under the existing demo IDs:
 
 ```text
-/  →  "Create an event" → Auth0 signup → / → start page
-/  →  "Sign in" → Auth0 login → / → start page (admin | venue | event | /account)
+/  →  "Sign in" → /login → email → code from the email (or its link → /login/verify) → start page (admin | venue | event | /account)
+first sign-in → /login/name ("What should we call you?") → start page
+/invite/:token → "Sign in to accept" → /login?returnUrl=/invite/:token → back to the invitation
 header switcher → venue | event | Administration
 / (signed in) → start page
 /  →  "See an example" → /e/k7Qm2xP9 (guest page skeleton)
@@ -91,9 +94,9 @@ src/
     │   └── ui/                     loading, empty, error state, status badge, confirmation dialog, notifications
     └── features/
         ├── public/                 product site: landing, privacy, terms
-        ├── auth/                   sign in, register, forgot password, invitation
+        ├── auth/                   sign-in (email and code, link from the email, name), invitation
         ├── guest/                  guest page and personal invitation (no Material)
-        ├── account/                profile page (/account)
+        ├── account/                profile (/account): name, sign out everywhere else
         ├── staff/                  reception and kitchen pages behind a staff link and PIN
         ├── admin/ venue/ event/    portal routes + their navigation section
         ├── design-system/          living UI reference, one component per area in sections/

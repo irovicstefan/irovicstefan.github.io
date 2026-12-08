@@ -5,6 +5,7 @@ import { DateAdapter, provideNativeDateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { MatIconRegistry } from '@angular/material/icon';
+import { MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS } from '@angular/material/progress-spinner';
 import { MatPaginatorIntl } from '@angular/material/paginator';
 import { DomSanitizer } from '@angular/platform-browser';
 import { TranslocoService } from '@jsverse/transloco';
@@ -41,6 +42,9 @@ export function provideMaterialDefaults(): (Provider | EnvironmentProviders)[] {
       useValue: { appearance: 'outline', subscriptSizing: 'dynamic' },
     },
     { provide: MatPaginatorIntl, useClass: TranslatedPaginatorIntl },
+    // The spinner of a progress button (<mat-spinner progressIndicator />) fits the button's label;
+    // Material's default of 100px would cover the page. Other spinners set their diameter.
+    { provide: MAT_PROGRESS_SPINNER_DEFAULT_OPTIONS, useValue: { diameter: 16 } },
     // Datepicker and timepicker format dates, month names and the first day of the week
     // with Intl in the active UI language.
     provideNativeDateAdapter(),

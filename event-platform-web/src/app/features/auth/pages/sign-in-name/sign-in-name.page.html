@@ -1,0 +1,39 @@
+<ng-container *transloco="let t">
+  <div>
+    <h1>{{ t('auth.signInName.title') }}</h1>
+    <p class="auth-intro">{{ t('auth.signInName.intro') }}</p>
+  </div>
+
+  <form class="auth-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="ep-field">
+      <label class="ep-field-label" for="sign-in-name">{{ t('auth.signInName.name') }}</label>
+      <mat-form-field>
+        <input
+          id="sign-in-name"
+          matInput
+          formControlName="name"
+          autocomplete="name"
+          required
+          [maxlength]="nameMaxLength"
+          [readonly]="saving()"
+        />
+        @if (form.controls.name.hasError('required')) {
+          <mat-error>{{ t('auth.signInName.required') }}</mat-error>
+        } @else {
+          <mat-hint>{{ t('auth.signInName.hint') }}</mat-hint>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (error(); as problem) {
+      <app-error-state [title]="t('auth.signInName.failed')" [description]="problem.message" [traceId]="problem.traceId" />
+    }
+
+    <button matButton="filled" type="submit" disabledInteractive [disabled]="saving()" [showProgress]="saving()">
+      <mat-spinner progressIndicator />
+      {{ t('auth.signInName.continue') }}
+    </button>
+  </form>
+
+  <p class="auth-links">{{ t('auth.signInName.signedInAs', { email: email }) }}</p>
+</ng-container>

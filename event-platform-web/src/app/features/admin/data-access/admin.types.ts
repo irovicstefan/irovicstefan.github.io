@@ -1,15 +1,12 @@
 import { VenueProfileRequest } from '../../../core/venues/venue-profile';
 import { EventRole, VenueRole } from '../../../core/workspaces/workspace.types';
 
-export type SignInMethod = 'google' | 'password' | 'other';
-
 export interface AdminUser {
   readonly id: string;
   readonly displayName: string;
   readonly email: string;
   readonly isActive: boolean;
   readonly isAdmin: boolean;
-  readonly signInMethod: SignInMethod;
   // Active memberships.
   readonly venueCount: number;
   readonly eventCount: number;
@@ -34,11 +31,11 @@ export interface AdminUserDetail {
   readonly id: string;
   readonly displayName: string;
   readonly email: string;
-  readonly signInMethod: SignInMethod;
   readonly isActive: boolean;
   readonly isAdmin: boolean;
   readonly createdAtUtc: string;
-  readonly lastSignInAtUtc: string;
+  // Missing only for an account that never finished a sign-in.
+  readonly lastSignInAtUtc: string | null;
   readonly venues: readonly AdminUserVenue[];
   readonly events: readonly AdminUserEvent[];
 }

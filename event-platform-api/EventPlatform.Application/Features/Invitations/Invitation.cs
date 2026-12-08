@@ -1,3 +1,4 @@
+using EventPlatform.Application.Common;
 using EventPlatform.Application.Features.Events;
 using EventPlatform.Application.Features.Venues;
 
@@ -27,7 +28,7 @@ public sealed class Invitation
     // A new invitation into an event and its token; only the token's hash is stored.
     public static (string Token, Invitation Invitation) ForEvent(Guid eventId, EventRole role, Guid createdByUserId, DateTimeOffset now)
     {
-        var (token, hash) = InvitationToken.Create();
+        var (token, hash) = UrlToken.Create();
         return (token, new Invitation
         {
             TokenHash = hash, EventId = eventId, EventRole = role,
@@ -38,7 +39,7 @@ public sealed class Invitation
     // A new invitation into a venue team and its token; only the token's hash is stored.
     public static (string Token, Invitation Invitation) ForVenue(Guid venueId, VenueRole role, Guid createdByUserId, DateTimeOffset now)
     {
-        var (token, hash) = InvitationToken.Create();
+        var (token, hash) = UrlToken.Create();
         return (token, new Invitation
         {
             TokenHash = hash, VenueOrganizationId = venueId, VenueRole = role,

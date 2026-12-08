@@ -1,0 +1,96 @@
+<ng-container *transloco="let t">
+  @if (step() === 'email') {
+    <div>
+      <h1>{{ t('auth.signIn.title') }}</h1>
+      <p class="auth-intro">{{ t('auth.signIn.intro') }}</p>
+    </div>
+
+    <form class="auth-form" [formGroup]="emailForm" (ngSubmit)="requestCode()">
+      <div class="ep-field">
+        <label class="ep-field-label" for="sign-in-email">{{ t('auth.signIn.email') }}</label>
+        <mat-form-field>
+          <input
+            #emailInput
+            id="sign-in-email"
+            matInput
+            type="email"
+            autocomplete="email"
+            inputmode="email"
+            required
+            formControlName="email"
+            [readonly]="busy()"
+          />
+          @if (email.hasError('required')) {
+            <mat-error>{{ t('auth.signIn.emailRequired') }}</mat-error>
+          } @else if (email.hasError('email')) {
+            <mat-error>{{ t('auth.problems.invalidEmail') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      @if (siteKey(); as key) {
+        <app-turnstile [siteKey]="key" [language]="turnstileLanguage()" (tokenChange)="botToken.set($event)" />
+      }
+
+      @if (error(); as problem) {
+        <app-error-state [title]="t('auth.signIn.failed')" [description]="problem.message" [traceId]="problem.traceId" />
+      }
+
+      <button matButton="filled" type="submit" disabledInteractive [disabled]="!canRequest()" [showProgress]="busy()">
+        <mat-spinner progressIndicator />
+        {{ t('auth.signIn.sendCode') }}
+      </button>
+    </form>
+
+    <p class="auth-links">{{ t('auth.signIn.noAccount') }}</p>
+  } @else {
+    <div>
+      <h1>{{ t('auth.signIn.checkEmail') }}</h1>
+      <p class="auth-intro">
+        {{ t('auth.signIn.codeSent') }} <strong class="break-all">{{ sentTo() }}</strong>. {{ t('auth.signIn.codeHint') }}
+      </p>
+    </div>
+
+    <form class="auth-form" [formGroup]="codeForm" (ngSubmit)="verify()">
+      <div class="ep-field">
+        <label class="ep-field-label" for="sign-in-code">{{ t('auth.signIn.code') }}</label>
+        <mat-form-field>
+          <input
+            #codeInput
+            id="sign-in-code"
+            class="sign-in-code"
+            matInput
+            type="text"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            maxlength="12"
+            required
+            formControlName="code"
+            [readonly]="busy()"
+            (input)="onCodeInput()"
+          />
+          @if (code.touched && code.invalid) {
+            <mat-error>{{ t('auth.signIn.codeFormat') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      @if (error(); as problem) {
+        <app-error-state [title]="t('auth.signIn.failed')" [description]="problem.message" [traceId]="problem.traceId" />
+      }
+
+      <button matButton="filled" type="submit" disabledInteractive [disabled]="busy()" [showProgress]="busy()">
+        <mat-spinner progressIndicator />
+        {{ t('auth.signIn.submit') }}
+      </button>
+    </form>
+
+    <div class="sign-in-actions">
+      <button matButton="text" type="button" disabledInteractive [disabled]="secondsToResend() > 0 || busy()" (click)="resend()">
+        {{ secondsToResend() > 0 ? t('auth.signIn.resendIn', { seconds: secondsToResend() }) : t('auth.signIn.resend') }}
+      </button>
+      <button matButton="text" type="button" [disabled]="busy()" (click)="changeEmail()">{{ t('auth.signIn.changeEmail') }}</button>
+    </div>
+    <p class="auth-links">{{ t('auth.signIn.spamHint') }}</p>
+  }
+</ng-container>

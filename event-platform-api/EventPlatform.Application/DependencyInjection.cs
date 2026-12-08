@@ -14,6 +14,7 @@ public static class DependencyInjection
     {
         services.AddScoped<AdminService>();
         services.AddScoped<AccountService>();
+        services.AddScoped<SignInService>();
         services.AddScoped<EventService>();
         services.AddScoped<EventTeamService>();
         services.AddScoped<HallService>();

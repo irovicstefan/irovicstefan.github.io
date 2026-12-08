@@ -42,9 +42,8 @@ export class InvitePage {
   // Without a working session the page still explains the invitation and offers sign-in.
   protected readonly session = rxResource({ stream: () => this.auth.loadSession().pipe(catchError(() => of(null))) });
   protected readonly user = computed(() => this.session.value() ?? null);
-  private readonly returnUrl = computed(() => `/invite/${encodeURIComponent(this.token())}`);
-  protected readonly loginUrl = computed(() => this.auth.loginUrl(this.returnUrl()));
-  protected readonly registerUrl = computed(() => this.auth.loginUrl(this.returnUrl(), true));
+  // The sign-in brings the person back here to accept.
+  protected readonly signInQuery = computed(() => ({ returnUrl: `/invite/${encodeURIComponent(this.token())}` }));
   protected readonly labels = computed(() => {
     const invitation = this.invitation.value();
     if (!invitation) return undefined;

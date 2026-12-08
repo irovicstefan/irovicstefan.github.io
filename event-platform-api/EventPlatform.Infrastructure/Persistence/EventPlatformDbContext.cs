@@ -10,6 +10,9 @@ namespace EventPlatform.Infrastructure.Persistence;
 public sealed class EventPlatformDbContext(DbContextOptions<EventPlatformDbContext> options) : DbContext(options)
 {
     public DbSet<AppUser> Users => Set<AppUser>();
+    public DbSet<UserSession> UserSessions => Set<UserSession>();
+    public DbSet<LoginChallenge> LoginChallenges => Set<LoginChallenge>();
+    public DbSet<AuthEvent> AuthEvents => Set<AuthEvent>();
     public DbSet<Event> Events => Set<Event>();
     public DbSet<EventMembership> EventMemberships => Set<EventMembership>();
     public DbSet<Hall> Halls => Set<Hall>();

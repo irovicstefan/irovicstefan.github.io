@@ -1,3 +1,4 @@
+using EventPlatform.Application.Common;
 using EventPlatform.Application.Results;
 
 namespace EventPlatform.Application.Features.Invitations;
@@ -7,12 +8,12 @@ namespace EventPlatform.Application.Features.Invitations;
 public sealed class InvitationService(IInvitationStore store, TimeProvider time)
 {
     public async Task<Result<InvitationPreview>> PreviewAsync(string token, CancellationToken cancellationToken) =>
-        InvitationToken.TryHash(token) is { } tokenHash && await store.FindAsync(tokenHash, time.GetUtcNow(), cancellationToken) is { } preview
+        UrlToken.TryHash(token) is { } tokenHash && await store.FindAsync(tokenHash, time.GetUtcNow(), cancellationToken) is { } preview
             ? Result<InvitationPreview>.Success(preview)
             : Result<InvitationPreview>.Failure(AppErrors.NotFound);
 
     public async Task<Result<AcceptedInvitation>> AcceptAsync(string token, Guid userId, CancellationToken cancellationToken) =>
-        InvitationToken.TryHash(token) is { } tokenHash && await store.AcceptAsync(tokenHash, userId, time.GetUtcNow(), cancellationToken) is { } accepted
+        UrlToken.TryHash(token) is { } tokenHash && await store.AcceptAsync(tokenHash, userId, time.GetUtcNow(), cancellationToken) is { } accepted
             ? Result<AcceptedInvitation>.Success(accepted)
             : Result<AcceptedInvitation>.Failure(AppErrors.InvitationUnavailable);
 }
