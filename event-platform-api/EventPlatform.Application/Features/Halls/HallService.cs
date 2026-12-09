@@ -6,8 +6,10 @@ namespace EventPlatform.Application.Features.Halls;
 // them, venue owners and the platform admin change them.
 public sealed class HallService(IHallStore store, HallLimits limits, TimeProvider time)
 {
-    public Task<IReadOnlyList<HallSummary>> ListAsync(Guid venueId, CancellationToken cancellationToken) =>
-        store.ListAsync(venueId, cancellationToken);
+    public async Task<Result<IReadOnlyList<HallSummary>>> ListAsync(Guid venueId, CancellationToken cancellationToken) =>
+        await store.ListAsync(venueId, cancellationToken) is { } halls
+            ? Result<IReadOnlyList<HallSummary>>.Success(halls)
+            : Result<IReadOnlyList<HallSummary>>.Failure(AppErrors.NotFound);
 
     public async Task<Result<HallDetail>> GetAsync(Guid venueId, Guid hallId, CancellationToken cancellationToken) =>
         await store.FindAsync(venueId, hallId, limits.ItemsPerHall, cancellationToken) is { } hall
@@ -22,7 +24,7 @@ public sealed class HallService(IHallStore store, HallLimits limits, TimeProvide
         if (HallDetails.TryNormalize(name, level, isStepFree, notes) is not { } details || !HallLayoutRules.IsValidGrid(columns, rows))
             return Result<HallDetail>.Failure(AppErrors.InvalidRequest);
 
-        var hall = new Hall { VenueOrganizationId = venueId, Name = details.Name, Columns = columns, Rows = rows };
+        var hall = new Hall { VenueOrganizationId = venueId, Name = details.Name, Columns = columns, Rows = rows, CreatedAtUtc = time.GetUtcNow() };
         details.ApplyTo(hall);
         return await ApplyAsync(venueId, hall.Id, await store.CreateAsync(hall, limits.HallsPerVenue, cancellationToken), cancellationToken);
     }

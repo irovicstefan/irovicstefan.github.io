@@ -7,9 +7,6 @@ namespace EventPlatform.Infrastructure.Persistence;
 
 internal sealed class AccountStore(EventPlatformDbContext db) : IAccountStore
 {
-    public Task<AppUser?> FindAsync(Guid userId, CancellationToken cancellationToken) =>
-        db.Users.AsNoTracking().SingleOrDefaultAsync(user => user.Id == userId, cancellationToken);
-
     public Task<AppUser?> FindByEmailAsync(string email, CancellationToken cancellationToken) =>
         db.Users.AsNoTracking().SingleOrDefaultAsync(user => user.Email == email, cancellationToken);
 

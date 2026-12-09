@@ -1,7 +1,8 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { APP_CONFIG } from '../../../core/config/app-config';
 import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor';
+import { APP_CONFIG } from '../../../core/config/app-config';
+import { TeamClient } from '../../../core/teams/team-client';
 import { VenueProfile } from '../../../core/venues/venue-profile';
 import { EventRole } from '../../../core/workspaces/workspace.types';
 import { Team, TeamInvitationLink } from '../../../shared/ui/team-table/team.types';
@@ -44,26 +45,18 @@ export class EventsApi {
     return this.http.delete<void>(this.eventUrl(eventId), this.options);
   }
 
-  // Collaborators (EVT-03), owner only. Each change answers with the updated team.
-  getTeam(eventId: string) {
-    return this.http.get<Team<EventRole>>(`${this.eventUrl(eventId)}/team`, this.options);
-  }
-
-  // Emails the invitation; one pending to the same address is replaced (also to send it again).
-  invite(eventId: string, email: string, role: EventRole) {
-    return this.http.post<TeamInvitationLink<EventRole>>(`${this.eventUrl(eventId)}/invitations`, { email, role }, this.options);
-  }
-
-  revokeInvitation(eventId: string, invitationId: string) {
-    return this.http.delete<Team<EventRole>>(`${this.eventUrl(eventId)}/invitations/${encodeURIComponent(invitationId)}`, this.options);
-  }
-
-  setMemberRole(eventId: string, userId: string, role: EventRole) {
-    return this.http.put<Team<EventRole>>(`${this.eventUrl(eventId)}/members/${encodeURIComponent(userId)}`, { role }, this.options);
-  }
-
-  removeMember(eventId: string, userId: string) {
-    return this.http.delete<Team<EventRole>>(`${this.eventUrl(eventId)}/members/${encodeURIComponent(userId)}`, this.options);
+  // Collaborators (EVT-03), owners only. An invitation is emailed and replaces a pending one to the
+  // same address (also to send it again); each change answers with the updated team.
+  team(eventId: string): TeamClient<EventRole> {
+    const url = this.eventUrl(eventId);
+    return {
+      get: () => this.http.get<Team<EventRole>>(`${url}/team`, this.options),
+      invite: (email, role) => this.http.post<TeamInvitationLink<EventRole>>(`${url}/invitations`, { email, role }, this.options),
+      revokeInvitation: (id) => this.http.delete<Team<EventRole>>(`${url}/invitations/${encodeURIComponent(id)}`, this.options),
+      setMemberRole: (userId, role) =>
+        this.http.put<Team<EventRole>>(`${url}/members/${encodeURIComponent(userId)}`, { role }, this.options),
+      removeMember: (userId) => this.http.delete<Team<EventRole>>(`${url}/members/${encodeURIComponent(userId)}`, this.options),
+    };
   }
 
   private eventUrl(eventId: string): string {

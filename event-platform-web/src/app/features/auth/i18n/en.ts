@@ -9,6 +9,7 @@ export default {
     failed: 'Could not sign in',
     checkEmail: 'Check your email',
     codeSent: 'We sent a six-digit code to',
+    codeSentEarlier: 'We sent a six-digit code a moment ago to',
     codeHint: 'It is valid for 10 minutes. The link in the same email signs you in as well.',
     code: 'Code from the email',
     codeFormat: 'Enter the six digits from the email.',
@@ -17,6 +18,11 @@ export default {
     resendIn: 'Send a new code in {{ seconds }} s',
     changeEmail: 'Use another address',
     spamHint: 'No email? Check the spam folder, or send a new code.',
+  },
+  turnstile: {
+    unavailable: 'The security check did not load',
+    unavailableText:
+      'Sending the code needs a short check that you are not a bot. Check the connection, or turn off an ad blocker for this page, and try again.',
   },
   signInLink: {
     title: 'Signing in',
@@ -86,11 +92,11 @@ export default {
     notFoundText: 'Check that you opened the whole link, or ask whoever invited you for a new one.',
     loadError: 'Could not load the invitation',
     home: 'Go to the home page',
-    myEvents: 'My events',
+    myWorkspaces: 'Open my workspaces',
     status: {
       accepted: {
         title: 'Invitation already accepted',
-        text: 'This link has already been used. If you accepted it, the event is in your events.',
+        text: 'This link has already been used. If you accepted it, you find the event or venue among your workspaces.',
       },
       revoked: {
         title: 'Invitation revoked',

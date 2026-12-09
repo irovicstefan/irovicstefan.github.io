@@ -9,9 +9,7 @@
   @if (event.error()) {
     <app-error-state
       [title]="t(problem()?.status === 404 ? 'admin.event.notFound' : 'admin.event.loadError')"
-      [description]="
-        problem()?.status === 404 ? t('admin.event.notFoundText') : problem()?.detail || t('navigationError.genericDescription')
-      "
+      [description]="problem()?.status === 404 ? t('admin.event.notFoundText') : problem()?.detail || t('common.loadFailed')"
       [traceId]="problem()?.traceId"
     >
       @if (problem()?.status !== 404) {
@@ -106,26 +104,15 @@
         </div>
       </div>
       <div class="ep-surface-body ep-setting-fields">
-        <div class="ep-setting-field">
-          <div class="ep-setting-field-copy">
-            <strong>{{ t(event.organizers.length ? 'admin.event.deleteOwned.confirm' : 'admin.event.delete.confirm') }}</strong>
-            <span>{{ t(event.organizers.length ? 'admin.event.deleteOwned.text' : 'admin.event.delete.text') }}</span>
-          </div>
-          <div class="sm:justify-self-end">
-            <button
-              matButton="text"
-              type="button"
-              class="ep-button-danger"
-              disabledInteractive
-              [disabled]="busy()"
-              [showProgress]="deleting()"
-              (click)="deleteEvent(event)"
-            >
-              <mat-spinner progressIndicator />
-              {{ t(event.organizers.length ? 'admin.event.deleteOwned.confirm' : 'admin.event.delete.confirm') }}
-            </button>
-          </div>
-        </div>
+        <app-setting-action
+          tone="danger"
+          [title]="t(event.organizers.length ? 'admin.event.deleteOwned.confirm' : 'admin.event.delete.confirm')"
+          [description]="t(event.organizers.length ? 'admin.event.deleteOwned.text' : 'admin.event.delete.text')"
+          [label]="t(event.organizers.length ? 'admin.event.deleteOwned.confirm' : 'admin.event.delete.confirm')"
+          [disabled]="busy()"
+          [running]="deleting()"
+          (action)="deleteEvent(event)"
+        />
       </div>
     </section>
   } @else {

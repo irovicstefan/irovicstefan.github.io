@@ -19,7 +19,7 @@ public sealed class VenueHallsController(VenueAccess access, HallService halls, 
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<HallSummary>>> List(Guid venueId, CancellationToken cancellationToken) =>
         await access.DenyAsync(this, venueId, ApiAuthorization.ReadVenue, cancellationToken) ??
-        Ok(await halls.ListAsync(venueId, cancellationToken));
+        (await halls.ListAsync(venueId, cancellationToken)).ToActionResult(this);
 
     // 409 HALL_LIMIT_REACHED when the venue has as many halls as allowed.
     [HttpPost]

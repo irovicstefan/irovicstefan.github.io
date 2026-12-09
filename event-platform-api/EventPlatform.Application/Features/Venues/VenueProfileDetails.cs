@@ -1,7 +1,9 @@
+using EventPlatform.Application.Features.Auth;
+
 namespace EventPlatform.Application.Features.Venues;
 
 // The part of a venue profile its owners maintain (plan 8.2 VEN-01). Every field is optional: blank
-// text is stored as missing, and the e-mail address only has to look like one.
+// text is stored as missing, and the email address follows the rules of account addresses (kept as typed).
 public sealed record VenueProfileDetails(string? Address, string? Phone, string? Email, string? Description, string? ArrivalInfo)
 {
     public static VenueProfileDetails? TryNormalize(
@@ -13,7 +15,7 @@ public sealed record VenueProfileDetails(string? Address, string? Phone, string?
             Fits(details.Email, VenueOrganization.MaxEmailLength) &&
             Fits(details.Description, VenueOrganization.MaxDescriptionLength) &&
             Fits(details.ArrivalInfo, VenueOrganization.MaxArrivalInfoLength) &&
-            (details.Email is null || LooksLikeEmail(details.Email))
+            (details.Email is null || EmailAddresses.IsValid(details.Email))
             ? details
             : null;
     }
@@ -30,7 +32,4 @@ public sealed record VenueProfileDetails(string? Address, string? Phone, string?
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static bool Fits(string? value, int maxLength) => value is null || value.Length <= maxLength;
-
-    private static bool LooksLikeEmail(string value) =>
-        !value.Any(char.IsWhiteSpace) && value.IndexOf('@') is > 0 and var at && at < value.Length - 1;
 }

@@ -77,7 +77,7 @@ Create or fill in `event-platform-api/EventPlatform.Api/appsettings.json`:
 }
 ```
 
-Team sizes and invitation volume have built-in defaults (10 seats per event, 10 per venue, 20 invitations per account in 24 hours, plan 19.1). Override them with a `TeamLimits` section (`EventMembers`, `VenueMembers`, `InvitationsPerAccountPerDay`) or environment variables such as `TeamLimits__EventMembers`.
+Team sizes and invitation volume have built-in defaults (10 seats per event, 10 per venue, 20 invitations per account in 24 hours, plan 19.1). Override them with a `TeamLimits` section (`EventMembers`, `VenueMembers`, `InvitationsPerAccountPerDay`) or environment variables such as `TeamLimits__EventMembers`. Opening and accepting invitation links is limited to 100 requests per hour per IP address.
 
 Halls have defaults as well (10 halls per venue, 150 tables and landmarks per scheme); override them with a `HallLimits` section (`HallsPerVenue`, `ItemsPerHall`).
 
@@ -99,7 +99,7 @@ For deployment, use environment variables. Outside Development the API refuses t
 
 Further platform admins are assigned under **Admin → Users** by an admin.
 
-To onboard a venue, open **Admin → Venues** and enter the venue name, the city and the owner's email address. If an account has that address, it becomes the owner at once and gets a notice by email; otherwise the address gets an owner invitation, and the venue has no owner until it is accepted. On their next sign-in the owner lands in the venue portal; the venue is also listed in the workspace menu in the header. More members are added the same way on the venue page.
+To onboard a venue, open **Admin → Venues** and enter the venue name, the city and the owner's email address. If an account has that address, it becomes the owner at once and gets a notice by email; otherwise the address gets an owner invitation, and the venue has no owner until it is accepted. On their next sign-in the owner lands on the venue's events; the venue is also listed in the workspace menu in the header. More members are added the same way on the venue page.
 
 For forwarded HTTPS and client IP information, set `ReverseProxy__KnownProxies__0` to Caddy's trusted IP address or `ReverseProxy__KnownNetworks__0` to the CIDR of a dedicated Docker network shared by Caddy and the API (for example, `172.18.0.0/16`). Use the subnet configured for that network and limit membership to trusted containers.
 

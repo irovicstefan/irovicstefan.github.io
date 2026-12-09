@@ -28,12 +28,10 @@ public sealed class AuthController(
     IAuthorizationService authorization,
     IWebHostEnvironment environment) : ControllerBase
 {
-    private const int CodeLength = 6;
-
     [AllowAnonymous]
     [HttpGet("options")]
     public ActionResult<SignInOptionsResponse> GetOptions([FromServices] TurnstileSettings turnstile) =>
-        Ok(new SignInOptionsResponse(turnstile.IsEnabled ? turnstile.SiteKey : null, CodeLength));
+        Ok(new SignInOptionsResponse(turnstile.IsEnabled ? turnstile.SiteKey : null, SignInService.CodeLength));
 
     // 202 for every valid address, whether or not it has an account. 429 SIGN_IN_TOO_SOON,
     // SIGN_IN_RATE_LIMITED or SIGN_IN_LOCKED; 400 SIGN_IN_BOT_CHECK; 503 EMAIL_UNAVAILABLE.

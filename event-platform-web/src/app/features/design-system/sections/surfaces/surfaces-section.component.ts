@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -6,7 +7,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { timer } from 'rxjs';
 import { supportedLanguages } from '../../../../core/i18n/i18n.config';
+import { SettingActionComponent } from '../../../../shared/ui/setting-action/setting-action.component';
 import { DsSectionComponent } from '../../components/ds-section/ds-section.component';
 
 @Component({
@@ -19,11 +22,13 @@ import { DsSectionComponent } from '../../components/ds-section/ds-section.compo
     MatSelectModule,
     MatSlideToggleModule,
     ReactiveFormsModule,
+    SettingActionComponent,
     TranslocoDirective,
   ],
   templateUrl: './surfaces-section.component.html',
 })
 export class SurfacesSectionComponent {
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly languages = supportedLanguages;
 
   // Sample user data: the event name is entered by the organizer and is not translated.
@@ -32,4 +37,14 @@ export class SurfacesSectionComponent {
     defaultLanguage: new FormControl('sr-Latn', { nonNullable: true }),
     guestPageEnabled: new FormControl(true, { nonNullable: true }),
   });
+
+  // The sample actions only show the progress state; a real page asks for confirmation first.
+  protected readonly running = signal<'signOut' | 'delete' | null>(null);
+
+  protected run(action: 'signOut' | 'delete'): void {
+    this.running.set(action);
+    timer(1500)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.running.set(null));
+  }
 }

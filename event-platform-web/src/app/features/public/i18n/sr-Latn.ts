@@ -6,13 +6,13 @@ export default {
   createAccount: 'Napravi nalog',
   headline: 'Gosti, stolovi i program vaše proslave na jednom mestu',
   intro:
-    'Restoran kreira događaj i šalje vam poziv. Zajedno pripremate spisak gostiju i raspored sedenja, a gosti dobijaju stranicu na kojoj pronalaze svoj sto, program i lokaciju.',
+    'Restoran ili sala pravi događaj i šalje vam poziv. Zajedno pripremate spisak gostiju i raspored sedenja, a gosti dobijaju stranicu na kojoj pronalaze svoj sto, program i lokaciju.',
   seeExample: 'Pogledaj primer stranice za goste',
   invitationNote: 'Restoran vam je poslao poziv? Otvorite link iz poziva i prijavite se ili napravite nalog.',
   stepsTitle: 'Kako funkcioniše',
   steps: {
     inviteTitle: 'Restoran vas poziva',
-    inviteText: 'Vaš restoran ili sala kreira događaj i šalje vam poziv mejlom.',
+    inviteText: 'Vaš restoran ili sala pravi događaj i šalje vam poziv mejlom.',
     prepareTitle: 'Vi pripremate događaj',
     prepareText: 'Gosti, grupe, obroci, raspored i program. Priprema je besplatna i sve možete da menjate.',
     activateTitle: 'Aktivirate događaj',
@@ -27,6 +27,6 @@ export default {
   guestPageText: 'Gosti otvaraju stranicu preko linka ili QR koda, bez naloga i aplikacije, i za par sekundi pronalaze svoj sto.',
   partnerTitle: 'Vodite restoran ili salu za proslave?',
   partnerText:
-    'Postanite partnerski objekat: napravite nalog, a mi ćemo vaš objekat povezati sa njim. Zatim kreirate događaje za svoje goste i pozivate organizatore, bez troška za restoran.',
+    'Postanite partnerski objekat: otvaramo vaš objekat na Event Platform i šaljemo vam poziv mejlom. Zatim pravite događaje za svoje goste i pozivate organizatore, bez troška za objekat.',
   footer: 'Podnožje',
 } satisfies typeof en;

@@ -1,4 +1,5 @@
 import { FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { emailAddress } from '../../shared/forms/email-address';
 
 // The venue profile (plan 8.2 VEN-01), shared by the venue portal (owners maintain it), the admin
 // portal and the event portal (organizers see where their event takes place). Contract of
@@ -29,7 +30,7 @@ function venueProfileControls() {
   return {
     address: text(venueProfileLimits.address),
     phone: text(venueProfileLimits.phone),
-    email: text(venueProfileLimits.email, [Validators.email]),
+    email: text(venueProfileLimits.email, [emailAddress]),
     description: text(venueProfileLimits.description),
     arrivalInfo: text(venueProfileLimits.arrivalInfo),
   };

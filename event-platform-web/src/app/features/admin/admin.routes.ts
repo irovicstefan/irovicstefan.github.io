@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
 import { requireAdmin } from '../../core/auth/auth.guard';
+import { provideEventDraftTranslations } from '../../core/events/event-draft-translations';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
-import { underConstructionRoutes } from '../under-construction/under-construction.routes';
-import { adminNavigation } from './admin.navigation';
+import { confirmLeavingUnsaved } from '../../core/routing/unsaved-changes.guard';
+import { provideVenueTranslations } from '../../core/venues/venue-translations';
 
 // The administration portal at /admin, inside the signed-in shell (signed-in.routes.ts).
 export const adminRoutes: Routes = [
@@ -10,6 +11,8 @@ export const adminRoutes: Routes = [
     path: '',
     canActivateChild: [requireAdmin],
     providers: [
+      provideEventDraftTranslations(),
+      ...provideVenueTranslations(),
       provideFeatureTranslations('admin', {
         en: () => import('./i18n/en').then(({ default: translation }) => translation),
         'sr-Latn': () => import('./i18n/sr-Latn').then(({ default: translation }) => translation),
@@ -33,6 +36,7 @@ export const adminRoutes: Routes = [
           {
             path: ':venueId/halls/:hallId',
             title: 'pageTitle.hallDetail',
+            canDeactivate: [confirmLeavingUnsaved],
             loadComponent: () => import('./pages/hall/admin-hall.page').then(({ AdminHallPage }) => AdminHallPage),
           },
         ],
@@ -69,7 +73,8 @@ export const adminRoutes: Routes = [
           },
         ],
       },
-      ...underConstructionRoutes(adminNavigation),
+      // The dashboard is planned (administration has no prototype, so planned pages are not shown).
+      { path: '', pathMatch: 'full', redirectTo: 'venues' },
     ],
   },
 ];

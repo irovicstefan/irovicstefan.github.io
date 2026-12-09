@@ -17,7 +17,8 @@ export default {
   nameSaved: 'Ime je sačuvano.',
   email: 'Email',
   emailHint: 'Email adresom se prijavljujete; za sada ne može da se promeni.',
-  noAccessTitle: 'Još nemate pristup nijednom događaju',
+  noAccessTitle: 'Još nemate pristup nijednom događaju ni objektu',
   noAccessText:
-    'Kada vas restoran pozove na događaj, otvorite link iz poziva. Ako vodite restoran, objekat će se pojaviti ovde kada ga povežemo sa vašim nalogom.',
+    'Kada vas objekat pozove da pripremite svoj događaj, ili vas neko pozove u tim, otvorite link iz mejla sa pozivom. Pristup dobijate ovim nalogom.',
+  accessLoadError: 'Vaši događaji i objekti nisu učitani',
 } satisfies typeof en;

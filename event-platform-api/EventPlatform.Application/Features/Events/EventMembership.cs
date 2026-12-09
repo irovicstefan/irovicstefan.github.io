@@ -6,5 +6,5 @@ public sealed class EventMembership
     public Guid UserId { get; init; }
     public EventRole Role { get; set; }
     public bool IsActive { get; set; } = true;
-    public DateTimeOffset CreatedAtUtc { get; init; }
+    public required DateTimeOffset CreatedAtUtc { get; init; }
 }

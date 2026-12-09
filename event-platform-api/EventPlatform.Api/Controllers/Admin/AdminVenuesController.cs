@@ -49,9 +49,8 @@ public sealed class AdminVenuesController(AdminService admin, VenueTeamService t
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<AdminVenueDetail>> Update(
         Guid venueId, UpdateVenueRequest request, CancellationToken cancellationToken) =>
-        (await admin.UpdateVenueAsync(venueId, request.Name, request.City,
-            VenueProfileDetails.TryNormalize(request.Address, request.Phone, request.Email, request.Description, request.ArrivalInfo),
-            cancellationToken)).ToActionResult(this);
+        (await admin.UpdateVenueAsync(venueId, request.Name, request.City, request.Address, request.Phone, request.Email,
+            request.Description, request.ArrivalInfo, cancellationToken)).ToActionResult(this);
 
     // Soft delete of a venue without events (409 VENUE_HAS_EVENTS); a venue with events is deactivated instead.
     [HttpDelete("{venueId:guid}")]
@@ -98,7 +97,7 @@ public sealed class AdminVenuesController(AdminService admin, VenueTeamService t
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<Team<VenueRole>>> SetMemberRole(
         Guid venueId, Guid userId, VenueRoleRequest request, CancellationToken cancellationToken) =>
-        (await team.SetMemberRoleAsync(venueId, userId, request.Role!.Value, cancellationToken)).ToActionResult(this);
+        (await team.SetMemberRoleAsync(venueId, userId, request.Role!.Value, account.Id, cancellationToken)).ToActionResult(this);
 
     [HttpDelete("{venueId:guid}/members/{userId:guid}")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

@@ -75,7 +75,7 @@ export class SignInNamePage {
         error: (failure: unknown) => {
           const problem = getApiProblemDetails(failure);
           this.error.set({
-            message: problem?.detail || this.transloco.translate('navigationError.genericDescription'),
+            message: problem?.detail || this.transloco.translate('common.actionFailed'),
             traceId: problem?.traceId,
           });
         },

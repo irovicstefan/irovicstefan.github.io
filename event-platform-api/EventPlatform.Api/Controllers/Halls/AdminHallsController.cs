@@ -19,7 +19,7 @@ public sealed class AdminHallsController(HallService halls, CurrentAccount accou
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<HallSummary>>> List(Guid venueId, CancellationToken cancellationToken) =>
-        Ok(await halls.ListAsync(venueId, cancellationToken));
+        (await halls.ListAsync(venueId, cancellationToken)).ToActionResult(this);
 
     [HttpPost]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

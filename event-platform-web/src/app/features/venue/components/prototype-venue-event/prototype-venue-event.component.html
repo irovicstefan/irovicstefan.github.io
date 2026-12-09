@@ -1,0 +1,92 @@
+<ng-container *transloco="let t">
+  <header class="ep-page-header">
+    <div>
+      <h1>{{ event().name }}</h1>
+      <p>{{ dateLabel() }}</p>
+    </div>
+    @if (paid()) {
+      <app-status-badge tone="success" dot>{{ t('venuePortal.events.active') }}</app-status-badge>
+    } @else {
+      <app-status-badge tone="warning" dot>{{ t('venuePortal.events.awaiting') }}</app-status-badge>
+    }
+  </header>
+
+  <dl class="venue-facts">
+    <div>
+      <dt>{{ t('venuePortal.event.organizer') }}</dt>
+      <dd>{{ event().organizer }}</dd>
+    </div>
+    <div>
+      <dt>{{ t('venuePortal.event.guests') }}</dt>
+      <dd>{{ guestCount() }}</dd>
+    </div>
+    <div>
+      <dt>{{ t('venuePortal.event.tables') }}</dt>
+      <dd>{{ event().tableCount }}</dd>
+    </div>
+  </dl>
+
+  @if (paid()) {
+    <section class="ep-section">
+      <div class="ep-table-shell">
+        <div class="ep-table-toolbar">
+          <h2 id="venue-seating" class="venue-table-title">{{ t('venuePortal.event.seating') }}</h2>
+          <div class="ep-page-actions">
+            <button matButton="outlined" type="button" class="ep-button-sm" (click)="export()">
+              <mat-icon aria-hidden="true" svgIcon="print"></mat-icon>
+              {{ t('venuePortal.event.exportPdf') }}
+            </button>
+            <button matButton="outlined" type="button" class="ep-button-sm" (click)="export()">
+              <mat-icon aria-hidden="true" svgIcon="download"></mat-icon>
+              {{ t('venuePortal.event.exportExcel') }}
+            </button>
+          </div>
+        </div>
+        <div class="ep-table-scroll" tabindex="0" role="region" aria-labelledby="venue-seating">
+          <table mat-table class="ep-table ep-table-stack" [dataSource]="tables()">
+            <ng-container matColumnDef="table">
+              <th mat-header-cell *matHeaderCellDef>{{ t('venuePortal.event.table') }}</th>
+              <td mat-cell *matCellDef="let row" class="ep-table-nowrap">
+                <strong>{{ t('venuePortal.event.tableValue', { number: row.number }) }}</strong>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="guests">
+              <th mat-header-cell *matHeaderCellDef>{{ t('venuePortal.event.guestNames') }}</th>
+              <td mat-cell *matCellDef="let row">{{ row.guests.join(', ') }}</td>
+            </ng-container>
+            <ng-container matColumnDef="meals">
+              <th mat-header-cell *matHeaderCellDef>{{ t('venuePortal.event.meals') }}</th>
+              <td mat-cell *matCellDef="let row">
+                @for (item of row.meals; track item.meal; let last = $last) {
+                  <span class="ep-table-nowrap">{{ item.count }} × {{ t('meal.' + item.meal) }}</span>
+                  @if (!last) {
+                    <span>, </span>
+                  }
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns"></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="ep-section" aria-labelledby="venue-staff">
+      <h2 id="venue-staff">{{ t('venuePortal.event.staffLinks') }}</h2>
+      <p class="venue-staff-intro">{{ t('venuePortal.event.staffLinksText') }}</p>
+      <div class="grid gap-4 md:grid-cols-2">
+        @for (link of staffLinks(); track link.token) {
+          <app-staff-link-card [role]="link.role" [token]="link.token" [validUntil]="validUntil()" />
+        }
+      </div>
+    </section>
+  } @else {
+    <app-empty-state icon="lock" [title]="t('venuePortal.event.lockedTitle')" [description]="t('venuePortal.event.lockedText')">
+      <button matButton="outlined" type="button" (click)="remind()">
+        <mat-icon aria-hidden="true" svgIcon="notifications"></mat-icon>
+        {{ t('venuePortal.event.remind') }}
+      </button>
+    </app-empty-state>
+  }
+</ng-container>

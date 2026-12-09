@@ -14,6 +14,7 @@ public static class AppErrors
     public static readonly AppError SignInBotCheck = new(AppErrorKind.Validation, "SIGN_IN_BOT_CHECK");
     public static readonly AppError SignInLocked = new(AppErrorKind.RateLimited, "SIGN_IN_LOCKED");
     public static readonly AppError SignInTooSoon = new(AppErrorKind.RateLimited, "SIGN_IN_TOO_SOON");
+    public static readonly AppError RateLimited = new(AppErrorKind.RateLimited, "RATE_LIMITED");
     public static readonly AppError SignInRateLimited = new(AppErrorKind.RateLimited, "SIGN_IN_RATE_LIMITED");
     public static readonly AppError EmailUnavailable = new(AppErrorKind.Unavailable, "EMAIL_UNAVAILABLE");
     public static readonly AppError NotFound = new(AppErrorKind.NotFound, "RESOURCE_NOT_FOUND");
@@ -30,6 +31,7 @@ public static class AppErrors
     public static readonly AppError HallChanged = new(AppErrorKind.Conflict, "HALL_CHANGED");
     public static readonly AppError TeamLimitReached = new(AppErrorKind.Conflict, "TEAM_LIMIT_REACHED");
     public static readonly AppError TeamMemberExists = new(AppErrorKind.Conflict, "TEAM_MEMBER_EXISTS");
+    public static readonly AppError TeamOwnRole = new(AppErrorKind.Conflict, "TEAM_OWN_ROLE");
     public static readonly AppError InvitationDailyLimit = new(AppErrorKind.RateLimited, "INVITATION_DAILY_LIMIT");
     public static readonly AppError Unexpected = new(AppErrorKind.Unexpected, "UNEXPECTED_ERROR");
 }

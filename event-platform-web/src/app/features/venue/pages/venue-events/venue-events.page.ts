@@ -2,7 +2,6 @@ import { Component, DestroyRef, computed, inject, input, signal } from '@angular
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,10 +10,16 @@ import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { filter } from 'rxjs';
+import {
+  EventDraftDialogComponent,
+  EventDraftDialogData,
+  EventDraftDialogResult,
+  announceCreatedEvent,
+} from '../../../../core/events/event-draft-dialog/event-draft-dialog.component';
+import { VenueEvent, organizerState, organizerStateTone } from '../../../../core/events/venue-event';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { LanguageService } from '../../../../core/i18n/language.service';
-import { prototypeEvents } from '../../../../core/prototype/prototype-data';
-import { PrototypeEventService } from '../../../../core/prototype/prototype-event.service';
+import { isPrototypeVenue } from '../../../../core/prototype/prototype-data';
 import { dateOnlyFormat } from '../../../../shared/date/date-only';
 import { matchesSearch } from '../../../../shared/text/search-text';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
@@ -22,14 +27,10 @@ import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-sta
 import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
-import {
-  EventDraftDialogComponent,
-  EventDraftDialogData,
-  EventDraftDialogResult,
-} from '../../components/event-draft-dialog/event-draft-dialog.component';
+import { TableFilterComponent } from '../../../../shared/ui/table-filter/table-filter.component';
+import { PrototypeVenueEventsComponent } from '../../components/prototype-venue-events/prototype-venue-events.component';
 import { VenuesApi } from '../../data-access/venues.api';
-import { VenueEvent } from '../../data-access/venues.types';
-import { organizerState, organizerStateTone } from '../../venue-events';
+import { VenueSummary } from '../../data-access/venues.types';
 
 // Search and filters apply to the loaded list in the browser, as in the admin portal.
 const eventFilters = {
@@ -42,7 +43,7 @@ const eventFilters = {
 type EventFilter = keyof typeof eventFilters;
 
 // Events of the venue (plan 8.2 VEN-02). Owners create drafts; a new draft opens right away to
-// invite its organizer. The "demo" venue keeps the prototype list.
+// invite its organizer. The example venue ("demo") shows the prototype list.
 @Component({
   selector: 'app-venue-events-page',
   imports: [
@@ -50,14 +51,15 @@ type EventFilter = keyof typeof eventFilters;
     ErrorStateComponent,
     LoadingStateComponent,
     MatButtonModule,
-    MatButtonToggleModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
     MatTableModule,
+    PrototypeVenueEventsComponent,
     ReactiveFormsModule,
     RouterLink,
     StatusBadgeComponent,
+    TableFilterComponent,
     TranslocoDirective,
   ],
   templateUrl: './venue-events.page.html',
@@ -68,7 +70,6 @@ export class VenueEventsPage {
   private readonly dialog = inject(MatDialog);
   private readonly language = inject(LanguageService);
   private readonly notification = inject(NotificationService);
-  private readonly prototype = inject(PrototypeEventService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
@@ -76,17 +77,17 @@ export class VenueEventsPage {
   // Bound from the route.
   readonly venueId = input.required<string>();
 
-  protected readonly isDemo = computed(() => this.venueId() === 'demo');
+  protected readonly isDemo = computed(() => isPrototypeVenue(this.venueId()));
   private readonly realVenueId = computed(() => (this.isDemo() ? undefined : this.venueId()));
-  // The account's role decides whether it may create drafts; the API checks it again.
-  private readonly venue = rxResource({ params: this.realVenueId, stream: ({ params }) => this.api.get(params) });
+  // The venue and the account's role in it, resolved by the portal route; the API checks the role again.
+  readonly venue = input.required<VenueSummary>({ alias: 'workspace' });
   protected readonly events = rxResource({
     params: this.realVenueId,
     stream: ({ params }) => this.api.listEvents(params),
     defaultValue: [],
   });
   protected readonly problem = computed(() => getApiProblemDetails(this.events.error()));
-  protected readonly canCreate = computed(() => this.venue.value()?.role === 'owner');
+  protected readonly canCreate = computed(() => this.venue().role === 'owner');
   protected readonly columns = ['event', 'date', 'organizer'];
   protected readonly search = new FormControl('', { nonNullable: true });
   private readonly query = toSignal(this.search.valueChanges, { initialValue: '' });
@@ -109,47 +110,27 @@ export class VenueEventsPage {
       });
   });
 
-  protected readonly demoEvents = computed(() => {
-    const format = new Intl.DateTimeFormat(this.language.active(), { dateStyle: 'long' });
-    return prototypeEvents.map((event) => ({
-      ...event,
-      dateLabel: format.format(new Date(event.date)),
-      paid: this.prototype.isPaid(event.id),
-    }));
-  });
-
   protected showAll(): void {
     this.search.setValue('');
     this.filter.set('all');
   }
 
   protected createEvent(): void {
+    const venueId = this.venueId();
     this.dialog
       .open<EventDraftDialogComponent, EventDraftDialogData, EventDraftDialogResult>(EventDraftDialogComponent, {
-        data: { venueId: this.venueId() },
+        data: {
+          save: (request) => this.api.createEvent(venueId, request),
+          inviteOrganizer: (eventId, email) => this.api.issueOwnerInvitation(venueId, eventId, email),
+        },
         width: '32rem',
         maxWidth: 'calc(100vw - 2rem)',
       })
       .afterClosed()
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ event, invitation }) => {
-        this.announceCreated(event.name, invitation);
-        void this.router.navigate([event.id], { relativeTo: this.route });
+      .subscribe((result) => {
+        announceCreatedEvent(result, this.notification, this.transloco);
+        void this.router.navigate([result.event.id], { relativeTo: this.route });
       });
-  }
-
-  // One message for the new event and, when an address was given, its invitation.
-  private announceCreated(name: string, invitation: EventDraftDialogResult['invitation']): void {
-    const t = (key: string, params: Record<string, string> = {}) =>
-      this.transloco.translate(`venuePortal.create.${key}`, { name, ...params });
-    if (!invitation) {
-      this.notification.success(t('created'));
-    } else if (invitation.outcome === 'failed') {
-      this.notification.warning(t('createdNotInvited', { reason: invitation.reason }));
-    } else if (invitation.outcome === 'sent') {
-      this.notification.success(t('createdInvited', { email: invitation.email }));
-    } else {
-      this.notification.warning(t('createdNotSent'));
-    }
   }
 }

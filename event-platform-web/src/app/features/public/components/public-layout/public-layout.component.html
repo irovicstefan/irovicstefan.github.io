@@ -5,6 +5,7 @@
       <span>{{ t('app.name') }}</span>
     </a>
     <nav class="public-actions" [attr.aria-label]="t('header.account')">
+      <app-language-menu />
       @if (user()) {
         <a matButton="filled" class="ep-button-sm" routerLink="/">{{ t('public.openApp') }}</a>
       } @else if (user() === null) {

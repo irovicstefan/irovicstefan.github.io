@@ -202,6 +202,93 @@
   max-width: 100%;
 }
 
+// Narrow screens: the search and the status filter (app-table-filter, a dropdown there) share the
+// toolbar row.
+@media (max-width: 39.99rem) {
+  .ep-table-toolbar .ep-search-field {
+    width: auto;
+    flex: 1 1 12rem;
+  }
+
+  .ep-table-toolbar app-table-filter {
+    flex: 1 0 9rem;
+  }
+}
+
+// Stacked table: <table mat-table class="ep-table ep-table-stack">. Below 40rem a row no longer
+// scrolls sideways: the first cell (the name) is on top, the other cells are secondary lines under
+// it and the actions cell (.ep-table-actions) stays on the right. Cells marked .ep-table-wide are
+// left out there. The header stays for screen readers, and the CDK's ARIA roles keep the table
+// semantics although the rows are laid out as grids.
+@media (max-width: 39.99rem) {
+  .ep-table-stack {
+    @include mat.table-overrides(
+      (
+        row-item-container-height: auto,
+        row-item-outline-width: 0,
+      )
+    );
+
+    display: block;
+
+    > tbody {
+      display: block;
+    }
+
+    > thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    tr[mat-row] {
+      display: grid;
+      min-height: var(--ep-table-row-height);
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: var(--ep-space-2xs) var(--ep-space-md);
+      padding: var(--ep-space-sm) var(--ep-space-md);
+    }
+
+    tr[mat-row] + tr[mat-row] {
+      border-top: 1px solid var(--ep-color-border);
+    }
+
+    td[mat-cell] {
+      grid-column: 1;
+      padding: 0;
+      text-align: start;
+      white-space: normal;
+    }
+
+    td[mat-cell]:not(:first-child) {
+      color: var(--ep-color-text-muted);
+      font-size: var(--ep-font-size-small);
+      line-height: var(--ep-line-height-small);
+    }
+
+    // A value that needs its column name once the header is hidden, e.g. a count:
+    // <td mat-cell class="ep-table-number" [attr.data-label]="t('halls.tables')">.
+    td[mat-cell][data-label]::before {
+      content: attr(data-label) ': ';
+    }
+
+    td[mat-cell].ep-table-actions {
+      grid-row: 1;
+      grid-column: 2;
+      width: auto;
+      padding: 0;
+    }
+
+    .ep-table-wide {
+      display: none;
+    }
+  }
+}
+
 // Link list: bordered list of navigable rows (icon, title + meta, badge, chevron).
 //   <ul class="ep-link-list"><li><a class="ep-link-list-item">…</a></li></ul>
 
@@ -369,14 +456,6 @@ h2[mat-dialog-title]::before {
 
 .ep-dialog-fields mat-form-field {
   width: 100%;
-}
-
-.ep-dialog-error,
-.ep-form-error {
-  margin: var(--ep-space-sm) 0 0;
-  color: var(--ep-color-danger);
-  font-size: var(--ep-font-size-small);
-  line-height: var(--ep-line-height-small);
 }
 
 // Label-and-control rows for settings pages (event settings, venue profile).

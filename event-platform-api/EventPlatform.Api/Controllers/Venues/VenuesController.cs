@@ -1,7 +1,6 @@
 using EventPlatform.Api.Errors;
 using EventPlatform.Api.Security;
 using EventPlatform.Application.Features.Venues;
-using EventPlatform.Application.Results;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,8 +10,7 @@ namespace EventPlatform.Api.Controllers.Venues;
 [Authorize]
 [Route("api/venues")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class VenuesController(VenueService venues, VenueAccess access, CurrentAccount account, IAuthorizationService authorization)
-    : ControllerBase
+public sealed class VenuesController(VenueService venues, VenueAccess access, CurrentAccount account) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<VenueSummary>>> List(CancellationToken cancellationToken)
@@ -21,14 +19,13 @@ public sealed class VenuesController(VenueService venues, VenueAccess access, Cu
         return Ok(result);
     }
 
+    // The venue with the account's role in it, which the portal uses to show what the role allows.
     [HttpGet("{venueId:guid}")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<VenueSummary>> Get(Guid venueId, CancellationToken cancellationToken)
     {
-        var result = await venues.GetAsync(account.Id, venueId, cancellationToken);
-        if (result.IsSuccess && !(await authorization.AuthorizeAsync(User, result.Value, ApiAuthorization.ReadVenue)).Succeeded)
-            return ApiProblems.ToActionResult(HttpContext, AppErrors.NotFound);
-
-        return result.ToActionResult(this);
+        var (venue, denied) = await access.AuthorizeAsync(this, venueId, ApiAuthorization.ReadVenue, cancellationToken);
+        return denied ?? (ActionResult<VenueSummary>)Ok(venue);
     }
 
     // The profile organizers see (VEN-01): the team reads it, owners change it.

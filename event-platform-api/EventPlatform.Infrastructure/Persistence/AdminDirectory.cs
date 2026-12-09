@@ -109,7 +109,8 @@ internal sealed class AdminDirectory(EventPlatformDbContext db) : IAdminDirector
         {
             VenueOrganizationId = venue.Id,
             UserId = ownerUserId,
-            Role = VenueRole.Owner
+            Role = VenueRole.Owner,
+            CreatedAtUtc = venue.CreatedAtUtc
         });
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
@@ -168,12 +169,9 @@ internal sealed class AdminDirectory(EventPlatformDbContext db) : IAdminDirector
     }
 
     // Pending invitations into the venue and the handover invitations of its events; collaborator
-    // invitations belong to the organizers and stay. The handover condition is inlined from
-    // InvitationQueries.PendingOwnerHandovers, because one ExecuteUpdate cannot combine two queries.
+    // invitations belong to the organizers and stay.
     private IQueryable<Invitation> PendingVenueInvitations(Guid venueId, DateTimeOffset now) =>
         db.Invitations.Pending(now).Where(invitation => invitation.VenueOrganizationId == venueId ||
-            (invitation.EventRole == EventRole.Owner &&
-             db.Events.Any(item => item.Id == invitation.EventId && item.VenueOrganizationId == venueId) &&
-             !db.EventMemberships.Any(membership =>
-                 membership.EventId == invitation.EventId && membership.IsActive && membership.Role == EventRole.Owner)));
+            (invitation.Kind == InvitationKind.EventHandover &&
+             db.Events.Any(item => item.Id == invitation.EventId && item.VenueOrganizationId == venueId)));
 }

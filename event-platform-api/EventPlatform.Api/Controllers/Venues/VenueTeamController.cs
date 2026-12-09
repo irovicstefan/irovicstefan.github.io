@@ -48,7 +48,7 @@ public sealed class VenueTeamController(VenueAccess access, VenueTeamService tea
     public async Task<ActionResult<Team<VenueRole>>> SetMemberRole(
         Guid venueId, Guid userId, VenueRoleRequest request, CancellationToken cancellationToken) =>
         await access.DenyAsync(this, venueId, ApiAuthorization.ManageVenue, cancellationToken) ??
-        (await team.SetMemberRoleAsync(venueId, userId, request.Role!.Value, cancellationToken)).ToActionResult(this);
+        (await team.SetMemberRoleAsync(venueId, userId, request.Role!.Value, account.Id, cancellationToken)).ToActionResult(this);
 
     [HttpDelete("members/{userId:guid}")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]

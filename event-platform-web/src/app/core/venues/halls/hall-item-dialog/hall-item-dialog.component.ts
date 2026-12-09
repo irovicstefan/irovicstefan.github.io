@@ -49,6 +49,8 @@ export class HallItemDialogComponent {
   private readonly uniqueLabel = (control: AbstractControl<string>): ValidationErrors | null =>
     this.takenLabels.has(control.value.trim().toLocaleLowerCase()) ? { taken: true } : null;
   private readonly maxSize = (axis: number) => (this.isTable ? Math.min(hallLimits.maxTableSize, axis) : axis);
+  protected readonly maxWidth = this.maxSize(this.data.columns);
+  protected readonly maxHeight = this.maxSize(this.data.rows);
 
   protected readonly form = new FormGroup({
     type: new FormControl(this.data.item.type, { nonNullable: true }),
@@ -66,11 +68,11 @@ export class HallItemDialogComponent {
     row: new FormControl(this.data.item.y + 1, { nonNullable: true, validators: [Validators.required, Validators.min(1)] }),
     width: new FormControl(this.data.item.width, {
       nonNullable: true,
-      validators: [Validators.required, Validators.min(1), Validators.max(this.maxSize(this.data.columns))],
+      validators: [Validators.required, Validators.min(1), Validators.max(this.maxWidth)],
     }),
     height: new FormControl(this.data.item.height, {
       nonNullable: true,
-      validators: [Validators.required, Validators.min(1), Validators.max(this.maxSize(this.data.rows))],
+      validators: [Validators.required, Validators.min(1), Validators.max(this.maxHeight)],
     }),
   });
 

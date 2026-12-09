@@ -9,9 +9,7 @@
   @if (venue.error()) {
     <app-error-state
       [title]="t(problem()?.status === 404 ? 'admin.venue.notFound' : 'admin.venue.loadError')"
-      [description]="
-        problem()?.status === 404 ? t('admin.venue.notFoundText') : problem()?.detail || t('navigationError.genericDescription')
-      "
+      [description]="problem()?.status === 404 ? t('admin.venue.notFoundText') : problem()?.detail || t('common.loadFailed')"
       [traceId]="problem()?.traceId"
     >
       @if (problem()?.status !== 404) {
@@ -96,28 +94,18 @@
       </div>
     </section>
 
-    <app-team-table
+    <app-team-manager
+      [client]="team()"
       [heading]="t('admin.venue.members')"
       [description]="t('admin.venue.membersNote')"
-      [members]="team.hasValue() ? team.value().members : []"
-      [invitations]="team.hasValue() ? team.value().invitations : []"
-      [memberLimit]="team.hasValue() ? team.value().memberLimit : null"
       [roles]="roles"
-      roleKeyPrefix="workspace.roles"
-      ownerRole="owner"
+      defaultRole="owner"
+      roleHintKeyPrefix="admin.venue.roleHints"
+      [inviteTitle]="t('admin.venue.inviteTitle')"
+      [inviteText]="t('admin.venue.inviteText')"
+      addsExistingAccounts
+      [canInvite]="venue.isActive"
       memberLinkBase="/admin/users"
-      canManageMembers
-      [canManageInvitations]="venue.isActive"
-      [busy]="teamBusy()"
-      [loading]="!team.hasValue() && !team.error()"
-      [errorMessage]="team.error() ? teamProblem()?.detail || t('navigationError.genericDescription') : null"
-      [traceId]="teamProblem()?.traceId"
-      (invite)="invite()"
-      (resend)="invite($event)"
-      (roleChange)="changeRole($event)"
-      (remove)="removeMember($event)"
-      (revoke)="revokeInvitation($event)"
-      (retry)="team.reload()"
     />
 
     <app-hall-list [client]="halls()" [canManage]="true" [hallLink]="hallLink" [description]="t('admin.venue.hallsNote')" />
@@ -129,48 +117,24 @@
         </div>
       </div>
       <div class="ep-surface-body ep-setting-fields">
-        <div class="ep-setting-field">
-          <div class="ep-setting-field-copy">
-            <strong>{{ t(venue.isActive ? 'admin.venue.activeTitle' : 'admin.venue.inactiveTitle') }}</strong>
-            <span>{{ t(venue.isActive ? 'admin.venue.activeText' : 'admin.venue.inactiveText') }}</span>
-          </div>
-          <div class="sm:justify-self-end">
-            <button
-              type="button"
-              [matButton]="venue.isActive ? 'text' : 'outlined'"
-              [class.ep-button-danger]="venue.isActive"
-              disabledInteractive
-              [disabled]="running() !== null"
-              [showProgress]="running() === 'active'"
-              (click)="toggleActive(venue)"
-            >
-              <mat-spinner progressIndicator />
-              {{ t(venue.isActive ? 'admin.venue.deactivate.confirm' : 'admin.venue.activate.confirm') }}
-            </button>
-          </div>
-        </div>
-        <div class="ep-setting-field">
-          <div class="ep-setting-field-copy">
-            <strong>{{ t('admin.venue.delete.confirm') }}</strong>
-            <span>{{
-              venue.eventCount ? t('admin.venue.delete.blockedText', { count: venue.eventCount }) : t('admin.venue.delete.text')
-            }}</span>
-          </div>
-          <div class="sm:justify-self-end">
-            <button
-              matButton="text"
-              type="button"
-              class="ep-button-danger"
-              disabledInteractive
-              [disabled]="running() !== null || venue.eventCount > 0"
-              [showProgress]="running() === 'delete'"
-              (click)="deleteVenue(venue)"
-            >
-              <mat-spinner progressIndicator />
-              {{ t('admin.venue.delete.confirm') }}
-            </button>
-          </div>
-        </div>
+        <app-setting-action
+          [tone]="venue.isActive ? 'danger' : 'default'"
+          [title]="t(venue.isActive ? 'admin.venue.activeTitle' : 'admin.venue.inactiveTitle')"
+          [description]="t(venue.isActive ? 'admin.venue.activeText' : 'admin.venue.inactiveText')"
+          [label]="t(venue.isActive ? 'admin.venue.deactivate.confirm' : 'admin.venue.activate.confirm')"
+          [disabled]="running() !== null"
+          [running]="running() === 'active'"
+          (action)="toggleActive(venue)"
+        />
+        <app-setting-action
+          tone="danger"
+          [title]="t('admin.venue.delete.confirm')"
+          [description]="venue.eventCount ? t('admin.venue.delete.blockedText', { count: venue.eventCount }) : t('admin.venue.delete.text')"
+          [label]="t('admin.venue.delete.confirm')"
+          [disabled]="running() !== null || venue.eventCount > 0"
+          [running]="running() === 'delete'"
+          (action)="deleteVenue(venue)"
+        />
       </div>
     </section>
   } @else {

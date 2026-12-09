@@ -15,7 +15,8 @@ export default {
   nameSaved: 'Name saved.',
   email: 'Email',
   emailHint: 'Your email address is how you sign in; it cannot be changed yet.',
-  noAccessTitle: 'You do not have access to an event yet',
+  noAccessTitle: 'You do not have access to an event or a venue yet',
   noAccessText:
-    'When your venue invites you to an event, open the link from the invitation. If you run a venue, it appears here once we connect it to your account.',
+    'When a venue invites you to your event, or someone invites you to a team, open the link from the invitation email. You get access with this account.',
+  accessLoadError: 'Your events and venues could not be loaded',
 };

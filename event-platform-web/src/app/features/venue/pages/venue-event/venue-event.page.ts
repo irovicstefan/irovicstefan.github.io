@@ -3,74 +3,55 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { filter, finalize, map } from 'rxjs';
-import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { LanguageService } from '../../../../core/i18n/language.service';
-import {
-  PrototypeMeal,
-  StaffRole,
-  isPrototypeEvent,
-  prototypeEvent,
-  prototypeGuests,
-  prototypeMeals,
-  prototypeStaffLinks,
-} from '../../../../core/prototype/prototype-data';
-import { PrototypeEventService } from '../../../../core/prototype/prototype-event.service';
-import { dateOnlyFormat } from '../../../../shared/date/date-only';
-import { ConfirmationDialogService } from '../../../../shared/ui/confirmation-dialog/confirmation-dialog.service';
-import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
-import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
-import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
-import { NotificationService } from '../../../../shared/ui/notification/notification.service';
-import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
-import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../shared/ui/team-invite-dialog/team-invite-dialog.component';
-import { handoverInvitationId, ownerHandover } from '../../../../shared/ui/team-table/owner-handover';
-import { TeamInvitation } from '../../../../shared/ui/team-table/team.types';
-import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
-import { StaffLinkCardComponent } from '../../components/staff-link-card/staff-link-card.component';
 import {
   EventDraftDialogComponent,
   EventDraftDialogData,
   EventDraftDialogResult,
-} from '../../components/event-draft-dialog/event-draft-dialog.component';
+} from '../../../../core/events/event-draft-dialog/event-draft-dialog.component';
+import { VenueEvent, organizerState, organizerStateTone } from '../../../../core/events/venue-event';
+import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
+import { problemMessage } from '../../../../core/http/problem-message';
+import { LanguageService } from '../../../../core/i18n/language.service';
+import { isPrototypeVenue } from '../../../../core/prototype/prototype-data';
+import { dateOnlyFormat } from '../../../../shared/date/date-only';
+import { ConfirmationDialogService } from '../../../../shared/ui/confirmation-dialog/confirmation-dialog.service';
+import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
+import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
+import { NotificationService } from '../../../../shared/ui/notification/notification.service';
+import { SettingActionComponent } from '../../../../shared/ui/setting-action/setting-action.component';
+import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
+import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../shared/ui/team-invite-dialog/team-invite-dialog.component';
+import { handoverInvitationId, ownerHandover } from '../../../../shared/ui/team-table/owner-handover';
+import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
+import { TeamInvitation } from '../../../../shared/ui/team-table/team.types';
+import { PrototypeVenueEventComponent } from '../../components/prototype-venue-event/prototype-venue-event.component';
 import { VenuesApi } from '../../data-access/venues.api';
-import { VenueEvent } from '../../data-access/venues.types';
-import { organizerState, organizerStateTone, venueProblemMessage } from '../../venue-events';
-
-interface TableRow {
-  readonly number: number;
-  readonly guests: readonly string[];
-  readonly meals: readonly { readonly meal: PrototypeMeal; readonly count: number }[];
-}
+import { VenueSummary } from '../../data-access/venues.types';
 
 // The venue's view of one event. Before activation (organizer payment) it shows only the basics
 // and the handover to the organizer in the shared team table: owners invite the organizer by email
-// (plan 7.1, 8.2 VEN-03, 16.9), and edit the draft until the organizer accepts. Owners can delete the event also
-// afterwards, as they created it. The guest list, seating, exports and staff access unlock after
-// activation (plan 15.1);
-// until those exist, the "demo" venue shows them with prototype data.
+// (plan 7.1, 8.2 VEN-03, 16.9) and edit the draft until the organizer accepts. Owners can delete the
+// event also afterwards, as they created it. The guest list, seating, exports and staff access unlock
+// after activation (plan 15.1); until those exist, the example venue ("demo") shows them with
+// prototype data (PrototypeVenueEventComponent).
 @Component({
   selector: 'app-venue-event-page',
   imports: [
-    EmptyStateComponent,
     ErrorStateComponent,
     LoadingStateComponent,
     MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule,
-    MatTableModule,
+    PrototypeVenueEventComponent,
     RouterLink,
-    StaffLinkCardComponent,
+    SettingActionComponent,
     StatusBadgeComponent,
     TeamTableComponent,
     TranslocoDirective,
   ],
   templateUrl: './venue-event.page.html',
-  styleUrl: './venue-event.page.scss',
 })
 export class VenueEventPage {
   private readonly api = inject(VenuesApi);
@@ -79,7 +60,6 @@ export class VenueEventPage {
   private readonly dialog = inject(MatDialog);
   private readonly language = inject(LanguageService);
   private readonly notifications = inject(NotificationService);
-  private readonly prototype = inject(PrototypeEventService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
@@ -88,12 +68,12 @@ export class VenueEventPage {
   readonly eventId = input.required<string>();
   readonly venueId = input.required<string>();
 
-  protected readonly isDemo = computed(() => this.venueId() === 'demo' && isPrototypeEvent(this.eventId()));
+  protected readonly isDemo = computed(() => isPrototypeVenue(this.venueId()));
 
-  private readonly ids = computed(() => (this.venueId() === 'demo' ? undefined : { venueId: this.venueId(), eventId: this.eventId() }));
-  // The account's role decides whether it may invite; the API checks it again.
-  private readonly venue = rxResource({ params: () => this.ids()?.venueId, stream: ({ params }) => this.api.get(params) });
-  protected readonly canManage = computed(() => this.venue.value()?.role === 'owner');
+  private readonly ids = computed(() => (this.isDemo() ? undefined : { venueId: this.venueId(), eventId: this.eventId() }));
+  // The venue and the account's role in it, resolved by the portal route; the API checks the role again.
+  readonly venue = input.required<VenueSummary>({ alias: 'workspace' });
+  protected readonly canManage = computed(() => this.venue().role === 'owner');
   // Name and date belong to the venue only until an organizer owns the event (plan 6.2).
   protected readonly canEditDraft = computed(() => this.canManage() && this.venueEvent.value()?.organizers.length === 0);
   // Owners delete the event also once an organizer owns it; then the warning names who loses access.
@@ -127,40 +107,6 @@ export class VenueEventPage {
   protected readonly running = signal<'revoke' | null>(null);
   protected readonly deleting = signal(false);
   protected readonly busy = computed(() => this.running() !== null || this.deleting());
-  protected readonly columns = ['table', 'guests', 'meals'];
-  protected readonly event = computed(() => prototypeEvent(this.eventId()));
-  protected readonly paid = computed(() => this.prototype.isPaid(this.eventId()));
-  protected readonly guestCount = computed(() => prototypeGuests(this.eventId()).length);
-
-  private readonly dateFormat = computed(() => new Intl.DateTimeFormat(this.language.active(), { dateStyle: 'long' }));
-  protected readonly dateLabel = computed(() => this.dateFormat().format(new Date(this.event().date)));
-  // Staff links stay valid until the day after the event.
-  protected readonly validUntil = computed(() => {
-    const date = new Date(this.event().date);
-    date.setDate(date.getDate() + 1);
-    return this.dateFormat().format(date);
-  });
-
-  protected readonly tables = computed<readonly TableRow[]>(() => {
-    const guests = prototypeGuests(this.eventId());
-    const numbers = [...new Set(guests.map(({ table }) => table))].sort((a, b) => a - b);
-    return numbers.map((number) => {
-      const atTable = guests.filter(({ table }) => table === number);
-      return {
-        number,
-        guests: atTable.map(({ name }) => name),
-        meals: prototypeMeals
-          .map((meal) => ({ meal, count: atTable.filter((guest) => guest.meal === meal).length }))
-          .filter(({ count }) => count > 0),
-      };
-    });
-  });
-
-  protected readonly staffLinks = computed(() =>
-    Object.entries(prototypeStaffLinks)
-      .filter(([, link]) => link.eventId === this.eventId())
-      .map(([token, link]) => ({ token, role: link.role as StaffRole })),
-  );
 
   // Also sends the pending invitation again (`resend`), which replaces it.
   protected inviteOrganizer(resend?: TeamInvitation): void {
@@ -216,7 +162,11 @@ export class VenueEventPage {
 
     this.dialog
       .open<EventDraftDialogComponent, EventDraftDialogData, EventDraftDialogResult>(EventDraftDialogComponent, {
-        data: { venueId: this.venueId(), event },
+        data: {
+          event,
+          save: (request) => this.api.updateEvent(event.venueId, event.id, request),
+          inviteOrganizer: (eventId, email) => this.api.issueOwnerInvitation(event.venueId, eventId, email),
+        },
         width: '32rem',
         maxWidth: 'calc(100vw - 2rem)',
       })
@@ -224,7 +174,7 @@ export class VenueEventPage {
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(({ event: saved }) => {
         this.venueEvent.set(saved);
-        this.notifications.success(this.transloco.translate('venuePortal.edit.saved'));
+        this.notifications.success(this.transloco.translate('eventDraft.saved'));
       });
   }
 
@@ -262,15 +212,7 @@ export class VenueEventPage {
 
   // The event may have changed meanwhile (e.g. the organizer accepted), so it is loaded again.
   private fail(error: unknown): void {
-    this.notifications.error(venueProblemMessage(error, this.transloco));
+    this.notifications.error(problemMessage(error, this.transloco));
     this.venueEvent.reload();
-  }
-
-  protected remind(): void {
-    this.notifications.info(this.transloco.translate('venuePortal.event.reminded'));
-  }
-
-  protected export(): void {
-    this.notifications.info(this.transloco.translate('venuePortal.event.exportPrototype'));
   }
 }

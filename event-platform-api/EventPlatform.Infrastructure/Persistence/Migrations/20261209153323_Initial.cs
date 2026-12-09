@@ -38,7 +38,6 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     code_hash = table.Column<byte[]>(type: "bytea", maxLength: 32, nullable: false),
                     token_hash = table.Column<byte[]>(type: "bytea", maxLength: 32, nullable: false),
                     return_url = table.Column<string>(type: "character varying(512)", maxLength: 512, nullable: true),
-                    requested_from_ip = table.Column<string>(type: "character varying(45)", maxLength: 45, nullable: true),
                     created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     expires_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     failed_attempts = table.Column<int>(type: "integer", nullable: false),
@@ -59,7 +58,7 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     display_name = table.Column<string>(type: "character varying(120)", maxLength: 120, nullable: true),
                     is_active = table.Column<bool>(type: "boolean", nullable: false),
                     platform_role = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: true),
-                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     last_sign_in_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
@@ -76,7 +75,6 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     last_seen_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     expires_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
-                    user_agent = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: true),
                     revoked_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true)
                 },
                 constraints: table =>
@@ -102,8 +100,8 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     email = table.Column<string>(type: "character varying(254)", maxLength: 254, nullable: true),
                     description = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
                     arrival_info = table.Column<string>(type: "character varying(1000)", maxLength: 1000, nullable: true),
-                    is_active = table.Column<bool>(type: "boolean", nullable: false, defaultValue: true),
-                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    is_active = table.Column<bool>(type: "boolean", nullable: false),
+                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     deleted_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     deleted_by_user_id = table.Column<Guid>(type: "uuid", nullable: true)
                 },
@@ -125,10 +123,10 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     name = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
                     date = table.Column<DateOnly>(type: "date", nullable: false),
-                    lifecycle = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false, defaultValue: "Draft"),
+                    lifecycle = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
                     venue_organization_id = table.Column<Guid>(type: "uuid", nullable: true),
                     created_by_user_id = table.Column<Guid>(type: "uuid", nullable: true),
-                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     deleted_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     deleted_by_user_id = table.Column<Guid>(type: "uuid", nullable: true)
                 },
@@ -168,7 +166,7 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     columns = table.Column<int>(type: "integer", nullable: false),
                     rows = table.Column<int>(type: "integer", nullable: false),
                     layout_version = table.Column<int>(type: "integer", nullable: false),
-                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP"),
+                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false),
                     deleted_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: true),
                     deleted_by_user_id = table.Column<Guid>(type: "uuid", nullable: true)
                 },
@@ -197,7 +195,7 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     user_id = table.Column<Guid>(type: "uuid", nullable: false),
                     role = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
                     is_active = table.Column<bool>(type: "boolean", nullable: false),
-                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -224,7 +222,7 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     user_id = table.Column<Guid>(type: "uuid", nullable: false),
                     role = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
                     is_active = table.Column<bool>(type: "boolean", nullable: false),
-                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false, defaultValueSql: "CURRENT_TIMESTAMP")
+                    created_at_utc = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -249,6 +247,8 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                 {
                     id = table.Column<Guid>(type: "uuid", nullable: false),
                     token_hash = table.Column<byte[]>(type: "bytea", maxLength: 32, nullable: false),
+                    email = table.Column<string>(type: "character varying(254)", maxLength: 254, nullable: false),
+                    kind = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: false),
                     event_id = table.Column<Guid>(type: "uuid", nullable: true),
                     event_role = table.Column<string>(type: "character varying(32)", maxLength: 32, nullable: true),
                     venue_organization_id = table.Column<Guid>(type: "uuid", nullable: true),
@@ -263,7 +263,7 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("pk_invitations", x => x.id);
-                    table.CheckConstraint("ck_invitations_target", "(event_id IS NOT NULL AND event_role IS NOT NULL AND venue_organization_id IS NULL AND venue_role IS NULL) OR (event_id IS NULL AND event_role IS NULL AND venue_organization_id IS NOT NULL AND venue_role IS NOT NULL)");
+                    table.CheckConstraint("ck_invitations_target", "(kind IN ('EventHandover', 'EventTeam') AND event_id IS NOT NULL AND event_role IS NOT NULL AND venue_organization_id IS NULL AND venue_role IS NULL AND (kind = 'EventTeam' OR event_role = 'Owner')) OR (kind = 'VenueTeam' AND event_id IS NULL AND event_role IS NULL AND venue_organization_id IS NOT NULL AND venue_role IS NOT NULL)");
                     table.ForeignKey(
                         name: "fk_invitations_events_event_id",
                         column: x => x.event_id,

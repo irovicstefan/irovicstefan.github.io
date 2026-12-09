@@ -48,7 +48,7 @@ export class AppShellComponent {
   protected readonly navigationExpanded = signal(readNavigationExpanded());
   protected readonly isRail = computed(() => !this.isCompact() && !this.navigationExpanded());
 
-  // The current page: its place and the name its portal route resolved (workspaceName).
+  // The current page: its place and the name of the workspace its portal route resolved (`workspace`).
   private readonly page = toSignal(
     this.router.events.pipe(
       filter((event) => event instanceof NavigationEnd),
@@ -116,7 +116,7 @@ function readPage(router: Router) {
   const { root, url } = router.routerState.snapshot;
   let name: string | undefined;
   for (let route = root.firstChild; route; route = route.firstChild) {
-    name = (route.data['workspaceName'] as string | undefined) ?? name;
+    name = (route.data['workspace'] as { readonly name: string } | undefined)?.name ?? name;
   }
   const segments = router.parseUrl(url).root.children[PRIMARY_OUTLET]?.segments ?? [];
   return { place: placeOf(segments.map(({ path }) => path)), name };

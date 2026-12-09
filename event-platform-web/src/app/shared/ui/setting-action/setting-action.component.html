@@ -1,0 +1,22 @@
+<div class="ep-setting-field-copy">
+  <strong>{{ title() }}</strong>
+  @if (description(); as description) {
+    <span>{{ description }}</span>
+  }
+</div>
+@if (label(); as label) {
+  <div class="sm:justify-self-end">
+    <button
+      type="button"
+      [matButton]="tone() === 'danger' ? 'text' : 'outlined'"
+      [class.ep-button-danger]="tone() === 'danger'"
+      disabledInteractive
+      [disabled]="disabled() || running()"
+      [showProgress]="running()"
+      (click)="run()"
+    >
+      <mat-spinner progressIndicator />
+      {{ label }}
+    </button>
+  </div>
+}

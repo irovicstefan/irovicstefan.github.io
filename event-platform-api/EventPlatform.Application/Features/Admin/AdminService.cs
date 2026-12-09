@@ -54,7 +54,7 @@ public sealed class AdminService(
         if (!TryNormalize(ref name, ref city) || EmailAddresses.TryNormalize(ownerEmail) is not { } address)
             return Result<CreatedVenue>.Failure(AppErrors.InvalidRequest);
 
-        var venue = new VenueOrganization { Name = name, City = city };
+        var venue = new VenueOrganization { Name = name, City = city, CreatedAtUtc = time.GetUtcNow() };
         if (await accounts.FindByEmailAsync(address, cancellationToken) is { } owner)
         {
             if (!await directory.CreateVenueAsync(venue, owner.Id, cancellationToken))
@@ -76,9 +76,11 @@ public sealed class AdminService(
     // Name and city identify the partner, so only the admin changes them; the profile is shared with
     // the venue owners (VenueService.UpdateProfileAsync).
     public async Task<Result<AdminVenueDetail>> UpdateVenueAsync(
-        Guid venueId, string name, string city, VenueProfileDetails? profile, CancellationToken cancellationToken)
+        Guid venueId, string name, string city, string? address, string? phone, string? email, string? description,
+        string? arrivalInfo, CancellationToken cancellationToken)
     {
-        if (!TryNormalize(ref name, ref city) || profile is null)
+        if (!TryNormalize(ref name, ref city) ||
+            VenueProfileDetails.TryNormalize(address, phone, email, description, arrivalInfo) is not { } profile)
             return Result<AdminVenueDetail>.Failure(AppErrors.InvalidRequest);
 
         return await ChangeVenueAsync(venueId, directory.UpdateVenueAsync(venueId, venue =>
@@ -136,7 +138,6 @@ public sealed class AdminService(
     {
         AdminChange.NotFound => AppErrors.NotFound,
         AdminChange.ActorNotAdmin => AppErrors.AccessDenied,
-        AdminChange.AccountUnavailable => AppErrors.VenueMemberUnavailable,
         AdminChange.HasEvents => AppErrors.VenueHasEvents,
         _ => AppErrors.Unexpected
     };

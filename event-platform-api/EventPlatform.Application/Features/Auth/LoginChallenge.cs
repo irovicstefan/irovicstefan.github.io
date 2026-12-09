@@ -7,7 +7,6 @@ namespace EventPlatform.Application.Features.Auth;
 public sealed class LoginChallenge
 {
     public const int MaxReturnUrlLength = 512;
-    public const int MaxIpAddressLength = 45;
 
     public Guid Id { get; init; } = Guid.NewGuid();
     public required string Email { get; init; }
@@ -15,7 +14,6 @@ public sealed class LoginChallenge
     public required byte[] TokenHash { get; init; }
     // Where the person goes after signing in, also when the link is opened on another device.
     public string? ReturnUrl { get; init; }
-    public string? RequestedFromIp { get; init; }
     public DateTimeOffset CreatedAtUtc { get; init; }
     public DateTimeOffset ExpiresAtUtc { get; init; }
     public int FailedAttempts { get; set; }

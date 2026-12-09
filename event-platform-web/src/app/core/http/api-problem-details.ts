@@ -10,6 +10,8 @@ export interface ApiProblemDetails {
   readonly instance?: string;
   readonly code?: string;
   readonly traceId?: string;
+  // Rate limits: when the request may be repeated.
+  readonly retryAfterSeconds?: number;
   readonly errors?: Readonly<Record<string, readonly string[]>>;
 }
 
@@ -34,6 +36,7 @@ export function isApiProblemDetails(value: unknown): value is ApiProblemDetails 
     isOptionalString(value['instance']) &&
     isOptionalString(value['code']) &&
     isOptionalString(value['traceId']) &&
+    (value['retryAfterSeconds'] === undefined || typeof value['retryAfterSeconds'] === 'number') &&
     (value['errors'] === undefined || isValidationErrors(value['errors']))
   );
 }

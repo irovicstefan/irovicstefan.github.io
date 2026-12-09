@@ -6,6 +6,7 @@ import { RouterLink, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { catchError, of } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { LanguageMenuComponent } from '../../../../core/layout/language-menu/language-menu.component';
 
 // Layout of the public product site (/, /privacy, /terms): product header, content, and a footer
 // with the legal pages. Signed out: one sign-in link (/login; the first sign-in creates the account).
@@ -13,7 +14,7 @@ import { AuthService } from '../../../../core/auth/auth.service';
 // the session is known.
 @Component({
   selector: 'app-public-layout',
-  imports: [MatButtonModule, MatIconModule, RouterLink, RouterOutlet, TranslocoDirective],
+  imports: [LanguageMenuComponent, MatButtonModule, MatIconModule, RouterLink, RouterOutlet, TranslocoDirective],
   templateUrl: './public-layout.component.html',
   styleUrl: './public-layout.component.scss',
 })

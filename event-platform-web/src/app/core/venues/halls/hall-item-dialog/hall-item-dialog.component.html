@@ -38,7 +38,7 @@
           <mat-form-field>
             <input id="hall-item-seats" matInput type="number" formControlName="maxSeats" min="1" [max]="limits.maxSeats" required />
             @if (form.controls.maxSeats.invalid) {
-              <mat-error>{{ t('halls.seatsRange', { max: limits.maxSeats }) }}</mat-error>
+              <mat-error>{{ t('halls.range', { max: limits.maxSeats }) }}</mat-error>
             }
             <mat-hint>{{ t('halls.maxSeatsHint') }}</mat-hint>
           </mat-form-field>
@@ -51,26 +51,38 @@
         <label class="ep-field-label" for="hall-item-column">{{ t('halls.column') }}</label>
         <mat-form-field>
           <input id="hall-item-column" matInput type="number" formControlName="column" min="1" [max]="data.columns" />
+          @if (form.controls.column.invalid) {
+            <mat-error>{{ t('halls.range', { max: data.columns }) }}</mat-error>
+          }
         </mat-form-field>
       </div>
       <div class="ep-field">
         <label class="ep-field-label" for="hall-item-row">{{ t('halls.row') }}</label>
         <mat-form-field>
           <input id="hall-item-row" matInput type="number" formControlName="row" min="1" [max]="data.rows" />
+          @if (form.controls.row.invalid) {
+            <mat-error>{{ t('halls.range', { max: data.rows }) }}</mat-error>
+          }
         </mat-form-field>
       </div>
       <div class="ep-field">
         <label class="ep-field-label" for="hall-item-width">{{ t(square() ? 'halls.size' : 'halls.width') }}</label>
         <mat-form-field>
-          <input id="hall-item-width" matInput type="number" formControlName="width" min="1" />
+          <input id="hall-item-width" matInput type="number" formControlName="width" min="1" [max]="maxWidth" />
           <mat-hint>{{ t('halls.cellsHint') }}</mat-hint>
+          @if (form.controls.width.invalid) {
+            <mat-error>{{ t('halls.range', { max: maxWidth }) }}</mat-error>
+          }
         </mat-form-field>
       </div>
       @if (!square()) {
         <div class="ep-field">
           <label class="ep-field-label" for="hall-item-height">{{ t('halls.height') }}</label>
           <mat-form-field>
-            <input id="hall-item-height" matInput type="number" formControlName="height" min="1" />
+            <input id="hall-item-height" matInput type="number" formControlName="height" min="1" [max]="maxHeight" />
+            @if (form.controls.height.invalid) {
+              <mat-error>{{ t('halls.range', { max: maxHeight }) }}</mat-error>
+            }
           </mat-form-field>
         </div>
       }

@@ -1,28 +1,31 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, Routes } from '@angular/router';
-import { map } from 'rxjs';
+import { provideEventDraftTranslations } from '../../core/events/event-draft-translations';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
-import { prototypeEvent } from '../../core/prototype/prototype-data';
+import { isPrototypeVenue, prototypeEvent } from '../../core/prototype/prototype-data';
+import { confirmLeavingUnsaved } from '../../core/routing/unsaved-changes.guard';
+import { provideVenueTranslations } from '../../core/venues/venue-translations';
 import { underConstructionRoutes } from '../under-construction/under-construction.routes';
-import { venueNavigation } from './venue.navigation';
 import { VenuesApi } from './data-access/venues.api';
+import { VenueSummary } from './data-access/venues.types';
+import { venueNavigation } from './venue.navigation';
 
-// The venue portal at /venues/:venueId, inside the signed-in shell (signed-in.routes.ts). The name in
-// its navigation section is resolved on open, which also checks access before a page is shown.
+// The venue portal at /venues/:venueId, inside the signed-in shell (signed-in.routes.ts). The venue
+// and the account's role in it are resolved on open, which also checks access before a page is shown;
+// the shell shows its name and every page gets it as the `workspace` input. The prototype venue
+// ("demo") is shown as its owner sees it.
 export const venueRoutes: Routes = [
   {
     path: '',
     resolve: {
-      workspaceName: (route: ActivatedRouteSnapshot) => {
+      workspace: (route: ActivatedRouteSnapshot): VenueSummary | ReturnType<VenuesApi['get']> => {
         const id = route.paramMap.get('venueId')!;
-        return id === 'demo'
-          ? prototypeEvent('demo').venue
-          : inject(VenuesApi)
-              .get(id)
-              .pipe(map(({ name }) => name));
+        return isPrototypeVenue(id) ? { id, name: prototypeEvent('demo').venue, city: '', role: 'owner' } : inject(VenuesApi).get(id);
       },
     },
     providers: [
+      provideEventDraftTranslations(),
+      ...provideVenueTranslations(),
       provideFeatureTranslations('venuePortal', {
         en: () => import('./i18n/en').then(({ default: translation }) => translation),
         'sr-Latn': () => import('./i18n/sr-Latn').then(({ default: translation }) => translation),
@@ -57,6 +60,7 @@ export const venueRoutes: Routes = [
           {
             path: ':hallId',
             title: 'pageTitle.hallDetail',
+            canDeactivate: [confirmLeavingUnsaved],
             loadComponent: () => import('./pages/hall/venue-hall.page').then(({ VenueHallPage }) => VenueHallPage),
           },
         ],
@@ -71,7 +75,9 @@ export const venueRoutes: Routes = [
         title: 'navigation.venueTeam',
         loadComponent: () => import('./pages/team/venue-team.page').then(({ VenueTeamPage }) => VenueTeamPage),
       },
-      ...underConstructionRoutes(venueNavigation),
+      ...underConstructionRoutes(venueNavigation, ({ venueId }) => isPrototypeVenue(venueId)),
+      // The dashboard is planned: a real venue opens on its events.
+      { path: '', pathMatch: 'full', redirectTo: 'events' },
     ],
   },
 ];

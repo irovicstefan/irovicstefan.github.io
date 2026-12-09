@@ -28,28 +28,17 @@ internal sealed class InvitationStore(EventPlatformDbContext db) : IInvitationSt
                     EventName = item == null ? null : item.Name,
                     EventDate = item == null ? (DateOnly?)null : item.Date,
                     VenueName = venue == null ? null : venue.Name,
-                    CreatorName = creator.DisplayName ?? creator.Email,
-                    // An event with an owner gets collaborator invitations only (see PendingOwnerHandovers).
-                    EventHasOwner = item != null && db.EventMemberships.Any(membership =>
-                        membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner)
+                    CreatorName = creator.DisplayName ?? creator.Email
                 })
             .SingleOrDefaultAsync(cancellationToken);
 
         return found is null
             ? null
-            : new InvitationDetails(found.Invitation, found.EventName, found.EventDate, found.VenueName, found.CreatorName,
-                IsHandover: found.Invitation.EventId is not null && !found.EventHasOwner);
+            : new InvitationDetails(found.Invitation, found.EventName, found.EventDate, found.VenueName, found.CreatorName);
     }
 
-    public async Task<AcceptedInvitation?> AcceptAsync(byte[] tokenHash, Guid userId, DateTimeOffset now, CancellationToken cancellationToken)
+    public async Task<AcceptedInvitation?> AcceptAsync(Invitation target, Guid userId, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var target = await db.Invitations.AsNoTracking()
-            .Where(invitation => invitation.TokenHash == tokenHash)
-            .Select(invitation => new { invitation.Id, invitation.EventId, invitation.VenueOrganizationId })
-            .SingleOrDefaultAsync(cancellationToken);
-        if (target is null)
-            return null;
-
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         // Same order as every write: the event or venue first, then its invitation. A deleted event
         // or venue is gone; a deactivated venue takes no one new.
@@ -69,9 +58,9 @@ internal sealed class InvitationStore(EventPlatformDbContext db) : IInvitationSt
             return null;
 
         if (invitation is { EventId: { } eventId, EventRole: { } eventRole })
-            await JoinEventAsync(eventId, userId, eventRole, cancellationToken);
+            await JoinEventAsync(eventId, userId, eventRole, now, cancellationToken);
         else
-            await JoinVenueAsync(invitation.VenueOrganizationId!.Value, userId, invitation.VenueRole!.Value, cancellationToken);
+            await JoinVenueAsync(invitation.VenueOrganizationId!.Value, userId, invitation.VenueRole!.Value, now, cancellationToken);
 
         await db.Invitations.Where(pending => pending.Id == target.Id)
             .ExecuteUpdateAsync(setters => setters
@@ -86,13 +75,13 @@ internal sealed class InvitationStore(EventPlatformDbContext db) : IInvitationSt
         db.Invitations.CountAsync(invitation => invitation.CreatedByUserId == userId && invitation.CreatedAtUtc > since, cancellationToken);
 
     // Roles are ordered from the strongest (Owner = 1); an invitation never lowers an active role.
-    private async Task JoinEventAsync(Guid eventId, Guid userId, EventRole role, CancellationToken cancellationToken)
+    private async Task JoinEventAsync(Guid eventId, Guid userId, EventRole role, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var membership = await db.EventMemberships.SingleOrDefaultAsync(
             membership => membership.EventId == eventId && membership.UserId == userId, cancellationToken);
         if (membership is null)
         {
-            db.EventMemberships.Add(new EventMembership { EventId = eventId, UserId = userId, Role = role });
+            db.EventMemberships.Add(new EventMembership { EventId = eventId, UserId = userId, Role = role, CreatedAtUtc = now });
             return;
         }
 
@@ -101,13 +90,13 @@ internal sealed class InvitationStore(EventPlatformDbContext db) : IInvitationSt
         membership.IsActive = true;
     }
 
-    private async Task JoinVenueAsync(Guid venueId, Guid userId, VenueRole role, CancellationToken cancellationToken)
+    private async Task JoinVenueAsync(Guid venueId, Guid userId, VenueRole role, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var membership = await db.VenueMemberships.SingleOrDefaultAsync(
             membership => membership.VenueOrganizationId == venueId && membership.UserId == userId, cancellationToken);
         if (membership is null)
         {
-            db.VenueMemberships.Add(new VenueMembership { VenueOrganizationId = venueId, UserId = userId, Role = role });
+            db.VenueMemberships.Add(new VenueMembership { VenueOrganizationId = venueId, UserId = userId, Role = role, CreatedAtUtc = now });
             return;
         }
 

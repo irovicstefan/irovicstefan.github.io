@@ -24,10 +24,10 @@ public sealed class VenueEventService(IVenueEventStore store, InvitationQuota qu
     public async Task<Result<VenueEvent>> CreateAsync(
         Guid venueId, string name, DateOnly date, Guid actorId, CancellationToken cancellationToken)
     {
-        if (venueId == Guid.Empty || !TryNormalize(ref name, date))
+        if (venueId == Guid.Empty || !Event.TryNormalize(ref name, date, null, time.GetUtcNow()))
             return Result<VenueEvent>.Failure(AppErrors.InvalidRequest);
 
-        var item = new Event { Name = name, Date = date, VenueOrganizationId = venueId, CreatedByUserId = actorId };
+        var item = new Event { Name = name, Date = date, VenueOrganizationId = venueId, CreatedByUserId = actorId, CreatedAtUtc = time.GetUtcNow() };
         if (!await store.CreateAsync(item, cancellationToken))
             return Result<VenueEvent>.Failure(AppErrors.VenueUnavailable);
 
@@ -37,7 +37,9 @@ public sealed class VenueEventService(IVenueEventStore store, InvitationQuota qu
     public async Task<Result<VenueEvent>> UpdateAsync(
         Guid eventId, Guid? venueId, string name, DateOnly date, CancellationToken cancellationToken)
     {
-        if (!TryNormalize(ref name, date))
+        if (await store.FindAsync(eventId, venueId, time.GetUtcNow(), cancellationToken) is not { } saved)
+            return Result<VenueEvent>.Failure(AppErrors.NotFound);
+        if (!Event.TryNormalize(ref name, date, saved.Date, time.GetUtcNow()))
             return Result<VenueEvent>.Failure(AppErrors.InvalidRequest);
 
         var change = await store.UpdateAsync(eventId, venueId, name, date, cancellationToken);
@@ -64,7 +66,7 @@ public sealed class VenueEventService(IVenueEventStore store, InvitationQuota qu
         if (!await quota.AllowsAsync(actorId, cancellationToken))
             return Result<OwnerInvitationLink>.Failure(AppErrors.InvitationDailyLimit);
 
-        var (token, invitation) = Invitation.ForEvent(eventId, EventRole.Owner, address, actorId, time.GetUtcNow());
+        var (token, invitation) = Invitation.ForEventHandover(eventId, address, actorId, time.GetUtcNow());
         var change = await store.IssueOwnerInvitationAsync(venueId, invitation, cancellationToken);
         if (change != EventDraftChange.Done)
             return Result<OwnerInvitationLink>.Failure(ToError(change));
@@ -77,8 +79,6 @@ public sealed class VenueEventService(IVenueEventStore store, InvitationQuota qu
         await store.RevokeOwnerInvitationAsync(eventId, venueId, time.GetUtcNow(), cancellationToken)
             ? await GetAsync(eventId, venueId, cancellationToken)
             : Result<VenueEvent>.Failure(AppErrors.NotFound);
-
-    private bool TryNormalize(ref string name, DateOnly date) => Event.TryNormalize(ref name, date, time.GetUtcNow());
 
     private static AppError ToError(EventDraftChange change) => change switch
     {

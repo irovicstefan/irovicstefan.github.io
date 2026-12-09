@@ -26,6 +26,6 @@ export default {
   guestPageText: 'Guests open the page from a link or QR code, without an account or app, and find their table in seconds.',
   partnerTitle: 'Do you run a restaurant or event hall?',
   partnerText:
-    'Become a partner venue: create an account and we will connect your venue to it. You then create events for your guests and invite the organizers, at no cost to the venue.',
+    'Become a partner venue: we set up your venue on Event Platform and send you an invitation by email. You then create events for your guests and invite the organizers, at no cost to the venue.',
   footer: 'Footer',
 };

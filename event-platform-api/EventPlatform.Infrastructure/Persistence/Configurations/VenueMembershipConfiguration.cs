@@ -11,7 +11,6 @@ internal sealed class VenueMembershipConfiguration : IEntityTypeConfiguration<Ve
     {
         builder.HasKey(member => new { member.VenueOrganizationId, member.UserId });
         builder.Property(member => member.Role).HasConversion<string>().HasMaxLength(32);
-        builder.Property(member => member.CreatedAtUtc).HasDefaultValueSql("CURRENT_TIMESTAMP");
         builder.HasOne<VenueOrganization>().WithMany().HasForeignKey(member => member.VenueOrganizationId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<AppUser>().WithMany().HasForeignKey(member => member.UserId).OnDelete(DeleteBehavior.Restrict);
     }

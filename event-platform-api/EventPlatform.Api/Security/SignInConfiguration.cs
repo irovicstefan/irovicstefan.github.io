@@ -23,14 +23,27 @@ internal static class SignInConfiguration
         return settings with { CodeSecret = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)) };
     }
 
-    internal static EmailSettings ReadEmailSettings(IConfiguration configuration, IWebHostEnvironment environment)
+    // Read first: the email links and the origin check of the sign-in depend on it.
+    internal static PublicOrigin ReadPublicOrigin(IConfiguration configuration, IWebHostEnvironment environment)
+    {
+        if (!Uri.TryCreate(configuration["PublicOrigin"], UriKind.Absolute, out var origin) ||
+            (origin.Scheme != Uri.UriSchemeHttps && !(environment.IsDevelopment() && origin.Scheme == Uri.UriSchemeHttp && origin.IsLoopback)) ||
+            origin.AbsolutePath != "/" || origin.Query.Length > 0 || origin.Fragment.Length > 0 || origin.UserInfo.Length > 0)
+            throw new InvalidOperationException(
+                "PublicOrigin is missing or invalid. Set it to the browser-facing application origin: https://… in production, " +
+                "http://localhost:4200 in Development.");
+
+        return new PublicOrigin(origin);
+    }
+
+    internal static EmailSettings ReadEmailSettings(IConfiguration configuration, IWebHostEnvironment environment, PublicOrigin origin)
     {
         var section = configuration.GetSection(EmailSettings.SectionName);
         if (!environment.IsDevelopment() && (string.IsNullOrWhiteSpace(section["Host"]) || string.IsNullOrWhiteSpace(section["From"])))
             throw new InvalidOperationException("Email:Host and Email:From are required outside Development.");
 
         var settings = section.Get<EmailSettings>() ?? new EmailSettings();
-        return settings with { PublicOrigin = new Uri(configuration["PublicOrigin"]!) };
+        return settings with { PublicOrigin = origin.Uri };
     }
 
     internal static TurnstileSettings ReadTurnstileSettings(IConfiguration configuration, IWebHostEnvironment environment)

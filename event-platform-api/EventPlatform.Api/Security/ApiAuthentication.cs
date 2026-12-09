@@ -16,10 +16,9 @@ internal static class ApiAuthentication
     private const string SessionClaim = "sid";
 
     internal static void AddEventPlatformAuthentication(
-        this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment, AuthSettings settings)
+        this IServiceCollection services, IWebHostEnvironment environment, AuthSettings settings)
     {
         services.AddScoped<CurrentAccount>();
-        services.AddSingleton(ReadPublicOrigin(configuration, environment));
         var secure = environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
         services.AddAuthentication(CookieScheme).AddCookie(CookieScheme, options =>
         {
@@ -65,15 +64,5 @@ internal static class ApiAuthentication
         var account = services.GetRequiredService<CurrentAccount>();
         account.User = user;
         account.SessionId = sessionId;
-    }
-
-    private static PublicOrigin ReadPublicOrigin(IConfiguration configuration, IWebHostEnvironment environment)
-    {
-        if (!Uri.TryCreate(configuration["PublicOrigin"], UriKind.Absolute, out var origin) ||
-            (origin.Scheme != Uri.UriSchemeHttps && !(environment.IsDevelopment() && origin.Scheme == Uri.UriSchemeHttp && origin.IsLoopback)) ||
-            origin.AbsolutePath != "/" || origin.Query.Length > 0 || origin.Fragment.Length > 0 || origin.UserInfo.Length > 0)
-            throw new InvalidOperationException("PublicOrigin must be the browser-facing application origin, e.g. http://localhost:4200.");
-
-        return new PublicOrigin(origin);
     }
 }

@@ -1,12 +1,14 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { APP_CONFIG } from '../../../core/config/app-config';
 import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor';
-import { VenueRole } from '../../../core/workspaces/workspace.types';
-import { Team, TeamInvitationLink } from '../../../shared/ui/team-table/team.types';
+import { APP_CONFIG } from '../../../core/config/app-config';
+import { EventDraftRequest, OwnerInvitationLink, VenueEvent } from '../../../core/events/venue-event';
+import { TeamClient } from '../../../core/teams/team-client';
 import { HallDetail, HallSummary, HallsClient } from '../../../core/venues/halls/hall.types';
 import { VenueProfile, VenueProfileRequest } from '../../../core/venues/venue-profile';
-import { EventDraftRequest, OwnerInvitationLink, VenueEvent, VenueSummary } from './venues.types';
+import { VenueRole } from '../../../core/workspaces/workspace.types';
+import { Team, TeamInvitationLink } from '../../../shared/ui/team-table/team.types';
+import { VenueSummary } from './venues.types';
 
 @Service()
 export class VenuesApi {
@@ -58,26 +60,18 @@ export class VenuesApi {
     return this.http.delete<VenueEvent>(`${this.eventUrl(venueId, eventId)}/owner-invitation`, this.options);
   }
 
-  // The venue team (VEN-12), owners only. Each change answers with the updated team.
-  getTeam(venueId: string) {
-    return this.http.get<Team<VenueRole>>(`${this.venueUrl(venueId)}/team`, this.options);
-  }
-
-  // Emails the invitation; one pending to the same address is replaced (also to send it again).
-  invite(venueId: string, email: string, role: VenueRole) {
-    return this.http.post<TeamInvitationLink<VenueRole>>(`${this.venueUrl(venueId)}/invitations`, { email, role }, this.options);
-  }
-
-  revokeInvitation(venueId: string, invitationId: string) {
-    return this.http.delete<Team<VenueRole>>(`${this.venueUrl(venueId)}/invitations/${encodeURIComponent(invitationId)}`, this.options);
-  }
-
-  setMemberRole(venueId: string, userId: string, role: VenueRole) {
-    return this.http.put<Team<VenueRole>>(`${this.venueUrl(venueId)}/members/${encodeURIComponent(userId)}`, { role }, this.options);
-  }
-
-  removeMember(venueId: string, userId: string) {
-    return this.http.delete<Team<VenueRole>>(`${this.venueUrl(venueId)}/members/${encodeURIComponent(userId)}`, this.options);
+  // The venue team (VEN-12), owners only. An invitation is emailed and replaces a pending one to the
+  // same address (also to send it again); each change answers with the updated team.
+  team(venueId: string): TeamClient<VenueRole> {
+    const url = this.venueUrl(venueId);
+    return {
+      get: () => this.http.get<Team<VenueRole>>(`${url}/team`, this.options),
+      invite: (email, role) => this.http.post<TeamInvitationLink<VenueRole>>(`${url}/invitations`, { email, role }, this.options),
+      revokeInvitation: (id) => this.http.delete<Team<VenueRole>>(`${url}/invitations/${encodeURIComponent(id)}`, this.options),
+      setMemberRole: (userId, role) =>
+        this.http.put<Team<VenueRole>>(`${url}/members/${encodeURIComponent(userId)}`, { role }, this.options),
+      removeMember: (userId) => this.http.delete<Team<VenueRole>>(`${url}/members/${encodeURIComponent(userId)}`, this.options),
+    };
   }
 
   // The venue's halls and schemes (VEN-04): the team reads them, owners change them.

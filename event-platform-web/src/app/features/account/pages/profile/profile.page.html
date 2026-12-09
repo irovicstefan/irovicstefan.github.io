@@ -6,7 +6,11 @@
     </div>
   </header>
 
-  @if (hasNoAccess()) {
+  @if (memberships.error()) {
+    <app-error-state [title]="t('account.accessLoadError')" [description]="t('common.loadFailed')">
+      <button matButton="outlined" type="button" (click)="memberships.reload()">{{ t('common.retry') }}</button>
+    </app-error-state>
+  } @else if (hasNoAccess()) {
     <app-empty-state icon="mail" [title]="t('account.noAccessTitle')" [description]="t('account.noAccessText')" />
   }
 
@@ -69,26 +73,14 @@
         </div>
       </div>
       <div class="ep-surface-body ep-setting-fields">
-        <div class="ep-setting-field">
-          <div class="ep-setting-field-copy">
-            <strong>{{ t('account.signOutOthers.confirm') }}</strong>
-            <span>{{ t('account.signOutOthers.text') }}</span>
-          </div>
-          <div class="sm:justify-self-end">
-            <button
-              matButton="outlined"
-              type="button"
-              class="ep-button-danger"
-              disabledInteractive
-              [disabled]="signingOut()"
-              [showProgress]="signingOut()"
-              (click)="signOutOthers()"
-            >
-              <mat-spinner progressIndicator />
-              {{ t('account.signOutOthers.confirm') }}
-            </button>
-          </div>
-        </div>
+        <app-setting-action
+          [title]="t('account.signOutOthers.confirm')"
+          [description]="t('account.signOutOthers.text')"
+          [label]="t('account.signOutOthers.confirm')"
+          [disabled]="signingOut()"
+          [running]="signingOut()"
+          (action)="signOutOthers()"
+        />
       </div>
     </section>
   }

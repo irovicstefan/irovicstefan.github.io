@@ -7,11 +7,11 @@
   <data name="AUTH_REQUIRED_Title" xml:space="preserve"><value>Prijava je potrebna</value></data>
   <data name="AUTH_REQUIRED_Detail" xml:space="preserve"><value>Prijavite se da biste nastavili.</value></data>
   <data name="ACCESS_DENIED_Title" xml:space="preserve"><value>Pristup je odbijen</value></data>
-  <data name="ACCESS_DENIED_Detail" xml:space="preserve"><value>Nemate dozvolu za pristup.</value></data>
+  <data name="ACCESS_DENIED_Detail" xml:space="preserve"><value>Vaša uloga ovo ne dozvoljava. Ako vam je potrebno, obratite se vlasniku.</value></data>
   <data name="ACCOUNT_DISABLED_Title" xml:space="preserve"><value>Nalog je deaktiviran</value></data>
   <data name="ACCOUNT_DISABLED_Detail" xml:space="preserve"><value>Obratite se podršci.</value></data>
   <data name="RESOURCE_NOT_FOUND_Title" xml:space="preserve"><value>Stranica nije pronađena</value></data>
-  <data name="RESOURCE_NOT_FOUND_Detail" xml:space="preserve"><value>Traženi resurs nije dostupan.</value></data>
+  <data name="RESOURCE_NOT_FOUND_Detail" xml:space="preserve"><value>Više ne postoji ili mu više nemate pristup. Osvežite stranicu.</value></data>
   <data name="INVALID_XSRF_TOKEN_Title" xml:space="preserve"><value>Provera zahteva nije uspela</value></data>
   <data name="INVALID_XSRF_TOKEN_Detail" xml:space="preserve"><value>Osvežite stranicu i pokušajte ponovo.</value></data>
   <data name="METHOD_NOT_ALLOWED_Title" xml:space="preserve"><value>Metod nije dozvoljen</value></data>
@@ -42,6 +42,8 @@
   <data name="TEAM_LIMIT_REACHED_Detail" xml:space="preserve"><value>Sva mesta u timu zauzimaju članovi ili pozivi koji čekaju. Prvo uklonite člana ili opozovite poziv.</value></data>
   <data name="TEAM_MEMBER_EXISTS_Title" xml:space="preserve"><value>Već je član</value></data>
   <data name="TEAM_MEMBER_EXISTS_Detail" xml:space="preserve"><value>Osoba sa ovom email adresom je već član ovog tima.</value></data>
+  <data name="TEAM_OWN_ROLE_Title" xml:space="preserve"><value>Sopstvena uloga</value></data>
+  <data name="TEAM_OWN_ROLE_Detail" xml:space="preserve"><value>Vašu ulogu menja drugi vlasnik. Tim možete sami da napustite.</value></data>
   <data name="INVITATION_DAILY_LIMIT_Title" xml:space="preserve"><value>Previše poziva danas</value></data>
   <data name="INVITATION_DAILY_LIMIT_Detail" xml:space="preserve"><value>Danas ste napravili najveći dozvoljeni broj poziva. Pokušajte ponovo sutra.</value></data>
   <data name="INVITATION_UNAVAILABLE_Title" xml:space="preserve"><value>Poziv više ne važi</value></data>
@@ -60,6 +62,8 @@
   <data name="SIGN_IN_LOCKED_Detail" xml:space="preserve"><value>Previše pogrešnih kodova za ovu adresu. Pokušajte ponovo za sat vremena.</value></data>
   <data name="SIGN_IN_TOO_SOON_Title" xml:space="preserve"><value>Sačekajte malo</value></data>
   <data name="SIGN_IN_TOO_SOON_Detail" xml:space="preserve"><value>Kod je upravo poslat. Sačekajte minut pre nego što zatražite novi.</value></data>
+  <data name="RATE_LIMITED_Title" xml:space="preserve"><value>Previše zahteva</value></data>
+  <data name="RATE_LIMITED_Detail" xml:space="preserve"><value>Previše zahteva sa ove mreže. Pokušajte ponovo za sat vremena.</value></data>
   <data name="SIGN_IN_RATE_LIMITED_Title" xml:space="preserve"><value>Previše zahteva</value></data>
   <data name="SIGN_IN_RATE_LIMITED_Detail" xml:space="preserve"><value>Previše zahteva za prijavu. Pokušajte ponovo kasnije.</value></data>
   <data name="EMAIL_UNAVAILABLE_Title" xml:space="preserve"><value>Mejl nije poslat</value></data>

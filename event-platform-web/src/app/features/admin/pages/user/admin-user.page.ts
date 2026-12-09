@@ -2,21 +2,21 @@ import { Component, DestroyRef, computed, inject, input, signal } from '@angular
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Observable, filter, finalize, switchMap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
+import { problemMessage } from '../../../../core/http/problem-message';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { ConfirmationDialogService } from '../../../../shared/ui/confirmation-dialog/confirmation-dialog.service';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
+import { SettingActionComponent } from '../../../../shared/ui/setting-action/setting-action.component';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
-import { adminProblemMessage } from '../../admin-problem';
 import { AdminApi } from '../../data-access/admin.api';
 import { AdminUserDetail } from '../../data-access/admin.types';
 
@@ -32,9 +32,9 @@ type UserAction = 'active' | 'admin';
     LoadingStateComponent,
     MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule,
     MatTableModule,
     RouterLink,
+    SettingActionComponent,
     StatusBadgeComponent,
     TranslocoDirective,
   ],
@@ -113,7 +113,7 @@ export class AdminUserPage {
           this.account.set(updated);
           this.notification.success(this.transloco.translate(`${prefix}.done`, params));
         },
-        error: (error: unknown) => this.notification.error(adminProblemMessage(error, this.transloco)),
+        error: (error: unknown) => this.notification.error(problemMessage(error, this.transloco)),
       });
   }
 }

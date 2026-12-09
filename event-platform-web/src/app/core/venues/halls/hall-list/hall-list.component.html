@@ -17,7 +17,7 @@
   @if (halls.error()) {
     <app-error-state
       [title]="t('halls.loadError')"
-      [description]="problem()?.detail || t('navigationError.genericDescription')"
+      [description]="problem()?.detail || t('common.loadFailed')"
       [traceId]="problem()?.traceId"
     >
       <button matButton="outlined" type="button" (click)="halls.reload()">{{ t('common.retry') }}</button>
@@ -26,7 +26,7 @@
     <app-loading-state />
   } @else if (halls.value().length) {
     <div class="ep-table-scroll">
-      <table mat-table class="ep-table" [dataSource]="halls.value()">
+      <table mat-table class="ep-table ep-table-stack" [dataSource]="halls.value()">
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap">{{ t('halls.name') }}</th>
           <td mat-cell *matCellDef="let hall" class="ep-table-nowrap">
@@ -41,15 +41,17 @@
         </ng-container>
         <ng-container matColumnDef="tables">
           <th mat-header-cell *matHeaderCellDef class="ep-table-number">{{ t('halls.tables') }}</th>
-          <td mat-cell *matCellDef="let hall" class="ep-table-number">{{ hall.tableCount }}</td>
+          <td mat-cell *matCellDef="let hall" class="ep-table-number" [attr.data-label]="t('halls.tables')">{{ hall.tableCount }}</td>
         </ng-container>
         <ng-container matColumnDef="seats">
           <th mat-header-cell *matHeaderCellDef class="ep-table-number">{{ t('halls.capacity') }}</th>
-          <td mat-cell *matCellDef="let hall" class="ep-table-number">{{ hall.seatCapacity }}</td>
+          <td mat-cell *matCellDef="let hall" class="ep-table-number" [attr.data-label]="t('halls.capacity')">{{ hall.seatCapacity }}</td>
         </ng-container>
         <ng-container matColumnDef="grid">
           <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap">{{ t('halls.grid') }}</th>
-          <td mat-cell *matCellDef="let hall" class="ep-table-nowrap">{{ hall.columns }} × {{ hall.rows }}</td>
+          <td mat-cell *matCellDef="let hall" class="ep-table-nowrap" [attr.data-label]="t('halls.grid')">
+            {{ hall.columns }} × {{ hall.rows }}
+          </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
         <tr mat-row *matRowDef="let row; columns: columns"></tr>
@@ -60,6 +62,13 @@
       icon="table_restaurant"
       [title]="t('halls.none')"
       [description]="t(canManage() ? 'halls.noneManage' : 'halls.noneRead')"
-    />
+    >
+      @if (canManage()) {
+        <button matButton="outlined" type="button" (click)="create()">
+          <mat-icon aria-hidden="true" svgIcon="add"></mat-icon>
+          {{ t('halls.create') }}
+        </button>
+      }
+    </app-empty-state>
   }
 </section>

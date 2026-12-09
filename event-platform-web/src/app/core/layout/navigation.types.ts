@@ -10,6 +10,11 @@ export interface NavigationItem {
   // Relative to the workspace root (/venues/:venueId, /events/:eventId, /admin; '' is its start
   // page), or absolute when it starts with '/'.
   readonly path: string;
+  // Not built yet: shown and opened only in the prototype venue and events, so a real workspace never
+  // leads to a placeholder (underConstructionRoutes).
+  readonly planned?: boolean;
+  // Only for these roles in the workspace; every role when missing.
+  readonly roles?: readonly string[];
 }
 
 // The pages of every kind of workspace, each defined by its feature. Passed to AppShellComponent

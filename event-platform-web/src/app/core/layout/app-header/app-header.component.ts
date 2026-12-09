@@ -6,10 +6,9 @@ import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthService } from '../../auth/auth.service';
-import { AppLanguage } from '../../i18n/i18n.config';
-import { LanguageService } from '../../i18n/language.service';
 import { ThemePreference, ThemeService } from '../../theme/theme.service';
 import { ContextSwitcherComponent } from '../context-switcher/context-switcher.component';
+import { LanguageMenuComponent } from '../language-menu/language-menu.component';
 import { ContextSwitcher } from '../navigation.types';
 
 // Top bar of the app: navigation toggle, product link to the start page ("/"), the workspace switcher
@@ -18,7 +17,16 @@ import { ContextSwitcher } from '../navigation.types';
 // Add other controls only with real behavior.
 @Component({
   selector: 'app-header',
-  imports: [ContextSwitcherComponent, MatButtonModule, MatDividerModule, MatIconModule, MatMenuModule, RouterLink, TranslocoDirective],
+  imports: [
+    ContextSwitcherComponent,
+    LanguageMenuComponent,
+    MatButtonModule,
+    MatDividerModule,
+    MatIconModule,
+    MatMenuModule,
+    RouterLink,
+    TranslocoDirective,
+  ],
   templateUrl: './app-header.component.html',
   styleUrl: './app-header.component.scss',
 })
@@ -26,7 +34,6 @@ export class AppHeaderComponent {
   protected readonly auth = inject(AuthService);
   protected readonly logoutToken = signal('');
   private readonly theme = inject(ThemeService);
-  private readonly language = inject(LanguageService);
 
   // Every signed-in page shows the navigation toggle; staff pages (one screen, no account) do not.
   readonly showNavigationToggle = input(true);
@@ -41,10 +48,6 @@ export class AppHeaderComponent {
   readonly navigationToggle = output<void>();
   // The owner reloads the switcher's items, so the list is current while the menu is open.
   readonly contextSwitcherOpened = output<void>();
-
-  protected readonly languages = this.language.languages;
-  protected readonly activeLanguage = this.language.active;
-  protected readonly activeLanguageLabel = computed(() => this.languages.find(({ code }) => code === this.activeLanguage())?.label ?? '');
 
   protected readonly themePreference = this.theme.preference;
   protected readonly themeOptions = [
@@ -68,10 +71,6 @@ export class AppHeaderComponent {
     }
     return this.navigationExpanded() ? 'header.collapseNavigation' : 'header.expandNavigation';
   });
-
-  protected setLanguage(language: AppLanguage): void {
-    this.language.select(language);
-  }
 
   protected setTheme(preference: ThemePreference): void {
     this.theme.setPreference(preference);

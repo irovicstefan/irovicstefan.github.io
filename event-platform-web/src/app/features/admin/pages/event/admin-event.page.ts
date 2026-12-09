@@ -3,31 +3,30 @@ import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { filter, finalize, map } from 'rxjs';
+import {
+  EventDraftDialogComponent,
+  EventDraftDialogData,
+  EventDraftDialogResult,
+} from '../../../../core/events/event-draft-dialog/event-draft-dialog.component';
+import { VenueEvent, organizerState, organizerStateTone } from '../../../../core/events/venue-event';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
+import { problemMessage } from '../../../../core/http/problem-message';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { dateOnlyFormat } from '../../../../shared/date/date-only';
 import { ConfirmationDialogService } from '../../../../shared/ui/confirmation-dialog/confirmation-dialog.service';
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
+import { SettingActionComponent } from '../../../../shared/ui/setting-action/setting-action.component';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
 import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../shared/ui/team-invite-dialog/team-invite-dialog.component';
 import { handoverInvitationId, ownerHandover } from '../../../../shared/ui/team-table/owner-handover';
-import { TeamInvitation } from '../../../../shared/ui/team-table/team.types';
 import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
-import { adminProblemMessage } from '../../admin-problem';
-import {
-  EventDraftDialogComponent,
-  EventDraftDialogData,
-  EventDraftDialogResult,
-} from '../../components/event-draft-dialog/event-draft-dialog.component';
+import { TeamInvitation } from '../../../../shared/ui/team-table/team.types';
 import { AdminApi } from '../../data-access/admin.api';
-import { AdminEvent } from '../../data-access/admin.types';
-import { organizerState, organizerStateTone } from '../../event-form';
 
 // One event draft with the handover to its organizer (plan 7.1) in the shared team table: a
 // single-use invitation, emailed to the organizer, that makes them the event owner (only for an active venue). Until then the admin can
@@ -40,8 +39,8 @@ import { organizerState, organizerStateTone } from '../../event-form';
     LoadingStateComponent,
     MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule,
     RouterLink,
+    SettingActionComponent,
     StatusBadgeComponent,
     TeamTableComponent,
     TranslocoDirective,
@@ -133,12 +132,16 @@ export class AdminEventPage {
       });
   }
 
-  protected editEvent(event: AdminEvent): void {
+  protected editEvent(event: VenueEvent): void {
     if (this.busy()) return;
 
     this.dialog
       .open<EventDraftDialogComponent, EventDraftDialogData, EventDraftDialogResult>(EventDraftDialogComponent, {
-        data: { event },
+        data: {
+          event,
+          save: (request) => this.api.updateEvent(event.id, request),
+          inviteOrganizer: (eventId, email) => this.api.issueOwnerInvitation(eventId, email),
+        },
         width: '32rem',
         maxWidth: 'calc(100vw - 2rem)',
       })
@@ -146,11 +149,11 @@ export class AdminEventPage {
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
       .subscribe(({ event: saved }) => {
         this.event.set(saved);
-        this.notification.success(this.transloco.translate('admin.event.edit.saved'));
+        this.notification.success(this.transloco.translate('eventDraft.saved'));
       });
   }
 
-  protected deleteEvent(event: AdminEvent): void {
+  protected deleteEvent(event: VenueEvent): void {
     if (this.busy()) return;
 
     const params = { name: event.name };
@@ -184,7 +187,7 @@ export class AdminEventPage {
 
   // The event may have changed meanwhile (e.g. the organizer accepted), so it is loaded again.
   private fail(error: unknown): void {
-    this.notification.error(adminProblemMessage(error, this.transloco));
+    this.notification.error(problemMessage(error, this.transloco));
     this.event.reload();
   }
 }

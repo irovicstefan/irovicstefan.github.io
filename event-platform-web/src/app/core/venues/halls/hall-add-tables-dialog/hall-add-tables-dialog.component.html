@@ -36,7 +36,7 @@
         <mat-form-field>
           <input id="hall-add-seats" matInput type="number" formControlName="maxSeats" min="1" [max]="limits.maxSeats" />
           @if (form.controls.maxSeats.invalid) {
-            <mat-error>{{ t('halls.seatsRange', { max: limits.maxSeats }) }}</mat-error>
+            <mat-error>{{ t('halls.range', { max: limits.maxSeats }) }}</mat-error>
           }
         </mat-form-field>
       </div>

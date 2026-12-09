@@ -94,7 +94,7 @@ internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventSt
         db.Events.Where(item => item.VenueOrganizationId != null && (venueId == null || item.VenueOrganizationId == venueId));
 
     private IQueryable<Invitation> PendingOwnerInvitations(Guid eventId, DateTimeOffset now) =>
-        db.PendingOwnerHandovers(now).Where(invitation => invitation.EventId == eventId);
+        db.Invitations.Pending(now).Where(invitation => invitation.Kind == InvitationKind.EventHandover && invitation.EventId == eventId);
 
     private IQueryable<VenueEvent> Query(Guid? venueId, DateTimeOffset now, Guid? eventId = null) =>
         from item in InScope(venueId).AsNoTracking()
@@ -107,13 +107,11 @@ internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventSt
              join user in db.Users on membership.UserId equals user.Id
              orderby user.DisplayName ?? user.Email, user.Id
              select new EventOrganizer(user.Id, user.DisplayName ?? user.Email, user.Email)).ToList(),
-            // Inlined (a helper method call inside the projection could not be translated to SQL): the
-            // handover invitation, only while the event has no owner (see PendingOwnerHandovers).
+            // The pending handover invitation (Pending() inlined: a helper call inside the projection
+            // cannot be translated to SQL).
             (from invitation in db.Invitations
-             where invitation.EventId == item.Id && invitation.EventRole == EventRole.Owner &&
-                 invitation.AcceptedAtUtc == null && invitation.RevokedAtUtc == null && invitation.ExpiresAtUtc > now &&
-                 !db.EventMemberships.Any(membership =>
-                     membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner)
+             where invitation.EventId == item.Id && invitation.Kind == InvitationKind.EventHandover &&
+                 invitation.AcceptedAtUtc == null && invitation.RevokedAtUtc == null && invitation.ExpiresAtUtc > now
              join creator in db.Users on invitation.CreatedByUserId equals creator.Id
              orderby invitation.CreatedAtUtc descending
              select new PendingInvitation(invitation.Email, invitation.CreatedAtUtc, invitation.ExpiresAtUtc, creator.DisplayName ?? creator.Email))

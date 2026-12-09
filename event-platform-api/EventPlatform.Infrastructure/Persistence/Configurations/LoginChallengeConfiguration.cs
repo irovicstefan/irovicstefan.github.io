@@ -12,7 +12,6 @@ internal sealed class LoginChallengeConfiguration : IEntityTypeConfiguration<Log
         builder.Property(challenge => challenge.CodeHash).HasMaxLength(32);
         builder.Property(challenge => challenge.TokenHash).HasMaxLength(32);
         builder.Property(challenge => challenge.ReturnUrl).HasMaxLength(LoginChallenge.MaxReturnUrlLength);
-        builder.Property(challenge => challenge.RequestedFromIp).HasMaxLength(LoginChallenge.MaxIpAddressLength);
         builder.HasIndex(challenge => challenge.TokenHash).IsUnique();
         // Requests and wrong codes per address in a time window (rate limits, locking).
         builder.HasIndex(challenge => new { challenge.Email, challenge.CreatedAtUtc });

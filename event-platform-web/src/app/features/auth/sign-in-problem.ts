@@ -21,7 +21,7 @@ export function signInProblem(
   const problem = getApiProblemDetails(error);
   const key = problem?.code ? problemKeys[problem.code] : undefined;
   return {
-    message: key ? transloco.translate(key) : problem?.detail || transloco.translate('navigationError.genericDescription'),
+    message: key ? transloco.translate(key) : problem?.detail || transloco.translate('common.actionFailed'),
     code: problem?.code,
     // Expected outcomes (a wrong code, a limit) need no trace for support.
     traceId: key ? undefined : problem?.traceId,

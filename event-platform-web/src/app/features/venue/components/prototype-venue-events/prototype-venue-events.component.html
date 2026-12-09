@@ -1,0 +1,19 @@
+<ul *transloco="let t" class="ep-link-list">
+  @for (event of events(); track event.id) {
+    <li>
+      <a class="ep-link-list-item" [routerLink]="[event.id]">
+        <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
+        <span class="ep-link-list-copy">
+          <strong>{{ event.name }}</strong>
+          <span class="ep-link-list-meta">{{ t('venuePortal.events.meta', { date: event.dateLabel, organizer: event.organizer }) }}</span>
+        </span>
+        @if (event.paid) {
+          <app-status-badge tone="success" dot>{{ t('venuePortal.events.active') }}</app-status-badge>
+        } @else {
+          <app-status-badge tone="warning" dot>{{ t('venuePortal.events.awaiting') }}</app-status-badge>
+        }
+        <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
+      </a>
+    </li>
+  }
+</ul>

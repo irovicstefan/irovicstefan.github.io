@@ -1,0 +1,29 @@
+@use '@angular/material' as mat;
+
+:host {
+  display: inline-flex;
+}
+
+.language-button mat-icon {
+  color: var(--ep-color-icon);
+}
+
+// Below 768px the button shows only its icon. Padding and icon spacing come from Material tokens;
+// min-width has no token, so it is set directly to keep a square 40px target.
+@media (max-width: 47.99rem) {
+  .language-label {
+    display: none;
+  }
+
+  .language-button {
+    min-width: var(--ep-control-height);
+
+    @include mat.button-overrides(
+      (
+        text-horizontal-padding: 0,
+        text-icon-spacing: 0,
+        text-icon-offset: 0,
+      )
+    );
+  }
+}

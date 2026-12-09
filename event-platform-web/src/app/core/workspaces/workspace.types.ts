@@ -2,6 +2,10 @@
 export type EventRole = 'owner' | 'editor' | 'viewer';
 export type VenueRole = 'owner' | 'coordinator';
 
+// From the strongest: the order of role choices and badges.
+export const eventRoles: readonly EventRole[] = ['owner', 'editor', 'viewer'];
+export const venueRoles: readonly VenueRole[] = ['owner', 'coordinator'];
+
 export interface EventMembership {
   readonly id: string;
   readonly name: string;

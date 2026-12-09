@@ -95,6 +95,7 @@ function loadGridstackStyles(document: Document): void {
   templateUrl: './hall-editor.component.html',
   styleUrl: './hall-editor.component.scss',
   encapsulation: ViewEncapsulation.None,
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
 })
 export class HallEditorComponent {
   private readonly destroyRef = inject(DestroyRef);
@@ -128,7 +129,7 @@ export class HallEditorComponent {
   protected readonly selected = computed(() => this.items().find(({ key }) => key === this.selectedKey()));
   protected readonly stats = computed(() => tableStats(this.items()));
   protected readonly remaining = computed(() => this.hall().itemLimit - this.items().length);
-  protected readonly dirty = computed(() => {
+  readonly dirty = computed(() => {
     const hall = this.hall();
     return (
       this.columns() !== hall.columns ||
@@ -162,11 +163,19 @@ export class HallEditorComponent {
 
   constructor() {
     loadGridstackStyles(inject(DOCUMENT));
-    // The draft follows the saved hall (first load, after a save or a reload).
+    // The draft follows the saved scheme (first load, after a save or a reload). Saving the hall's
+    // details passes a new hall with the same scheme version, which keeps the draft.
     effect(() => {
-      const hall = this.hall();
+      const hall = this.savedScheme();
       untracked(() => this.reset(hall));
     });
+  }
+
+  private readonly savedScheme = computed(() => this.hall(), { equal: (a, b) => a.id === b.id && a.version === b.version });
+
+  // Closing or reloading the tab with an unsaved scheme asks first (the browser shows its own text).
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.dirty()) event.preventDefault();
   }
 
   // One stable object per item until it changes: the gridstack item updates its node whenever its

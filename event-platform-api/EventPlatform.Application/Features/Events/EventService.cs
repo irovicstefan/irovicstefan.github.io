@@ -18,7 +18,9 @@ public sealed class EventService(IEventStore store, TimeProvider time)
     public async Task<Result<EventSummary>> UpdateAsync(
         Guid userId, Guid eventId, string name, DateOnly date, CancellationToken cancellationToken)
     {
-        if (!Event.TryNormalize(ref name, date, time.GetUtcNow()))
+        if (await store.FindAsync(userId, eventId, cancellationToken) is not { } saved)
+            return Result<EventSummary>.Failure(AppErrors.NotFound);
+        if (!Event.TryNormalize(ref name, date, saved.Date, time.GetUtcNow()))
             return Result<EventSummary>.Failure(AppErrors.InvalidRequest);
 
         return await store.UpdateAsync(eventId, name, date, cancellationToken)

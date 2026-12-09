@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using EventPlatform.Api.Resources;
 using EventPlatform.Application.Results;
 using Microsoft.AspNetCore.Mvc;
@@ -43,7 +44,7 @@ internal static class ApiProblems
     {
         var messages = context.RequestServices.GetRequiredService<IStringLocalizer<ProblemMessages>>();
         var fallbackCode = error.Kind == AppErrorKind.Validation ? AppErrors.InvalidRequest.Code : AppErrors.Unexpected.Code;
-        return new ProblemDetails
+        var problem = new ProblemDetails
         {
             Status = status ?? (error.Kind switch
             {
@@ -60,6 +61,13 @@ internal static class ApiProblems
             Detail = GetMessage(messages, error.Code, fallbackCode, "Detail"),
             Extensions = { ["code"] = error.Code, ["traceId"] = Activity.Current?.Id ?? context.TraceIdentifier }
         };
+        if (error.RetryAfter is { } retryAfter)
+        {
+            var seconds = (int)Math.Ceiling(Math.Max(1, retryAfter.TotalSeconds));
+            problem.Extensions["retryAfterSeconds"] = seconds;
+            context.Response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
+        }
+        return problem;
     }
 
     private static string GetMessage(IStringLocalizer<ProblemMessages> messages, string code, string fallbackCode, string part)

@@ -1,0 +1,115 @@
+<form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title>{{ t('eventDraft.title.' + mode) }}</h2>
+  <mat-dialog-content>
+    <p class="ep-dialog-description">{{ t('eventDraft.intro.' + mode) }}</p>
+    <div class="ep-dialog-fields">
+      @if (choosesVenue) {
+        @if (venues.error()) {
+          <app-error-state [title]="t('eventDraft.venuesLoadError')" [description]="t('common.loadFailed')">
+            <button matButton="outlined" type="button" (click)="venues.reload()">{{ t('common.retry') }}</button>
+          </app-error-state>
+        } @else if (venues.hasValue() && !venues.value().length) {
+          <p class="m-0 ep-text-muted">{{ t('eventDraft.noVenues') }}</p>
+        } @else {
+          <div class="ep-field">
+            <label id="event-draft-venue-label" class="ep-field-label" for="event-draft-venue">
+              {{ t('eventDraft.venue') }}<span class="ep-field-required" aria-hidden="true">*</span>
+            </label>
+            <mat-form-field>
+              <mat-select
+                id="event-draft-venue"
+                formControlName="venueId"
+                required
+                aria-labelledby="event-draft-venue-label"
+                [placeholder]="t(venues.isLoading() ? 'common.loading' : 'eventDraft.venuePlaceholder')"
+              >
+                @for (venue of venues.value(); track venue.id) {
+                  <mat-option [value]="venue.id">{{ venue.name }} · {{ venue.city }}</mat-option>
+                }
+              </mat-select>
+              @if (form.controls.venueId.hasError('required')) {
+                <mat-error>{{ t('eventDraft.venueRequired') }}</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        }
+      }
+      <div class="ep-field">
+        <label class="ep-field-label" for="event-draft-name">
+          {{ t('eventDraft.name') }}<span class="ep-field-required" aria-hidden="true">*</span>
+        </label>
+        <mat-form-field>
+          <input
+            id="event-draft-name"
+            matInput
+            formControlName="name"
+            autocomplete="off"
+            required
+            [maxlength]="nameMaxLength"
+            [readonly]="saving()"
+          />
+          <mat-hint>{{ t('eventDraft.nameHint') }}</mat-hint>
+          @if (form.controls.name.hasError('required')) {
+            <mat-error>{{ t('eventDraft.nameRequired') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      <div class="ep-field">
+        <label class="ep-field-label" for="event-draft-date">
+          {{ t('eventDraft.date') }}<span class="ep-field-required" aria-hidden="true">*</span>
+        </label>
+        <mat-form-field>
+          <input
+            id="event-draft-date"
+            matInput
+            formControlName="date"
+            required
+            [min]="minDate"
+            [matDatepicker]="datePicker"
+            [readonly]="saving()"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="datePicker" [disabled]="saving()" [aria-label]="t('eventDraft.openCalendar')" />
+          <mat-datepicker #datePicker />
+          @if (form.controls.date.hasError('matDatepickerParse')) {
+            <mat-error>{{ t('eventDraft.dateInvalid') }}</mat-error>
+          } @else if (form.controls.date.hasError('matDatepickerMin')) {
+            <mat-error>{{ t('eventDraft.datePast') }}</mat-error>
+          } @else if (form.controls.date.hasError('required')) {
+            <mat-error>{{ t('eventDraft.dateRequired') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+      @if (mode === 'create') {
+        <div class="ep-field">
+          <label class="ep-field-label" for="event-draft-organizer-email">{{ t('eventDraft.organizerEmail') }}</label>
+          <mat-form-field>
+            <input
+              id="event-draft-organizer-email"
+              matInput
+              type="email"
+              inputmode="email"
+              autocomplete="off"
+              formControlName="organizerEmail"
+              [maxlength]="emailMaxLength"
+              [readonly]="saving()"
+            />
+            <mat-hint>{{ t('eventDraft.organizerEmailHint') }}</mat-hint>
+            @if (form.controls.organizerEmail.hasError('email')) {
+              <mat-error>{{ t('common.team.emailInvalid') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      }
+      @if (errorMessage(); as message) {
+        <app-error-state [title]="t('eventDraft.error.' + mode)" [description]="message" />
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" mat-dialog-close [disabled]="saving()">{{ t('common.cancel') }}</button>
+    <button matButton="filled" type="submit" disabledInteractive [disabled]="saving()" [showProgress]="saving()">
+      <mat-spinner progressIndicator />
+      {{ t('eventDraft.submit.' + mode) }}
+    </button>
+  </mat-dialog-actions>
+</form>

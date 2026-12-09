@@ -24,7 +24,7 @@ public sealed class VenueOrganization : ISoftDeletable
     // How to get there and where to park.
     public string? ArrivalInfo { get; set; }
     public bool IsActive { get; set; } = true;
-    public DateTimeOffset CreatedAtUtc { get; init; }
+    public required DateTimeOffset CreatedAtUtc { get; init; }
     public DateTimeOffset? DeletedAtUtc { get; init; }
     public Guid? DeletedByUserId { get; init; }
 }

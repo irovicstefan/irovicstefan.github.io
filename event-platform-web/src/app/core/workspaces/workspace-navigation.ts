@@ -1,4 +1,12 @@
-import { AppNavigation, ContextSwitcher, ContextSwitcherItem, NavigationSection, WorkspaceKind } from '../layout/navigation.types';
+import {
+  AppNavigation,
+  ContextSwitcher,
+  ContextSwitcherItem,
+  NavigationItem,
+  NavigationSection,
+  WorkspaceKind,
+} from '../layout/navigation.types';
+import { isPrototypeEvent, isPrototypeVenue } from '../prototype/prototype-data';
 import { EventMembership, LastUsed, Memberships, WorkspacePlace } from './workspace.types';
 
 // The navigation of the signed-in area (plan 16.7.2), built from where the account works and where
@@ -36,28 +44,58 @@ export function placeOf([first, id]: readonly string[]): WorkspacePlace | undefi
 
 // Always venue, event, administration; a section exists only for a kind of access the account has
 // (or the current place). The venue and event sections point to the current one, else the last used,
-// else the first.
+// else the first. Planned pages are listed only for the prototype venue and events, and pages for
+// certain roles only to those roles (all pages while the role is unknown).
 export function navigationSections(navigation: AppNavigation, context: WorkspaceContext): readonly NavigationSection[] {
-  const venue = selected('venue', context.memberships?.venues ?? [], context);
-  const event = selected('event', upcomingFirst(context.memberships?.events ?? [], context.today), context);
+  const venues = context.memberships?.venues ?? [];
+  const events = context.memberships?.events ?? [];
+  const venue = selected('venue', venues, context);
+  const event = selected('event', upcomingFirst(events, context.today), context);
   const admin = context.memberships?.admin || context.place?.kind === 'admin';
 
-  const section = (kind: WorkspaceKind, root: string, name?: string): NavigationSection => ({
+  const section = (
+    kind: WorkspaceKind,
+    root: string,
+    name: string | undefined,
+    shows: (item: NavigationItem) => boolean,
+  ): NavigationSection => ({
     kind,
     labelKey: sectionLabelKeys[kind],
     name,
-    links: navigation[kind].map(({ labelKey, icon, path }) => ({
+    links: navigation[kind].filter(shows).map(({ labelKey, icon, path }) => ({
       labelKey,
       icon,
       url: path.startsWith('/') ? path : [root, path].filter(Boolean).join('/'),
       exact: path === '',
     })),
   });
+  const shows =
+    (prototype: boolean, role?: string) =>
+    ({ planned, roles }: NavigationItem): boolean =>
+      (!planned || prototype) && (!roles || !role || roles.includes(role));
 
   return [
-    ...(venue ? [section('venue', `/venues/${venue.id}`, venue.name)] : []),
-    ...(event ? [section('event', `/events/${event.id}`, event.name)] : []),
-    ...(admin ? [section('admin', '/admin')] : []),
+    ...(venue
+      ? [
+          section(
+            'venue',
+            `/venues/${venue.id}`,
+            venue.name,
+            isPrototypeVenue(venue.id) ? shows(true, 'owner') : shows(false, venues.find(({ id }) => id === venue.id)?.role),
+          ),
+        ]
+      : []),
+    ...(event
+      ? [
+          section(
+            'event',
+            `/events/${event.id}`,
+            event.name,
+            shows(isPrototypeEvent(event.id), events.find(({ id }) => id === event.id)?.role),
+          ),
+        ]
+      : []),
+    ...(admin ? [section('admin', '/admin', undefined, shows(false))] : []),
   ];
 }
 

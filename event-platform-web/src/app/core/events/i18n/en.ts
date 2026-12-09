@@ -1,0 +1,32 @@
+// Texts of the event draft dialog (scope "eventDraft"), shared by the venue and admin portals, which
+// register the scope in their routes.
+export default {
+  title: { create: 'New event', edit: 'Edit event' },
+  intro: {
+    create:
+      'Create a draft for a booked celebration, then invite its organizer by email. The organizer becomes the event owner and prepares guests and seating.',
+    edit: 'You can change the name and date until the organizer accepts the invitation. An invitation already sent keeps working.',
+  },
+  venue: 'Venue',
+  venuePlaceholder: 'Choose an active venue',
+  venueRequired: 'Choose a venue.',
+  venuesLoadError: 'The venues could not be loaded',
+  noVenues: 'No active venue yet. Create or activate a venue first.',
+  name: 'Event name',
+  nameHint: 'Any name, e.g. "Ana and Marko – wedding" or "40th birthday".',
+  nameRequired: 'Enter the event name.',
+  date: 'Date',
+  openCalendar: 'Open calendar',
+  dateRequired: 'Choose the date.',
+  dateInvalid: 'Enter a valid date.',
+  datePast: 'The date cannot be in the past.',
+  organizerEmail: 'Organizer email',
+  organizerEmailHint: 'Optional. We email the invitation right away; you can also invite the organizer later.',
+  error: { create: 'The event was not created', edit: 'The event was not saved' },
+  submit: { create: 'Create event', edit: 'Save changes' },
+  created: 'Event "{{ name }}" created. Now invite its organizer.',
+  createdInvited: 'Event "{{ name }}" created and the invitation sent to {{ email }}.',
+  createdNotSent: 'Event "{{ name }}" created, but the invitation email could not be sent. Send it again in the organizer section.',
+  createdNotInvited: 'Event "{{ name }}" created, but the organizer was not invited. {{ reason }}',
+  saved: 'Event saved.',
+};

@@ -92,7 +92,7 @@ public sealed class EventsController(
     public async Task<ActionResult<Team<EventRole>>> SetMemberRole(
         Guid eventId, Guid userId, EventRoleRequest request, CancellationToken cancellationToken) =>
         (await AuthorizeEventAsync(eventId, ApiAuthorization.ManageEvent, cancellationToken)).Denied ??
-        (await team.SetMemberRoleAsync(eventId, userId, request.Role!.Value, cancellationToken)).ToActionResult(this);
+        (await team.SetMemberRoleAsync(eventId, userId, request.Role!.Value, account.Id, cancellationToken)).ToActionResult(this);
 
     // Deactivates the membership (409 EVENT_LAST_OWNER for the last active owner).
     [HttpDelete("{eventId:guid}/members/{userId:guid}")]

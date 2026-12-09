@@ -14,7 +14,7 @@
     } @else {
       <app-error-state
         [title]="t('eventPortal.seating.loadError')"
-        [description]="problem()?.detail || t('navigationError.genericDescription')"
+        [description]="problem()?.detail || t('common.loadFailed')"
         [traceId]="problem()?.traceId"
       >
         <button matButton="outlined" type="button" (click)="venue.reload()">{{ t('common.retry') }}</button>

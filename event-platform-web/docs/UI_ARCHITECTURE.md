@@ -160,16 +160,17 @@ Datepicker and timepicker use the native date adapter from `provideMaterialDefau
 | `.ep-link-list`, `.ep-link-list-item`, `-icon`, `-copy`, `-meta`, `-chevron` | bordered list of navigation rows (events, venues): icon, title with metadata, trailing badge and chevron |
 | `.ep-surface-shell`, `.ep-surface-header`, `.ep-surface-body` | bordered card with a header row (title, hint `<p>`, action) and padded body |
 | `.ep-table-shell`, `.ep-table-toolbar`, `.ep-table-scroll`, `.ep-table`, `.ep-table-number`, `.ep-table-nowrap`, `.ep-table-actions`, `.ep-row-actions`, `.ep-table-state` | Material tables; an `app-empty-state` directly inside the shell loses its own border. A table without interactive cells that can scroll sideways gets `tabindex="0" role="region" aria-labelledby="<heading id>"` on `.ep-table-scroll`, so keyboard users can scroll it (the enclosing section then carries no label of its own) |
+| `.ep-table-stack` (on the `table`), `.ep-table-wide`, `[attr.data-label]` | below 640px a row stops scrolling sideways: the first cell (the name) on top, the other cells as muted lines under it, `.ep-table-actions` on the right; cells marked `.ep-table-wide` are left out there, and a cell with `data-label` (a count) shows its column name. The header stays for screen readers. Every list table uses it; tables that compare numbers across columns (the kitchen view) keep scrolling |
 | `.ep-table-paginator` | `mat-paginator` as the table footer (last child of `.ep-table-shell`); labels are translated globally by `TranslatedPaginatorIntl` |
-| `.ep-search-field` | 18rem search field in a toolbar |
+| `.ep-search-field` | 18rem search field in a toolbar; below 640px it shares the row with the status filter |
 | `.ep-field`, `.ep-field-label`, `.ep-field-required` | labeled form control |
 | `.ep-text-muted` | secondary text (counts, metadata, "not assigned") |
-| `.ep-dialog-description`, `.ep-dialog-fields`, `.ep-dialog-error` | dialog forms |
-| `.ep-setting-fields`, `.ep-setting-field`, `.ep-setting-field-copy` | label-and-control rows on settings pages |
+| `.ep-dialog-description`, `.ep-dialog-fields` | dialog forms; a failed request is shown in the dialog with `app-error-state` |
+| `.ep-setting-fields`, `.ep-setting-field`, `.ep-setting-field-copy` | label-and-control rows on settings pages; a row whose control is one action is `app-setting-action` |
 | `.ep-form-field-prefix`, `.ep-form-field-icon`, `.ep-form-field-action` | icon prefix and trailing clear button in a form field |
-| `.ep-form-error` | form-level error text |
 | `.ep-snackbar--{success,info,warning,error}` | snackbar `panelClass` |
 | `.ep-menu-item-danger` | destructive menu item |
+| `.ep-back-link` | `<a matButton="text" class="ep-back-link">` with an `arrow_back` icon above the header of a detail page, back to its list |
 | `.ep-menu-item-selected` | selected item of a single-choice menu (`role="menuitemradio"`): primary check and semibold label; unselected items keep an invisible check so labels align |
 | `.ep-menu-heading` | small muted heading above a group of menu items |
 
@@ -199,12 +200,19 @@ Page structure:
 | `ConfirmationDialogService.confirm({ title, message, confirmLabel, tone })` | confirming an action; emits `true` only when confirmed |
 | `NotificationService.success / info / warning / error(message)` | short feedback after an action; errors stay until dismissed and are announced assertively |
 | `matchesSearch(query, ...texts)` (`shared/text`) | client-side search that ignores case and diacritics, including "đ" / "dj" |
-| `<app-team-table heading roleKeyPrefix [members] [invitations] [memberLimit] [roles] ownerRole [canManageMembers] [canManageInvitations] (invite) (roleChange) (remove) (revoke)>` + `teamActions` content | the only way people are managed (event collaborators, venue team, organizer handover, admin views): members and pending invitations in one table with Member, Role and Status columns and a row menu, seats taken in the header; confirms removing, revoking and granting `ownerRole`; the own row has no actions; the parent loads the team (`Team` in `team.types.ts`) and performs the requests. `ownerHandover()` maps an event's organizers and handover invitation to its rows |
+| `<app-table-filter [options] labelKeyPrefix [label] [(value)]>` | the status filter of a table toolbar: toggle buttons where there is room, a dropdown below 640px |
+| `<app-setting-action [title] [description] [label] [tone] [disabled] [running] (action)>` | a settings row with one action and its progress state (sign out other devices, activate or deactivate, delete); `tone="danger"` is the red text button of the dangerous actions at the bottom of a detail page, always confirmed by the owner first; no `label`, no button (a row that only informs) |
+| `<app-language-menu>` (`core/layout`) | the language choice: in the app header and on every page outside the shell (public site, sign-in, error page) |
+| `<app-team-manager [client] heading description [roles] defaultRole roleHintKeyPrefix inviteTitle inviteText [addsExistingAccounts] [canInvite] [memberLinkBase]>` (`core/teams`) | a whole team (venue team, event collaborators, a venue's team in the admin portal): loads it, invites, resends, changes roles, removes and revokes through a `TeamClient` built by the portal's API (`VenuesApi.team()`, `EventsApi.team()`, `AdminApi.venueTeam()`), and shows it in `app-team-table` |
+| `<app-team-table heading roleKeyPrefix [members] [invitations] [memberLimit] [roles] ownerRole [canManageMembers] [canManageInvitations] (invite) (roleChange) (remove) (revoke)>` + `teamActions` content | the presentation of every team (inside `app-team-manager`, and directly for the organizer handover and admin views): members and pending invitations in one table with Member, Role and Status columns and a row menu, seats taken in the header; confirms removing, revoking and granting `ownerRole`; the own row has no actions; the parent loads the team (`Team` in `team.types.ts`) and performs the requests. `ownerHandover()` maps an event's organizers and handover invitation to its rows |
 | `TeamInviteDialogComponent` with `TeamInviteDialogData` | inviting into any team: role choice (skipped for a single role) with a hint, then the link shown once in `<app-invitation-link [link] canRevoke (revoke)>` for copying; shows the API problem (full team, daily limit) in the dialog |
 | `<app-hall-list [client] [canManage] [hallLink]>`, `<app-hall-workspace [client] [hallId] [canManage] [listLink]>` (`core/venues/halls`) | the halls of a venue and one hall (details, scheme editor, deletion) in the venue and admin portals; a `HallsClient` from the portal's API performs the requests |
 | `<app-hall-editor [hall] [canEdit] [saving] (save)>` | scheme editor: gridstack grid on tablet and desktop, arrow-key moves on the grid and the item list (closed by default on every screen, opened with a disclosure button) with an edit dialog, saved as a whole with a version check; gridstack's stylesheet is the non-injected `gridstack.css` bundle, loaded by the editor |
 | `<app-hall-map [columns] [rows] [items]>` | the scheme for reading (CSS grid, no library): coordinators, phones, later organizers and guests; cells never shrink below `--ep-hall-cell-min`, so a phone scrolls the map sideways |
-| `requiredText` (`shared/forms`) | required text validator that does not accept whitespace alone |
+| `requiredText`, `emailAddress` (`shared/forms`) | required text that is not whitespace alone; an email address by the same rule as the API |
+| `EventDraftDialogComponent` with `EventDraftDialogData`, `announceCreatedEvent()` (`core/events`) | creating and editing an event draft in the venue and admin portals (name, date, venue, optional organizer email); the portal passes the requests |
+| `confirmLeavingUnsaved` (`core/routing`) with `UnsavedChanges` | `canDeactivate` guard of a page that implements `hasUnsavedChanges()` (the hall editor); the page also warns on `beforeunload` |
+| `problemMessage(error, transloco)` (`core/http`) | the message of a failed action: the API's translated `detail`, else "The change was not saved" |
 | `toDateOnly`, `fromDateOnly`, `dateOnlyFormat` (`shared/date`) | API calendar dates (`"yyyy-MM-dd"`): convert to and from a datepicker value and format without shifting a day |
 
 Entity screens follow one shape (plan 16.7.2): a list page is a table with search, status filter and the primary action at the top right, and a row opens the detail. A detail page shows, in this order, the header (name and status), the details form, table sections (e.g. the team) and the dangerous actions at the bottom.

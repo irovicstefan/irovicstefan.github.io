@@ -1,0 +1,30 @@
+<ng-container *transloco="let t">
+  <button
+    matButton="text"
+    class="language-button"
+    type="button"
+    [attr.aria-label]="t('header.language') + ': ' + activeLanguageLabel()"
+    [matMenuTriggerFor]="languageMenu"
+  >
+    <mat-icon aria-hidden="true" svgIcon="translate"></mat-icon>
+    <span class="language-label">{{ activeLanguageLabel() }}</span>
+  </button>
+
+  <mat-menu #languageMenu="matMenu" xPosition="before">
+    @for (language of languages; track language.code) {
+      @let selected = activeLanguage() === language.code;
+      <button
+        mat-menu-item
+        type="button"
+        role="menuitemradio"
+        [attr.lang]="language.code"
+        [class.ep-menu-item-selected]="selected"
+        [attr.aria-checked]="selected"
+        (click)="select(language.code)"
+      >
+        <mat-icon [class.invisible]="!selected" aria-hidden="true" svgIcon="check"></mat-icon>
+        <span>{{ language.label }}</span>
+      </button>
+    }
+  </mat-menu>
+</ng-container>

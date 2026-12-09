@@ -4,6 +4,9 @@ namespace EventPlatform.Application.Features.Auth;
 // holds codes or tokens. Kept 90 days, then removed by retention (plan 18.1, AC-24).
 public sealed class AuthEvent
 {
+    // An IPv6 address in text form.
+    public const int MaxIpAddressLength = 45;
+
     public long Id { get; init; }
     public DateTimeOffset OccurredAtUtc { get; init; }
     public AuthEventKind Kind { get; init; }

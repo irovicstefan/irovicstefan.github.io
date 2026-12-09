@@ -45,5 +45,33 @@
         </div>
       </div>
     </form>
+
+    <section class="ep-surface-shell mt-6" aria-labelledby="ds-danger-zone">
+      <div class="ep-surface-header">
+        <div>
+          <h2 id="ds-danger-zone">{{ t('designSystem.surfaces.dangerZone') }}</h2>
+          <p>{{ t('designSystem.surfaces.dangerZoneHint') }}</p>
+        </div>
+      </div>
+      <div class="ep-surface-body ep-setting-fields">
+        <app-setting-action
+          [title]="t('designSystem.surfaces.signOutOthers')"
+          [description]="t('designSystem.surfaces.signOutOthersText')"
+          [label]="t('designSystem.surfaces.signOutOthers')"
+          [running]="running() === 'signOut'"
+          [disabled]="running() !== null"
+          (action)="run('signOut')"
+        />
+        <app-setting-action
+          tone="danger"
+          [title]="t('designSystem.surfaces.deleteEvent')"
+          [description]="t('designSystem.surfaces.deleteEventText')"
+          [label]="t('designSystem.surfaces.deleteEvent')"
+          [running]="running() === 'delete'"
+          [disabled]="running() !== null"
+          (action)="run('delete')"
+        />
+      </div>
+    </section>
   </app-ds-section>
 </ng-container>

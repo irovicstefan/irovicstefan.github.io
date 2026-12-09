@@ -2,7 +2,6 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,6 +18,7 @@ import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-sta
 import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
+import { TableFilterComponent } from '../../../../shared/ui/table-filter/table-filter.component';
 import { CreateVenueDialogComponent } from '../../components/create-venue-dialog/create-venue-dialog.component';
 import { AdminApi } from '../../data-access/admin.api';
 import { AdminVenue, CreatedVenue } from '../../data-access/admin.types';
@@ -42,7 +42,6 @@ type VenueFilter = keyof typeof venueFilters;
     ErrorStateComponent,
     LoadingStateComponent,
     MatButtonModule,
-    MatButtonToggleModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
@@ -50,6 +49,7 @@ type VenueFilter = keyof typeof venueFilters;
     ReactiveFormsModule,
     RouterLink,
     StatusBadgeComponent,
+    TableFilterComponent,
     TranslocoDirective,
   ],
   templateUrl: './admin-venues.page.html',
@@ -112,7 +112,13 @@ export class AdminVenuesPage {
 
   // Says what happened to the owner; a missing email is a warning, because the owner does not know yet.
   private announceCreated({ name, ownerEmail: email, ownerAdded, emailSent }: CreatedVenue): void {
-    const key = ownerAdded ? (emailSent ? 'createdOwnerAdded' : 'createdOwnerNotNotified') : emailSent ? 'createdInvited' : 'createdNotSent';
+    const key = ownerAdded
+      ? emailSent
+        ? 'createdOwnerAdded'
+        : 'createdOwnerNotNotified'
+      : emailSent
+        ? 'createdInvited'
+        : 'createdNotSent';
     const message = this.transloco.translate(`admin.venues.${key}`, { name, email });
     if (emailSent) this.notification.success(message);
     else this.notification.warning(message);

@@ -13,7 +13,6 @@ internal sealed class AppUserConfiguration : IEntityTypeConfiguration<AppUser>
         builder.Property(user => user.Email).HasMaxLength(EmailAddresses.MaxLength);
         builder.Property(user => user.DisplayName).HasMaxLength(AppUser.MaxDisplayNameLength);
         builder.Property(user => user.PlatformRole).HasConversion<string>().HasMaxLength(32);
-        builder.Property(user => user.CreatedAtUtc).HasDefaultValueSql("CURRENT_TIMESTAMP");
         // Addresses are stored normalized, so a plain unique index is one account per mailbox.
         builder.HasIndex(user => user.Email).IsUnique().HasDatabaseName(EmailIndex);
     }

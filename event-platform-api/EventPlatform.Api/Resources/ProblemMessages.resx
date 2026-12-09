@@ -7,11 +7,11 @@
   <data name="AUTH_REQUIRED_Title" xml:space="preserve"><value>Sign-in required</value></data>
   <data name="AUTH_REQUIRED_Detail" xml:space="preserve"><value>Sign in to continue.</value></data>
   <data name="ACCESS_DENIED_Title" xml:space="preserve"><value>Access denied</value></data>
-  <data name="ACCESS_DENIED_Detail" xml:space="preserve"><value>You do not have permission to access this resource.</value></data>
+  <data name="ACCESS_DENIED_Detail" xml:space="preserve"><value>Your role does not allow this. Ask an owner if you need it.</value></data>
   <data name="ACCOUNT_DISABLED_Title" xml:space="preserve"><value>Account disabled</value></data>
   <data name="ACCOUNT_DISABLED_Detail" xml:space="preserve"><value>Contact support for assistance.</value></data>
   <data name="RESOURCE_NOT_FOUND_Title" xml:space="preserve"><value>Not found</value></data>
-  <data name="RESOURCE_NOT_FOUND_Detail" xml:space="preserve"><value>The requested resource is unavailable.</value></data>
+  <data name="RESOURCE_NOT_FOUND_Detail" xml:space="preserve"><value>It no longer exists, or you no longer have access to it. Reload the page.</value></data>
   <data name="INVALID_XSRF_TOKEN_Title" xml:space="preserve"><value>Request verification failed</value></data>
   <data name="INVALID_XSRF_TOKEN_Detail" xml:space="preserve"><value>Reload the page and try again.</value></data>
   <data name="METHOD_NOT_ALLOWED_Title" xml:space="preserve"><value>Method not allowed</value></data>
@@ -42,6 +42,8 @@
   <data name="TEAM_LIMIT_REACHED_Detail" xml:space="preserve"><value>Every seat of this team is taken by a member or a pending invitation. Remove a member or revoke an invitation first.</value></data>
   <data name="TEAM_MEMBER_EXISTS_Title" xml:space="preserve"><value>Already a member</value></data>
   <data name="TEAM_MEMBER_EXISTS_Detail" xml:space="preserve"><value>The person with this email address is already a member of this team.</value></data>
+  <data name="TEAM_OWN_ROLE_Title" xml:space="preserve"><value>Own role</value></data>
+  <data name="TEAM_OWN_ROLE_Detail" xml:space="preserve"><value>Another owner changes your role. You can leave the team yourself.</value></data>
   <data name="INVITATION_DAILY_LIMIT_Title" xml:space="preserve"><value>Too many invitations today</value></data>
   <data name="INVITATION_DAILY_LIMIT_Detail" xml:space="preserve"><value>You have created the maximum number of invitations for today. Try again tomorrow.</value></data>
   <data name="INVITATION_UNAVAILABLE_Title" xml:space="preserve"><value>Invitation no longer valid</value></data>
@@ -60,6 +62,8 @@
   <data name="SIGN_IN_LOCKED_Detail" xml:space="preserve"><value>Too many wrong codes for this address. Try again in an hour.</value></data>
   <data name="SIGN_IN_TOO_SOON_Title" xml:space="preserve"><value>Please wait</value></data>
   <data name="SIGN_IN_TOO_SOON_Detail" xml:space="preserve"><value>A code was sent a moment ago. Wait a minute before asking for a new one.</value></data>
+  <data name="RATE_LIMITED_Title" xml:space="preserve"><value>Too many requests</value></data>
+  <data name="RATE_LIMITED_Detail" xml:space="preserve"><value>Too many requests from this network. Try again in an hour.</value></data>
   <data name="SIGN_IN_RATE_LIMITED_Title" xml:space="preserve"><value>Too many requests</value></data>
   <data name="SIGN_IN_RATE_LIMITED_Detail" xml:space="preserve"><value>Too many sign-in requests. Try again later.</value></data>
   <data name="EMAIL_UNAVAILABLE_Title" xml:space="preserve"><value>Email could not be sent</value></data>

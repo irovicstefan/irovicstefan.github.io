@@ -1092,7 +1092,7 @@ Aktivacija (plaćanje) i dan proslave:
 
 1. Korisnik unese email (uz Cloudflare Turnstile proveru) i dobije odgovor koji je uvek isti: „Ako je adresa ispravna, poslali smo kod.“ Odgovor ne otkriva da li nalog postoji.
 2. Mejl na jeziku korisnika sadrži šestocifreni kod i link za prijavu jednim klikom. Kod služi kada je mejl otvoren na drugom uređaju, link kada je na istom.
-3. Korisnik unese kod (polje prima i nalepljen kod) ili otvori link. „Pošalji ponovo“ je dostupno posle 60 sekundi, „Promeni adresu“ vraća na prvi korak.
+3. Korisnik unese kod (polje prima i nalepljen kod) ili otvori link. „Pošalji ponovo“ je dostupno posle 60 sekundi, „Promeni adresu“ vraća na prvi korak. Ako je novi kod zatražen prerano (na primer, prvi je tražen na laptopu, a odmah zatim na telefonu), API vraća koliko još treba čekati (`Retry-After`), a stranica prelazi na unos koda i prikazuje odbrojavanje.
 4. Posle uspešne provere server izdaje sesiju. Pri prvoj prijavi korisnik unosi ime i prezime („Kako da vas zovemo?“), koje se kasnije menja u profilu; email je identitet naloga.
 5. Prijava vraća korisnika tamo odakle je krenuo (npr. na `/invite/:token`), inače na početno mesto (16.7.2).
 
@@ -1113,7 +1113,7 @@ Aktivacija (plaćanje) i dan proslave:
 | Otkrivanje postojećih naloga | Isti odgovor i isto ponašanje za postojeću i nepostojeću adresu |
 | Ukraden kolačić, deaktiviran nalog | Sesije se čuvaju u bazi i mogu se odmah poništiti |
 
-Ograničenja koriste ugrađeni ASP.NET Core rate limiting i brojače u bazi; vrednosti su u podešavanjima API-ja. Svaka prijava i neuspeh beleže se u evidenciju prijava (vreme, ishod, nalog ili adresa, IP), bez kodova i tokena, sa rokom čuvanja od 90 dana.
+Ograničenja koriste ugrađeni ASP.NET Core rate limiting i brojače u bazi; vrednosti su u podešavanjima API-ja. Svaka prijava i neuspeh beleže se u evidenciju prijava (vreme, ishod, nalog ili adresa, IP), bez kodova i tokena, sa rokom čuvanja od 90 dana. Ishodi su: poslat kod, kod nije poslat (greška servisa za mejlove), prerano tražen kod, ograničenje broja kodova, pogrešan kod, zaključana adresa, neispravan ili iskorišćen link, ispravan kod za deaktiviran nalog i uspešna prijava.
 
 **Sesija:**
 
@@ -1158,6 +1158,9 @@ Ograničenja koriste ugrađeni ASP.NET Core rate limiting i brojače u bazi; vre
 - Link može da se kopira samo odmah posle slanja ili ponovnog slanja. Kasnije se ne može prikazati, jer se token ne čuva.
 - Ako slanje mejla ne uspe, poziv ipak nastaje. Odgovor to kaže, a dijalog nudi kopiranje linka i „Pošalji ponovo“.
 - Svako slanje, i ponovno, broji se u postojeću kvotu od 20 poziva dnevno po nalogu. Limit mesta (10 po objektu i po događaju) važi kao i do sada (19.1).
+- Poziv ima vrstu: predaja događaja organizatoru (uvek uloga `Owner`), poziv u tim događaja ili poziv u tim objekta. Vrsta se čuva uz poziv, a baza proverava da vrsta, cilj (događaj ili objekat) i uloga odgovaraju jedna drugoj.
+- Svoju ulogu niko ne menja sam: ulogu menja drugi vlasnik, i to proverava API, ne samo korisnički interfejs. Član može sam da napusti tim, ali samo ako u timu ostaje bar još jedan aktivan vlasnik (usvojeno 9.12.2026).
+- Otvaranje i prihvatanje linka poziva ograničeno je po IP adresi (100 zahteva na sat), uz token od 256 bita i jednokratnu upotrebu.
 - Novi objekat do prihvatanja poziva nema vlasnika. Tada objektom upravlja admin u admin portalu. Ako poziv istekne ili se opozove, admin šalje novi. Pravilo „objekat uvek ima bar jednog aktivnog vlasnika“ važi od prvog prihvaćenog poziva.
 
 **Mejl poziva:**
@@ -1215,13 +1218,13 @@ Dijagram prikazuje konceptualne relacije, ne kompletnu fizičku šemu. U prvoj v
 | ExternalLogin | Kasnije: spoljna prijava (npr. Google) vezana za nalog, provajder i njegov ID korisnika |
 | AuthEvent | Evidencija prijava (16.8): vreme, ishod, nalog ili adresa, IP; čuva se 90 dana |
 | VenueOrganization | Partnerski nalog, naziv, status verifikacije, logo, osnovna podešavanja |
-| VenueMembership | User, partner, uloga, aktivnost i audit |
+| VenueMembership | User, partner, uloga, aktivnost i vreme nastanka |
 | VenueLocation | Fizička adresa, kontakti, vremenska zona, informacije o parkingu. U MVP-u (jedna lokacija po objektu) adresa, kontakt, opis i dolazak/parking stoje na samom objektu, kao i grad; zasebna lokacija uvodi se sa drugom lokacijom |
 | Hall | Sala objekta: naziv, nivo, pristupačnost, napomena i dimenzije mreže; jedna šema po sali u MVP-u |
 | HallLayoutTemplate | Varijante šeme sale; u MVP-u nije potrebna, jer je šema deo sale |
 | HallItem | Sto ili orijentir šeme: stabilni ID, vrsta, oznaka, oblik, položaj i veličina na mreži, najveći broj mesta i oznaka posebnog stola |
 | Event | ID, proizvoljan naziv, opcioni type code, datum/vreme, timezone, lifecycle, default locale, enabled modules |
-| EventMembership | Vlasnik/uređivač/čitalac i konkretna prava u jednom događaju |
+| EventMembership | Vlasnik/uređivač/čitalac i konkretna prava u jednom događaju, aktivnost i vreme nastanka |
 | EventVenueAccess | Veza događaja sa partnerskim objektom i opseg prava. Operativni pristup zahteva aktivno pravo korišćenja događaja. |
 | EventLayout | Raspored događaja: kopija šeme sale, izvorna sala, dimenzije mreže, verzija za proveru istovremenih izmena; kasnije potvrđene verzije |
 | EventLayoutItem | Sto ili orijentir događaja: kopija stavke šeme (poreklo opciono), oznaka, položaj, najveći broj mesta i oznaka „ne koristimo“ |
@@ -1237,7 +1240,7 @@ Dijagram prikazuje konceptualne relacije, ne kompletnu fizičku šemu. U prvoj v
 | ThemeSettings | Boje, tema, fotografija, logo i osnovni vizuelni parametri |
 | SeatingSnapshot | Potvrđena operativna verzija sa potrebnim podacima, brojem i vremenom |
 | Publication / PublishedSnapshot | Odabrana gostujuća verzija, javne sekcije, referenca na seating verziju, status i vreme |
-| AccessToken / Invitation | Opozivi, slučajni i vremenski ograničeni tokeni; hash za osetljive tokene. Poziv u tim nosi email primaoca i važi samo za nalog sa tom adresom (16.9) |
+| AccessToken / Invitation | Opozivi, slučajni i vremenski ograničeni tokeni; hash za osetljive tokene. Poziv nosi vrstu (predaja događaja, tim događaja, tim objekta), email primaoca i važi samo za nalog sa tom adresom (16.9) |
 | Payment | Transakcija/evidencija, iznos kao decimal/minor units, valuta, provider reference, status |
 | EventEntitlement | Pravo pristupa i objave, trajanje, razlog plaćeno/pilot/drugo, istorija |
 | AuditLog | Actor, akcija, scope, timestamp i bezbedan sažetak, bez kopiranja nepotrebnog PII-ja |
@@ -1256,7 +1259,8 @@ Kasniji entiteti: `InvitationTemplate`, `RsvpResponse`, `Reminder`, `BudgetItem`
 7. Objavljena gostujuća verzija i potvrđena radna verzija se čuvaju kao kontrolisani snapshot/revizija; privatne beleške ne ulaze u javni snapshot.
 8. Objava je moguća uz validno pravo korišćenja događaja; ponovna objava ne kreira novu uplatu. Provider webhook i manual aktivacija se bezbedno evidentiraju i ne dupliraju.
 9. Lokalizovani nazivi nisu primarni ključevi statusa ili tipova. Locale i time zone su nezavisni; server timestamp čuvati jednoznačno, event lokalni datum/vreme prikazivati u njegovoj vremenskoj zoni.
-10. Brisanje i arhiviranje moraju poštovati ugovoreni retention i zakonske obaveze; soft delete nije sam po sebi trajno brisanje ličnih podataka. Backup-i imaju sopstveni rok isteka. Brisanje u aplikaciji je uvek logičko (soft delete): red ostaje u bazi kao zapis o tome ko je i kada obrisao, a trajno brisanje ličnih podataka je zaseban postupak po isteku roka čuvanja (AC-24).
+10. Vrednosti poput vremena nastanka, aktivnosti i statusa postavlja aplikacija pri upisu; šema baze nema podrazumevane vrednosti koje bi mogle da se razlikuju od pravila u kodu (usvojeno 9.12.2026, uz novu početnu migraciju).
+11. Brisanje i arhiviranje moraju poštovati ugovoreni retention i zakonske obaveze; soft delete nije sam po sebi trajno brisanje ličnih podataka. Backup-i imaju sopstveni rok isteka. Brisanje u aplikaciji je uvek logičko (soft delete): red ostaje u bazi kao zapis o tome ko je i kada obrisao, a trajno brisanje ličnih podataka je zaseban postupak po isteku roka čuvanja (AC-24).
 
 ## 18. Bezbednost, privatnost i pouzdanost
 
@@ -1278,7 +1282,7 @@ Ovo su projektne preporuke, ne pravna procena konkretnog poslovanja.
 
 - HTTPS, sigurni kolačići/sesije, zaštita od CSRF gde je primenljivo, pravilna CORS politika, validacija ulaza, output encoding, CSP i sanitizacija korisničkog sadržaja.
 - Autentifikacija i resource-based authorization na svakom privatnom endpointu; ulogu nikad ne uzimati iz neproverenog klijentskog zahteva. Izolacija podataka i testovi protiv IDOR/BOLA propusta između događaja i partnera.
-- Minimalna prava za platformske i venue administratore. Platformsku administraciju mogu da otvore aktivni nalozi sa lokalnom ulogom `Admin`; uloga se dodeljuje ručno, samo poznatim nalozima (u pilotu jedan), a prvi admin se određuje podešavanjem API-ja. Svi se prijavljuju kodom iz mejla (16.8); pristup vlasnika i timova je ograničen na sopstvene objekte i događaje, a nalog se blokira deaktivacijom (`is_active`), koja poništava i sve njegove sesije. Pokušaje prijave ograničava aplikacija (kod, adresa, IP, Turnstile; 16.8). Dodatni drugi faktor za admine razmatra se kada admin dobije pristup podacima gostiju ili kada bude više admina. Aplikacija ograničava i pokušaje prihvatanja poziva, pretrage gosta i unosa PIN-a kada se ti tokovi povežu sa API-jem.
+- Minimalna prava za platformske i venue administratore. Platformsku administraciju mogu da otvore aktivni nalozi sa lokalnom ulogom `Admin`; uloga se dodeljuje ručno, samo poznatim nalozima (u pilotu jedan), a prvi admin se određuje podešavanjem API-ja. Svi se prijavljuju kodom iz mejla (16.8); pristup vlasnika i timova je ograničen na sopstvene objekte i događaje, a nalog se blokira deaktivacijom (`is_active`), koja poništava i sve njegove sesije. Pokušaje prijave ograničava aplikacija (kod, adresa, IP, Turnstile; 16.8). Dodatni drugi faktor za admine razmatra se kada admin dobije pristup podacima gostiju ili kada bude više admina. Otvaranje i prihvatanje linkova poziva ograničeno je po IP adresi (16.9); aplikacija će ograničavati i pretragu gosta i unos PIN-a kada se ti tokovi povežu sa API-jem.
 - Tokeni za pozive, RSVP i privatne linkove su dovoljno nasumični, vremenski ograničeni i opozivi. Javni ulazni QR ne sme odavati pristup administraciji ili personalizovanom RSVP-u. Ne upisivati tajne tokene u logove ili analytics.
 - Javni lookup ne vraća spisak gostiju, posebne obroke, privatne napomene, kontakte ili listu kandidata. Rate limiting po događaju i odgovarajućim signalima, kontrola pokušaja i sprečavanje enumeracije; opcioni individualni kod/link za privatnije događaje. Kod neuspeha dati neutralnu poruku i uputiti na osoblje.
 - Šifrovanje u transportu i pri skladištenju prema izabranim servisima, secrets van repozitorijuma, kontrola pristupa bazi/storage-u, rotacija ključeva i zakrpe zavisnosti.

@@ -77,7 +77,7 @@ export class TeamInviteDialogComponent {
   protected readonly data = inject<TeamInviteDialogData>(MAT_DIALOG_DATA);
 
   protected readonly emailMaxLength = emailAddressMaxLength;
-  protected readonly errorTitleKey = this.data.addsExistingAccounts ? 'common.team.addError' : 'common.team.inviteError';
+  private readonly sendErrorKey = this.data.addsExistingAccounts ? 'common.team.addError' : 'common.team.inviteError';
   protected readonly form = new FormGroup({
     email: new FormControl(this.data.resend?.email ?? '', { nonNullable: true, validators: [requiredText, emailAddress] }),
     role: new FormControl(this.data.resend?.role ?? this.data.defaultRole, { nonNullable: true, validators: Validators.required }),
@@ -85,8 +85,7 @@ export class TeamInviteDialogComponent {
   protected readonly issued = signal<IssuedLink | null>(null);
   protected readonly added = signal<TeamMemberAdded | null>(null);
   protected readonly running = signal<'invite' | 'revoke' | null>(null);
-  protected readonly errorMessage = signal<string | null>(null);
-  protected readonly traceId = signal<string | undefined>(undefined);
+  protected readonly error = signal<{ readonly titleKey: string; readonly message: string; readonly traceId?: string } | null>(null);
   // Receives focus once the invitation is sent or the member added, because the form and its button are gone.
   private readonly result = viewChild<ElementRef<HTMLElement>>('result');
 
@@ -109,6 +108,7 @@ export class TeamInviteDialogComponent {
   protected revoke(link: IssuedLink): void {
     if (this.running()) return;
 
+    this.error.set(null);
     this.run('revoke');
     this.data
       .revoke(link.source)
@@ -121,12 +121,12 @@ export class TeamInviteDialogComponent {
           this.notification.success(this.transloco.translate('common.team.revoke.done'));
           this.dialogRef.close();
         },
-        error: (error: unknown) => this.fail(error),
+        error: (error: unknown) => this.fail(error, 'common.team.revokeError'),
       });
   }
 
   private send(email: string, role: string): void {
-    this.errorMessage.set(null);
+    this.error.set(null);
     this.run('invite');
     this.data
       .invite(email, role)
@@ -145,15 +145,14 @@ export class TeamInviteDialogComponent {
           }
           afterNextRender(() => this.result()?.nativeElement.focus(), { injector: this.injector });
         },
-        error: (error: unknown) => this.fail(error),
+        error: (error: unknown) => this.fail(error, this.sendErrorKey),
       });
   }
 
   // The API answers with problem details (RFC 9457) whose `detail` is already in the user's language.
-  private fail(error: unknown): void {
+  private fail(error: unknown, titleKey: string): void {
     const problem: { detail?: string; traceId?: string } | null = error instanceof HttpErrorResponse ? error.error : null;
-    this.errorMessage.set(problem?.detail || this.transloco.translate(this.errorTitleKey));
-    this.traceId.set(problem?.traceId);
+    this.error.set({ titleKey, message: problem?.detail || this.transloco.translate('common.actionFailed'), traceId: problem?.traceId });
   }
 
   private run(action: 'invite' | 'revoke' | null): void {

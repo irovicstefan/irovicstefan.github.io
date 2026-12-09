@@ -11,6 +11,7 @@ export default {
     failed: 'Prijava nije uspela',
     checkEmail: 'Proverite mejl',
     codeSent: 'Poslali smo šestocifreni kod na',
+    codeSentEarlier: 'Malopre smo poslali šestocifreni kod na',
     codeHint: 'Važi 10 minuta. Možete se prijaviti i linkom iz istog mejla.',
     code: 'Kod iz mejla',
     codeFormat: 'Unesite šest cifara iz mejla.',
@@ -19,6 +20,11 @@ export default {
     resendIn: 'Novi kod za {{ seconds }} s',
     changeEmail: 'Druga adresa',
     spamHint: 'Nema mejla? Proverite folder za neželjenu poštu ili pošaljite novi kod.',
+  },
+  turnstile: {
+    unavailable: 'Bezbednosna provera se nije učitala',
+    unavailableText:
+      'Za slanje koda potrebna je kratka provera da niste bot. Proverite vezu ili isključite blokator reklama za ovu stranicu, pa pokušajte ponovo.',
   },
   signInLink: {
     title: 'Prijava',
@@ -88,11 +94,11 @@ export default {
     notFoundText: 'Proverite da li ste otvorili ceo link ili zatražite novi od onoga ko vas je pozvao.',
     loadError: 'Poziv nije učitan',
     home: 'Na početnu stranicu',
-    myEvents: 'Moji događaji',
+    myWorkspaces: 'Otvori moje radne prostore',
     status: {
       accepted: {
         title: 'Poziv je već prihvaćen',
-        text: 'Ovaj link je već iskorišćen. Ako ste ga vi prihvatili, događaj je među vašim događajima.',
+        text: 'Ovaj link je već iskorišćen. Ako ste ga vi prihvatili, događaj ili objekat je među vašim radnim prostorima.',
       },
       revoked: {
         title: 'Poziv je opozvan',

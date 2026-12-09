@@ -3,6 +3,7 @@
 }
 
 .auth-layout {
+  position: relative;
   display: flex;
   min-height: 100dvh;
   flex-direction: column;
@@ -11,6 +12,12 @@
   gap: var(--ep-space-lg);
   padding: var(--ep-space-xl) var(--ep-space-md);
   background: var(--ep-color-surface-subtle);
+}
+
+.auth-language {
+  position: absolute;
+  top: var(--ep-space-sm);
+  inset-inline-end: var(--ep-space-sm);
 }
 
 .auth-brand {

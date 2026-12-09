@@ -11,10 +11,12 @@ internal sealed class InvitationConfiguration : IEntityTypeConfiguration<Invitat
 {
     public void Configure(EntityTypeBuilder<Invitation> builder)
     {
-        // Exactly one target: an event role or a venue role.
+        // Exactly one target, matching the kind; a handover always makes an owner.
         builder.ToTable(table => table.HasCheckConstraint("ck_invitations_target",
-            "(event_id IS NOT NULL AND event_role IS NOT NULL AND venue_organization_id IS NULL AND venue_role IS NULL) OR " +
-            "(event_id IS NULL AND event_role IS NULL AND venue_organization_id IS NOT NULL AND venue_role IS NOT NULL)"));
+            "(kind IN ('EventHandover', 'EventTeam') AND event_id IS NOT NULL AND event_role IS NOT NULL AND " +
+            "venue_organization_id IS NULL AND venue_role IS NULL AND (kind = 'EventTeam' OR event_role = 'Owner')) OR " +
+            "(kind = 'VenueTeam' AND event_id IS NULL AND event_role IS NULL AND venue_organization_id IS NOT NULL AND venue_role IS NOT NULL)"));
+        builder.Property(invitation => invitation.Kind).HasConversion<string>().HasMaxLength(32);
         builder.Property(invitation => invitation.TokenHash).HasMaxLength(32);
         builder.HasIndex(invitation => invitation.TokenHash).IsUnique();
         builder.Property(invitation => invitation.Email).HasMaxLength(EmailAddresses.MaxLength);

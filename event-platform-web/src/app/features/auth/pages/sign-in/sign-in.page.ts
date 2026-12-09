@@ -7,7 +7,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Subscription, finalize, interval } from 'rxjs';
+import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { LanguageService } from '../../../../core/i18n/language.service';
+import { emailAddress } from '../../../../shared/forms/email-address';
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 import { afterSignIn } from '../../after-sign-in';
 import { TurnstileComponent } from '../../components/turnstile/turnstile.component';
@@ -59,16 +61,19 @@ export class SignInPage {
   protected readonly error = signal<{ readonly message: string; readonly traceId?: string } | null>(null);
   protected readonly botToken = signal<string | null>(null);
   protected readonly secondsToResend = signal(0);
+  // The address already had a fresh code (e.g. asked on another device); that code still works.
+  protected readonly sentEarlier = signal(false);
   protected readonly emailForm = new FormGroup({
-    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+    email: new FormControl('', { nonNullable: true, validators: [Validators.required, emailAddress] }),
   });
   protected readonly codeForm = new FormGroup({
     code: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^\d{6}$/)] }),
   });
   protected readonly email = this.emailForm.controls.email;
   protected readonly code = this.codeForm.controls.code;
-  // Without a site key there is no bot check; with one, its token is needed first.
+  // Without a site key there is no bot check; with one, its token is needed first (also to resend).
   protected readonly canRequest = computed(() => !this.busy() && (!this.siteKey() || !!this.botToken()));
+  protected readonly canResend = computed(() => this.secondsToResend() === 0 && this.canRequest());
 
   protected requestCode(): void {
     this.email.markAsTouched();
@@ -78,7 +83,7 @@ export class SignInPage {
   }
 
   protected resend(): void {
-    if (this.secondsToResend() > 0 || this.busy()) return;
+    if (!this.canResend()) return;
     this.send(this.sentTo());
   }
 
@@ -133,15 +138,23 @@ export class SignInPage {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: ({ resendAfterSeconds }) => {
-          this.sentTo.set(email);
-          this.step.set('code');
-          this.code.reset();
-          this.startCountdown(resendAfterSeconds);
-          this.focus(this.codeInput);
+        next: ({ resendAfterSeconds }) => this.showCodeStep(email, resendAfterSeconds, false),
+        error: (failure: unknown) => {
+          const problem = getApiProblemDetails(failure);
+          // A code went out moments ago: it still works, so ask for it instead of failing.
+          if (problem?.code === 'SIGN_IN_TOO_SOON') this.showCodeStep(email, problem.retryAfterSeconds ?? 60, true);
+          else this.error.set(signInProblem(failure, this.transloco));
         },
-        error: (failure: unknown) => this.error.set(signInProblem(failure, this.transloco)),
       });
+  }
+
+  private showCodeStep(email: string, resendAfterSeconds: number, sentEarlier: boolean): void {
+    this.sentTo.set(email);
+    this.sentEarlier.set(sentEarlier);
+    this.step.set('code');
+    this.code.reset();
+    this.startCountdown(resendAfterSeconds);
+    this.focus(this.codeInput);
   }
 
   private startCountdown(seconds: number): void {

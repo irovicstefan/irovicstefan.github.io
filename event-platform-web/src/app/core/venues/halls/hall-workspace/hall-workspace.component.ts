@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,12 +7,13 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { filter, finalize } from 'rxjs';
-import { getApiProblemDetails } from '../../../http/api-problem-details';
 import { ConfirmationDialogService } from '../../../../shared/ui/confirmation-dialog/confirmation-dialog.service';
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
+import { SettingActionComponent } from '../../../../shared/ui/setting-action/setting-action.component';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
+import { getApiProblemDetails } from '../../../http/api-problem-details';
 import { HallEditorComponent } from '../hall-editor/hall-editor.component';
 import { HallFieldsComponent } from '../hall-fields/hall-fields.component';
 import { hallDetailsFormGroup, hallDetailsRequest, hallDetailsValue } from '../hall-form';
@@ -36,6 +37,7 @@ type HallAction = 'details' | 'layout' | 'delete';
     MatProgressSpinnerModule,
     ReactiveFormsModule,
     RouterLink,
+    SettingActionComponent,
     StatusBadgeComponent,
     TranslocoDirective,
   ],
@@ -62,6 +64,8 @@ export class HallWorkspaceComponent {
   protected readonly stats = computed(() => (this.hall.hasValue() ? tableStats(this.hall.value().items) : null));
   protected readonly running = signal<HallAction | null>(null);
   protected readonly form = hallDetailsFormGroup();
+  private readonly editor = viewChild(HallEditorComponent);
+  private deleted = false;
 
   // Saved details; the form follows them, not the scheme.
   private readonly savedDetails = computed(() => (this.hall.hasValue() ? hallDetailsValue(this.hall.value()) : null), {
@@ -73,6 +77,11 @@ export class HallWorkspaceComponent {
       const details = this.savedDetails();
       if (details) untracked(() => this.form.reset(details));
     });
+  }
+
+  // Unsaved details or scheme, for the page's leave guard; nothing is left to lose once deleted.
+  hasUnsavedChanges(): boolean {
+    return !this.deleted && (this.form.dirty || !!this.editor()?.dirty());
   }
 
   protected saveDetails(): void {
@@ -138,6 +147,7 @@ export class HallWorkspaceComponent {
           )
           .subscribe({
             next: () => {
+              this.deleted = true;
               this.notification.success(this.transloco.translate('halls.delete.done', params));
               void this.router.navigate([...this.listLink()]);
             },
@@ -149,7 +159,7 @@ export class HallWorkspaceComponent {
   // A scheme changed meanwhile, or a hall that is gone, is loaded again.
   private fail(error: unknown): void {
     const problem = getApiProblemDetails(error);
-    this.notification.error(problem?.detail || this.transloco.translate('navigationError.genericDescription'));
+    this.notification.error(problem?.detail || this.transloco.translate('common.actionFailed'));
     if (problem?.code === 'HALL_CHANGED' || problem?.status === 404) this.hall.reload();
   }
 }

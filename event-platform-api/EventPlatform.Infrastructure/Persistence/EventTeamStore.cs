@@ -22,7 +22,7 @@ internal sealed class EventTeamStore(EventPlatformDbContext db) : IEventTeamStor
             .ToListAsync(cancellationToken);
         var invitations = await (
                 from invitation in db.Invitations.AsNoTracking().Pending(now)
-                where invitation.EventId == eventId
+                where invitation.EventId == eventId && invitation.Kind == InvitationKind.EventTeam
                 join user in db.Users on invitation.CreatedByUserId equals user.Id
                 orderby invitation.CreatedAtUtc descending, invitation.Id
                 select new TeamInvitation<EventRole>(invitation.Id, invitation.Email, invitation.EventRole!.Value, invitation.CreatedAtUtc,
@@ -41,7 +41,7 @@ internal sealed class EventTeamStore(EventPlatformDbContext db) : IEventTeamStor
 
             // A pending invitation to the same address is replaced, so its seat passes to the new one.
             await db.Invitations.Pending(now)
-                .Where(pending => pending.EventId == eventId && pending.Email == invitation.Email)
+                .Where(pending => pending.EventId == eventId && pending.Kind == InvitationKind.EventTeam && pending.Email == invitation.Email)
                 .RevokeAsync(now, cancellationToken);
             if (await SeatsTakenAsync(eventId, now, cancellationToken) >= memberLimit)
                 return TeamChange.LimitReached;
@@ -54,7 +54,8 @@ internal sealed class EventTeamStore(EventPlatformDbContext db) : IEventTeamStor
 
     public async Task<bool> RevokeInvitationAsync(Guid eventId, Guid invitationId, DateTimeOffset now, CancellationToken cancellationToken)
     {
-        var invitations = db.Invitations.Where(invitation => invitation.Id == invitationId && invitation.EventId == eventId);
+        var invitations = db.Invitations.Where(invitation =>
+            invitation.Id == invitationId && invitation.EventId == eventId && invitation.Kind == InvitationKind.EventTeam);
         if (!await invitations.AnyAsync(cancellationToken))
             return false;
 
@@ -108,7 +109,8 @@ internal sealed class EventTeamStore(EventPlatformDbContext db) : IEventTeamStor
 
     private async Task<int> SeatsTakenAsync(Guid eventId, DateTimeOffset now, CancellationToken cancellationToken) =>
         await db.EventMemberships.CountAsync(membership => membership.EventId == eventId && membership.IsActive, cancellationToken) +
-        await db.Invitations.Pending(now).CountAsync(invitation => invitation.EventId == eventId, cancellationToken);
+        await db.Invitations.Pending(now).CountAsync(
+            invitation => invitation.EventId == eventId && invitation.Kind == InvitationKind.EventTeam, cancellationToken);
 
     // A member whose account is deactivated counts too: a new invitation would not change anything.
     private Task<bool> HasActiveMemberAsync(Guid eventId, string email, CancellationToken cancellationToken) =>

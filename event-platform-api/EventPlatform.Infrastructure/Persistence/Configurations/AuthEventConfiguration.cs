@@ -10,7 +10,7 @@ internal sealed class AuthEventConfiguration : IEntityTypeConfiguration<AuthEven
     {
         builder.Property(item => item.Kind).HasConversion<string>().HasMaxLength(32);
         builder.Property(item => item.Email).HasMaxLength(EmailAddresses.MaxLength);
-        builder.Property(item => item.IpAddress).HasMaxLength(LoginChallenge.MaxIpAddressLength);
+        builder.Property(item => item.IpAddress).HasMaxLength(AuthEvent.MaxIpAddressLength);
         // No foreign key to the account: the record outlives nothing it refers to, and retention
         // removes it on its own schedule.
         builder.HasIndex(item => item.OccurredAtUtc);

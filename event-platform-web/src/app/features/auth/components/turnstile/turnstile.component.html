@@ -1,1 +1,6 @@
 <div #container></div>
+@if (unavailable()) {
+  <app-error-state *transloco="let t" [title]="t('auth.turnstile.unavailable')" [description]="t('auth.turnstile.unavailableText')">
+    <button matButton type="button" (click)="retry()">{{ t('common.retry') }}</button>
+  </app-error-state>
+}

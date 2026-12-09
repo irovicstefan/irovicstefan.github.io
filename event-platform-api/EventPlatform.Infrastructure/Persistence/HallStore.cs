@@ -5,9 +5,10 @@ namespace EventPlatform.Infrastructure.Persistence;
 
 internal sealed class HallStore(EventPlatformDbContext db) : IHallStore
 {
-    public async Task<IReadOnlyList<HallSummary>> ListAsync(Guid venueId, CancellationToken cancellationToken) =>
-        await db.Halls.AsNoTracking()
-            .Where(hall => hall.VenueOrganizationId == venueId)
+    public async Task<IReadOnlyList<HallSummary>?> ListAsync(Guid venueId, CancellationToken cancellationToken) =>
+        !await db.Venues.AnyAsync(venue => venue.Id == venueId, cancellationToken)
+            ? null
+            : await InVenue(venueId).AsNoTracking()
             .OrderBy(hall => hall.Name).ThenBy(hall => hall.Id)
             .Select(hall => new HallSummary(hall.Id, hall.Name, hall.Level, hall.IsStepFree, hall.Columns, hall.Rows,
                 db.HallItems.Count(item => item.HallId == hall.Id && Tables.Contains(item.Type)),
@@ -16,8 +17,8 @@ internal sealed class HallStore(EventPlatformDbContext db) : IHallStore
 
     public async Task<HallDetail?> FindAsync(Guid venueId, Guid hallId, int itemLimit, CancellationToken cancellationToken)
     {
-        var hall = await db.Halls.AsNoTracking()
-            .SingleOrDefaultAsync(hall => hall.Id == hallId && hall.VenueOrganizationId == venueId, cancellationToken);
+        var hall = await InVenue(venueId).AsNoTracking()
+            .SingleOrDefaultAsync(hall => hall.Id == hallId, cancellationToken);
         if (hall is null)
             return null;
 
@@ -46,7 +47,7 @@ internal sealed class HallStore(EventPlatformDbContext db) : IHallStore
 
     public async Task<bool> UpdateDetailsAsync(Guid venueId, Guid hallId, HallDetails details, CancellationToken cancellationToken)
     {
-        var hall = await db.Halls.SingleOrDefaultAsync(hall => hall.Id == hallId && hall.VenueOrganizationId == venueId, cancellationToken);
+        var hall = await InVenue(venueId).SingleOrDefaultAsync(hall => hall.Id == hallId, cancellationToken);
         if (hall is null)
             return false;
 
@@ -63,7 +64,7 @@ internal sealed class HallStore(EventPlatformDbContext db) : IHallStore
         if (!await db.LockHallAsync(hallId, cancellationToken))
             return HallChange.NotFound;
 
-        var hall = await db.Halls.SingleOrDefaultAsync(hall => hall.Id == hallId && hall.VenueOrganizationId == venueId, cancellationToken);
+        var hall = await InVenue(venueId).SingleOrDefaultAsync(hall => hall.Id == hallId, cancellationToken);
         if (hall is null)
             return HallChange.NotFound;
         if (hall.LayoutVersion != expectedVersion)
@@ -108,7 +109,7 @@ internal sealed class HallStore(EventPlatformDbContext db) : IHallStore
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         if (!await db.LockHallAsync(hallId, cancellationToken) ||
-            !await db.Halls.AnyAsync(hall => hall.Id == hallId && hall.VenueOrganizationId == venueId, cancellationToken))
+            !await InVenue(venueId).AnyAsync(hall => hall.Id == hallId, cancellationToken))
             return false;
 
         await db.HallItems.Where(item => item.HallId == hallId)
@@ -124,4 +125,9 @@ internal sealed class HallStore(EventPlatformDbContext db) : IHallStore
     }
 
     private static readonly HallItemType[] Tables = [HallItemType.RoundTable, HallItemType.SquareTable, HallItemType.LongTable];
+
+    // Halls of an existing venue (the soft-delete filter hides deleted venues), so a hall of a deleted
+    // venue, or of another venue, is not found.
+    private IQueryable<Hall> InVenue(Guid venueId) =>
+        db.Halls.Where(hall => hall.VenueOrganizationId == venueId && db.Venues.Any(venue => venue.Id == venueId));
 }

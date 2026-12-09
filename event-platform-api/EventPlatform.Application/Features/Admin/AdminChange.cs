@@ -6,6 +6,5 @@ public enum AdminChange
     Done,
     NotFound,
     ActorNotAdmin,
-    AccountUnavailable,
     HasEvents
 }

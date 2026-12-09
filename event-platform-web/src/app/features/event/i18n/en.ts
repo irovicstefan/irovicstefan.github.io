@@ -22,7 +22,7 @@ export default {
     },
   },
   settings: {
-    intro: 'The event belongs to you and your collaborators.',
+    intro: 'The event name, date and team.',
     prototype: 'Settings are not available in the example event.',
     notFound: 'Event not found',
     notFoundText: 'The event no longer exists or you no longer have access to it.',

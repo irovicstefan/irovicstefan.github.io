@@ -6,13 +6,14 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { readNavigationFailure } from '../../../../core/http/navigation-error-handler';
+import { LanguageMenuComponent } from '../../../../core/layout/language-menu/language-menu.component';
 import { getErrorMessageKeys } from '../../navigation-error-messages';
 
 // Shown for failed navigations (redirected by handleNavigationError) and unknown URLs
 // (the wildcard route passes `data: { status: 404 }`). Heading and description are always
 // translated; server details (status, code, trace ID) are listed as technical details.
 @Component({
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, RouterLink, TranslocoDirective],
+  imports: [LanguageMenuComponent, MatButtonModule, MatIconModule, MatProgressSpinnerModule, RouterLink, TranslocoDirective],
   selector: 'app-navigation-error-page',
   styleUrl: './navigation-error.page.scss',
   templateUrl: './navigation-error.page.html',

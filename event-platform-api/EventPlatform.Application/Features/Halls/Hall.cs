@@ -26,7 +26,7 @@ public sealed class Hall : ISoftDeletable
     public int Rows { get; set; } = DefaultRows;
     // Raised by every scheme save, so a save based on an older scheme is refused.
     public int LayoutVersion { get; set; } = 1;
-    public DateTimeOffset CreatedAtUtc { get; init; }
+    public required DateTimeOffset CreatedAtUtc { get; init; }
     public DateTimeOffset? DeletedAtUtc { get; init; }
     public Guid? DeletedByUserId { get; init; }
 }

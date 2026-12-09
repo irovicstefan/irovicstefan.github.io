@@ -11,7 +11,7 @@
     } @else {
       <app-error-state
         [title]="t('auth.invite.loadError')"
-        [description]="problem()?.detail || t('navigationError.genericDescription')"
+        [description]="problem()?.detail || t('common.loadFailed')"
         [traceId]="problem()?.traceId"
       >
         <button matButton="outlined" type="button" (click)="invitation.reload()">{{ t('common.retry') }}</button>
@@ -70,7 +70,7 @@
       @if (hasAcceptError()) {
         <app-error-state
           [title]="t('auth.invite.acceptError')"
-          [description]="acceptProblem()?.detail || t('navigationError.genericDescription')"
+          [description]="acceptProblem()?.detail || t('common.actionFailed')"
           [traceId]="acceptProblem()?.traceId"
         />
       }
@@ -120,7 +120,7 @@
         <p class="auth-intro">{{ t('auth.invite.status.' + invitation.status + '.text') }}</p>
       </div>
       @if (user()) {
-        <a matButton="outlined" routerLink="/events">{{ t('auth.invite.myEvents') }}</a>
+        <a matButton="outlined" routerLink="/">{{ t('auth.invite.myWorkspaces') }}</a>
       } @else {
         <a matButton="outlined" routerLink="/">{{ t('auth.invite.home') }}</a>
       }

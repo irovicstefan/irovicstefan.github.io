@@ -8,34 +8,14 @@
       <div class="ep-page-actions">
         <button matButton="filled" type="button" (click)="createEvent()">
           <mat-icon aria-hidden="true" svgIcon="add"></mat-icon>
-          {{ t('venuePortal.create.title') }}
+          {{ t('eventDraft.title.create') }}
         </button>
       </div>
     }
   </header>
 
   @if (isDemo()) {
-    <ul class="ep-link-list">
-      @for (event of demoEvents(); track event.id) {
-        <li>
-          <a class="ep-link-list-item" [routerLink]="[event.id]">
-            <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="celebration"></mat-icon>
-            <span class="ep-link-list-copy">
-              <strong>{{ event.name }}</strong>
-              <span class="ep-link-list-meta">{{
-                t('venuePortal.events.meta', { date: event.dateLabel, organizer: event.organizer })
-              }}</span>
-            </span>
-            @if (event.paid) {
-              <app-status-badge tone="success" dot>{{ t('venuePortal.events.active') }}</app-status-badge>
-            } @else {
-              <app-status-badge tone="warning" dot>{{ t('venuePortal.events.awaiting') }}</app-status-badge>
-            }
-            <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
-          </a>
-        </li>
-      }
-    </ul>
+    <app-prototype-venue-events />
   } @else {
     <div class="ep-table-shell">
       @if (events.isLoading()) {
@@ -43,7 +23,7 @@
       } @else if (events.error()) {
         <app-error-state
           [title]="t('venuePortal.events.loadError')"
-          [description]="problem()?.detail || t('navigationError.genericDescription')"
+          [description]="problem()?.detail || t('common.loadFailed')"
           [traceId]="problem()?.traceId"
         >
           <button matButton="outlined" type="button" (click)="events.reload()">{{ t('common.retry') }}</button>
@@ -76,23 +56,17 @@
               </button>
             }
           </mat-form-field>
-          <!-- Scrolls sideways on narrow screens instead of overflowing the toolbar. -->
-          <div class="max-w-full overflow-x-auto">
-            <mat-button-toggle-group
-              [attr.aria-label]="t('venuePortal.events.filter')"
-              [value]="filter()"
-              (change)="filter.set($event.value)"
-            >
-              @for (option of filters; track option) {
-                <mat-button-toggle [value]="option">{{ t('venuePortal.events.filters.' + option) }}</mat-button-toggle>
-              }
-            </mat-button-toggle-group>
-          </div>
+          <app-table-filter
+            [options]="filters"
+            labelKeyPrefix="venuePortal.events.filters."
+            [label]="t('venuePortal.events.filter')"
+            [(value)]="filter"
+          />
         </div>
 
         @if (rows().length) {
           <div class="ep-table-scroll" tabindex="0" role="region" aria-labelledby="venue-events-heading">
-            <table mat-table class="ep-table" [dataSource]="rows()">
+            <table mat-table class="ep-table ep-table-stack" [dataSource]="rows()">
               <ng-container matColumnDef="event">
                 <th mat-header-cell *matHeaderCellDef>{{ t('venuePortal.events.event') }}</th>
                 <td mat-cell *matCellDef="let event" class="ep-table-nowrap">
@@ -135,7 +109,7 @@
           @if (canCreate()) {
             <button matButton="outlined" type="button" (click)="createEvent()">
               <mat-icon aria-hidden="true" svgIcon="add"></mat-icon>
-              {{ t('venuePortal.create.title') }}
+              {{ t('eventDraft.title.create') }}
             </button>
           }
         </app-empty-state>

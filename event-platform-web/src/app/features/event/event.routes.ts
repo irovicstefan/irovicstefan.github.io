@@ -1,11 +1,11 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, Routes } from '@angular/router';
-import { map } from 'rxjs';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
 import { isPrototypeEvent, prototypeEvent } from '../../core/prototype/prototype-data';
+import { provideVenueTranslations } from '../../core/venues/venue-translations';
 import { underConstructionRoutes } from '../under-construction/under-construction.routes';
-import { eventNavigation } from './event.navigation';
 import { EventsApi } from './data-access/events.api';
+import { eventNavigation } from './event.navigation';
 
 // The full URL of the page a route snapshot leads to.
 function leafUrl(route: ActivatedRouteSnapshot): string {
@@ -14,8 +14,8 @@ function leafUrl(route: ActivatedRouteSnapshot): string {
   return leaf.pathFromRoot.flatMap(({ url }) => url.map(({ path }) => path)).join('/');
 }
 
-// The event portal at /events/:eventId, inside the signed-in shell (signed-in.routes.ts). The name in
-// its navigation section is resolved on open, which also checks access before a page is shown.
+// The event portal at /events/:eventId, inside the signed-in shell (signed-in.routes.ts). The event is
+// resolved on open (its name is shown by the shell), which also checks access before a page is shown.
 export const eventRoutes: Routes = [
   {
     path: '',
@@ -23,16 +23,13 @@ export const eventRoutes: Routes = [
     // (after a rename in the settings), not on every navigation inside the portal.
     runGuardsAndResolvers: (from, to) => from.paramMap.get('eventId') !== to.paramMap.get('eventId') || leafUrl(from) === leafUrl(to),
     resolve: {
-      workspaceName: (route: ActivatedRouteSnapshot) => {
+      workspace: (route: ActivatedRouteSnapshot) => {
         const id = route.paramMap.get('eventId')!;
-        return isPrototypeEvent(id)
-          ? prototypeEvent(id).name
-          : inject(EventsApi)
-              .get(id)
-              .pipe(map(({ name }) => name));
+        return isPrototypeEvent(id) ? { name: prototypeEvent(id).name } : inject(EventsApi).get(id);
       },
     },
     providers: [
+      ...provideVenueTranslations(),
       provideFeatureTranslations('eventPortal', {
         en: () => import('./i18n/en').then(({ default: translation }) => translation),
         'sr-Latn': () => import('./i18n/sr-Latn').then(({ default: translation }) => translation),
@@ -54,7 +51,9 @@ export const eventRoutes: Routes = [
         title: 'navigation.publish',
         loadComponent: () => import('./pages/publish/publish.page').then(({ PublishPage }) => PublishPage),
       },
-      ...underConstructionRoutes(eventNavigation),
+      ...underConstructionRoutes(eventNavigation, ({ eventId }) => isPrototypeEvent(eventId)),
+      // The overview is planned: a real event opens on its team and settings.
+      { path: '', pathMatch: 'full', redirectTo: 'settings' },
     ],
   },
 ];

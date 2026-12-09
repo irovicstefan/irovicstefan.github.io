@@ -29,10 +29,10 @@ internal sealed class SmtpInvitationMailer(SmtpTransport transport, ILogger<Smtp
         };
 
         // The handover comes from the event's venue; every other invitation from a person in a team.
-        var (kind, inviter, target) = details switch
+        var (kind, inviter, target) = invitation.Kind switch
         {
-            { IsHandover: true } => ("Handover", details.VenueName ?? details.CreatedByName, details.EventName ?? ""),
-            { EventName: { } eventName } => ("EventTeam", details.CreatedByName, eventName),
+            InvitationKind.EventHandover => ("Handover", details.VenueName ?? details.CreatedByName, details.EventName ?? ""),
+            InvitationKind.EventTeam => ("EventTeam", details.CreatedByName, details.EventName ?? ""),
             _ => ("VenueTeam", details.CreatedByName, details.VenueName ?? "")
         };
         string Intro(Func<string, string> encode) =>

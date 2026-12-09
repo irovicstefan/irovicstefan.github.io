@@ -52,7 +52,7 @@
       @if (submitError()) {
         <app-error-state
           [title]="t('admin.venues.createError')"
-          [description]="problem()?.detail || t('navigationError.genericDescription')"
+          [description]="problem()?.detail || t('common.actionFailed')"
           [traceId]="problem()?.traceId"
         />
       }

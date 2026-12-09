@@ -70,7 +70,7 @@ export class HallCreateDialogComponent {
         next: (hall) => this.dialogRef.close(hall),
         error: (error: unknown) => {
           const problem: { detail?: string; traceId?: string } | null = error instanceof HttpErrorResponse ? error.error : null;
-          this.errorMessage.set(problem?.detail || this.transloco.translate('navigationError.genericDescription'));
+          this.errorMessage.set(problem?.detail || this.transloco.translate('common.actionFailed'));
           this.traceId.set(problem?.traceId);
         },
       });

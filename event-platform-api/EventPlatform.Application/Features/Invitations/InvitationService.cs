@@ -22,7 +22,7 @@ public sealed class InvitationService(IInvitationStore store, TimeProvider time)
 
         return Result<InvitationPreview>.Success(new InvitationPreview(
             status, invitation.ExpiresAtUtc, details.EventName, details.EventDate, details.VenueName,
-            invitation.EventRole, invitation.VenueRole, details.IsHandover ? null : details.CreatedByName,
+            invitation.EventRole, invitation.VenueRole, invitation.Kind == InvitationKind.EventHandover ? null : details.CreatedByName,
             EmailAddresses.Mask(invitation.Email), accountEmail is null ? null : accountEmail == invitation.Email));
     }
 
@@ -39,7 +39,7 @@ public sealed class InvitationService(IInvitationStore store, TimeProvider time)
         if (details.Invitation.Email != userEmail)
             return Result<AcceptedInvitation>.Failure(AppErrors.InvitationWrongAccount);
 
-        return await store.AcceptAsync(tokenHash, userId, now, cancellationToken) is { } accepted
+        return await store.AcceptAsync(details.Invitation, userId, now, cancellationToken) is { } accepted
             ? Result<AcceptedInvitation>.Success(accepted)
             : Result<AcceptedInvitation>.Failure(AppErrors.InvitationUnavailable);
     }

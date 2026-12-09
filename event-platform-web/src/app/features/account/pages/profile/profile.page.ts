@@ -8,12 +8,14 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { filter, finalize, switchMap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
+import { problemMessage } from '../../../../core/http/problem-message';
 import { WorkspaceService } from '../../../../core/workspaces/workspace.service';
 import { requiredText } from '../../../../shared/forms/required-text';
 import { ConfirmationDialogService } from '../../../../shared/ui/confirmation-dialog/confirmation-dialog.service';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
+import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
+import { SettingActionComponent } from '../../../../shared/ui/setting-action/setting-action.component';
 import { SessionsApi } from '../../data-access/sessions.api';
 
 // Same limit as the API (AppUser.MaxDisplayNameLength).
@@ -27,11 +29,13 @@ const nameMaxLength = 120;
   selector: 'app-profile-page',
   imports: [
     EmptyStateComponent,
+    ErrorStateComponent,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
     ReactiveFormsModule,
+    SettingActionComponent,
     TranslocoDirective,
   ],
   templateUrl: './profile.page.html',
@@ -46,7 +50,7 @@ export class ProfilePage {
   private readonly workspaces = inject(WorkspaceService);
 
   protected readonly user = this.auth.user;
-  private readonly memberships = rxResource({ stream: () => this.workspaces.memberships() });
+  protected readonly memberships = rxResource({ stream: () => this.workspaces.memberships() });
   // Shown only when memberships are known to be empty; a failed load does not claim "no access".
   protected readonly hasNoAccess = computed(() => {
     if (!this.memberships.hasValue()) {
@@ -110,6 +114,6 @@ export class ProfilePage {
   }
 
   private fail(error: unknown): void {
-    this.notification.error(getApiProblemDetails(error)?.detail || this.transloco.translate('navigationError.genericDescription'));
+    this.notification.error(problemMessage(error, this.transloco));
   }
 }

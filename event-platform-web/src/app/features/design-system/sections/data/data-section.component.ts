@@ -14,6 +14,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { StatusBadgeComponent, StatusBadgeTone } from '../../../../shared/ui/status-badge/status-badge.component';
+import { TableFilterComponent } from '../../../../shared/ui/table-filter/table-filter.component';
 import { matchesSearch } from '../../../../shared/text/search-text';
 import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../shared/ui/team-invite-dialog/team-invite-dialog.component';
 import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
@@ -25,6 +26,7 @@ import { DsSectionComponent } from '../../components/ds-section/ds-section.compo
 
 type MealCode = 'standard' | 'vegetarian' | 'vegan' | 'child';
 type GuestStatus = 'confirmed' | 'pending' | 'declined';
+type GuestFilter = 'all' | GuestStatus;
 
 interface SampleGuest {
   readonly id: number;
@@ -122,6 +124,7 @@ const sampleHall: HallDetail = {
     MatTableModule,
     ReactiveFormsModule,
     StatusBadgeComponent,
+    TableFilterComponent,
     TeamTableComponent,
     HallEditorComponent,
     TranslocoDirective,
@@ -194,12 +197,19 @@ export class DataSectionComponent {
   protected readonly columns = ['name', 'group', 'table', 'meal', 'status', 'actions'];
   protected readonly search = new FormControl('', { nonNullable: true });
   private readonly query = toSignal(this.search.valueChanges, { initialValue: '' });
-  protected readonly guests = computed(() => sampleGuests.filter((guest) => matchesSearch(this.query(), guest.name, guest.group)));
+  protected readonly statusFilters: readonly GuestFilter[] = ['all', 'confirmed', 'pending', 'declined'];
+  protected readonly statusFilter = signal<GuestFilter>('all');
+  protected readonly guests = computed(() =>
+    sampleGuests.filter(
+      (guest) =>
+        (this.statusFilter() === 'all' || guest.status === this.statusFilter()) && matchesSearch(this.query(), guest.name, guest.group),
+    ),
+  );
 
   protected readonly pageSizeOptions = [5, 10, 20];
   protected readonly pageSize = signal(5);
   // A new search always starts on the first page.
-  protected readonly pageIndex = linkedSignal({ source: this.query, computation: () => 0 });
+  protected readonly pageIndex = linkedSignal({ source: () => [this.query(), this.statusFilter()], computation: () => 0 });
   protected readonly pagedGuests = computed(() => {
     const start = this.pageIndex() * this.pageSize();
     return this.guests().slice(start, start + this.pageSize());

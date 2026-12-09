@@ -30,10 +30,8 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnName("id");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnName("created_at_utc");
 
                     b.Property<string>("DisplayName")
                         .HasMaxLength(120)
@@ -153,11 +151,6 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("invalidated_at_utc");
 
-                    b.Property<string>("RequestedFromIp")
-                        .HasMaxLength(45)
-                        .HasColumnType("character varying(45)")
-                        .HasColumnName("requested_from_ip");
-
                     b.Property<string>("ReturnUrl")
                         .HasMaxLength(512)
                         .HasColumnType("character varying(512)")
@@ -226,10 +219,8 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnName("id");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnName("created_at_utc");
 
                     b.Property<Guid?>("CreatedByUserId")
                         .HasColumnType("uuid")
@@ -249,10 +240,8 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
 
                     b.Property<string>("Lifecycle")
                         .IsRequired()
-                        .ValueGeneratedOnAdd()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
-                        .HasDefaultValue("Draft")
                         .HasColumnName("lifecycle");
 
                     b.Property<string>("Name")
@@ -291,10 +280,8 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnName("user_id");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnName("created_at_utc");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
@@ -327,10 +314,8 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnName("columns");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnName("created_at_utc");
 
                     b.Property<DateTimeOffset?>("DeletedAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -492,6 +477,12 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at_utc");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
                     b.Property<DateTimeOffset?>("RevokedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revoked_at_utc");
@@ -532,7 +523,7 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
 
                     b.ToTable("invitations", null, t =>
                         {
-                            t.HasCheckConstraint("ck_invitations_target", "(event_id IS NOT NULL AND event_role IS NOT NULL AND venue_organization_id IS NULL AND venue_role IS NULL) OR (event_id IS NULL AND event_role IS NULL AND venue_organization_id IS NOT NULL AND venue_role IS NOT NULL)");
+                            t.HasCheckConstraint("ck_invitations_target", "(kind IN ('EventHandover', 'EventTeam') AND event_id IS NOT NULL AND event_role IS NOT NULL AND venue_organization_id IS NULL AND venue_role IS NULL AND (kind = 'EventTeam' OR event_role = 'Owner')) OR (kind = 'VenueTeam' AND event_id IS NULL AND event_role IS NULL AND venue_organization_id IS NOT NULL AND venue_role IS NOT NULL)");
                         });
                 });
 
@@ -547,10 +538,8 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnName("user_id");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnName("created_at_utc");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean")
@@ -595,10 +584,8 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnName("city");
 
                     b.Property<DateTimeOffset>("CreatedAtUtc")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at_utc")
-                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+                        .HasColumnName("created_at_utc");
 
                     b.Property<DateTimeOffset?>("DeletedAtUtc")
                         .HasColumnType("timestamp with time zone")
@@ -619,9 +606,7 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnName("email");
 
                     b.Property<bool>("IsActive")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
-                        .HasDefaultValue(true)
                         .HasColumnName("is_active");
 
                     b.Property<string>("Name")

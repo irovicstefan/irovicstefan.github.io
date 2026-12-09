@@ -2,7 +2,6 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,7 +9,14 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { filter } from 'rxjs';
+import { filter, map } from 'rxjs';
+import {
+  EventDraftDialogComponent,
+  EventDraftDialogData,
+  EventDraftDialogResult,
+  announceCreatedEvent,
+} from '../../../../core/events/event-draft-dialog/event-draft-dialog.component';
+import { VenueEvent, organizerState, organizerStateTone } from '../../../../core/events/venue-event';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { dateOnlyFormat } from '../../../../shared/date/date-only';
@@ -20,23 +26,17 @@ import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-sta
 import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
-import {
-  EventDraftDialogComponent,
-  EventDraftDialogData,
-  EventDraftDialogResult,
-} from '../../components/event-draft-dialog/event-draft-dialog.component';
+import { TableFilterComponent } from '../../../../shared/ui/table-filter/table-filter.component';
 import { AdminApi } from '../../data-access/admin.api';
-import { AdminEvent } from '../../data-access/admin.types';
-import { organizerState, organizerStateTone } from '../../event-form';
 
 // Search and filters apply to the loaded list in the browser.
 const eventFilters = {
   all: () => true,
-  notInvited: (event: AdminEvent) => organizerState(event) === 'notInvited',
-  invited: (event: AdminEvent) => organizerState(event) === 'invited',
-  accepted: (event: AdminEvent) => organizerState(event) === 'accepted',
-  venueInactive: (event: AdminEvent) => !event.venueIsActive,
-} satisfies Record<string, (event: AdminEvent) => boolean>;
+  notInvited: (event: VenueEvent) => organizerState(event) === 'notInvited',
+  invited: (event: VenueEvent) => organizerState(event) === 'invited',
+  accepted: (event: VenueEvent) => organizerState(event) === 'accepted',
+  venueInactive: (event: VenueEvent) => !event.venueIsActive,
+} satisfies Record<string, (event: VenueEvent) => boolean>;
 
 type EventFilter = keyof typeof eventFilters;
 
@@ -48,7 +48,6 @@ type EventFilter = keyof typeof eventFilters;
     ErrorStateComponent,
     LoadingStateComponent,
     MatButtonModule,
-    MatButtonToggleModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
@@ -56,6 +55,7 @@ type EventFilter = keyof typeof eventFilters;
     ReactiveFormsModule,
     RouterLink,
     StatusBadgeComponent,
+    TableFilterComponent,
     TranslocoDirective,
   ],
   templateUrl: './admin-events.page.html',
@@ -102,29 +102,19 @@ export class AdminEventsPage {
   protected createEvent(): void {
     this.dialog
       .open<EventDraftDialogComponent, EventDraftDialogData, EventDraftDialogResult>(EventDraftDialogComponent, {
-        data: {},
+        data: {
+          venues: this.api.listVenues().pipe(map((venues) => venues.filter((venue) => venue.isActive))),
+          save: (request, venueId) => this.api.createEvent({ ...request, venueId: venueId! }),
+          inviteOrganizer: (eventId, email) => this.api.issueOwnerInvitation(eventId, email),
+        },
         width: '32rem',
         maxWidth: 'calc(100vw - 2rem)',
       })
       .afterClosed()
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe(({ event, invitation }) => {
-        this.announceCreated(event.name, invitation);
-        void this.router.navigate([event.id], { relativeTo: this.route });
+      .subscribe((result) => {
+        announceCreatedEvent(result, this.notification, this.transloco);
+        void this.router.navigate([result.event.id], { relativeTo: this.route });
       });
-  }
-
-  // One message for the new event and, when an address was given, its invitation.
-  private announceCreated(name: string, invitation: EventDraftDialogResult['invitation']): void {
-    const t = (key: string, params: Record<string, string> = {}) => this.transloco.translate(`admin.events.${key}`, { name, ...params });
-    if (!invitation) {
-      this.notification.success(t('created'));
-    } else if (invitation.outcome === 'failed') {
-      this.notification.warning(t('createdNotInvited', { reason: invitation.reason }));
-    } else if (invitation.outcome === 'sent') {
-      this.notification.success(t('createdInvited', { email: invitation.email }));
-    } else {
-      this.notification.warning(t('createdNotSent'));
-    }
   }
 }

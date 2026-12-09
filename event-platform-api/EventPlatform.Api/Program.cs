@@ -26,9 +26,11 @@ builder.Services.AddSingleton(builder.Configuration.GetSection(TeamLimits.Sectio
 builder.Services.AddSingleton(builder.Configuration.GetSection(HallLimits.SectionName).Get<HallLimits>() ?? new HallLimits());
 var authSettings = SignInConfiguration.ReadAuthSettings(builder.Configuration, builder.Environment, out var generatedCodeSecret);
 builder.Services.AddSingleton(authSettings);
-builder.Services.AddSingleton(SignInConfiguration.ReadEmailSettings(builder.Configuration, builder.Environment));
+var publicOrigin = SignInConfiguration.ReadPublicOrigin(builder.Configuration, builder.Environment);
+builder.Services.AddSingleton(publicOrigin);
+builder.Services.AddSingleton(SignInConfiguration.ReadEmailSettings(builder.Configuration, builder.Environment, publicOrigin));
 builder.Services.AddSingleton(SignInConfiguration.ReadTurnstileSettings(builder.Configuration, builder.Environment));
-builder.Services.AddEventPlatformAuthentication(builder.Configuration, builder.Environment, authSettings);
+builder.Services.AddEventPlatformAuthentication(builder.Environment, authSettings);
 builder.Services.AddEventPlatformRateLimiting();
 builder.Services.AddEventPlatformAuthorization();
 builder.Services.AddAntiforgery(options =>

@@ -30,6 +30,13 @@ export function isPrototypeEvent(eventId: string): boolean {
   return prototypeEvents.some(({ id }) => id === eventId);
 }
 
+// The prototype venue at /venues/demo, shown as its owner sees it.
+export const prototypeVenueId = 'demo';
+
+export function isPrototypeVenue(venueId: string): boolean {
+  return venueId === prototypeVenueId;
+}
+
 const demoGuests: readonly PrototypeGuest[] = [
   { name: 'Jelena Marković', table: 1, meal: 'standard' },
   { name: 'Nikola Đorđević', table: 1, meal: 'vegetarian' },

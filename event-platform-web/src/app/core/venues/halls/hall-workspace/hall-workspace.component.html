@@ -9,7 +9,7 @@
   @if (hall.error()) {
     <app-error-state
       [title]="t(problem()?.status === 404 ? 'halls.notFound' : 'halls.loadError')"
-      [description]="problem()?.status === 404 ? t('halls.notFoundText') : problem()?.detail || t('navigationError.genericDescription')"
+      [description]="problem()?.status === 404 ? t('halls.notFoundText') : problem()?.detail || t('common.loadFailed')"
       [traceId]="problem()?.traceId"
     >
       @if (problem()?.status !== 404) {
@@ -42,7 +42,7 @@
       <div class="ep-surface-body">
         @if (canManage()) {
           <form class="grid max-w-3xl gap-5" [formGroup]="form" (ngSubmit)="saveDetails()">
-            <div class="grid gap-x-5 md:grid-cols-2">
+            <div class="grid gap-5 md:grid-cols-2">
               <app-hall-fields [form]="form" idPrefix="hall-details" [readonly]="running() === 'details'" />
             </div>
             <div>
@@ -89,26 +89,15 @@
           </div>
         </div>
         <div class="ep-surface-body ep-setting-fields">
-          <div class="ep-setting-field">
-            <div class="ep-setting-field-copy">
-              <strong>{{ t('halls.delete.confirm') }}</strong>
-              <span>{{ t('halls.delete.text') }}</span>
-            </div>
-            <div class="sm:justify-self-end">
-              <button
-                matButton="text"
-                type="button"
-                class="ep-button-danger"
-                disabledInteractive
-                [disabled]="running() !== null"
-                [showProgress]="running() === 'delete'"
-                (click)="delete()"
-              >
-                <mat-spinner progressIndicator />
-                {{ t('halls.delete.confirm') }}
-              </button>
-            </div>
-          </div>
+          <app-setting-action
+            tone="danger"
+            [title]="t('halls.delete.confirm')"
+            [description]="t('halls.delete.text')"
+            [label]="t('halls.delete.confirm')"
+            [disabled]="running() !== null"
+            [running]="running() === 'delete'"
+            (action)="delete()"
+          />
         </div>
       </section>
     }

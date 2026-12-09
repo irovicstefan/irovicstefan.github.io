@@ -47,7 +47,8 @@
     <div>
       <h1>{{ t('auth.signIn.checkEmail') }}</h1>
       <p class="auth-intro">
-        {{ t('auth.signIn.codeSent') }} <strong class="break-all">{{ sentTo() }}</strong>. {{ t('auth.signIn.codeHint') }}
+        {{ t(sentEarlier() ? 'auth.signIn.codeSentEarlier' : 'auth.signIn.codeSent') }}
+        <strong class="break-all">{{ sentTo() }}</strong>. {{ t('auth.signIn.codeHint') }}
       </p>
     </div>
 
@@ -85,8 +86,13 @@
       </button>
     </form>
 
+    <!-- A new code needs a fresh bot check, shown once resending is possible. -->
+    @if (secondsToResend() === 0 && siteKey(); as key) {
+      <app-turnstile [siteKey]="key" [language]="turnstileLanguage()" (tokenChange)="botToken.set($event)" />
+    }
+
     <div class="sign-in-actions">
-      <button matButton="text" type="button" disabledInteractive [disabled]="secondsToResend() > 0 || busy()" (click)="resend()">
+      <button matButton="text" type="button" disabledInteractive [disabled]="!canResend()" (click)="resend()">
         {{ secondsToResend() > 0 ? t('auth.signIn.resendIn', { seconds: secondsToResend() }) : t('auth.signIn.resend') }}
       </button>
       <button matButton="text" type="button" [disabled]="busy()" (click)="changeEmail()">{{ t('auth.signIn.changeEmail') }}</button>

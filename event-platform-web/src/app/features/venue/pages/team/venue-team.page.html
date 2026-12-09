@@ -8,41 +8,18 @@
 
   @if (isDemo()) {
     <app-empty-state icon="group" [title]="t('venuePortal.team.prototype')" />
-  } @else if (venue.error()) {
-    <app-error-state
-      [title]="t('venuePortal.team.loadError')"
-      [description]="venueProblem()?.detail || t('navigationError.genericDescription')"
-      [traceId]="venueProblem()?.traceId"
-    >
-      <button matButton="outlined" type="button" (click)="venue.reload()">{{ t('common.retry') }}</button>
-    </app-error-state>
-  } @else if (!venue.hasValue()) {
-    <app-loading-state />
   } @else if (!isOwner()) {
     <app-empty-state icon="group" [title]="t('venuePortal.team.ownerOnly')" [description]="t('venuePortal.team.ownerOnlyText')" />
   } @else {
-    <app-team-table
+    <app-team-manager
+      [client]="team()"
       [heading]="t('venuePortal.team.members')"
       [description]="t('venuePortal.team.membersText')"
-      [members]="team.hasValue() ? team.value().members : []"
-      [invitations]="team.hasValue() ? team.value().invitations : []"
-      [memberLimit]="team.hasValue() ? team.value().memberLimit : null"
       [roles]="roles"
-      roleKeyPrefix="workspace.roles"
-      ownerRole="owner"
-      [currentUserId]="currentUserId()"
-      canManageMembers
-      canManageInvitations
-      [busy]="busy()"
-      [loading]="!team.hasValue() && !team.error()"
-      [errorMessage]="team.error() ? problem()?.detail || t('navigationError.genericDescription') : null"
-      [traceId]="problem()?.traceId"
-      (invite)="invite()"
-      (resend)="invite($event)"
-      (roleChange)="changeRole($event)"
-      (remove)="removeMember($event)"
-      (revoke)="revokeInvitation($event)"
-      (retry)="team.reload()"
+      defaultRole="coordinator"
+      roleHintKeyPrefix="venuePortal.team.roleHints"
+      [inviteTitle]="t('venuePortal.team.inviteTitle')"
+      [inviteText]="t('venuePortal.team.inviteText')"
     />
   }
 </div>

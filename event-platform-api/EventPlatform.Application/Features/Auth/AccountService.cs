@@ -6,8 +6,6 @@ namespace EventPlatform.Application.Features.Auth;
 // proven, created on the first sign-in; the bootstrap admin of an empty system.
 public sealed class AccountService(IAccountStore store, AuthSettings settings, TimeProvider time)
 {
-    public Task<AppUser?> FindAsync(Guid userId, CancellationToken cancellationToken) => store.FindAsync(userId, cancellationToken);
-
     // Callers have verified that the person owns the address.
     public async Task<Result<AppUser>> SignInAsync(string verifiedEmail, CancellationToken cancellationToken)
     {

@@ -21,7 +21,7 @@ public sealed class SignInService(
     AuthSettings settings,
     TimeProvider time)
 {
-    private const int CodeLength = 6;
+    public const int CodeLength = 6;
 
     public async Task<Result<CodeSent>> RequestCodeAsync(
         string? emailAddress, string? returnUrl, string? botToken, CultureInfo culture, SignInRequest request,
@@ -46,7 +46,6 @@ public sealed class SignInService(
             CodeHash = HashCode(id, code),
             TokenHash = tokenHash,
             ReturnUrl = returnUrl,
-            RequestedFromIp = request.IpAddress,
             CreatedAtUtc = now,
             ExpiresAtUtc = now + settings.CodeLifetime
         };
@@ -54,7 +53,10 @@ public sealed class SignInService(
         var created = await challenges.CreateAsync(challenge, settings, now, cancellationToken);
         if (created.Outcome != ChallengeRequestOutcome.Created)
             return await RefuseAsync<CodeSent>(email, request, now,
-                created.Outcome == ChallengeRequestOutcome.TooSoon ? AppErrors.SignInTooSoon : AppErrors.SignInRateLimited, cancellationToken);
+                created.Outcome == ChallengeRequestOutcome.TooSoon
+                    ? AppErrors.SignInTooSoon with { RetryAfter = created.RetryAfter }
+                    : AppErrors.SignInRateLimited,
+                cancellationToken);
 
         try
         {
@@ -63,6 +65,7 @@ public sealed class SignInService(
         catch (Exception exception) when (exception is not OperationCanceledException)
         {
             // The mailer logs the cause; the person can ask again after the resend delay.
+            await RecordAsync(AuthEventKind.CodeNotSent, email, null, request, now, cancellationToken);
             return Result<CodeSent>.Failure(AppErrors.EmailUnavailable);
         }
 
@@ -101,12 +104,17 @@ public sealed class SignInService(
     {
         var now = time.GetUtcNow();
         if (token is null || UrlToken.TryHash(token) is not { } tokenHash)
+        {
+            await RecordAsync(AuthEventKind.LinkRejected, null, null, request, now, cancellationToken);
             return Result<SignedIn>.Failure(AppErrors.SignInLinkInvalid);
+        }
 
         var attempt = await challenges.ConsumeTokenAsync(tokenHash, now, cancellationToken);
-        return attempt.Outcome == ChallengeAttemptOutcome.Consumed
-            ? await StartSessionAsync(attempt.Email!, attempt.ReturnUrl, request, now, cancellationToken)
-            : Result<SignedIn>.Failure(AppErrors.SignInLinkInvalid);
+        if (attempt.Outcome == ChallengeAttemptOutcome.Consumed)
+            return await StartSessionAsync(attempt.Email!, attempt.ReturnUrl, request, now, cancellationToken);
+
+        await RecordAsync(AuthEventKind.LinkRejected, null, null, request, now, cancellationToken);
+        return Result<SignedIn>.Failure(AppErrors.SignInLinkInvalid);
     }
 
     // The account of an open session, for every request; the session's last use is written at most
@@ -143,7 +151,10 @@ public sealed class SignInService(
     {
         var account = await accounts.SignInAsync(email, cancellationToken);
         if (!account.IsSuccess)
+        {
+            await RecordAsync(AuthEventKind.AccountDisabled, email, null, request, now, cancellationToken);
             return Result<SignedIn>.Failure(account.Error);
+        }
 
         var session = new UserSession
         {

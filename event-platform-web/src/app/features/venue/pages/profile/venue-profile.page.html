@@ -11,7 +11,7 @@
   } @else if (profile.error()) {
     <app-error-state
       [title]="t('venuePortal.profile.loadError')"
-      [description]="problem()?.detail || t('navigationError.genericDescription')"
+      [description]="problem()?.detail || t('common.loadFailed')"
       [traceId]="problem()?.traceId"
     >
       <button matButton="outlined" type="button" (click)="profile.reload()">{{ t('common.retry') }}</button>

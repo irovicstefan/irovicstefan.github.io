@@ -68,6 +68,9 @@ internal sealed class VenueTeamStore(EventPlatformDbContext db) : IVenueTeamStor
         Guid venueId, Guid userId, VenueRole role, int memberLimit, DateTimeOffset now, CancellationToken cancellationToken) =>
         WriteAsync(venueId, async () =>
         {
+            // Like invitations: a deactivated venue takes no new members.
+            if (!await db.Venues.AnyAsync(venue => venue.Id == venueId && venue.IsActive, cancellationToken))
+                return TeamChange.Unavailable;
             if (!await db.LockActiveAccountAsync(userId, cancellationToken))
                 return TeamChange.AccountUnavailable;
 
@@ -86,7 +89,7 @@ internal sealed class VenueTeamStore(EventPlatformDbContext db) : IVenueTeamStor
 
             if (membership is null)
             {
-                db.VenueMemberships.Add(new VenueMembership { VenueOrganizationId = venueId, UserId = userId, Role = role });
+                db.VenueMemberships.Add(new VenueMembership { VenueOrganizationId = venueId, UserId = userId, Role = role, CreatedAtUtc = now });
             }
             else
             {

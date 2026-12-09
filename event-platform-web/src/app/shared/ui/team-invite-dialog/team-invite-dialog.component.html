@@ -84,8 +84,8 @@
         </div>
       </div>
     }
-    @if (errorMessage(); as message) {
-      <app-error-state [title]="t(errorTitleKey)" [description]="message" [traceId]="traceId()" />
+    @if (error(); as problem) {
+      <app-error-state [title]="t(problem.titleKey)" [description]="problem.message" [traceId]="problem.traceId" />
     }
   </mat-dialog-content>
   <mat-dialog-actions align="end">

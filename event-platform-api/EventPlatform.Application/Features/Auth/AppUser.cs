@@ -12,6 +12,6 @@ public sealed class AppUser
     public string? DisplayName { get; set; }
     public bool IsActive { get; set; } = true;
     public PlatformRole? PlatformRole { get; set; }
-    public DateTimeOffset CreatedAtUtc { get; init; }
+    public required DateTimeOffset CreatedAtUtc { get; init; }
     public DateTimeOffset? LastSignInAtUtc { get; set; }
 }

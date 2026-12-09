@@ -11,9 +11,7 @@
   } @else if (event.error()) {
     <app-error-state
       [title]="t(problem()?.status === 404 ? 'eventPortal.settings.notFound' : 'eventPortal.settings.loadError')"
-      [description]="
-        problem()?.status === 404 ? t('eventPortal.settings.notFoundText') : problem()?.detail || t('navigationError.genericDescription')
-      "
+      [description]="problem()?.status === 404 ? t('eventPortal.settings.notFoundText') : problem()?.detail || t('common.loadFailed')"
       [traceId]="problem()?.traceId"
     >
       @if (problem()?.status !== 404) {
@@ -111,7 +109,16 @@
     </section>
 
     @if (isOwner()) {
-      <app-event-team [eventId]="event.id" />
+      <app-team-manager
+        [client]="team()"
+        [heading]="t('eventPortal.team.members')"
+        [description]="t('eventPortal.team.membersText')"
+        [roles]="roles"
+        defaultRole="editor"
+        roleHintKeyPrefix="eventPortal.team.roleHints"
+        [inviteTitle]="t('eventPortal.team.inviteTitle')"
+        [inviteText]="t('eventPortal.team.inviteText')"
+      />
 
       <section class="ep-surface-shell" aria-labelledby="event-settings-delete">
         <div class="ep-surface-header">
@@ -120,26 +127,15 @@
           </div>
         </div>
         <div class="ep-surface-body ep-setting-fields">
-          <div class="ep-setting-field">
-            <div class="ep-setting-field-copy">
-              <strong>{{ t('eventPortal.settings.delete.confirm') }}</strong>
-              <span>{{ t('eventPortal.settings.delete.text') }}</span>
-            </div>
-            <div class="sm:justify-self-end">
-              <button
-                matButton="text"
-                type="button"
-                class="ep-button-danger"
-                disabledInteractive
-                [disabled]="running() !== null"
-                [showProgress]="running() === 'delete'"
-                (click)="delete(event)"
-              >
-                <mat-spinner progressIndicator />
-                {{ t('eventPortal.settings.delete.confirm') }}
-              </button>
-            </div>
-          </div>
+          <app-setting-action
+            tone="danger"
+            [title]="t('eventPortal.settings.delete.confirm')"
+            [description]="t('eventPortal.settings.delete.text')"
+            [label]="t('eventPortal.settings.delete.confirm')"
+            [disabled]="running() !== null"
+            [running]="running() === 'delete'"
+            (action)="delete(event)"
+          />
         </div>
       </section>
     }

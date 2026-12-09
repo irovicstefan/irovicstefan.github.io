@@ -1,25 +1,24 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { map } from 'rxjs';
 import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor';
 import { APP_CONFIG } from '../../../core/config/app-config';
+import { EventDraftRequest, OwnerInvitationLink, VenueEvent } from '../../../core/events/venue-event';
+import { TeamClient } from '../../../core/teams/team-client';
+import { HallDetail, HallSummary, HallsClient } from '../../../core/venues/halls/hall.types';
 import { VenueRole } from '../../../core/workspaces/workspace.types';
+import { Team, TeamInviteResult } from '../../../shared/ui/team-table/team.types';
 import {
-  AdminEvent,
   AdminUser,
   AdminUserDetail,
   AdminVenue,
   AdminVenueDetail,
   CreateEventRequest,
-  EventDraftRequest,
   CreateVenueRequest,
   CreatedVenue,
-  OwnerInvitationLink,
   UpdateVenueRequest,
   VenueTeamAddition,
 } from './admin.types';
-import { Team, TeamInviteResult } from '../../../shared/ui/team-table/team.types';
-import { HallDetail, HallSummary, HallsClient } from '../../../core/venues/halls/hall.types';
 
 // Platform administration (plan 8.1, 19.1). Every change returns the updated detail.
 @Service()
@@ -72,30 +71,26 @@ export class AdminApi {
     return this.http.delete<void>(`${this.url}/venues/${venueId}`, this.options);
   }
 
-  // The venue team, as in the venue portal; each change answers with the updated team.
-  getVenueTeam(venueId: string) {
-    return this.http.get<Team<VenueRole>>(`${this.url}/venues/${venueId}/team`, this.options);
-  }
-
-  // An existing account joins at once and is notified; any other address gets an invitation, which
-  // replaces a pending one to the same address (also to send it again). Answers in the shape of the
-  // shared team invite dialog.
-  addToVenueTeam(venueId: string, email: string, role: VenueRole): Observable<TeamInviteResult<VenueRole>> {
-    return this.http
-      .post<VenueTeamAddition>(`${this.url}/venues/${venueId}/team`, { email, role }, this.options)
-      .pipe(map((addition) => (addition.member === null ? addition.invitation : { member: addition.member, emailSent: addition.emailSent })));
-  }
-
-  revokeVenueInvitation(venueId: string, invitationId: string) {
-    return this.http.delete<Team<VenueRole>>(`${this.url}/venues/${venueId}/invitations/${invitationId}`, this.options);
-  }
-
-  setVenueMemberRole(venueId: string, userId: string, role: VenueRole) {
-    return this.http.put<Team<VenueRole>>(`${this.url}/venues/${venueId}/members/${userId}`, { role }, this.options);
-  }
-
-  removeVenueMember(venueId: string, userId: string) {
-    return this.http.delete<Team<VenueRole>>(`${this.url}/venues/${venueId}/members/${userId}`, this.options);
+  // The venue team, as in the venue portal, except that adding by email lets an existing account join
+  // at once (it is notified); any other address gets an invitation, which replaces a pending one to the
+  // same address (also to send it again). Each change answers with the updated team.
+  venueTeam(venueId: string): TeamClient<VenueRole> {
+    const url = `${this.url}/venues/${encodeURIComponent(venueId)}`;
+    return {
+      get: () => this.http.get<Team<VenueRole>>(`${url}/team`, this.options),
+      invite: (email, role) =>
+        this.http
+          .post<VenueTeamAddition>(`${url}/team`, { email, role }, this.options)
+          .pipe(
+            map((addition): TeamInviteResult<VenueRole> =>
+              addition.member === null ? addition.invitation : { member: addition.member, emailSent: addition.emailSent },
+            ),
+          ),
+      revokeInvitation: (id) => this.http.delete<Team<VenueRole>>(`${url}/invitations/${encodeURIComponent(id)}`, this.options),
+      setMemberRole: (userId, role) =>
+        this.http.put<Team<VenueRole>>(`${url}/members/${encodeURIComponent(userId)}`, { role }, this.options),
+      removeMember: (userId) => this.http.delete<Team<VenueRole>>(`${url}/members/${encodeURIComponent(userId)}`, this.options),
+    };
   }
 
   // Halls of any venue (onboarding and support), as in the venue portal.
@@ -112,20 +107,20 @@ export class AdminApi {
   }
 
   listEvents() {
-    return this.http.get<readonly AdminEvent[]>(`${this.url}/events`, this.options);
+    return this.http.get<readonly VenueEvent[]>(`${this.url}/events`, this.options);
   }
 
   createEvent(request: CreateEventRequest) {
-    return this.http.post<AdminEvent>(`${this.url}/events`, request, this.options);
+    return this.http.post<VenueEvent>(`${this.url}/events`, request, this.options);
   }
 
   getEvent(eventId: string) {
-    return this.http.get<AdminEvent>(`${this.url}/events/${eventId}`, this.options);
+    return this.http.get<VenueEvent>(`${this.url}/events/${eventId}`, this.options);
   }
 
   // Only while no organizer owns the event (EVENT_HAS_OWNER).
   updateEvent(eventId: string, request: EventDraftRequest) {
-    return this.http.put<AdminEvent>(`${this.url}/events/${eventId}`, request, this.options);
+    return this.http.put<VenueEvent>(`${this.url}/events/${eventId}`, request, this.options);
   }
 
   // Soft delete, also of an event the organizer already owns.
@@ -139,6 +134,6 @@ export class AdminApi {
   }
 
   revokeOwnerInvitation(eventId: string) {
-    return this.http.delete<AdminEvent>(`${this.url}/events/${eventId}/owner-invitation`, this.options);
+    return this.http.delete<VenueEvent>(`${this.url}/events/${eventId}/owner-invitation`, this.options);
   }
 }

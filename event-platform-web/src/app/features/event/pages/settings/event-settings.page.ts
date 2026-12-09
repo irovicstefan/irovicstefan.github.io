@@ -12,7 +12,9 @@ import { filter, finalize, switchMap } from 'rxjs';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { LanguageService } from '../../../../core/i18n/language.service';
 import { isPrototypeEvent } from '../../../../core/prototype/prototype-data';
+import { TeamManagerComponent } from '../../../../core/teams/team-manager/team-manager.component';
 import { WorkspaceService } from '../../../../core/workspaces/workspace.service';
+import { eventRoles } from '../../../../core/workspaces/workspace.types';
 import { dateOnlyFormat, fromDateOnly, startOfToday, toDateOnly } from '../../../../shared/date/date-only';
 import { requiredText } from '../../../../shared/forms/required-text';
 import { ConfirmationDialogService } from '../../../../shared/ui/confirmation-dialog/confirmation-dialog.service';
@@ -20,7 +22,7 @@ import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-sta
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 import { LoadingStateComponent } from '../../../../shared/ui/loading-state/loading-state.component';
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
-import { EventTeamComponent } from '../../components/event-team/event-team.component';
+import { SettingActionComponent } from '../../../../shared/ui/setting-action/setting-action.component';
 import { EventSummary, EventsApi } from '../../data-access/events.api';
 
 // Same limit as the API (Event.MaxNameLength).
@@ -36,7 +38,6 @@ type SettingsAction = 'details' | 'delete';
   imports: [
     EmptyStateComponent,
     ErrorStateComponent,
-    EventTeamComponent,
     LoadingStateComponent,
     MatButtonModule,
     MatDatepickerModule,
@@ -44,6 +45,8 @@ type SettingsAction = 'details' | 'delete';
     MatInputModule,
     MatProgressSpinnerModule,
     ReactiveFormsModule,
+    SettingActionComponent,
+    TeamManagerComponent,
     TranslocoDirective,
   ],
   templateUrl: './event-settings.page.html',
@@ -69,6 +72,8 @@ export class EventSettingsPage {
   });
   protected readonly problem = computed(() => getApiProblemDetails(this.event.error()));
   protected readonly isOwner = computed(() => this.event.value()?.role === 'owner');
+  protected readonly team = computed(() => this.api.team(this.eventId()));
+  protected readonly roles = eventRoles;
   protected readonly dateLabel = computed(() => {
     const event = this.event.value();
     return event ? dateOnlyFormat(this.language.active()).format(new Date(event.date)) : '';
@@ -154,7 +159,7 @@ export class EventSettingsPage {
 
   private fail(error: unknown): void {
     const problem = getApiProblemDetails(error);
-    this.notification.error(problem?.detail || this.transloco.translate('navigationError.genericDescription'));
+    this.notification.error(problem?.detail || this.transloco.translate('common.actionFailed'));
     if (problem?.status === 403 || problem?.status === 404) this.event.reload();
   }
 }
