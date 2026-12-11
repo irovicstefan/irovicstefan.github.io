@@ -21,17 +21,19 @@ public sealed class VenueEventService(IVenueEventStore store, InvitationQuota qu
             ? Result<VenueEvent>.Success(item)
             : Result<VenueEvent>.Failure(AppErrors.NotFound);
 
+    // The event gets its own copy of the chosen hall's scheme; without a choice, of the venue's only hall
+    // (plan 8.5). A venue with several halls may choose later.
     public async Task<Result<VenueEvent>> CreateAsync(
-        Guid venueId, string name, DateOnly date, Guid actorId, CancellationToken cancellationToken)
+        Guid venueId, string name, DateOnly date, Guid? hallId, Guid actorId, CancellationToken cancellationToken)
     {
         if (venueId == Guid.Empty || !Event.TryNormalize(ref name, date, null, time.GetUtcNow()))
             return Result<VenueEvent>.Failure(AppErrors.InvalidRequest);
 
         var item = new Event { Name = name, Date = date, VenueOrganizationId = venueId, CreatedByUserId = actorId, CreatedAtUtc = time.GetUtcNow() };
-        if (!await store.CreateAsync(item, cancellationToken))
-            return Result<VenueEvent>.Failure(AppErrors.VenueUnavailable);
-
-        return await GetAsync(item.Id, venueId, cancellationToken);
+        var change = await store.CreateAsync(item, hallId, cancellationToken);
+        return change == EventDraftChange.Done
+            ? await GetAsync(item.Id, venueId, cancellationToken)
+            : Result<VenueEvent>.Failure(ToError(change));
     }
 
     public async Task<Result<VenueEvent>> UpdateAsync(
@@ -85,6 +87,7 @@ public sealed class VenueEventService(IVenueEventStore store, InvitationQuota qu
         EventDraftChange.NotFound => AppErrors.NotFound,
         EventDraftChange.HasOwner => AppErrors.EventHasOwner,
         EventDraftChange.VenueUnavailable => AppErrors.VenueUnavailable,
+        EventDraftChange.HallNotFound => AppErrors.InvalidRequest,
         _ => AppErrors.Unexpected
     };
 }

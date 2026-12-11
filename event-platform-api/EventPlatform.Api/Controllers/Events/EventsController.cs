@@ -1,7 +1,9 @@
 using System.Globalization;
+using EventPlatform.Api.Controllers.Seating;
 using EventPlatform.Api.Errors;
 using EventPlatform.Api.Security;
 using EventPlatform.Application.Features.Events;
+using EventPlatform.Application.Features.Seating;
 using EventPlatform.Application.Features.Teams;
 using EventPlatform.Application.Features.Venues;
 using EventPlatform.Application.Results;
@@ -11,7 +13,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EventPlatform.Api.Controllers.Events;
 
 // The event portal for the event's members; the owner changes name and date, deletes the event (EVT-09)
-// and manages its collaborators (EVT-03).
+// and manages its collaborators (EVT-03); owners and editors prepare the seating plan (plan 8.5).
 [ApiController]
 [Authorize]
 [Route("api/events")]
@@ -19,7 +21,8 @@ namespace EventPlatform.Api.Controllers.Events;
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
 public sealed class EventsController(
-    EventService events, EventTeamService team, VenueService venues, CurrentAccount account, IAuthorizationService authorization)
+    EventService events, EventTeamService team, VenueService venues, EventLayoutService layouts, CurrentAccount account,
+    IAuthorizationService authorization)
     : ControllerBase
 {
     [HttpGet]
@@ -56,6 +59,31 @@ public sealed class EventsController(
     public async Task<ActionResult<VenueProfile>> GetVenue(Guid eventId, CancellationToken cancellationToken) =>
         (await AuthorizeEventAsync(eventId, ApiAuthorization.ReadEvent, cancellationToken)).Denied ??
         (await venues.GetEventVenueAsync(eventId, cancellationToken)).ToActionResult(this);
+
+    // The venue's hall for this event, as its own copy, for every member. 404 also before the venue
+    // chooses the hall (and for an event without a venue).
+    [HttpGet("{eventId:guid}/layout")]
+    public async Task<ActionResult<EventLayoutDetail>> GetLayout(Guid eventId, CancellationToken cancellationToken) =>
+        (await AuthorizeEventAsync(eventId, ApiAuthorization.ReadEvent, cancellationToken)).Denied ??
+        (await layouts.GetAsync(eventId, null, cancellationToken)).ToActionResult(this);
+
+    // "We do not use this table", and back. The venue changes the tables themselves.
+    [HttpPut("{eventId:guid}/layout/tables/{tableId:guid}/unused")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<EventLayoutDetail>> SetTableUnused(
+        Guid eventId, Guid tableId, EventTableUnusedRequest request, CancellationToken cancellationToken) =>
+        (await AuthorizeEventAsync(eventId, ApiAuthorization.EditEvent, cancellationToken)).Denied ??
+        (await layouts.SetTableUnusedAsync(eventId, null, tableId, request.IsUnused!.Value, cancellationToken)).ToActionResult(this);
+
+    // A name of the table for this event only (e.g. "Photographers and band"); the hall keeps its label.
+    [HttpPut("{eventId:guid}/layout/tables/{tableId:guid}/name")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<EventLayoutDetail>> SetTableName(
+        Guid eventId, Guid tableId, EventTableNameRequest request, CancellationToken cancellationToken) =>
+        (await AuthorizeEventAsync(eventId, ApiAuthorization.EditEvent, cancellationToken)).Denied ??
+        (await layouts.SetTableNameAsync(eventId, tableId, request.Name, cancellationToken)).ToActionResult(this);
 
     // Members and pending collaborator invitations, for the owners only (names and emails).
     [HttpGet("{eventId:guid}/team")]

@@ -27,12 +27,12 @@ public sealed class VenueEventsController(VenueAccess access, VenueEventService 
     [ProducesResponseType<VenueEvent>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<VenueEvent>> Create(Guid venueId, EventDetailsRequest request, CancellationToken cancellationToken)
+    public async Task<ActionResult<VenueEvent>> Create(Guid venueId, CreateVenueEventRequest request, CancellationToken cancellationToken)
     {
         if (await access.DenyAsync(this, venueId, ApiAuthorization.ManageVenue, cancellationToken) is { } denied)
             return denied;
 
-        var result = await events.CreateAsync(venueId, request.Name, request.Date!.Value, account.Id, cancellationToken);
+        var result = await events.CreateAsync(venueId, request.Name, request.Date!.Value, request.HallId, account.Id, cancellationToken);
         return result.IsSuccess
             ? CreatedAtAction(nameof(Get), new { venueId, eventId = result.Value.Id }, result.Value)
             : ApiProblems.ToActionResult(HttpContext, result.Error);

@@ -1,5 +1,7 @@
 using EventPlatform.Application.Features.Events;
+using EventPlatform.Application.Features.Halls;
 using EventPlatform.Application.Features.Invitations;
+using EventPlatform.Application.Features.Seating;
 using Microsoft.EntityFrameworkCore;
 
 namespace EventPlatform.Infrastructure.Persistence;
@@ -7,22 +9,37 @@ namespace EventPlatform.Infrastructure.Persistence;
 internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventStore
 {
     public async Task<IReadOnlyList<VenueEvent>> ListAsync(Guid? venueId, DateTimeOffset now, CancellationToken cancellationToken) =>
-        await Query(venueId, now).ToListAsync(cancellationToken);
+        await WithHallNamesAsync(await Query(venueId, now).ToListAsync(cancellationToken), cancellationToken);
 
-    public Task<VenueEvent?> FindAsync(Guid eventId, Guid? venueId, DateTimeOffset now, CancellationToken cancellationToken) =>
-        Query(venueId, now, eventId).SingleOrDefaultAsync(cancellationToken);
+    public async Task<VenueEvent?> FindAsync(Guid eventId, Guid? venueId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        await Query(venueId, now, eventId).SingleOrDefaultAsync(cancellationToken) is { } item
+            ? (await WithHallNamesAsync([item], cancellationToken))[0]
+            : null;
 
-    public async Task<bool> CreateAsync(Event item, CancellationToken cancellationToken)
+    public async Task<EventDraftChange> CreateAsync(Event item, Guid? hallId, CancellationToken cancellationToken)
     {
+        var venueId = item.VenueOrganizationId!.Value;
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
         // Keeps the venue active until the draft is saved.
-        if (!await db.LockActiveVenueAsync(item.VenueOrganizationId!.Value, cancellationToken))
-            return false;
+        if (!await db.LockActiveVenueAsync(venueId, cancellationToken))
+            return EventDraftChange.VenueUnavailable;
 
         db.Events.Add(item);
+        if ((hallId ?? await OnlyHallAsync(venueId, cancellationToken)) is { } chosenId)
+        {
+            // The hall lock keeps its scheme as it is until the copy is saved.
+            var hall = await db.LockHallAsync(chosenId, cancellationToken)
+                ? await db.Halls.AsNoTracking().SingleOrDefaultAsync(hall => hall.Id == chosenId && hall.VenueOrganizationId == venueId, cancellationToken)
+                : null;
+            if (hall is null)
+                return EventDraftChange.HallNotFound;
+
+            await db.CopyHallAsync(item.Id, hall, item.CreatedByUserId!.Value, item.CreatedAtUtc, cancellationToken);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
-        return true;
+        return EventDraftChange.Done;
     }
 
     public Task<EventDraftChange> UpdateAsync(
@@ -90,8 +107,29 @@ internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventSt
         return result;
     }
 
-    private IQueryable<Event> InScope(Guid? venueId) =>
-        db.Events.Where(item => item.VenueOrganizationId != null && (venueId == null || item.VenueOrganizationId == venueId));
+    private IQueryable<Event> InScope(Guid? venueId) => db.Events.OfVenue(venueId);
+
+    // Fills in the hall names, read apart from the events because a deleted hall still names the layout
+    // (see HallsWithDeleted).
+    private async Task<IReadOnlyList<VenueEvent>> WithHallNamesAsync(IReadOnlyList<VenueEvent> items, CancellationToken cancellationToken)
+    {
+        var hallIds = items.Select(item => item.Layout?.HallId).OfType<Guid>().Distinct().ToList();
+        if (hallIds.Count == 0)
+            return items;
+
+        var names = await db.HallsWithDeleted().Where(hall => hallIds.Contains(hall.Id))
+            .ToDictionaryAsync(hall => hall.Id, hall => hall.Name, cancellationToken);
+        return items.Select(item => item.Layout is { } layout
+            ? item with { Layout = layout with { HallName = names[layout.HallId] } }
+            : item).ToList();
+    }
+
+    // The hall a venue with a single hall uses without choosing (plan 8.5).
+    private async Task<Guid?> OnlyHallAsync(Guid venueId, CancellationToken cancellationToken)
+    {
+        var halls = await db.Halls.Where(hall => hall.VenueOrganizationId == venueId).Select(hall => hall.Id).Take(2).ToListAsync(cancellationToken);
+        return halls.Count == 1 ? halls[0] : null;
+    }
 
     private IQueryable<Invitation> PendingOwnerInvitations(Guid eventId, DateTimeOffset now) =>
         db.Invitations.Pending(now).Where(invitation => invitation.Kind == InvitationKind.EventHandover && invitation.EventId == eventId);
@@ -107,6 +145,14 @@ internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventSt
             orderby item.Date < firstCurrentDate, item.Date < firstCurrentDate ? DateOnly.MinValue : item.Date, item.Date descending,
                 item.Name, item.Id
             select new VenueEvent(item.Id, item.Name, item.Date, item.Lifecycle, venue.Id, venue.Name, venue.IsActive, item.CreatedAtUtc,
+                // Only tables in use count; WithHallNamesAsync fills in the hall name.
+                (from layout in db.EventLayouts
+                 where layout.EventId == item.Id
+                 select new EventLayoutSummary(layout.HallId, "",
+                     db.EventLayoutItems.Count(table => table.EventId == item.Id && !table.IsUnused && HallItemTypes.Tables.Contains(table.Type)),
+                     db.EventLayoutItems.Where(table => table.EventId == item.Id && !table.IsUnused && HallItemTypes.Tables.Contains(table.Type))
+                         .Sum(table => table.MaxSeats ?? 0)))
+                    .FirstOrDefault(),
                 (from membership in db.EventMemberships
                  where membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner
                  join user in db.Users on membership.UserId equals user.Id

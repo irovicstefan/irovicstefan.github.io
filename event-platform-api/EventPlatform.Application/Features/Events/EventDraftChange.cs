@@ -6,5 +6,7 @@ public enum EventDraftChange
     Done,
     NotFound,
     HasOwner,
-    VenueUnavailable
+    VenueUnavailable,
+    // The hall chosen for a new event is not a hall of its venue.
+    HallNotFound
 }

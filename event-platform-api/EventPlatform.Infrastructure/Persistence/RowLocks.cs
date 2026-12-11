@@ -3,7 +3,8 @@ using Microsoft.EntityFrameworkCore;
 namespace EventPlatform.Infrastructure.Persistence;
 
 // Row locks for write transactions. Every write that touches an event locks the event row first
-// (then the venue, then invitations), so concurrent writes serialize without deadlocks.
+// (then the venue, then invitations; a copy of a hall scheme the hall), so concurrent writes serialize
+// without deadlocks. A hall is locked last: saving its scheme locks nothing else.
 // Soft-deleted rows count as missing.
 internal static class RowLocks
 {

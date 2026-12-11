@@ -8,8 +8,9 @@ public interface IVenueEventStore
 {
     Task<IReadOnlyList<VenueEvent>> ListAsync(Guid? venueId, DateTimeOffset now, CancellationToken cancellationToken);
     Task<VenueEvent?> FindAsync(Guid eventId, Guid? venueId, DateTimeOffset now, CancellationToken cancellationToken);
-    // False when the venue does not exist, is deactivated or deleted.
-    Task<bool> CreateAsync(Event item, CancellationToken cancellationToken);
+    // Creates the draft with a copy of the hall's scheme: the given hall, or the only hall of the venue.
+    // VenueUnavailable when the venue does not exist, is deactivated or deleted.
+    Task<EventDraftChange> CreateAsync(Event item, Guid? hallId, CancellationToken cancellationToken);
     // Name and date belong to the venue only until an organizer owns the event (HasOwner).
     Task<EventDraftChange> UpdateAsync(Guid eventId, Guid? venueId, string name, DateOnly date, CancellationToken cancellationToken);
     // Soft-deletes the event, with or without an owner, and revokes its pending invitations.

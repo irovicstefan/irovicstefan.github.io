@@ -79,7 +79,7 @@ Create or fill in `event-platform-api/EventPlatform.Api/appsettings.json`:
 
 Team sizes and invitation volume have built-in defaults (10 seats per event, 10 per venue, 20 invitations per account in 24 hours, plan 19.1). Override them with a `TeamLimits` section (`EventMembers`, `VenueMembers`, `InvitationsPerAccountPerDay`) or environment variables such as `TeamLimits__EventMembers`. Opening and accepting invitation links is limited to 100 requests per hour per IP address.
 
-Halls have defaults as well (10 halls per venue, 150 tables and landmarks per scheme); override them with a `HallLimits` section (`HallsPerVenue`, `ItemsPerHall`).
+Halls have defaults as well (10 halls per venue, 150 tables and landmarks per scheme, which also limits an event's copy of it); override them with a `HallLimits` section (`HallsPerVenue`, `ItemsPerHall`).
 
 Git and publish output exclude this file. ASP.NET Core environment variables override its values. Restart the API after changing startup settings.
 

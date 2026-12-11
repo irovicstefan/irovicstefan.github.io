@@ -7,7 +7,8 @@ namespace EventPlatform.Infrastructure.Persistence.Configurations;
 
 internal static class SoftDeleteConfiguration
 {
-    // Name of the global query filter; IgnoreQueryFilters([Filter]) reads deleted rows on purpose.
+    // Name of the global query filter; IgnoreQueryFilters([Filter]) reads deleted rows on purpose, of
+    // every table in that query.
     internal const string Filter = "SoftDelete";
 
     internal static void IsSoftDeletable<T>(this EntityTypeBuilder<T> builder) where T : class, ISoftDeletable

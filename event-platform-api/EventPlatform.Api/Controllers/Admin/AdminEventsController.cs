@@ -28,7 +28,7 @@ public sealed class AdminEventsController(VenueEventService events, CurrentAccou
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<VenueEvent>> Create(CreateAdminEventRequest request, CancellationToken cancellationToken)
     {
-        var result = await events.CreateAsync(request.VenueId!.Value, request.Name, request.Date!.Value, account.Id, cancellationToken);
+        var result = await events.CreateAsync(request.VenueId!.Value, request.Name, request.Date!.Value, request.HallId, account.Id, cancellationToken);
         return result.IsSuccess
             ? CreatedAtAction(nameof(Get), new { eventId = result.Value.Id }, result.Value)
             : ApiProblems.ToActionResult(HttpContext, result.Error);

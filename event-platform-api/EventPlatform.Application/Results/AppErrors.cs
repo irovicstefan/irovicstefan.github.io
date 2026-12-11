@@ -29,6 +29,7 @@ public static class AppErrors
     public static readonly AppError InvitationWrongAccount = new(AppErrorKind.Forbidden, "INVITATION_WRONG_ACCOUNT");
     public static readonly AppError HallLimitReached = new(AppErrorKind.Conflict, "HALL_LIMIT_REACHED");
     public static readonly AppError HallChanged = new(AppErrorKind.Conflict, "HALL_CHANGED");
+    public static readonly AppError EventLayoutChanged = new(AppErrorKind.Conflict, "EVENT_LAYOUT_CHANGED");
     public static readonly AppError TeamLimitReached = new(AppErrorKind.Conflict, "TEAM_LIMIT_REACHED");
     public static readonly AppError TeamMemberExists = new(AppErrorKind.Conflict, "TEAM_MEMBER_EXISTS");
     public static readonly AppError TeamOwnRole = new(AppErrorKind.Conflict, "TEAM_OWN_ROLE");
