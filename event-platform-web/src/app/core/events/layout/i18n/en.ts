@@ -29,8 +29,6 @@ export default {
   },
   copied: 'The event now uses the hall "{{ name }}".',
   saved: 'Layout saved.',
-  markedUnused: 'Table {{ name }} is marked as not used.',
-  markedUsed: 'Table {{ name }} is used again.',
   dialog: {
     title: { choose: 'Choose hall', change: 'Change hall' },
     intro: {

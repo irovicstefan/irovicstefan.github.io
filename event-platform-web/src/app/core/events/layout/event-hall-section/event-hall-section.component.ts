@@ -7,8 +7,9 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { filter } from 'rxjs';
 import { NotificationService } from '../../../../shared/ui/notification/notification.service';
-import { EventHallDialogComponent, EventHallDialogData } from '../event-hall-dialog/event-hall-dialog.component';
-import { EventLayoutClient, EventLayoutDetail, EventLayoutSummary } from '../event-layout.types';
+import { problemMessage } from '../../../http/problem-message';
+import { EventHallDialogComponent, EventHallDialogData, EventHallDialogResult } from '../event-hall-dialog/event-hall-dialog.component';
+import { EventLayoutClient, EventLayoutSummary } from '../event-layout.types';
 
 // The hall of an event on its venue and admin pages: the hall with its tables and seats in use, a
 // link to the layout, or, before the choice, the hall to choose (owners and the admin). Texts: scope
@@ -30,23 +31,27 @@ export class EventHallSectionComponent {
   readonly disabled = input(false, { transform: booleanAttribute });
   // Router commands of the layout page.
   readonly layoutLink = input.required<readonly unknown[]>();
-  // The new copy; the page shows the event with its hall again.
-  readonly chosen = output<EventLayoutDetail>();
+  // The event's hall was chosen here, or meanwhile by someone else: the page loads the event again.
+  readonly changed = output<void>();
 
   protected chooseHall(): void {
     if (this.disabled()) return;
 
     this.dialog
-      .open<EventHallDialogComponent, EventHallDialogData, EventLayoutDetail>(EventHallDialogComponent, {
+      .open<EventHallDialogComponent, EventHallDialogData, EventHallDialogResult>(EventHallDialogComponent, {
         data: { client: this.client(), current: null },
         width: '32rem',
         maxWidth: 'calc(100vw - 2rem)',
       })
       .afterClosed()
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe((layout) => {
-        this.notification.success(this.transloco.translate('eventLayout.copied', { name: layout.hall.name }));
-        this.chosen.emit(layout);
+      .subscribe((result) => {
+        if ('changedMeanwhile' in result) {
+          this.notification.error(problemMessage(result.changedMeanwhile, this.transloco));
+        } else {
+          this.notification.success(this.transloco.translate('eventLayout.copied', { name: result.layout.hall.name }));
+        }
+        this.changed.emit();
       });
   }
 }

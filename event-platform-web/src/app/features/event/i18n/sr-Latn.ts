@@ -2,7 +2,7 @@ import type en from './en';
 
 export default {
   seating: {
-    intro: 'Sala vašeg događaja i njeni stolovi, zatim objekat.',
+    intro: 'Sala i stolovi vašeg događaja i podaci o objektu.',
     prototype: 'Raspored sedenja nije dostupan u primeru događaja.',
     venue: 'Objekat',
     venueText: 'Podatke unosi objekat. Obratite se objektu ako nešto nedostaje ili nije tačno.',
@@ -15,7 +15,6 @@ export default {
     summary: 'Stolovi u upotrebi: {{ used }} od {{ total }} · mesta: do {{ seats }}',
     hint: 'Izaberite sto na šemi ili u spisku da mu date naziv za vaš događaj ili da ga ne koristite. Objekat raspoređuje stolove i određuje broj mesta.',
     hintReader: 'Izaberite sto na šemi ili u spisku da vidite detalje. Objekat raspoređuje stolove i određuje broj mesta.',
-    unusedHint: 'Sto sa isprekidanom ivicom se ne koristi: ostaje u sali, ali se ne računa.',
     noTables: 'Sala još nema stolove. Dodaje ih objekat.',
     list: 'Stolovi sale',
     table: 'Sto',
@@ -24,14 +23,12 @@ export default {
     clearSelection: 'Poništi izbor',
     named: 'Sto {{ label }} sada se zove „{{ name }}“.',
     nameRemoved: 'Naziv stola {{ label }} je uklonjen.',
-    markedUnused: 'Sto {{ label }} je označen da se ne koristi.',
-    markedUsed: 'Sto {{ label }} se ponovo koristi.',
   },
   tableName: {
     title: 'Naziv stola {{ label }}',
     intro: 'Naziv se prikazuje uz broj stola samo u ovom događaju, na primer „Fotografi i muzika“. Sala zadržava svoje brojeve.',
     label: 'Naziv za događaj',
-    placeholder: 'Npr. Mladina porodica',
+    placeholder: 'Npr. Kolege s posla',
     hint: 'Ostavite prazno da uklonite naziv.',
     error: 'Naziv nije sačuvan',
     submit: 'Sačuvaj naziv',

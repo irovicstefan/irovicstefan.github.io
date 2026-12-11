@@ -29,8 +29,6 @@ export default {
   },
   copied: 'Događaj sada koristi salu „{{ name }}“.',
   saved: 'Raspored je sačuvan.',
-  markedUnused: 'Sto {{ name }} je označen da se ne koristi.',
-  markedUsed: 'Sto {{ name }} se ponovo koristi.',
   dialog: {
     title: { choose: 'Izbor sale', change: 'Promena sale' },
     intro: {

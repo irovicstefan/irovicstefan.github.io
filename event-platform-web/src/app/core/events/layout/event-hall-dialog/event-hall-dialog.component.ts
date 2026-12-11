@@ -13,6 +13,11 @@ import { getApiProblemDetails } from '../../../http/api-problem-details';
 import { problemMessage } from '../../../http/problem-message';
 import { EventLayoutClient, EventLayoutDetail } from '../event-layout.types';
 
+// The new copy, or the refusal of a layout changed meanwhile (EVENT_LAYOUT_CHANGED, e.g. another venue
+// owner chose a hall first): the opener tells it and loads the current state. Other errors stay in the
+// dialog, with the choice.
+export type EventHallDialogResult = { readonly layout: EventLayoutDetail } | { readonly changedMeanwhile: unknown };
+
 export interface EventHallDialogData {
   readonly client: EventLayoutClient;
   // The current copy, when the event already has one: choosing a hall then replaces it.
@@ -21,8 +26,8 @@ export interface EventHallDialogData {
 
 // Chooses the hall of an event (plan 8.5): the event gets its own copy of the hall's scheme. With a
 // copy already there, another hall replaces it (with the changes made for this event); the same hall
-// takes its scheme again. Closes with the new copy; stays open while it is being made. Texts: scope
-// "eventLayout".
+// takes its scheme again. Closes with the new copy (`EventHallDialogResult`); stays open while it is
+// being made. Texts: scope "eventLayout".
 @Component({
   selector: 'app-event-hall-dialog',
   imports: [
@@ -39,7 +44,7 @@ export interface EventHallDialogData {
 })
 export class EventHallDialogComponent {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dialogRef = inject<MatDialogRef<EventHallDialogComponent, EventLayoutDetail>>(MatDialogRef);
+  private readonly dialogRef = inject<MatDialogRef<EventHallDialogComponent, EventHallDialogResult>>(MatDialogRef);
   private readonly transloco = inject(TranslocoService);
   protected readonly data = inject<EventHallDialogData>(MAT_DIALOG_DATA);
 
@@ -67,10 +72,15 @@ export class EventHallDialogComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (layout) => this.dialogRef.close(layout),
+        next: (layout) => this.dialogRef.close({ layout }),
         error: (error: unknown) => {
+          const problem = getApiProblemDetails(error);
+          if (problem?.code === 'EVENT_LAYOUT_CHANGED') {
+            this.dialogRef.close({ changedMeanwhile: error });
+            return;
+          }
           this.errorMessage.set(problemMessage(error, this.transloco));
-          this.traceId.set(getApiProblemDetails(error)?.traceId);
+          this.traceId.set(problem?.traceId);
           // A hall deleted meanwhile disappears from the choices.
           this.halls.reload();
         },

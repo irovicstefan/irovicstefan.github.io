@@ -1,6 +1,6 @@
 export default {
   seating: {
-    intro: 'The hall of your event and its tables, then the venue.',
+    intro: "Your event's hall and tables, and the venue's details.",
     prototype: 'The seating plan is not available in the example event.',
     venue: 'Venue',
     venueText: 'Entered by the venue. Ask the venue if something is missing or outdated.',
@@ -13,7 +13,6 @@ export default {
     summary: 'Tables in use: {{ used }} of {{ total }} · seats: up to {{ seats }}',
     hint: 'Pick a table on the scheme or in the list to name it for your event or leave it out. The venue places the tables and sets their seats.',
     hintReader: 'Pick a table on the scheme or in the list to see its details. The venue places the tables and sets their seats.',
-    unusedHint: 'A table with a dashed outline is not used: it stays in the hall but does not count.',
     noTables: 'The hall has no tables yet. The venue adds them.',
     list: 'Tables of the hall',
     table: 'Table',
@@ -22,15 +21,13 @@ export default {
     clearSelection: 'Clear the selection',
     named: 'Table {{ label }} is now called "{{ name }}".',
     nameRemoved: 'The name of table {{ label }} was removed.',
-    markedUnused: 'Table {{ label }} is marked as not used.',
-    markedUsed: 'Table {{ label }} is used again.',
   },
   tableName: {
     title: 'Name of table {{ label }}',
     intro:
       'The name is shown next to the table number in this event only, for example "Photographers and band". The hall keeps its numbers.',
     label: 'Name for the event',
-    placeholder: 'E.g. Family of the bride',
+    placeholder: 'E.g. Colleagues from work',
     hint: 'Leave it empty to remove the name.',
     error: 'The name was not saved',
     submit: 'Save name',

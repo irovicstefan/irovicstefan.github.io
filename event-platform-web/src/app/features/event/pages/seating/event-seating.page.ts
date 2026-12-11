@@ -99,7 +99,7 @@ export class EventSeatingPage {
         next: (layout) => {
           this.layout.set(layout);
           this.notification.success(
-            this.transloco.translate(isUnused ? 'eventPortal.seating.markedUnused' : 'eventPortal.seating.markedUsed', {
+            this.transloco.translate(isUnused ? 'halls.markedUnused' : 'halls.markedUsed', {
               label: table.label,
             }),
           );

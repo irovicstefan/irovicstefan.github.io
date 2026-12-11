@@ -1,4 +1,4 @@
-import { Component, booleanAttribute, computed, inject, input, output } from '@angular/core';
+import { Component, ElementRef, booleanAttribute, computed, inject, input, output } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { describeHallItem, isHallTable, tableStats } from '../hall-rules';
 import { HallSchemeItem } from '../hall.types';
@@ -10,7 +10,23 @@ import { HallItemComponent } from '../hall-item/hall-item.component';
 // and stays readable. The table list next to it carries the details for screen readers.
 //
 // `selectable`: saved tables are buttons that pick a table (`pick`) by click, Enter or Space, and the
-// picked one (`selectedId`) is marked; the parent shows its details and actions.
+// picked one (`selectedId`) is marked; the parent shows its details and actions, and `focusTable()`
+// brings a table picked elsewhere (a list) into view. `legend` explains the marks the map uses (plan 8.5),
+// drawn with the same items: a special table and, in an event's copy, an unused one.
+const legendSample = { id: null, label: null, x: 0, y: 0, width: 1, height: 1, maxSeats: null } as const;
+const legendEntries: readonly {
+  readonly sample: HallSchemeItem;
+  readonly labelKey: string;
+  readonly shows: (table: HallSchemeItem) => boolean;
+}[] = [
+  { sample: { ...legendSample, type: 'squareTable', isSpecial: true }, labelKey: 'halls.specialTable', shows: (table) => table.isSpecial },
+  {
+    sample: { ...legendSample, type: 'roundTable', isSpecial: false, isUnused: true },
+    labelKey: 'halls.legendUnused',
+    shows: (table) => !!table.isUnused,
+  },
+];
+
 @Component({
   selector: 'app-hall-map',
   imports: [HallItemComponent, TranslocoDirective],
@@ -18,6 +34,7 @@ import { HallItemComponent } from '../hall-item/hall-item.component';
   styleUrl: './hall-map.component.scss',
 })
 export class HallMapComponent {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly transloco = inject(TranslocoService);
 
   readonly columns = input.required<number>();
@@ -27,9 +44,21 @@ export class HallMapComponent {
   readonly showSeats = input(false, { transform: booleanAttribute });
   readonly selectable = input(false, { transform: booleanAttribute });
   readonly selectedId = input<string | null>(null);
+  readonly legend = input(false, { transform: booleanAttribute });
   readonly pick = output<HallSchemeItem>();
 
   protected readonly stats = computed(() => tableStats(this.items()));
+  // Only the marks the map shows.
+  protected readonly legendEntries = computed(() => {
+    if (!this.legend()) return [];
+    const tables = this.items().filter(({ type }) => isHallTable(type));
+    return legendEntries.filter(({ shows }) => tables.some(shows));
+  });
+
+  // Focuses a picked table, which scrolls it into view (also sideways on a phone).
+  focusTable(id: string): void {
+    this.host.nativeElement.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`)?.focus();
+  }
 
   protected canPick(item: HallSchemeItem): boolean {
     return this.selectable() && !!item.id && isHallTable(item.type);

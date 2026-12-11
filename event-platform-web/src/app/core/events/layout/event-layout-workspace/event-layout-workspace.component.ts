@@ -17,7 +17,7 @@ import { getApiProblemDetails } from '../../../http/api-problem-details';
 import { problemMessage } from '../../../http/problem-message';
 import { HallEditorComponent, HallTableUse } from '../../../venues/halls/hall-editor/hall-editor.component';
 import { HallLayoutRequest } from '../../../venues/halls/hall.types';
-import { EventHallDialogComponent, EventHallDialogData } from '../event-hall-dialog/event-hall-dialog.component';
+import { EventHallDialogComponent, EventHallDialogData, EventHallDialogResult } from '../event-hall-dialog/event-hall-dialog.component';
 import { EventLayoutClient, EventLayoutDetail, eventScheme } from '../event-layout.types';
 
 type LayoutAction = 'hall' | 'retake' | 'layout' | 'table';
@@ -78,21 +78,20 @@ export class EventLayoutWorkspaceComponent {
 
     const current = this.layout.hasValue() ? this.layout.value() : null;
     this.dialog
-      .open<EventHallDialogComponent, EventHallDialogData, EventLayoutDetail>(EventHallDialogComponent, {
+      .open<EventHallDialogComponent, EventHallDialogData, EventHallDialogResult>(EventHallDialogComponent, {
         data: { client: this.client(), current },
         width: '32rem',
         maxWidth: 'calc(100vw - 2rem)',
       })
       .afterClosed()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((layout) => {
-        if (!layout) {
-          // A copy refused as changed meanwhile is shown as it is now.
-          if (current) this.layout.reload();
+      .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
+      .subscribe((result) => {
+        if ('changedMeanwhile' in result) {
+          this.fail(result.changedMeanwhile);
           return;
         }
-        this.layout.set(layout);
-        this.notification.success(this.transloco.translate('eventLayout.copied', { name: layout.hall.name }));
+        this.layout.set(result.layout);
+        this.notification.success(this.transloco.translate('eventLayout.copied', { name: result.layout.hall.name }));
       });
   }
 
@@ -117,8 +116,8 @@ export class EventLayoutWorkspaceComponent {
 
   protected setTableUse({ id, isUnused }: HallTableUse): void {
     const table = this.layout.value()?.items.find((item) => item.id === id);
-    this.run('table', this.client().setTableUnused(id, isUnused), isUnused ? 'eventLayout.markedUnused' : 'eventLayout.markedUsed', {
-      name: table?.label ?? '',
+    this.run('table', this.client().setTableUnused(id, isUnused), isUnused ? 'halls.markedUnused' : 'halls.markedUsed', {
+      label: table?.label ?? '',
     });
   }
 

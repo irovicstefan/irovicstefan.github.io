@@ -78,7 +78,7 @@
       canManage
       [disabled]="busy()"
       [layoutLink]="['layout']"
-      (chosen)="reloadEvent()"
+      (changed)="reloadEvent()"
     />
 
     <app-team-table

@@ -1,4 +1,4 @@
-import { Component, booleanAttribute, computed, inject, input, output, signal } from '@angular/core';
+import { Component, booleanAttribute, computed, inject, input, output, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -55,15 +55,23 @@ export class EventTablePlanComponent {
   );
   protected readonly selected = computed(() => this.tables().find(({ id }) => id === this.selectedId()) ?? null);
   protected readonly stats = computed(() => tableStats(this.layout().items));
-  protected readonly hasUnused = computed(() => this.tables().some(({ isUnused }) => isUnused));
   protected readonly columnsShown = computed(() => (this.canEdit() ? ['table', 'seats', 'actions'] : ['table', 'seats']));
 
   protected iconOf(type: HallItemType): string {
     return hallItemIcons[type];
   }
 
+  private readonly map = viewChild(HallMapComponent);
+
   protected select(item: HallSchemeItem): void {
     this.selectedId.set(item.id);
+  }
+
+  // A table picked in the list: the focus moves to it on the map, so the map scrolls to it and the
+  // selection bar right under the map shows it.
+  protected showOnMap(table: EventLayoutEntry): void {
+    this.select(table);
+    this.map()?.focusTable(table.id);
   }
 
   protected clearSelection(): void {
@@ -75,8 +83,9 @@ export class EventTablePlanComponent {
     writeShowSeats(show);
   }
 
+  // What the selection shows; the map's buttons also name the place.
   protected describe(table: EventLayoutEntry): string {
-    return describeHallItem(table, (key, params) => this.transloco.translate(key, params));
+    return describeHallItem(table, (key, params) => this.transloco.translate(key, params), { withPlace: false });
   }
 
   protected onRename(table: EventLayoutEntry): void {

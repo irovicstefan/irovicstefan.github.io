@@ -75,7 +75,7 @@
       [canManage]="canManage()"
       [disabled]="busy()"
       [layoutLink]="['layout']"
-      (chosen)="venueEvent.reload()"
+      (changed)="venueEvent.reload()"
     />
 
     <app-team-table

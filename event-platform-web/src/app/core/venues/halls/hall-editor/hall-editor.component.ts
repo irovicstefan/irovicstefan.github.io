@@ -77,15 +77,17 @@ export interface HallTableUse {
   readonly isUnused: boolean;
 }
 
-// The scheme editor of a hall, or of an event's copy of it (plan 8.5): tables and landmarks on a grid, dragged and resized with
-// gridstack, saved as a whole. Dragging is never the only way: the list below the grid edits every
-// item in a dialog (kind, label, seats, column and row), and a selected item moves with the arrow
-// keys, opens with Enter and is removed with Delete; Escape or a click on an empty part of the
-// scheme clears the selection. "Seats" shows the seats on the tables (off by default, kept per device). Below the tablet width, and for readers, the
-// scheme is the read-only map. The list is closed by default on every screen. The parent saves
-// (`save`) and passes the saved scheme back. For an event's copy (`canMarkUnused`) the list and the
-// selection also mark a saved table unused or used again (`markUnused`), right away; the parent passes
-// the changed copy back and the draft takes over the change without losing its own edits.
+// The scheme editor of a hall, or of an event's copy of it (plan 8.5): tables and landmarks on a grid,
+// dragged and resized with gridstack, saved as a whole. Dragging is never the only way: the list below
+// the grid edits every item in a dialog (kind, label, seats, column and row), and a selected item moves
+// with the arrow keys, opens with Enter and is removed with Delete; Escape or a click on an empty part
+// of the scheme clears the selection. "Seats on tables" shows the seats (off by default, kept per
+// device). Below the tablet width, and for readers, the scheme is the read-only map. The list is
+// closed by default on every screen. The parent saves (`save`) and passes the saved scheme back.
+//
+// For an event's copy (`canMarkUnused`), the list and the selection also mark a saved table as not
+// used or used again (`markUnused`), right away; the parent passes the changed copy back, and the
+// draft takes over the change without losing its own edits.
 //
 // Not encapsulated: gridstack builds part of its DOM itself, so its stylesheet and the editor's
 // styles (all under .hall-editor) must reach it.

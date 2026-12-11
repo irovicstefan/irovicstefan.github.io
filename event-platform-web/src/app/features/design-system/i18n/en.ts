@@ -43,7 +43,7 @@ export default {
   },
   hallPick: {
     title: 'Hall map with a picked table',
-    hint: "The read-only map (CSS grid, no editor library) where tables are buttons: click, Enter or Space picks one, and the selection bar (.ep-selection-bar) under the map names it next to its actions. The organizer's seating page names tables and marks them as not used from there; the same actions are in the table list's menu.",
+    hint: "The read-only map (CSS grid, no editor library) where tables are buttons: click, Enter or Space picks one, and the selection bar (.ep-selection-bar) under the map names it next to its actions. The legend explains the marks the map shows (special, not used). The organizer's seating page names tables and marks them as not used from there; the same actions are in the table list's menu.",
     clear: 'Clear the selection',
   },
   team: {

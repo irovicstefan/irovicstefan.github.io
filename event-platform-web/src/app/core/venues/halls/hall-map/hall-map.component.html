@@ -13,6 +13,7 @@
           class="hall-map-pick"
           tabindex="0"
           role="button"
+          [attr.data-id]="item.id"
           [attr.aria-label]="describe(item)"
           [attr.aria-pressed]="item.id === selectedId()"
           [item]="item"
@@ -34,3 +35,13 @@
     }
   </div>
 </div>
+@if (legendEntries().length) {
+  <ul *transloco="let t" class="hall-map-legend" [attr.aria-label]="t('halls.legend')">
+    @for (entry of legendEntries(); track entry.labelKey) {
+      <li>
+        <app-hall-item class="hall-map-legend-sample" aria-hidden="true" [item]="entry.sample" />
+        {{ t(entry.labelKey) }}
+      </li>
+    }
+  </ul>
+}

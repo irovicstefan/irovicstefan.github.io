@@ -39,3 +39,26 @@
 .hall-map-pick {
   cursor: pointer;
 }
+.hall-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ep-space-xs) var(--ep-space-lg);
+  margin: var(--ep-space-sm) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ep-space-sm);
+  }
+}
+
+// The marks drawn by the map itself, one cell large.
+.hall-map-legend-sample {
+  flex: none;
+  inline-size: var(--ep-hall-cell-min);
+  block-size: var(--ep-hall-cell-min);
+}
