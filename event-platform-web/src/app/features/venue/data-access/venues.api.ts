@@ -2,6 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor';
 import { APP_CONFIG } from '../../../core/config/app-config';
+import { EventLayoutClient, EventLayoutDetail } from '../../../core/events/layout/event-layout.types';
 import { EventDraftRequest, OwnerInvitationLink, VenueEvent } from '../../../core/events/venue-event';
 import { TeamClient } from '../../../core/teams/team-client';
 import { HallDetail, HallSummary, HallsClient } from '../../../core/venues/halls/hall.types';
@@ -85,6 +86,19 @@ export class VenuesApi {
       updateDetails: (hallId, request) => this.http.put<HallDetail>(hallUrl(hallId), request, this.options),
       saveLayout: (hallId, request) => this.http.put<HallDetail>(`${hallUrl(hallId)}/layout`, request, this.options),
       delete: (hallId) => this.http.delete<void>(hallUrl(hallId), this.options),
+    };
+  }
+
+  // The event's copy of a hall scheme (plan 8.5): the team reads it, owners choose the hall and change it.
+  eventLayout(venueId: string, eventId: string): EventLayoutClient {
+    const url = `${this.eventUrl(venueId, eventId)}/layout`;
+    return {
+      get: () => this.http.get<EventLayoutDetail>(url, this.options),
+      halls: () => this.http.get<readonly HallSummary[]>(`${this.venueUrl(venueId)}/halls`, this.options),
+      copyHall: (hallId, version) => this.http.put<EventLayoutDetail>(`${url}/hall`, { hallId, version }, this.options),
+      saveLayout: (request) => this.http.put<EventLayoutDetail>(url, request, this.options),
+      setTableUnused: (tableId, isUnused) =>
+        this.http.put<EventLayoutDetail>(`${url}/tables/${encodeURIComponent(tableId)}/unused`, { isUnused }, this.options),
     };
   }
 

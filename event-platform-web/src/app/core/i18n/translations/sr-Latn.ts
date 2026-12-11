@@ -128,6 +128,7 @@ export default {
     userDetail: 'Korisnik',
     venueDetail: 'Objekat',
     eventDetail: 'Događaj',
+    eventLayout: 'Raspored za događaj',
     staff: 'Pristup za osoblje',
     invitation: 'Lična pozivnica',
   },

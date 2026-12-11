@@ -58,6 +58,11 @@ export default {
     itemList: 'Tables and landmarks',
     item: 'Item',
     specialShort: 'Special',
+    // An event's copy: tables the organizer does not use, and a table's name for the event.
+    unused: 'Not used',
+    markUnused: 'Mark as not used',
+    markUsed: 'Use again',
+    namedTable: '{{ label }} ({{ name }})',
     maxSeats: 'Most seats',
     position: 'Place and size',
     place: 'column {{ column }}, row {{ row }}',

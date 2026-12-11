@@ -1,0 +1,55 @@
+<form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title>{{ t('eventLayout.dialog.title.' + mode) }}</h2>
+  <mat-dialog-content>
+    <p class="ep-dialog-description">{{ t('eventLayout.dialog.intro.' + mode) }}</p>
+    <div class="ep-dialog-fields">
+      @if (halls.error()) {
+        <app-error-state [title]="t('eventLayout.dialog.loadError')" [description]="t('common.loadFailed')">
+          <button matButton="outlined" type="button" (click)="halls.reload()">{{ t('common.retry') }}</button>
+        </app-error-state>
+      } @else if (halls.hasValue() && !halls.value().length) {
+        <p class="m-0 ep-text-muted">{{ t('eventLayout.dialog.noHalls') }}</p>
+      } @else {
+        <div class="ep-field">
+          <label id="event-hall-label" class="ep-field-label" for="event-hall">
+            {{ t('eventLayout.hall') }}<span class="ep-field-required" aria-hidden="true">*</span>
+          </label>
+          <mat-form-field>
+            <mat-select
+              id="event-hall"
+              required
+              aria-labelledby="event-hall-label"
+              formControlName="hallId"
+              [placeholder]="t(halls.isLoading() ? 'common.loading' : 'eventLayout.dialog.placeholder')"
+            >
+              @for (hall of halls.value(); track hall.id) {
+                <mat-option [value]="hall.id">
+                  {{ t('eventLayout.dialog.option', { name: hall.name, tables: hall.tableCount, seats: hall.seatCapacity }) }}
+                </mat-option>
+              }
+            </mat-select>
+            @if (form.controls.hallId.hasError('required')) {
+              <mat-error>{{ t('eventLayout.dialog.required') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      }
+      @if (errorMessage(); as message) {
+        <app-error-state [title]="t('eventLayout.dialog.error')" [description]="message" [traceId]="traceId()" />
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" mat-dialog-close [disabled]="saving()">{{ t('common.cancel') }}</button>
+    <button
+      matButton="filled"
+      type="submit"
+      disabledInteractive
+      [disabled]="saving() || (halls.hasValue() && !halls.value().length)"
+      [showProgress]="saving()"
+    >
+      <mat-spinner progressIndicator />
+      {{ t('eventLayout.dialog.submit.' + mode) }}
+    </button>
+  </mat-dialog-actions>
+</form>

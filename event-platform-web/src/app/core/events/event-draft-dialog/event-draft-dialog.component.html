@@ -79,6 +79,24 @@
           }
         </mat-form-field>
       </div>
+      @if (halls.hasValue() && halls.value().length > 1) {
+        <div class="ep-field">
+          <label id="event-draft-hall-label" class="ep-field-label" for="event-draft-hall">{{ t('eventDraft.hall') }}</label>
+          <mat-form-field>
+            <mat-select id="event-draft-hall" formControlName="hallId" aria-labelledby="event-draft-hall-label">
+              <mat-option value="">{{ t('eventDraft.hallLater') }}</mat-option>
+              @for (hall of halls.value(); track hall.id) {
+                <mat-option [value]="hall.id">{{ t('eventDraft.hallOption', { name: hall.name, seats: hall.seatCapacity }) }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ t('eventDraft.hallHint') }}</mat-hint>
+          </mat-form-field>
+        </div>
+      } @else if (halls.hasValue() && halls.value().length === 1) {
+        <p class="m-0 ep-text-muted">{{ t('eventDraft.onlyHall', { name: halls.value()[0].name }) }}</p>
+      } @else if (halls.error()) {
+        <p class="m-0 ep-text-muted">{{ t('eventDraft.hallsLoadError') }}</p>
+      }
       @if (mode === 'create') {
         <div class="ep-field">
           <label class="ep-field-label" for="event-draft-organizer-email">{{ t('eventDraft.organizerEmail') }}</label>

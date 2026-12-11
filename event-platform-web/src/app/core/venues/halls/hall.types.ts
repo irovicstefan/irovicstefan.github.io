@@ -22,6 +22,26 @@ export interface HallLayoutItem {
   readonly isSpecial: boolean;
 }
 
+// A table or landmark as the scheme screens show it: a hall item, or an event's copy of one, which
+// the organizer may leave unused or name for the event (plan 8.5). Hall items have neither.
+export interface HallSchemeItem extends HallLayoutItem {
+  // Tables only: the organizer's name for the event; the label stays the venue's number.
+  readonly name?: string | null;
+  // Tables only: "we do not use it"; it stays on the scheme without seats for the event.
+  readonly isUnused?: boolean;
+}
+
+// What the scheme editor and the map work on: a hall's scheme, or an event's copy of it. `id` and
+// `version` tell a new scheme from the one already shown.
+export interface HallScheme {
+  readonly id: string;
+  readonly columns: number;
+  readonly rows: number;
+  readonly version: number;
+  readonly items: readonly HallSchemeItem[];
+  readonly itemLimit: number;
+}
+
 export interface HallSummary {
   readonly id: string;
   readonly name: string;

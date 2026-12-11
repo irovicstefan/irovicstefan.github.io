@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { requireAdmin } from '../../core/auth/auth.guard';
 import { provideEventDraftTranslations } from '../../core/events/event-draft-translations';
+import { provideEventLayoutTranslations } from '../../core/events/layout/event-layout-translations';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
 import { confirmLeavingUnsaved } from '../../core/routing/unsaved-changes.guard';
 import { provideVenueTranslations } from '../../core/venues/venue-translations';
@@ -12,6 +13,7 @@ export const adminRoutes: Routes = [
     canActivateChild: [requireAdmin],
     providers: [
       provideEventDraftTranslations(),
+      provideEventLayoutTranslations(),
       ...provideVenueTranslations(),
       provideFeatureTranslations('admin', {
         en: () => import('./i18n/en').then(({ default: translation }) => translation),
@@ -54,6 +56,13 @@ export const adminRoutes: Routes = [
             path: ':eventId',
             title: 'pageTitle.eventDetail',
             loadComponent: () => import('./pages/event/admin-event.page').then(({ AdminEventPage }) => AdminEventPage),
+          },
+          {
+            path: ':eventId/layout',
+            title: 'pageTitle.eventLayout',
+            canDeactivate: [confirmLeavingUnsaved],
+            loadComponent: () =>
+              import('./pages/event-layout/admin-event-layout.page').then(({ AdminEventLayoutPage }) => AdminEventLayoutPage),
           },
         ],
       },

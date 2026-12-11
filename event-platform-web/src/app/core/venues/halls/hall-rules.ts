@@ -1,4 +1,4 @@
-import { HallItemType, HallLandmarkType, HallLayoutItem, HallTableType } from './hall.types';
+import { HallItemType, HallLandmarkType, HallLayoutItem, HallSchemeItem, HallTableType } from './hall.types';
 
 // Same limits and rules as the API (Hall, HallItem, HallLayoutRules).
 export const hallLimits = {
@@ -110,7 +110,8 @@ export function nextTableNumber(items: readonly HallLayoutItem[]): number {
   return Math.max(0, ...numbers.filter((value) => Number.isFinite(value))) + 1;
 }
 
-export function tableStats(items: readonly HallLayoutItem[]): { readonly tables: number; readonly seats: number } {
-  const tables = items.filter(({ type }) => isHallTable(type));
+// Tables in use and their most seats; an unused table of an event does not count.
+export function tableStats(items: readonly HallSchemeItem[]): { readonly tables: number; readonly seats: number } {
+  const tables = items.filter(({ type, isUnused }) => isHallTable(type) && !isUnused);
   return { tables: tables.length, seats: tables.reduce((sum, { maxSeats }) => sum + (maxSeats ?? 0), 0) };
 }

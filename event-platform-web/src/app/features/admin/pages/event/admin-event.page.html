@@ -72,6 +72,15 @@
       </div>
     </section>
 
+    <app-event-hall-section
+      [layout]="event.layout"
+      [client]="layoutClient()"
+      canManage
+      [disabled]="busy()"
+      [layoutLink]="['layout']"
+      (chosen)="reloadEvent()"
+    />
+
     <app-team-table
       [heading]="t('admin.events.organizer')"
       [description]="

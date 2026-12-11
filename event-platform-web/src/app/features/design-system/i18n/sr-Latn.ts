@@ -40,7 +40,7 @@ export default {
   },
   hallScheme: {
     title: 'Šema sale',
-    hint: 'Stolovi i orijentiri na mreži (gridstack, samo u editoru). Prevlačenje, strelice ili izmena u listi; „Broj mesta na stolovima“ prikazuje broj mesta (podrazumevano isključeno); ispod širine tableta šema je mapa za čitanje (CSS grid). Čuvanje ovde ostaje na ovoj stranici.',
+    hint: 'Stolovi i orijentiri na mreži (gridstack, samo u editoru). Prevlačenje, strelice ili izmena u listi; „Broj mesta na stolovima“ prikazuje broj mesta (podrazumevano isključeno); ispod širine tableta šema je mapa za čitanje (CSS grid). Kopija za događaj označava i stolove koje ne koristimo (isprekidano i bledo, van zbira) i prikazuje naziv stola za događaj u spisku i opisu. Čuvanje ovde ostaje na ovoj stranici.',
   },
   team: {
     title: 'Članovi i pozivi',

@@ -128,6 +128,7 @@ export default {
     userDetail: 'User',
     venueDetail: 'Venue',
     eventDetail: 'Event',
+    eventLayout: 'Event layout',
     staff: 'Staff access',
     invitation: 'Personal invitation',
   },

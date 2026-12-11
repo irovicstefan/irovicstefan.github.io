@@ -49,9 +49,9 @@ import {
   requiresHallLabel,
   tableStats,
 } from '../hall-rules';
-import { HallDetail, HallItemType, HallLandmarkType, HallLayoutItem, HallLayoutRequest } from '../hall.types';
+import { HallItemType, HallLandmarkType, HallLayoutItem, HallLayoutRequest, HallScheme, HallSchemeItem } from '../hall.types';
 
-interface DraftItem extends HallLayoutItem {
+interface DraftItem extends HallSchemeItem {
   // The saved id, or a temporary key for an item added in this draft.
   readonly key: string;
 }
@@ -73,13 +73,21 @@ function loadGridstackStyles(document: Document): void {
   document.head.append(link);
 }
 
-// The scheme editor of a hall (plan 8.5): tables and landmarks on a grid, dragged and resized with
+// "Not used" for a saved table of an event's copy, changed right away (not part of the draft).
+export interface HallTableUse {
+  readonly id: string;
+  readonly isUnused: boolean;
+}
+
+// The scheme editor of a hall, or of an event's copy of it (plan 8.5): tables and landmarks on a grid, dragged and resized with
 // gridstack, saved as a whole. Dragging is never the only way: the list below the grid edits every
 // item in a dialog (kind, label, seats, column and row), and a selected item moves with the arrow
 // keys, opens with Enter and is removed with Delete; Escape or a click on an empty part of the
 // scheme clears the selection. "Seats" shows the seats on the tables (off by default, kept per device). Below the tablet width, and for readers, the
 // scheme is the read-only map. The list is closed by default on every screen. The parent saves
-// (`save`) and passes the saved hall back.
+// (`save`) and passes the saved scheme back. For an event's copy (`canMarkUnused`) the list and the
+// selection also mark a saved table unused or used again (`markUnused`), right away; the parent passes
+// the changed copy back and the draft takes over the change without losing its own edits.
 //
 // Not encapsulated: gridstack builds part of its DOM itself, so its stylesheet and the editor's
 // styles (all under .hall-editor) must reach it.
@@ -112,10 +120,12 @@ export class HallEditorComponent {
   private readonly injector = inject(Injector);
   private readonly transloco = inject(TranslocoService);
 
-  readonly hall = input.required<HallDetail>();
+  readonly scheme = input.required<HallScheme>();
   readonly canEdit = input(false, { transform: booleanAttribute });
+  readonly canMarkUnused = input(false, { transform: booleanAttribute });
   readonly saving = input(false, { transform: booleanAttribute });
   readonly save = output<HallLayoutRequest>();
+  readonly markUnused = output<HallTableUse>();
 
   protected readonly wide = toSignal(
     inject(BreakpointObserver)
@@ -139,15 +149,17 @@ export class HallEditorComponent {
   protected readonly editing = computed(() => this.canEdit() && this.wide());
   protected readonly selected = computed(() => this.items().find(({ key }) => key === this.selectedKey()));
   protected readonly stats = computed(() => tableStats(this.items()));
-  protected readonly remaining = computed(() => this.hall().itemLimit - this.items().length);
+  protected readonly remaining = computed(() => this.scheme().itemLimit - this.items().length);
   readonly dirty = computed(() => {
-    const hall = this.hall();
+    const scheme = this.scheme();
     return (
-      this.columns() !== hall.columns ||
-      this.rows() !== hall.rows ||
-      JSON.stringify(this.items().map(({ key: _, ...item }) => item)) !== JSON.stringify(hall.items)
+      this.columns() !== scheme.columns ||
+      this.rows() !== scheme.rows ||
+      JSON.stringify(this.items().map(({ key: _, ...item }) => item)) !== JSON.stringify(scheme.items)
     );
   });
+  // The list's actions menu: draft edits, and "not used" for an event's copy.
+  protected readonly hasItemActions = computed(() => this.canEdit() || this.canMarkUnused());
   // Tables by number or name, then landmarks.
   protected readonly listed = computed(() =>
     [...this.items()].sort(
@@ -176,15 +188,34 @@ export class HallEditorComponent {
 
   constructor() {
     loadGridstackStyles(inject(DOCUMENT));
-    // The draft follows the saved scheme (first load, after a save or a reload). Saving the hall's
-    // details passes a new hall with the same scheme version, which keeps the draft.
+    // The draft follows the saved scheme: a new one (first load, after a save, a reload or a new copy)
+    // replaces it; the same version (the hall's details saved, a table marked unused) keeps the draft
+    // and only takes over the tables' choices for the event.
     effect(() => {
-      const hall = this.savedScheme();
-      untracked(() => this.reset(hall));
+      const scheme = this.scheme();
+      untracked(() => this.follow(scheme));
     });
   }
 
-  private readonly savedScheme = computed(() => this.hall(), { equal: (a, b) => a.id === b.id && a.version === b.version });
+  private shown: HallScheme | null = null;
+
+  private follow(scheme: HallScheme): void {
+    const same = this.shown?.id === scheme.id && this.shown.version === scheme.version;
+    this.shown = scheme;
+    if (!same) {
+      this.reset(scheme);
+      return;
+    }
+    const saved = new Map(scheme.items.map((item) => [item.id, item]));
+    this.items.update((items) =>
+      items.map((item) => {
+        const current = item.id ? saved.get(item.id) : undefined;
+        return current && (current.name !== item.name || current.isUnused !== item.isUnused)
+          ? { ...item, name: current.name, isUnused: current.isUnused }
+          : item;
+      }),
+    );
+  }
 
   // Closing or reloading the tab with an unsaved scheme asks first (the browser shows its own text).
   protected onBeforeUnload(event: BeforeUnloadEvent): void {
@@ -214,13 +245,23 @@ export class HallEditorComponent {
     return hallItemIcons[type];
   }
 
-  protected describe(item: HallLayoutItem): string {
+  protected describe(item: HallSchemeItem): string {
     const t = (key: string, params?: Record<string, unknown>) => this.transloco.translate(key, params);
-    const name = item.label || t(`halls.types.${item.type}`);
+    const name = item.name ? t('halls.namedTable', { label: item.label, name: item.name }) : this.name(item);
     const place = t('halls.place', { column: item.x + 1, row: item.y + 1 });
-    return isHallTable(item.type)
-      ? t('halls.describeTable', { name, type: t(`halls.types.${item.type}`), seats: item.maxSeats, place })
-      : t('halls.describeLandmark', { name, place });
+    if (!isHallTable(item.type)) return t('halls.describeLandmark', { name, place });
+
+    const table = t('halls.describeTable', { name, type: t(`halls.types.${item.type}`), seats: item.maxSeats, place });
+    return item.isUnused ? `${table}, ${t('halls.unused')}` : table;
+  }
+
+  // Only a saved table: one added in the draft does not exist for the event yet.
+  protected canToggleUse(item: DraftItem): boolean {
+    return this.canMarkUnused() && !!item.id && isHallTable(item.type);
+  }
+
+  protected toggleUse(item: DraftItem): void {
+    if (item.id && !this.saving()) this.markUnused.emit({ id: item.id, isUnused: !item.isUnused });
   }
 
   protected onGridChange({ nodes }: nodesCB): void {
@@ -360,13 +401,13 @@ export class HallEditorComponent {
   }
 
   protected discard(): void {
-    this.reset(this.hall());
+    this.reset(this.scheme());
   }
 
   protected submit(): void {
     if (this.saving() || !this.dirty()) return;
     this.save.emit({
-      version: this.hall().version,
+      version: this.scheme().version,
       columns: this.columns(),
       rows: this.rows(),
       items: this.items().map(({ key: _, ...item }) => item),
@@ -401,10 +442,10 @@ export class HallEditorComponent {
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef));
   }
 
-  private reset(hall: HallDetail): void {
-    this.columns.set(hall.columns);
-    this.rows.set(hall.rows);
-    this.items.set(hall.items.map((item) => ({ ...item, key: item.id ?? `new-${nextKey++}` })));
+  private reset(scheme: HallScheme): void {
+    this.columns.set(scheme.columns);
+    this.rows.set(scheme.rows);
+    this.items.set(scheme.items.map((item) => ({ ...item, key: item.id ?? `new-${nextKey++}` })));
     this.selectedKey.set(null);
     this.rebuild();
   }

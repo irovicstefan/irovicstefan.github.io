@@ -1,4 +1,5 @@
 import { StatusBadgeTone } from '../../shared/ui/status-badge/status-badge.component';
+import { EventLayoutSummary } from './layout/event-layout.types';
 
 // Event drafts of partner venues and their handover to the organizer (plan 7.1), shared by the venue
 // portal and the admin portal. Contract of /api/venues/{id}/events and /api/admin/events.
@@ -17,7 +18,7 @@ export interface PendingInvitation {
   readonly createdByName: string;
 }
 
-// An event of a venue: basics, organizers and the pending handover invitation (no guests before activation).
+// An event of a venue: basics, its hall, organizers and the pending handover invitation (no guests before activation).
 export interface VenueEvent {
   readonly id: string;
   readonly name: string;
@@ -28,6 +29,8 @@ export interface VenueEvent {
   readonly venueName: string;
   readonly venueIsActive: boolean;
   readonly createdAtUtc: string;
+  // Missing until the venue chooses the hall.
+  readonly layout: EventLayoutSummary | null;
   readonly organizers: readonly EventOrganizer[];
   readonly ownerInvitation: PendingInvitation | null;
 }
@@ -36,6 +39,9 @@ export interface VenueEvent {
 export interface EventDraftRequest {
   readonly name: string;
   readonly date: string;
+  // Creating only: a hall of the venue, whose scheme the event copies. Without it the venue's only
+  // hall is used; a venue with several halls may choose later.
+  readonly hallId?: string | null;
 }
 
 // Returned once, when the invitation is sent; the server keeps only a hash of the token. `emailSent` is

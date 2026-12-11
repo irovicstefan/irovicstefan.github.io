@@ -104,6 +104,7 @@ export class AdminEventsPage {
       .open<EventDraftDialogComponent, EventDraftDialogData, EventDraftDialogResult>(EventDraftDialogComponent, {
         data: {
           venues: this.api.listVenues().pipe(map((venues) => venues.filter((venue) => venue.isActive))),
+          halls: (venueId) => this.api.venueHalls(venueId!).list(),
           save: (request, venueId) => this.api.createEvent({ ...request, venueId: venueId! }),
           inviteOrganizer: (eventId, email) => this.api.issueOwnerInvitation(eventId, email),
         },

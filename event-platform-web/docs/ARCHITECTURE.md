@@ -81,7 +81,8 @@ src/
     │   │                           profile form and view; hall types and rules, HallsClient, hall list and page, scheme editor
     │   │                           (gridstack, lazy stylesheet) and read-only map (CSS grid); scopes `halls`, `venueProfile`
     │   ├── events/                 the venue's view of an event (VenueEvent) and the event draft dialog of the venue and admin
-    │   │                           portals; scope `eventDraft`
+    │   │                           portals; scope `eventDraft`. `layout/`: the event's copy of a hall scheme (plan 8.5), with
+    │   │                           EventLayoutClient, hall choice dialog, hall section and layout screen; scope `eventLayout`
     │   ├── teams/                  TeamClient and app-team-manager (venue team, event collaborators, admin)
     │   ├── workspaces/             memberships, start page, last used workspace, navigation sections and switcher
     │   ├── config/                 APP_CONFIG (API base URL)
@@ -227,7 +228,7 @@ Transloco loads catalogs at runtime, so the language can change without a reload
 |---|---|---|
 | app-wide (`app`, `common`, `header`, `portal`, `navigation`, `paginator`, `navigationError`, `underConstruction`) | `core/i18n/translations/` | `provideAppI18n()` in `app.config.ts` |
 | feature | `features/<feature>/i18n/` | `provideFeatureTranslations('<scope>', loaders)` in the feature routes |
-| shared by several portals (`halls`, `venueProfile`, `eventDraft`) | `core/venues/i18n/`, `core/events/i18n/` | `...provideVenueTranslations()`, `provideEventDraftTranslations()` in the routes of every portal that uses them, so the guest page never loads them |
+| shared by several portals (`halls`, `venueProfile`, `eventDraft`, `eventLayout`) | `core/venues/i18n/`, `core/events/i18n/`, `core/events/layout/i18n/` | `...provideVenueTranslations()`, `provideEventDraftTranslations()`, `provideEventLayoutTranslations()` in the routes of every portal that uses them, so the guest page never loads them |
 
 ```ts
 providers: [

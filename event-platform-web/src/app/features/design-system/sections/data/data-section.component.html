@@ -177,6 +177,6 @@
   </app-ds-section>
 
   <app-ds-section [heading]="t('designSystem.hallScheme.title')" [hint]="t('designSystem.hallScheme.hint')">
-    <app-hall-editor [hall]="hall()" canEdit (save)="saveHall($event)" />
+    <app-hall-editor [scheme]="hall()" canEdit canMarkUnused (save)="saveHall($event)" (markUnused)="markHallTable($event)" />
   </app-ds-section>
 </ng-container>

@@ -120,6 +120,7 @@ export class VenueEventsPage {
     this.dialog
       .open<EventDraftDialogComponent, EventDraftDialogData, EventDraftDialogResult>(EventDraftDialogComponent, {
         data: {
+          halls: () => this.api.halls(venueId).list(),
           save: (request) => this.api.createEvent(venueId, request),
           inviteOrganizer: (eventId, email) => this.api.issueOwnerInvitation(venueId, eventId, email),
         },

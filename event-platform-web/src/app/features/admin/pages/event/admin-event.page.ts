@@ -12,6 +12,7 @@ import {
   EventDraftDialogResult,
 } from '../../../../core/events/event-draft-dialog/event-draft-dialog.component';
 import { VenueEvent, organizerState, organizerStateTone } from '../../../../core/events/venue-event';
+import { EventHallSectionComponent } from '../../../../core/events/layout/event-hall-section/event-hall-section.component';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { problemMessage } from '../../../../core/http/problem-message';
 import { LanguageService } from '../../../../core/i18n/language.service';
@@ -31,11 +32,12 @@ import { AdminApi } from '../../data-access/admin.api';
 // One event draft with the handover to its organizer (plan 7.1) in the shared team table: a
 // single-use invitation, emailed to the organizer, that makes them the event owner (only for an active venue). Until then the admin can
 // edit the draft; deleting stays possible afterwards for support and clean-up (soft delete).
-// Event content (guests, seating) is not shown here.
+// The hall links to the event's layout; event content (guests, seating) is not shown here.
 @Component({
   selector: 'app-admin-event-page',
   imports: [
     ErrorStateComponent,
+    EventHallSectionComponent,
     LoadingStateComponent,
     MatButtonModule,
     MatIconModule,
@@ -63,6 +65,12 @@ export class AdminEventPage {
 
   protected readonly event = rxResource({ params: () => this.eventId(), stream: ({ params }) => this.api.getEvent(params) });
   protected readonly problem = computed(() => getApiProblemDetails(this.event.error()));
+  protected readonly layoutClient = computed(() => this.api.eventLayout(this.eventId()));
+
+  // After the hall is chosen: the event shows its hall (the template's `event` is the loaded value).
+  protected reloadEvent(): void {
+    this.event.reload();
+  }
   protected readonly details = computed(() => {
     const event = this.event.value();
     if (!event) return undefined;

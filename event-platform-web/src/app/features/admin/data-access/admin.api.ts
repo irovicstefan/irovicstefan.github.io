@@ -1,8 +1,9 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
-import { map } from 'rxjs';
+import { map, switchMap } from 'rxjs';
 import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor';
 import { APP_CONFIG } from '../../../core/config/app-config';
+import { EventLayoutClient, EventLayoutDetail } from '../../../core/events/layout/event-layout.types';
 import { EventDraftRequest, OwnerInvitationLink, VenueEvent } from '../../../core/events/venue-event';
 import { TeamClient } from '../../../core/teams/team-client';
 import { HallDetail, HallSummary, HallsClient } from '../../../core/venues/halls/hall.types';
@@ -103,6 +104,19 @@ export class AdminApi {
       updateDetails: (hallId, request) => this.http.put<HallDetail>(`${url}/${hallId}`, request, this.options),
       saveLayout: (hallId, request) => this.http.put<HallDetail>(`${url}/${hallId}/layout`, request, this.options),
       delete: (hallId) => this.http.delete<void>(`${url}/${hallId}`, this.options),
+    };
+  }
+
+  // The layout of any venue's event, as in the venue portal; the halls are those of the event's venue.
+  eventLayout(eventId: string): EventLayoutClient {
+    const url = `${this.url}/events/${eventId}/layout`;
+    return {
+      get: () => this.http.get<EventLayoutDetail>(url, this.options),
+      halls: () => this.getEvent(eventId).pipe(switchMap((event) => this.venueHalls(event.venueId).list())),
+      copyHall: (hallId, version) => this.http.put<EventLayoutDetail>(`${url}/hall`, { hallId, version }, this.options),
+      saveLayout: (request) => this.http.put<EventLayoutDetail>(url, request, this.options),
+      setTableUnused: (tableId, isUnused) =>
+        this.http.put<EventLayoutDetail>(`${url}/tables/${tableId}/unused`, { isUnused }, this.options),
     };
   }
 

@@ -1,7 +1,7 @@
 import { Component, booleanAttribute, computed, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { tableStats } from '../hall-rules';
-import { HallLayoutItem } from '../hall.types';
+import { HallSchemeItem } from '../hall.types';
 import { HallItemComponent } from '../hall-item/hall-item.component';
 
 // The scheme for reading: a CSS grid of the hall's cells with its tables and landmarks. It needs no
@@ -17,7 +17,7 @@ import { HallItemComponent } from '../hall-item/hall-item.component';
 export class HallMapComponent {
   readonly columns = input.required<number>();
   readonly rows = input.required<number>();
-  readonly items = input.required<readonly HallLayoutItem[]>();
+  readonly items = input.required<readonly HallSchemeItem[]>();
   // The seats on every table, as in the editor.
   readonly showSeats = input(false, { transform: booleanAttribute });
 

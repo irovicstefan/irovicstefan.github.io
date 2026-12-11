@@ -11,6 +11,7 @@ import {
   EventDraftDialogData,
   EventDraftDialogResult,
 } from '../../../../core/events/event-draft-dialog/event-draft-dialog.component';
+import { EventHallSectionComponent } from '../../../../core/events/layout/event-hall-section/event-hall-section.component';
 import { VenueEvent, organizerState, organizerStateTone } from '../../../../core/events/venue-event';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { problemMessage } from '../../../../core/http/problem-message';
@@ -31,8 +32,8 @@ import { PrototypeVenueEventComponent } from '../../components/prototype-venue-e
 import { VenuesApi } from '../../data-access/venues.api';
 import { VenueSummary } from '../../data-access/venues.types';
 
-// The venue's view of one event. Before activation (organizer payment) it shows only the basics
-// and the handover to the organizer in the shared team table: owners invite the organizer by email
+// The venue's view of one event. Before activation (organizer payment) it shows only the basics, the
+// hall with a link to the event's layout, and the handover to the organizer in the shared team table: owners invite the organizer by email
 // (plan 7.1, 8.2 VEN-03, 16.9) and edit the draft until the organizer accepts. Owners can delete the
 // event also afterwards, as they created it. The guest list, seating, exports and staff access unlock
 // after activation (plan 15.1); until those exist, the example venue ("demo") shows them with
@@ -41,6 +42,7 @@ import { VenueSummary } from '../../data-access/venues.types';
   selector: 'app-venue-event-page',
   imports: [
     ErrorStateComponent,
+    EventHallSectionComponent,
     LoadingStateComponent,
     MatButtonModule,
     MatIconModule,
@@ -85,6 +87,7 @@ export class VenueEventPage {
     stream: ({ params }) => this.api.getEvent(params.venueId, params.eventId),
   });
   protected readonly problem = computed(() => getApiProblemDetails(this.venueEvent.error()));
+  protected readonly layoutClient = computed(() => this.api.eventLayout(this.venueId(), this.eventId()));
   protected readonly details = computed(() => {
     const event = this.venueEvent.value();
     if (!event) return undefined;

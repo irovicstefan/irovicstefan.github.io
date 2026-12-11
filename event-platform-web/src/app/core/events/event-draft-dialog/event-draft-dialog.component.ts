@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -17,6 +17,7 @@ import { ErrorStateComponent } from '../../../shared/ui/error-state/error-state.
 import { NotificationService } from '../../../shared/ui/notification/notification.service';
 import { getApiProblemDetails } from '../../http/api-problem-details';
 import { problemMessage } from '../../http/problem-message';
+import { HallSummary } from '../../venues/halls/hall.types';
 import { EventDraftRequest, OwnerInvitationLink, VenueEvent, eventNameMaxLength } from '../venue-event';
 
 export interface EventDraftVenue {
@@ -30,6 +31,9 @@ export interface EventDraftDialogData {
   readonly event?: VenueEvent;
   // The admin chooses the venue of a new draft from these active venues; a venue portal passes none.
   readonly venues?: Observable<readonly EventDraftVenue[]>;
+  // The halls of the new draft's venue (`venueId` as in `save`), to choose the one whose scheme the event
+  // copies; without it the dialog offers no choice.
+  readonly halls?: (venueId: string | null) => Observable<readonly HallSummary[]>;
   // `venueId` is the chosen venue, or null without a choice.
   readonly save: (request: EventDraftRequest, venueId: string | null) => Observable<VenueEvent>;
   readonly inviteOrganizer: (eventId: string, email: string) => Observable<OwnerInvitationLink>;
@@ -58,8 +62,10 @@ export function announceCreatedEvent(
 }
 
 // Creates or edits an event draft of a partner venue (plan 8.2 VEN-02, 8.3 EVT-01), in the venue portal
-// and in the admin portal (which chooses the venue). A new draft may invite its organizer by email right
-// away (plan 16.9); the dialog closes with the saved event. Texts: scope "eventDraft".
+// and in the admin portal (which chooses the venue). A new draft gets its hall (plan 8.5): the venue's
+// only hall without asking, one of several when chosen here, or later on the event page. It may invite
+// its organizer by email right away (plan 16.9); the dialog closes with the saved event. Texts: scope
+// "eventDraft".
 @Component({
   selector: 'app-event-draft-dialog',
   imports: [
@@ -100,8 +106,20 @@ export class EventDraftDialogComponent {
       validators: [requiredText, Validators.maxLength(eventNameMaxLength)],
     }),
     date: new FormControl<Date | null>(this.data.event ? fromDateOnly(this.data.event.date) : null, Validators.required),
+    // Only for a new draft; empty chooses later.
+    hallId: new FormControl('', { nonNullable: true }),
     // Only for a new draft.
     organizerEmail: new FormControl('', { nonNullable: true, validators: emailAddress }),
+  });
+  private readonly chosenVenue = toSignal(this.form.controls.venueId.valueChanges, { initialValue: '' });
+  // The halls of the new draft's venue: the own venue, or the one the admin chose.
+  protected readonly halls = rxResource({
+    params: () => {
+      if (this.mode !== 'create' || !this.data.halls) return undefined;
+      const venueId = this.choosesVenue ? this.chosenVenue() : null;
+      return this.choosesVenue && !venueId ? undefined : { venueId };
+    },
+    stream: ({ params }) => this.data.halls!(params.venueId),
   });
   protected readonly saving = signal(false);
   private readonly submitError = signal<unknown>(null);
@@ -110,14 +128,19 @@ export class EventDraftDialogComponent {
     return error ? problemMessage(error, this.transloco) : null;
   });
 
+  constructor() {
+    // A hall of another venue is no choice.
+    this.form.controls.venueId.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.form.controls.hallId.reset());
+  }
+
   protected submit(): void {
     if (this.saving()) return;
 
     this.form.markAllAsTouched();
-    const { venueId, name, date, organizerEmail } = this.form.getRawValue();
+    const { venueId, name, date, hallId, organizerEmail } = this.form.getRawValue();
     if (this.form.invalid || !date) return;
 
-    const request = { name: name.trim(), date: toDateOnly(date) };
+    const request = { name: name.trim(), date: toDateOnly(date), ...(this.mode === 'create' ? { hallId: hallId || null } : {}) };
     const email = organizerEmail.trim();
     this.submitError.set(null);
     this.setSaving(true);

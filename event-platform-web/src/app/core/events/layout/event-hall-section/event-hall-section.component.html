@@ -1,0 +1,34 @@
+<section *transloco="let t" class="ep-surface-shell" aria-labelledby="event-hall-heading">
+  <div class="ep-surface-header">
+    <div>
+      <h2 id="event-hall-heading">{{ t('eventLayout.section') }}</h2>
+      <p>{{ t('eventLayout.sectionIntro') }}</p>
+    </div>
+    @if (!layout() && canManage()) {
+      <button matButton="outlined" type="button" class="ep-button-sm" disabledInteractive [disabled]="disabled()" (click)="chooseHall()">
+        <mat-icon aria-hidden="true" svgIcon="table_restaurant"></mat-icon>
+        {{ t('eventLayout.chooseHall') }}
+      </button>
+    }
+  </div>
+  <div class="ep-surface-body">
+    @if (layout(); as current) {
+      <ul class="ep-link-list">
+        <li>
+          <a class="ep-link-list-item" [routerLink]="layoutLink()">
+            <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="table_restaurant"></mat-icon>
+            <span class="ep-link-list-copy">
+              <strong>{{ current.hallName }}</strong>
+              <span class="ep-link-list-meta">{{
+                t('eventLayout.summary', { tables: current.tableCount, seats: current.seatCapacity })
+              }}</span>
+            </span>
+            <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
+          </a>
+        </li>
+      </ul>
+    } @else {
+      <p class="m-0 ep-text-muted">{{ t(canManage() ? 'eventLayout.noHallText' : 'eventLayout.noHallReader') }}</p>
+    }
+  </div>
+</section>

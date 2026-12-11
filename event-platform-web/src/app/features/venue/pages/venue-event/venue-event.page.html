@@ -69,6 +69,15 @@
       </div>
     </section>
 
+    <app-event-hall-section
+      [layout]="event.layout"
+      [client]="layoutClient()"
+      [canManage]="canManage()"
+      [disabled]="busy()"
+      [layoutLink]="['layout']"
+      (chosen)="venueEvent.reload()"
+    />
+
     <app-team-table
       [heading]="t('venuePortal.event.organizer')"
       [description]="

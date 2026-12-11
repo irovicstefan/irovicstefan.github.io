@@ -77,7 +77,7 @@
       </div>
     </section>
 
-    <app-hall-editor [hall]="current" [canEdit]="canManage()" [saving]="running() === 'layout'" (save)="saveLayout($event)" />
+    <app-hall-editor [scheme]="current" [canEdit]="canManage()" [saving]="running() === 'layout'" (save)="saveLayout($event)" />
 
     @if (canManage()) {
       <section class="ep-surface-shell" aria-labelledby="hall-delete-heading">

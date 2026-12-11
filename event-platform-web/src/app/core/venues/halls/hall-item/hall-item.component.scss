@@ -46,6 +46,13 @@
   color: var(--ep-color-text-muted);
 }
 
+// An unused table of an event stays in place (the venue still sees it), clearly out of the count.
+:host(.is-unused) .hall-item-shape {
+  border-style: dashed;
+  background: var(--ep-color-surface-subtle);
+  color: var(--ep-color-text-muted);
+}
+
 :host(.is-selected) .hall-item-shape {
   outline: 3px solid var(--ep-color-focus);
   outline-offset: 1px;

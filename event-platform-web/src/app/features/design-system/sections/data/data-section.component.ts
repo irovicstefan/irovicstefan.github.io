@@ -18,8 +18,8 @@ import { TableFilterComponent } from '../../../../shared/ui/table-filter/table-f
 import { matchesSearch } from '../../../../shared/text/search-text';
 import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../shared/ui/team-invite-dialog/team-invite-dialog.component';
 import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
-import { HallEditorComponent } from '../../../../core/venues/halls/hall-editor/hall-editor.component';
-import { HallDetail, HallLayoutRequest } from '../../../../core/venues/halls/hall.types';
+import { HallEditorComponent, HallTableUse } from '../../../../core/venues/halls/hall-editor/hall-editor.component';
+import { HallLayoutRequest, HallScheme } from '../../../../core/venues/halls/hall.types';
 import { Team, TeamInvitation, TeamInviteResult, TeamMember, TeamRoleChange } from '../../../../shared/ui/team-table/team.types';
 import { DsExampleComponent } from '../../components/ds-example/ds-example.component';
 import { DsSectionComponent } from '../../components/ds-section/ds-section.component';
@@ -77,14 +77,10 @@ const sampleTeam: Team = {
   ],
 };
 
-// Synthetic hall scheme: six round tables, a long table for the couple and three landmarks, none overlapping.
-const sampleHall: HallDetail = {
+// Synthetic event copy of a hall scheme: six round tables, a long table for the couple and four
+// landmarks, none overlapping. Table 4 has a name for the event, table 6 is not used.
+const sampleHall: HallScheme = {
   id: 'ds-hall',
-  venueId: 'ds-venue',
-  name: 'Velika sala',
-  level: 'Prizemlje',
-  isStepFree: true,
-  notes: null,
   columns: 16,
   rows: 12,
   version: 1,
@@ -102,6 +98,8 @@ const sampleHall: HallDetail = {
       height: 2,
       maxSeats: 10,
       isSpecial: false,
+      name: index === 3 ? 'Fotografi i muzika' : null,
+      isUnused: index === 5,
     })),
     { id: 'ds-buffet', type: 'buffet', label: null, x: 14, y: 3, width: 1, height: 5, maxSeats: null, isSpecial: false },
     { id: 'ds-sweets', type: 'other', label: 'Slatki sto', x: 1, y: 9, width: 3, height: 1, maxSeats: null, isSpecial: false },
@@ -138,7 +136,11 @@ export class DataSectionComponent {
   private readonly transloco = inject(TranslocoService);
 
   // Hall scheme editor: saving keeps the draft in the page only.
-  protected readonly hall = signal<HallDetail>(sampleHall);
+  protected readonly hall = signal<HallScheme>(sampleHall);
+
+  protected markHallTable({ id, isUnused }: HallTableUse): void {
+    this.hall.update((hall) => ({ ...hall, items: hall.items.map((item) => (item.id === id ? { ...item, isUnused } : item)) }));
+  }
 
   protected saveHall(request: HallLayoutRequest): void {
     this.hall.update((hall) => ({

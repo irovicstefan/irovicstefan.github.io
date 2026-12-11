@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, Routes } from '@angular/router';
 import { provideEventDraftTranslations } from '../../core/events/event-draft-translations';
+import { provideEventLayoutTranslations } from '../../core/events/layout/event-layout-translations';
 import { provideFeatureTranslations } from '../../core/i18n/i18n.config';
 import { isPrototypeVenue, prototypeEvent } from '../../core/prototype/prototype-data';
 import { confirmLeavingUnsaved } from '../../core/routing/unsaved-changes.guard';
@@ -25,6 +26,7 @@ export const venueRoutes: Routes = [
     },
     providers: [
       provideEventDraftTranslations(),
+      provideEventLayoutTranslations(),
       ...provideVenueTranslations(),
       provideFeatureTranslations('venuePortal', {
         en: () => import('./i18n/en').then(({ default: translation }) => translation),
@@ -45,6 +47,13 @@ export const venueRoutes: Routes = [
             path: ':eventId',
             title: 'pageTitle.eventDetail',
             loadComponent: () => import('./pages/venue-event/venue-event.page').then(({ VenueEventPage }) => VenueEventPage),
+          },
+          {
+            path: ':eventId/layout',
+            title: 'pageTitle.eventLayout',
+            canDeactivate: [confirmLeavingUnsaved],
+            loadComponent: () =>
+              import('./pages/venue-event-layout/venue-event-layout.page').then(({ VenueEventLayoutPage }) => VenueEventLayoutPage),
           },
         ],
       },

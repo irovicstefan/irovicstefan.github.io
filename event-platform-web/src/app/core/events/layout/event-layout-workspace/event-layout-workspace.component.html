@@ -1,0 +1,84 @@
+<div *transloco="let t" class="ep-page">
+  <div>
+    <a matButton="text" class="ep-back-link" [routerLink]="eventLink()">
+      <mat-icon aria-hidden="true" svgIcon="arrow_back"></mat-icon>
+      {{ t('eventLayout.back') }}
+    </a>
+  </div>
+
+  @if (noHall()) {
+    <header class="ep-page-header">
+      <div>
+        <h1>{{ t('eventLayout.title') }}</h1>
+      </div>
+    </header>
+    <app-empty-state
+      icon="table_restaurant"
+      [title]="t('eventLayout.noHall')"
+      [description]="t(canManage() ? 'eventLayout.noHallText' : 'eventLayout.noHallReader')"
+    >
+      @if (canManage()) {
+        <button matButton="filled" type="button" (click)="chooseHall()">{{ t('eventLayout.chooseHall') }}</button>
+      }
+    </app-empty-state>
+  } @else if (layout.error()) {
+    <app-error-state
+      [title]="t('eventLayout.loadError')"
+      [description]="problem()?.detail || t('common.loadFailed')"
+      [traceId]="problem()?.traceId"
+    >
+      <button matButton="outlined" type="button" (click)="layout.reload()">{{ t('common.retry') }}</button>
+    </app-error-state>
+  } @else if (layout.value(); as current) {
+    <header class="ep-page-header">
+      <div>
+        <h1>{{ t('eventLayout.title') }}</h1>
+        <p>{{ current.hall.level ? current.hall.name + ' · ' + current.hall.level : current.hall.name }}</p>
+      </div>
+      @if (current.hall.isStepFree) {
+        <app-status-badge tone="success" dot>{{ t('halls.stepFreeShort') }}</app-status-badge>
+      }
+    </header>
+
+    @if (canManage()) {
+      <section class="ep-surface-shell" aria-labelledby="event-layout-hall-heading">
+        <div class="ep-surface-header">
+          <div>
+            <h2 id="event-layout-hall-heading">{{ t('eventLayout.hall') }}</h2>
+            <p>{{ t(editorDirty() ? 'eventLayout.saveFirst' : 'eventLayout.hallIntro') }}</p>
+          </div>
+        </div>
+        <div class="ep-surface-body ep-setting-fields">
+          @if (current.hall.hasNewerScheme) {
+            <app-setting-action
+              [title]="t('eventLayout.newer.title')"
+              [description]="t('eventLayout.newer.text', { name: current.hall.name })"
+              [label]="t('eventLayout.retake.confirm')"
+              [disabled]="running() !== null || editorDirty()"
+              [running]="running() === 'retake'"
+              (action)="retake(current)"
+            />
+          }
+          <app-setting-action
+            [title]="current.hall.name"
+            [description]="t('eventLayout.changeText')"
+            [label]="t('eventLayout.changeHall')"
+            [disabled]="running() !== null || editorDirty()"
+            (action)="chooseHall()"
+          />
+        </div>
+      </section>
+    }
+
+    <app-hall-editor
+      [scheme]="scheme()!"
+      [canEdit]="canManage()"
+      [canMarkUnused]="canManage()"
+      [saving]="running() === 'layout'"
+      (save)="saveLayout($event)"
+      (markUnused)="setTableUse($event)"
+    />
+  } @else {
+    <app-loading-state />
+  }
+</div>

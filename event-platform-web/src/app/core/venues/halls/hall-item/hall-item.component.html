@@ -1,6 +1,6 @@
 <ng-container *transloco="let t">
   @let name = item().label || t('halls.types.' + item().type);
-  <div class="hall-item-shape" [matTooltip]="iconOnly() ? name : ''">
+  <div class="hall-item-shape" [matTooltip]="iconOnly() ? name : (item().name ?? '')">
     @if (isTable()) {
       <span class="hall-item-label">{{ item().label }}</span>
       @if (showSeats()) {
