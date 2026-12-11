@@ -29,6 +29,7 @@ All visual values live in `src/styles/_tokens.scss` as `--ep-*` custom propertie
 | Radius | `--ep-radius-sm` 6px, `-md` 12px, `-lg` 16px, `-xl` 24px, `-full` | controls use `sm`, cards `md` |
 | Sizes | `--ep-control-height` 40px, `-sm` 32px, `--ep-form-field-height`, `--ep-navigation-item-height`, `--ep-touch-target` 44px, `--ep-table-row-height` 48px | see "Heights" below |
 | Icons | `--ep-icon-size-sm` 18px, `-md` 20px, `-lg` 24px | |
+| Avatars | `--ep-avatar-size-sm` 32px, `-md` 40px, `-lg` 56px | header button, account menu, profile |
 | Elevation and motion | `--ep-shadow-overlay`, `--ep-motion-duration-fast` 120ms | shadows only for overlays |
 | Layout | `--ep-header-height` 56px, `--ep-sidebar-width` 240px, `-collapsed-width` 64px, `--ep-content-max-width` 1280px | |
 
@@ -158,6 +159,7 @@ Datepicker and timepicker use the native date adapter from `provideMaterialDefau
 | `.ep-page`, `.ep-page-header`, `.ep-page-actions` | page container with max width, title, description and actions |
 | `.ep-section` | page section with an `<h2>` heading (`> h2`) and its content |
 | `.ep-link-list`, `.ep-link-list-item`, `-icon`, `-copy`, `-meta`, `-chevron` | bordered list of navigation rows (events, venues): icon, title with metadata, trailing badge and chevron |
+| `.ep-link-list-row`, `.ep-link-list-actions` | a link-list row with its own actions (a ⋮ menu) next to the link, never inside it; the whole row highlights on hover (profile, "Where you work") |
 | `.ep-surface-shell`, `.ep-surface-header`, `.ep-surface-body` | bordered card with a header row (title, hint `<p>`, action) and padded body |
 | `.ep-table-shell`, `.ep-table-toolbar`, `.ep-table-scroll`, `.ep-table`, `.ep-table-number`, `.ep-table-nowrap`, `.ep-table-actions`, `.ep-row-actions`, `.ep-table-state` | Material tables; an `app-empty-state` directly inside the shell loses its own border. A table without interactive cells that can scroll sideways gets `tabindex="0" role="region" aria-labelledby="<heading id>"` on `.ep-table-scroll`, so keyboard users can scroll it (the enclosing section then carries no label of its own) |
 | `.ep-table-stack` (on the `table`), `.ep-table-wide`, `[attr.data-label]` | below 640px a row stops scrolling sideways: the first cell (the name) on top, the other cells as muted lines under it, `.ep-table-actions` on the right; cells marked `.ep-table-wide` are left out there, and a cell with `data-label` (a count) shows its column name. The header stays for screen readers. Every list table uses it; tables that compare numbers across columns (the kitchen view) keep scrolling |
@@ -202,7 +204,9 @@ Page structure:
 | `matchesSearch(query, ...texts)` (`shared/text`) | client-side search that ignores case and diacritics, including "đ" / "dj" |
 | `<app-table-filter [options] labelKeyPrefix [label] [(value)]>` | the status filter of a table toolbar: toggle buttons where there is room, a dropdown below 640px |
 | `<app-setting-action [title] [description] [label] [tone] [disabled] [running] (action)>` | a settings row with one action and its progress state (sign out other devices, activate or deactivate, delete); `tone="danger"` is the red text button of the dangerous actions at the bottom of a detail page, always confirmed by the owner first; no `label`, no button (a row that only informs) |
-| `<app-language-menu>` (`core/layout`) | the language choice: in the app header and on every page outside the shell (public site, sign-in, error page) |
+| `<app-avatar [name] [size]>` | initials of a person (`sm`, `md`, `lg`), decorative (`aria-hidden`): the name is next to it or in its control's label; in an icon button use `.ep-avatar-button` |
+| `<app-account-menu>` (`core/layout`) | the signed-in account in the header: initials button ("Account: name"), then who is signed in, Profile, Theme and Language submenus, Sign out |
+| `<app-language-menu>`, `<app-theme-menu>` (`core/layout`) | the language and theme choice on pages without an account: the language on every page outside the shell (public site, sign-in, error page), both in the staff header |
 | `<app-team-manager [client] heading description [roles] defaultRole roleHintKeyPrefix inviteTitle inviteText [addsExistingAccounts] [canInvite] [memberLinkBase]>` (`core/teams`) | a whole team (venue team, event collaborators, a venue's team in the admin portal): loads it, invites, resends, changes roles, removes and revokes through a `TeamClient` built by the portal's API (`VenuesApi.team()`, `EventsApi.team()`, `AdminApi.venueTeam()`), and shows it in `app-team-table` |
 | `<app-team-table heading roleKeyPrefix [members] [invitations] [memberLimit] [roles] ownerRole [canManageMembers] [canManageInvitations] (invite) (roleChange) (remove) (revoke)>` + `teamActions` content | the presentation of every team (inside `app-team-manager`, and directly for the organizer handover and admin views): members and pending invitations in one table with Member, Role and Status columns and a row menu, seats taken in the header; confirms removing, revoking and granting `ownerRole`; the own row has no actions; the parent loads the team (`Team` in `team.types.ts`) and performs the requests. `ownerHandover()` maps an event's organizers and handover invitation to its rows |
 | `TeamInviteDialogComponent` with `TeamInviteDialogData` | inviting into any team: role choice (skipped for a single role) with a hint, then the link shown once in `<app-invitation-link [link] canRevoke (revoke)>` for copying; shows the API problem (full team, daily limit) in the dialog |
@@ -226,7 +230,7 @@ The `/design-system` page is split into one component per area (`features/design
 ```text
 AppShellComponent
 ├── skip link
-├── AppHeaderComponent       toggle · product ········· workspace switcher · theme · language · account
+├── AppHeaderComponent       toggle · product ········· workspace switcher · account (theme, language inside)
 └── mat-sidenav-container
     ├── SideNavigationComponent   Venue, Event, Administration sections, Profile, rail mode
     └── <main id="main-content">  routed page
@@ -236,12 +240,13 @@ AppShellComponent
 - The header toggle and all navigation icons share one vertical axis: the middle of the collapsed rail (`--ep-sidebar-collapsed-width / 2`). Icons line up with the header icon and do not shift when the navigation collapses; section headings start where the icons start.
 - Below 960px: overlay drawer opened by the menu button, closed after navigating.
 - With the persistent navigation (expanded or rail), the header's brand area is always as wide as the expanded navigation: the short divider sits right above the navigation's edge, with the product name right-aligned before it (12px gap). The header looks the same in both states, so nothing in it moves when the navigation is toggled. On a phone, the divider follows the product name.
-- Header below 768px hides the language label; below 480px it hides the product name, so the workspace switcher keeps its room (the icon stays as the link home).
+- Signed in, the header ends with the account initials: theme and language are personal preferences, so they live in the account menu (and on the profile) instead of taking header room on a phone. Pages without an account show the theme and language buttons; the language label hides below 768px.
+- Below 480px the header hides the product name, so the workspace switcher keeps its room (the icon stays as the link home).
 - Navigation items have an icon and a label, `aria-current="page"` when active, tooltips in rail mode ("Section · Item" when there are several sections, since every section has an overview), and labels that stay available to screen readers.
 - A section heading is one 40px row: the kind (semibold, muted) and the selected venue or event (shortened, full text on hover). With several sections it is a button with `aria-expanded` and a chevron that collapses the section; the rail shows every icon and separates sections with dividers.
 - Show only navigation for features that exist in the current phase (plan 14.2); event navigation will follow the event's enabled modules.
 
-The header's account menu (Profile, Sign out) is part of every signed-in page, and the product name links to `/` (the start page). The side navigation is the same for the whole account (plan 16.7.2): the Venue, Event and Administration sections the account has access to, always in this order, and Profile at the bottom. Moving between a venue, an event and administration does not change it; only the selected venue or event changes. `app-context-switcher` at the end of the header selects that: the button names the current place and the menu groups Venues (each venue, with the city), Events (each event, upcoming first, with the date) and Administration. A menu with more than eight places starts with a search field. It appears for every account that works somewhere; the list is loaded again when the menu opens. Pages without an account (staff links) set `[signedIn]="false"`.
+The header's account menu (who is signed in, Profile, Theme, Language, Sign out) is part of every signed-in page, and the product name links to `/` (the start page). The side navigation is the same for the whole account (plan 16.7.2): the Venue, Event and Administration sections the account has access to, always in this order, and Profile at the bottom. Moving between a venue, an event and administration does not change it; only the selected venue or event changes. `app-context-switcher` at the end of the header selects that: the button names the current place and the menu groups Venues (each venue, with the city), Events (each event, upcoming first, with the date) and Administration. A menu with more than eight places starts with a search field. It appears for every account that works somewhere; the list is loaded again when the menu opens. Pages without an account (staff links) set `[signedIn]="false"`.
 
 Layouts per area (docs/ARCHITECTURE.md lists the URLs):
 
@@ -251,7 +256,7 @@ Layouts per area (docs/ARCHITECTURE.md lists the URLs):
 | `PublicLayoutComponent` | landing, privacy, terms | product header (Sign in), main, footer with legal links |
 | `AuthLayoutComponent` | sign-in (email and code), link from the email, name after the first sign-in, invitation | product name and a centered card |
 | guest page | `/e/:publicToken`, `/i/:invitationToken` | mobile-first page in plain HTML and tokens, no Angular Material; later themed by the event |
-| staff page | `/s/:staffToken` (reception, kitchen) | `AppHeaderComponent` with `[signedIn]="false"` (no account menu, product name not a link) and the role as portal name; PIN card, then the reception or kitchen view in `.ep-page` |
+| staff page | `/s/:staffToken` (reception, kitchen) | `AppHeaderComponent` with `[signedIn]="false"` (theme and language buttons instead of the account menu, product name not a link) and the role as portal name; PIN card, then the reception or kitchen view in `.ep-page` |
 
 Shells start with `<a class="ep-skip-link">` to the main landmark.
 

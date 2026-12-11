@@ -1,0 +1,23 @@
+<ng-container *transloco="let t">
+  <button matIconButton type="button" [attr.aria-label]="t('header.theme') + ': ' + t(active().labelKey)" [matMenuTriggerFor]="themeMenu">
+    <mat-icon aria-hidden="true" [svgIcon]="active().icon"></mat-icon>
+  </button>
+
+  <!-- Single-choice menu (.ep-menu-item-selected): every item keeps the leading check slot. -->
+  <mat-menu #themeMenu="matMenu" xPosition="before">
+    @for (option of options; track option.preference) {
+      @let selected = preference() === option.preference;
+      <button
+        mat-menu-item
+        type="button"
+        role="menuitemradio"
+        [class.ep-menu-item-selected]="selected"
+        [attr.aria-checked]="selected"
+        (click)="select(option.preference)"
+      >
+        <mat-icon [class.invisible]="!selected" aria-hidden="true" svgIcon="check"></mat-icon>
+        <span>{{ t(option.labelKey) }}</span>
+      </button>
+    }
+  </mat-menu>
+</ng-container>

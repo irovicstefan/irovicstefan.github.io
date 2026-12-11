@@ -424,3 +424,15 @@ mat-form-field:has(mat-select) {
     )
   );
 }
+
+// Icon button that holds an avatar instead of an icon (the account button in the header):
+// <button matIconButton class="ep-avatar-button"><app-avatar size="sm" … /></button>. The avatar
+// takes the icon's place, so the button keeps its 40px size and its round hover and focus state.
+.ep-avatar-button {
+  @include mat.icon-button-overrides(
+    (
+      container-shape: var(--ep-radius-full),
+      icon-size: var(--ep-avatar-size-sm),
+    )
+  );
+}

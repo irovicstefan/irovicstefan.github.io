@@ -291,6 +291,8 @@
 
 // Link list: bordered list of navigable rows (icon, title + meta, badge, chevron).
 //   <ul class="ep-link-list"><li><a class="ep-link-list-item">…</a></li></ul>
+// A row with its own actions (e.g. a ⋮ menu) keeps them next to the link, never inside it:
+//   <li class="ep-link-list-row"><a class="ep-link-list-item">…</a><div class="ep-link-list-actions">…</div></li>
 
 .ep-link-list {
   display: grid;
@@ -348,6 +350,34 @@
 .ep-link-list-chevron {
   flex: none;
   color: var(--ep-color-icon);
+}
+
+// The whole row highlights while its link is hovered; the actions have their own hover state.
+.ep-link-list-row {
+  display: flex;
+  align-items: center;
+  transition: background-color var(--ep-motion-duration-fast);
+}
+
+.ep-link-list-row:has(> .ep-link-list-item:hover) {
+  background: var(--ep-color-action-hover);
+}
+
+.ep-link-list-row > .ep-link-list-item {
+  min-width: 0;
+  flex: 1;
+}
+
+.ep-link-list-row > .ep-link-list-item:hover {
+  background: none;
+}
+
+.ep-link-list-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ep-space-xs);
+  padding-inline-end: var(--ep-space-sm);
 }
 
 // Section inside a page: heading followed by its content.

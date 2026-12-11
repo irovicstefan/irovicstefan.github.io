@@ -38,6 +38,39 @@
       </ul>
     </app-ds-example>
 
+    <app-ds-example [label]="t('designSystem.navigation.linkListActions')">
+      <ul class="ep-link-list">
+        @for (venue of sampleVenues; track venue.name) {
+          <li class="ep-link-list-row">
+            <a class="ep-link-list-item" routerLink=".">
+              <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="storefront"></mat-icon>
+              <span class="ep-link-list-copy">
+                <strong>{{ venue.name }}</strong>
+                <span class="ep-link-list-meta">{{ t(venue.roleKey) }} · {{ venue.city }}</span>
+              </span>
+            </a>
+            <div class="ep-link-list-actions">
+              <button
+                matIconButton
+                type="button"
+                [attr.aria-label]="t('designSystem.navigation.actionsFor', { name: venue.name })"
+                [matMenuTriggerFor]="rowMenu"
+              >
+                <mat-icon aria-hidden="true" svgIcon="more_vert"></mat-icon>
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+      <mat-menu #rowMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" class="ep-menu-item-danger">
+          <mat-icon aria-hidden="true" svgIcon="logout"></mat-icon>
+          <span>{{ t('designSystem.navigation.leaveTeam') }}</span>
+        </button>
+      </mat-menu>
+      <p class="ep-text-muted">{{ t('designSystem.navigation.linkListActionsHint') }}</p>
+    </app-ds-example>
+
     <app-ds-example [label]="t('designSystem.navigation.sideNavigation')">
       <!-- The real component in a box as wide as the sidebar. -->
       <div class="ep-surface-shell max-w-(--ep-sidebar-width)">
@@ -80,6 +113,18 @@
           <app-context-switcher [switcher]="sampleSwitcher" />
         </div>
         <p class="ep-text-muted">{{ t('designSystem.navigation.contextSwitcherHint') }}</p>
+      </app-ds-example>
+
+      <app-ds-example [label]="t('designSystem.navigation.accountMenu')">
+        <div class="flex items-center gap-4">
+          <button matIconButton class="ep-avatar-button" type="button" [attr.aria-label]="t('header.accountOf', { name: sampleName })">
+            <app-avatar size="sm" [name]="sampleName" />
+          </button>
+          @for (size of avatarSizes; track size) {
+            <app-avatar [size]="size" [name]="sampleName" />
+          }
+        </div>
+        <p class="ep-text-muted">{{ t('designSystem.navigation.accountMenuHint') }}</p>
       </app-ds-example>
 
       <app-ds-example [label]="t('designSystem.navigation.tooltip')">

@@ -1,0 +1,25 @@
+// Who is signed in, at the top of the menu: not an item, so it is skipped by the arrow keys.
+.account-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--ep-space-mid);
+  padding: var(--ep-space-sm) var(--ep-space-md) var(--ep-space-mid);
+}
+
+.account-identity-copy {
+  display: grid;
+  min-width: 0;
+  gap: var(--ep-space-2xs);
+  line-height: var(--ep-line-height-small);
+
+  strong {
+    font-weight: var(--ep-font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    color: var(--ep-color-text-muted);
+    font-size: var(--ep-font-size-small);
+    overflow-wrap: anywhere;
+  }
+}

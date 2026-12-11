@@ -1,56 +1,108 @@
 <div *transloco="let t" class="ep-page">
-  <header class="ep-page-header">
-    <div>
-      <h1>{{ t('navigation.profile') }}</h1>
-      <p>{{ t('account.intro') }}</p>
-    </div>
-  </header>
-
-  @if (memberships.error()) {
-    <app-error-state [title]="t('account.accessLoadError')" [description]="t('common.loadFailed')">
-      <button matButton="outlined" type="button" (click)="memberships.reload()">{{ t('common.retry') }}</button>
-    </app-error-state>
-  } @else if (hasNoAccess()) {
-    <app-empty-state icon="mail" [title]="t('account.noAccessTitle')" [description]="t('account.noAccessText')" />
-  }
-
   @if (user(); as user) {
-    <section class="ep-surface-shell" aria-labelledby="profile-details">
+    <header class="ep-page-header">
+      <div class="profile-identity">
+        <app-avatar size="lg" [name]="name()" />
+        <div class="profile-identity-copy">
+          <h1>{{ name() }}</h1>
+          @if (user.displayName) {
+            <p>{{ user.email }}</p>
+          }
+        </div>
+      </div>
+    </header>
+
+    <section class="ep-surface-shell" aria-labelledby="profile-workplaces">
       <div class="ep-surface-header">
         <div>
-          <h2 id="profile-details">{{ t('account.details') }}</h2>
-          <p>{{ t('account.detailsText') }}</p>
+          <h2 id="profile-workplaces">{{ t('account.workplaces.title') }}</h2>
+          <p>{{ t('account.workplaces.text') }}</p>
         </div>
       </div>
       <div class="ep-surface-body">
-        <form class="grid max-w-3xl gap-5" [formGroup]="form" (ngSubmit)="saveName()">
-          <div class="grid gap-5 md:grid-cols-2">
-            <div class="ep-field">
-              <label class="ep-field-label" for="profile-name">
-                {{ t('account.name') }}<span class="ep-field-required" aria-hidden="true">*</span>
-              </label>
-              <mat-form-field>
-                <input
-                  id="profile-name"
-                  matInput
-                  formControlName="name"
-                  autocomplete="name"
-                  required
-                  [maxlength]="nameMaxLength"
-                  [readonly]="savingName()"
-                />
-                @if (form.controls.name.hasError('required')) {
-                  <mat-error>{{ t('account.nameRequired') }}</mat-error>
+        @if (memberships.error()) {
+          <app-error-state [title]="t('account.accessLoadError')" [description]="t('common.loadFailed')">
+            <button matButton="outlined" type="button" (click)="memberships.reload()">{{ t('common.retry') }}</button>
+          </app-error-state>
+        } @else if (!memberships.hasValue()) {
+          <app-loading-state />
+        } @else if (!workplaces().length) {
+          <app-empty-state icon="mail" [title]="t('account.noAccessTitle')" [description]="t('account.noAccessText')" />
+        } @else {
+          <ul class="ep-link-list" [attr.aria-busy]="memberships.isLoading()">
+            @for (workplace of workplaces(); track workplace.url) {
+              @let title = workplace.name ?? t('portal.admin');
+              <li [class.ep-link-list-row]="!!workplace.team">
+                <a class="ep-link-list-item" [routerLink]="workplace.url">
+                  <mat-icon class="ep-link-list-icon" aria-hidden="true" [svgIcon]="workplace.icon"></mat-icon>
+                  <span class="ep-link-list-copy">
+                    <strong>{{ title }}</strong>
+                    @let role = t(workplace.roleKey);
+                    <span class="ep-link-list-meta">{{ workplace.detail ? role + ' · ' + workplace.detail : role }}</span>
+                  </span>
+                </a>
+                @if (workplace.team) {
+                  <div class="ep-link-list-actions">
+                    <button
+                      matIconButton
+                      type="button"
+                      disabledInteractive
+                      [disabled]="leaving() !== null"
+                      [attr.aria-label]="t('account.workplaces.actionsFor', { name: title })"
+                      [matMenuTriggerFor]="workplaceMenu"
+                      [matMenuTriggerData]="{ $implicit: workplace }"
+                    >
+                      @if (leaving() === workplace.url) {
+                        <mat-spinner diameter="20" [attr.aria-label]="t('account.leave.leaving')" />
+                      } @else {
+                        <mat-icon aria-hidden="true" svgIcon="more_vert"></mat-icon>
+                      }
+                    </button>
+                  </div>
                 }
-              </mat-form-field>
-            </div>
-            <div class="ep-field">
-              <span class="ep-field-label">{{ t('account.email') }}</span>
-              <p class="m-0 break-all">{{ user.email }}</p>
-              <p class="m-0 ep-text-muted">{{ t('account.emailHint') }}</p>
-            </div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </section>
+
+    <mat-menu #workplaceMenu="matMenu" xPosition="before">
+      <ng-template matMenuContent let-workplace>
+        <button mat-menu-item type="button" class="ep-menu-item-danger" (click)="leave(workplace)">
+          <mat-icon aria-hidden="true" svgIcon="logout"></mat-icon>
+          <span>{{ t('account.leave.confirm') }}</span>
+        </button>
+      </ng-template>
+    </mat-menu>
+
+    <form class="ep-surface-shell" aria-labelledby="profile-details" [formGroup]="form" (ngSubmit)="saveName()">
+      <div class="ep-surface-header">
+        <div>
+          <h2 id="profile-details">{{ t('account.details') }}</h2>
+        </div>
+      </div>
+      <div class="ep-surface-body ep-setting-fields">
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <label for="profile-name">{{ t('account.name') }}</label>
+            <span>{{ t('account.nameText') }}</span>
           </div>
-          <div>
+          <div class="profile-name-field">
+            <mat-form-field>
+              <input
+                id="profile-name"
+                matInput
+                formControlName="name"
+                autocomplete="name"
+                required
+                [maxlength]="nameMaxLength"
+                [readonly]="savingName()"
+              />
+              @if (form.controls.name.hasError('required')) {
+                <mat-error>{{ t('account.nameRequired') }}</mat-error>
+              }
+            </mat-form-field>
             <button
               matButton="filled"
               type="submit"
@@ -62,7 +114,50 @@
               {{ t('common.save') }}
             </button>
           </div>
-        </form>
+        </div>
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('account.email') }}</strong>
+            <span>{{ t('account.emailHint') }}</span>
+          </div>
+          <p class="m-0 break-all">{{ user.email }}</p>
+        </div>
+      </div>
+    </form>
+
+    <section class="ep-surface-shell" aria-labelledby="profile-preferences">
+      <div class="ep-surface-header">
+        <div>
+          <h2 id="profile-preferences">{{ t('account.preferences.title') }}</h2>
+          <p>{{ t('account.preferences.text') }}</p>
+        </div>
+      </div>
+      <div class="ep-surface-body ep-setting-fields">
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <label id="profile-language-label">{{ t('account.preferences.language') }}</label>
+          </div>
+          <mat-form-field>
+            <mat-select aria-labelledby="profile-language-label" [value]="activeLanguage()" (selectionChange)="setLanguage($event.value)">
+              @for (language of languages; track language.code) {
+                <mat-option [value]="language.code" [attr.lang]="language.code">{{ language.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <label id="profile-theme-label">{{ t('account.preferences.theme') }}</label>
+            <span>{{ t('account.preferences.themeText') }}</span>
+          </div>
+          <mat-form-field>
+            <mat-select aria-labelledby="profile-theme-label" [value]="themePreference()" (selectionChange)="setTheme($event.value)">
+              @for (option of themeOptions; track option.preference) {
+                <mat-option [value]="option.preference">{{ t(option.labelKey) }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
       </div>
     </section>
 
@@ -74,11 +169,18 @@
       </div>
       <div class="ep-surface-body ep-setting-fields">
         <app-setting-action
+          [title]="t('account.signOut.title')"
+          [description]="t('account.signOut.text')"
+          [label]="t('header.signOut')"
+          [running]="signingOut()"
+          (action)="signOut()"
+        />
+        <app-setting-action
           [title]="t('account.signOutOthers.confirm')"
           [description]="t('account.signOutOthers.text')"
           [label]="t('account.signOutOthers.confirm')"
-          [disabled]="signingOut()"
-          [running]="signingOut()"
+          [disabled]="signingOutOthers()"
+          [running]="signingOutOthers()"
           (action)="signOutOthers()"
         />
       </div>

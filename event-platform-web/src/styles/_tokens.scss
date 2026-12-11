@@ -80,6 +80,11 @@ $ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberatio
   --ep-icon-size-md: 1.25rem;
   --ep-icon-size-lg: 1.5rem;
 
+  // Avatars (initials of an account): header button, account menu, profile
+  --ep-avatar-size-sm: 2rem;
+  --ep-avatar-size-md: 2.5rem;
+  --ep-avatar-size-lg: 3.5rem;
+
   // Typography
   --ep-font-size-caption: 0.75rem;
   --ep-font-size-small: 0.8125rem;

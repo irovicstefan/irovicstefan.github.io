@@ -102,6 +102,14 @@ public sealed class EventsController(
         (await AuthorizeEventAsync(eventId, ApiAuthorization.ManageEvent, cancellationToken)).Denied ??
         (await team.RemoveMemberAsync(eventId, userId, cancellationToken)).ToActionResult(this);
 
+    // The caller leaves the event team, in any role (409 EVENT_LAST_OWNER for the last active owner).
+    [HttpDelete("{eventId:guid}/membership")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Leave(Guid eventId, CancellationToken cancellationToken) =>
+        (await AuthorizeEventAsync(eventId, ApiAuthorization.ReadEvent, cancellationToken)).Denied ??
+        (await team.LeaveAsync(eventId, account.Id, cancellationToken)).ToActionResult(this);
+
     // An event the account is not a member of is reported as not found, so other events are not
     // revealed; a member without the required role gets 403.
     private async Task<(ObjectResult? Denied, EventSummary? Item)> AuthorizeEventAsync(

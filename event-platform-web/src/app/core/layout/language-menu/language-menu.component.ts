@@ -6,9 +6,9 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AppLanguage } from '../../i18n/i18n.config';
 import { LanguageService } from '../../i18n/language.service';
 
-// The language choice: a button with the active language that opens the list of languages. In the
-// app header and on every page outside it (public site, sign-in, error page), so the language can be
-// changed before signing in.
+// The language choice: a button with the active language that opens the list of languages. On every
+// page without an account (public site, sign-in, error page, the staff header), so the language can be
+// changed before signing in; signed-in pages choose it in the account menu and on the profile.
 @Component({
   selector: 'app-language-menu',
   imports: [MatButtonModule, MatIconModule, MatMenuModule, TranslocoDirective],

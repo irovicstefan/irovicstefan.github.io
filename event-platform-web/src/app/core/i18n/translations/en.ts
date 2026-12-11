@@ -105,6 +105,7 @@ export default {
     themeDark: 'Dark',
     themeSystem: 'System',
     account: 'Account',
+    accountOf: 'Account: {{ name }}',
     profile: 'Profile',
     signOut: 'Sign out',
     venues: 'Venues',

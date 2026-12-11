@@ -10,6 +10,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { ContextSwitcherComponent } from '../../../../core/layout/context-switcher/context-switcher.component';
 import { ContextSwitcher, NavigationSection } from '../../../../core/layout/navigation.types';
 import { SideNavigationComponent } from '../../../../core/layout/side-navigation/side-navigation.component';
+import { AvatarComponent, AvatarSize } from '../../../../shared/ui/avatar/avatar.component';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
 import { DsExampleComponent } from '../../components/ds-example/ds-example.component';
 import { DsSectionComponent } from '../../components/ds-section/ds-section.component';
@@ -17,6 +18,7 @@ import { DsSectionComponent } from '../../components/ds-section/ds-section.compo
 @Component({
   selector: 'app-navigation-section',
   imports: [
+    AvatarComponent,
     ContextSwitcherComponent,
     DsExampleComponent,
     DsSectionComponent,
@@ -39,6 +41,13 @@ export class NavigationSectionComponent {
     { name: 'Proslava 40. rođendana', guests: 86, tables: 11, active: true },
     { name: 'Krštenje', guests: 42, tables: 6, active: false },
   ] as const;
+  protected readonly sampleVenues = [
+    { name: 'Restoran Lipa', city: 'Beograd', roleKey: 'workspace.roles.owner' },
+    { name: 'Sala Dunav', city: 'Novi Sad', roleKey: 'workspace.roles.coordinator' },
+  ] as const;
+  // A person's name is user data too.
+  protected readonly sampleName = 'Ana Marić';
+  protected readonly avatarSizes: readonly AvatarSize[] = ['sm', 'md', 'lg'];
   // Venue and event names are user data as well. The links lead to the prototype portals.
   protected readonly sampleSections: readonly NavigationSection[] = [
     {

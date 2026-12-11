@@ -29,7 +29,7 @@ One Angular application and one deployment serve every user group (plan 16.6, 16
 - **One invitation URL** (`/invite/:token`) covers a venue inviting an organizer, an organizer inviting a collaborator and a venue inviting staff.
 - **Reception and kitchen use a link with a PIN, not an account** (plan 16.7, 18.2). The venue coordinator creates one link per role for one event; it expires the day after the event and can be revoked. Reception sees names and tables only; the kitchen sees meal counts per table and in total, without names. Venue owners and coordinators sign in.
 - **Activation (the organizer's payment) unlocks the event-day features** (plan 8.11): the venue's guest list, seating and exports, reception and kitchen links, the organizer's exports and the guest page. Before activation the venue sees only the basics and counts (no names, seating or meal totals).
-- The header's account menu (Profile, Sign out) is available on every signed-in page; the product name links to `/`, the start page.
+- The header's account menu (who is signed in, Profile, Theme, Language, Sign out) is available on every signed-in page; the product name links to `/`, the start page.
 
 ### Route groups in app.routes.ts
 
@@ -42,7 +42,7 @@ Areas that own several unrelated paths use matchers from `core/routing/url-match
 
 Sign-in has no passwords (plan 16.8). `/login` (`SignInPage`) asks for the email address, with a Cloudflare Turnstile widget when the API reports a site key (`GET /api/auth/options`), and then for the six-digit code from the email (pasted codes are cleaned, six digits submit at once, a new code after the countdown, another address). The link in the same email opens `/login/verify`, which posts its token to the API, so mail scanners that open links do not use it up. A successful check sets the session cookie; `afterSignIn()` reloads the session and continues to `/login/name` when the account has no name yet, otherwise to the `returnUrl` the sign-in was asked from (only paths of this app), otherwise to the start page, replacing the sign-in pages in the history. `requireSession` sends every account without a name to `/login/name`, so teams always show names. Problem codes of the sign-in have their own texts (`sign-in-problem.ts`).
 
-`core/auth/AuthService` loads `/api/auth/me` once (cached until `reloadSession()`), shows the account in the header, saves the name and posts sign-out with the antiforgery token. Without a session the guards and the session-expired interceptor (a 401 on a request marked `REQUIRES_SESSION`) open `/login?returnUrl=...`. The profile (`/account`) edits the name and offers "Sign out everywhere else" for a device left signed in. The API enforces resource access and checks the session in its database on every request. The admin guard calls `/api/admin/access`, which requires an active account with the local `Admin` role.
+`core/auth/AuthService` loads `/api/auth/me` once (cached until `reloadSession()`), shows the account in the header, saves the name and signs out (`signOut()`: a form POST with the antiforgery token read at that moment). Without a session the guards and the session-expired interceptor (a 401 on a request marked `REQUIRES_SESSION`) open `/login?returnUrl=...`. The profile (`/account`) shows where the account works (with leaving a venue or event team, refused for the last owner), edits the name, holds the theme and language of the device and offers signing out here and "Sign out everywhere else" for a device left signed in. The API enforces resource access and checks the session in its database on every request. The admin guard calls `/api/admin/access`, which requires an active account with the local `Admin` role.
 
 Signed-in accounts never see the landing page or a sign-in page: `redirectSignedIn` and `redirectSignedInFromLogin` send them to their start page (or to the `returnUrl` of the sign-in page). `core/workspaces/WorkspaceService` loads the memberships (`/api/events`, `/api/venues` and `canAccessAdmin` from `/api/auth/me`) and picks the start page: the last workspace used (stored per account in `localStorage` when the shell's place changes, together with the last venue and event) if it is still available, otherwise the first workspace, otherwise `/account`. `WorkspaceService.loaded` holds the memberships last loaded; the shell builds the navigation sections and the header switcher from them and the current place (`core/workspaces/workspace-navigation.ts`), so every reload (opening the switcher, a rename, an accepted invitation, the start page) updates both. Until the memberships load, or if loading fails, the current portal still shows its section.
 
@@ -56,7 +56,7 @@ header switcher → venue | event | Administration
 / (signed in) → start page
 /  →  "See an example" → /e/k7Qm2xP9 (guest page skeleton)
 /invite/demo → "Accept invitation" → /events/demo
-Side navigation: Venue, Event, Administration sections (by access), Profile at the bottom; header account menu → Profile | Sign out (→ /)
+Side navigation: Venue, Event, Administration sections (by access), Profile at the bottom; header account menu → Profile | Theme ▸ | Language ▸ | Sign out
 
 Activation and the event day:
 /venues/demo/events/demo → locked: basics and counts, "Remind the organizer"
@@ -87,7 +87,7 @@ src/
     │   ├── config/                 APP_CONFIG (API base URL)
     │   ├── http/                   problem details, problemMessage(), navigation error handler
     │   ├── i18n/                   Transloco setup, catalogs, Accept-Language, translated titles
-    │   ├── layout/                 app shell (the signed-in area), header, side navigation, switcher, language menu
+    │   ├── layout/                 app shell (the signed-in area), header, side navigation, switcher, account, language and theme menus
     │   ├── routing/                URL matchers for route groups, unsaved-changes guard
     │   ├── material/               provideMaterialDefaults()
     │   ├── prototype/              synthetic demo data and activation state (until the API exists)
@@ -101,7 +101,7 @@ src/
         ├── public/                 product site: landing, privacy, terms
         ├── auth/                   sign-in (email and code, link from the email, name), invitation
         ├── guest/                  guest page and personal invitation (no Material)
-        ├── account/                profile (/account): name, sign out everywhere else
+        ├── account/                profile (/account): where you work (leave a team), name, preferences, sign out
         ├── staff/                  reception and kitchen pages behind a staff link and PIN
         ├── admin/ venue/ event/    portal routes + their navigation section
         ├── design-system/          living UI reference, one component per area in sections/

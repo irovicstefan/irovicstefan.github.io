@@ -24,7 +24,6 @@ export class AuthService {
   private session: Observable<CurrentUser | null> | null = null;
 
   readonly user = this.currentUser.asReadonly();
-  readonly logoutUrl = `${this.authUrl}/logout`;
 
   // Cached until reloadSession(), so guards and pages share one request.
   loadSession(): Observable<CurrentUser | null> {
@@ -59,12 +58,36 @@ export class AuthService {
     );
   }
 
-  logoutToken(): string {
-    const cookie = this.document.cookie.split('; ').find((part) => part.startsWith('XSRF-TOKEN='));
-    return cookie?.slice('XSRF-TOKEN='.length) ?? '';
+  // A top-level form POST, not an XHR: the API clears the cookie and redirects the whole page (to
+  // returnUrl, or the public start page). The antiforgery token is read only now, because a new
+  // sign-in replaces it.
+  signOut(returnUrl?: string): void {
+    const form = this.document.createElement('form');
+    form.method = 'post';
+    form.action = `${this.authUrl}/logout`;
+    const fields: Record<string, string> = { __RequestVerificationToken: this.antiforgeryToken() };
+    if (returnUrl) {
+      fields['returnUrl'] = returnUrl;
+    }
+    for (const [name, value] of Object.entries(fields)) {
+      const input = this.document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = value;
+      form.append(input);
+    }
+    // Browsers submit only a form that is in the document.
+    form.hidden = true;
+    this.document.body.append(form);
+    form.submit();
   }
 
   checkAdminAccess(): Observable<void> {
     return this.http.get<void>(`${this.apiUrl}/admin/access`).pipe(map(() => undefined));
+  }
+
+  private antiforgeryToken(): string {
+    const cookie = this.document.cookie.split('; ').find((part) => part.startsWith('XSRF-TOKEN='));
+    return cookie?.slice('XSRF-TOKEN='.length) ?? '';
   }
 }

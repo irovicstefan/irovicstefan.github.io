@@ -115,6 +115,14 @@ export default {
     contextSwitcherHint:
       'Na kraju headera, za svaki nalog koji negde radi: objekti, događaji (prvo predstojeći) i administracija. Izbor mesta usmerava njegovu sekciju navigacije na to mesto; uz više od osam mesta meni dobija pretragu.',
     download: 'Preuzmi raspored sedenja kao PDF',
+    linkListActions: 'Lista linkova sa akcijama u redu',
+    linkListActionsHint:
+      'Red sa sopstvenim akcijama (meni ⋮) drži ih pored linka, nikad unutar njega; ceo red se ističe pri prelasku mišem. Koristi se na profilu u delu „Gde radite”.',
+    actionsFor: 'Akcije za {{ name }}',
+    leaveTeam: 'Napusti tim',
+    accountMenu: 'Meni naloga i avatar',
+    accountMenuHint:
+      'Prijavljeni nalog na kraju zaglavlja: ko je prijavljen, profil, tema i jezik (podmeniji) i odjava. Ovde su prikazani dugme sa inicijalima (.ep-avatar-button) i app-avatar u svim veličinama: mali u zaglavlju, srednji u meniju, veliki na profilu. Stranice bez naloga umesto toga prikazuju dugmad za temu i jezik.',
     linkList: 'Lista linkova',
     eventMeta: 'Gosti: {{ guests }} · stolovi: {{ tables }}',
     active: 'Aktiviran',

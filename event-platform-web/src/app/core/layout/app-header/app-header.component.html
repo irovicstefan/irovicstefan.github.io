@@ -42,58 +42,11 @@
       <app-context-switcher [switcher]="switcher" (opened)="contextSwitcherOpened.emit()" />
     }
 
-    <button matIconButton type="button" [attr.aria-label]="t('header.theme')" [matMenuTriggerFor]="themeMenu">
-      <mat-icon aria-hidden="true" [svgIcon]="themeIcon()"></mat-icon>
-    </button>
-
-    <app-language-menu />
-
     @if (signedIn()) {
-      <button
-        matIconButton
-        type="button"
-        [attr.aria-label]="t('header.account')"
-        [matMenuTriggerFor]="accountMenu"
-        (menuOpened)="refreshLogoutToken()"
-      >
-        <mat-icon aria-hidden="true" svgIcon="account_circle"></mat-icon>
-      </button>
+      <app-account-menu />
+    } @else {
+      <app-theme-menu />
+      <app-language-menu />
     }
   </div>
-
-  <mat-menu #accountMenu="matMenu" xPosition="before">
-    @if (auth.user(); as user) {
-      <div class="header-account-name">{{ user.displayName ?? user.email }}</div>
-    }
-    <a mat-menu-item routerLink="/account">
-      <mat-icon aria-hidden="true" svgIcon="person"></mat-icon>
-      <span>{{ t('header.profile') }}</span>
-    </a>
-    <mat-divider />
-    <form [attr.action]="auth.logoutUrl" method="post" ngNoForm>
-      <input type="hidden" name="__RequestVerificationToken" [value]="logoutToken()" />
-      <button mat-menu-item type="submit">
-        <mat-icon aria-hidden="true" svgIcon="logout"></mat-icon>
-        <span>{{ t('header.signOut') }}</span>
-      </button>
-    </form>
-  </mat-menu>
-
-  <!-- Single-choice menus (.ep-menu-item-selected): every item keeps the leading check slot. -->
-  <mat-menu #themeMenu="matMenu" xPosition="before">
-    @for (option of themeOptions; track option.preference) {
-      @let selected = themePreference() === option.preference;
-      <button
-        mat-menu-item
-        type="button"
-        role="menuitemradio"
-        [class.ep-menu-item-selected]="selected"
-        [attr.aria-checked]="selected"
-        (click)="setTheme(option.preference)"
-      >
-        <mat-icon [class.invisible]="!selected" aria-hidden="true" svgIcon="check"></mat-icon>
-        <span>{{ t(option.labelKey) }}</span>
-      </button>
-    }
-  </mat-menu>
 </header>

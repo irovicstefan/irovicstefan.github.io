@@ -9,8 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace EventPlatform.Api.Controllers.Venues;
 
 // The venue team for its owners (plan 8.2 VEN-12, 16.9): members, invitations by email, roles.
-// Coordinators get 403. The venue keeps at least one active owner (409 VENUE_LAST_OWNER); members and
-// pending invitations share the venue's seats (409 TEAM_LIMIT_REACHED).
+// Coordinators get 403, except for leaving the team. The venue keeps at least one active owner
+// (409 VENUE_LAST_OWNER); members and pending invitations share the venue's seats (409 TEAM_LIMIT_REACHED).
 [ApiController]
 [Authorize]
 [Route("api/venues/{venueId:guid}")]
@@ -55,4 +55,12 @@ public sealed class VenueTeamController(VenueAccess access, VenueTeamService tea
     public async Task<ActionResult<Team<VenueRole>>> RemoveMember(Guid venueId, Guid userId, CancellationToken cancellationToken) =>
         await access.DenyAsync(this, venueId, ApiAuthorization.ManageVenue, cancellationToken) ??
         (await team.RemoveMemberAsync(venueId, userId, cancellationToken)).ToActionResult(this);
+
+    // The caller leaves the venue team; coordinators too (409 VENUE_LAST_OWNER for the last owner).
+    [HttpDelete("membership")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Leave(Guid venueId, CancellationToken cancellationToken) =>
+        await access.DenyAsync(this, venueId, ApiAuthorization.ReadVenue, cancellationToken) ??
+        (await team.LeaveAsync(venueId, account.Id, cancellationToken)).ToActionResult(this);
 }

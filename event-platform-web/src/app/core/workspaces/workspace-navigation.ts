@@ -136,7 +136,7 @@ export function contextSwitcher(context: WorkspaceContext, formatDate: (date: st
 }
 
 // Upcoming events by date, then past ones, the most recent first.
-function upcomingFirst(events: readonly EventMembership[], today: string): readonly EventMembership[] {
+export function upcomingFirst(events: readonly EventMembership[], today: string): readonly EventMembership[] {
   const byDate = [...events].sort((a, b) => a.date.localeCompare(b.date));
   return [...byDate.filter(({ date }) => date >= today), ...byDate.filter(({ date }) => date < today).reverse()];
 }

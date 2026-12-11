@@ -46,9 +46,6 @@ export class InvitePage {
   // The sign-in, and signing out to use another address, bring the person back here.
   protected readonly returnPath = computed(() => `/invite/${encodeURIComponent(this.token())}`);
   protected readonly signInQuery = computed(() => ({ returnUrl: this.returnPath() }));
-  protected readonly logoutUrl = this.auth.logoutUrl;
-  // Loading the session sets the antiforgery cookie that the sign-out form posts.
-  protected readonly logoutToken = computed(() => (this.user() ? this.auth.logoutToken() : ''));
   protected readonly labels = computed(() => {
     const invitation = this.invitation.value();
     if (!invitation) return undefined;
@@ -63,6 +60,11 @@ export class InvitePage {
   private readonly acceptError = signal<unknown>(null);
   protected readonly acceptProblem = computed(() => getApiProblemDetails(this.acceptError()));
   protected readonly hasAcceptError = computed(() => this.acceptError() !== null);
+
+  // Signed in with another address: sign out and come back here to sign in with the invited one.
+  protected signOutToSwitch(): void {
+    this.auth.signOut(this.returnPath());
+  }
 
   protected accept(): void {
     if (this.accepting()) return;

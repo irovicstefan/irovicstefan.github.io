@@ -66,6 +66,14 @@ public abstract class TeamService<TRole>(
     public async Task<Result<Team<TRole>>> RemoveMemberAsync(Guid teamId, Guid userId, CancellationToken cancellationToken) =>
         await ApplyAsync(teamId, await store.RemoveMemberAsync(teamId, userId, cancellationToken), cancellationToken);
 
+    // The account leaves the team itself (plan 16.9): any member may, as long as another active owner
+    // remains. Nothing of the team is returned, since the account no longer sees it.
+    public async Task<Result> LeaveAsync(Guid teamId, Guid actorId, CancellationToken cancellationToken)
+    {
+        var change = await store.RemoveMemberAsync(teamId, actorId, cancellationToken);
+        return change == TeamChange.Done ? Result.Success() : Result.Failure(ToError(change));
+    }
+
     protected AppError ToError(TeamChange change) => change switch
     {
         TeamChange.NotFound => AppErrors.NotFound,

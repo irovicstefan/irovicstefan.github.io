@@ -1,0 +1,82 @@
+<ng-container *transloco="let t">
+  @if (user(); as user) {
+    <button
+      matIconButton
+      class="ep-avatar-button"
+      type="button"
+      [attr.aria-label]="t('header.accountOf', { name: name() })"
+      [matMenuTriggerFor]="accountMenu"
+    >
+      <app-avatar size="sm" [name]="name()" />
+    </button>
+
+    <mat-menu #accountMenu="matMenu" xPosition="before">
+      <div class="account-identity">
+        <app-avatar [name]="name()" />
+        <div class="account-identity-copy">
+          <strong>{{ name() }}</strong>
+          @if (user.displayName) {
+            <span>{{ user.email }}</span>
+          }
+        </div>
+      </div>
+      <mat-divider />
+      <a mat-menu-item routerLink="/account">
+        <mat-icon aria-hidden="true" svgIcon="person"></mat-icon>
+        <span>{{ t('header.profile') }}</span>
+      </a>
+      <!-- Submenus open towards the page (before), since the menu sits at the end of the header. -->
+      <button mat-menu-item type="button" [matMenuTriggerFor]="themeMenu">
+        <mat-icon aria-hidden="true" [svgIcon]="activeTheme().icon"></mat-icon>
+        <span>{{ t('header.theme') }}: {{ t(activeTheme().labelKey) }}</span>
+      </button>
+      <button mat-menu-item type="button" [matMenuTriggerFor]="languageMenu">
+        <mat-icon aria-hidden="true" svgIcon="translate"></mat-icon>
+        <span>{{ t('header.language') }}: {{ activeLanguageLabel() }}</span>
+      </button>
+      <mat-divider />
+      <button mat-menu-item type="button" (click)="signOut()">
+        <mat-icon aria-hidden="true" svgIcon="logout"></mat-icon>
+        <span>{{ t('header.signOut') }}</span>
+      </button>
+    </mat-menu>
+
+    <!-- Single-choice menus (.ep-menu-item-selected): every item keeps the leading check slot. The
+         items are written out here rather than taken from app-theme-menu / app-language-menu: a
+         menu only manages (focus, arrow keys) the items placed directly in its own template. -->
+    <mat-menu #themeMenu="matMenu" xPosition="before">
+      @for (option of themeOptions; track option.preference) {
+        @let selected = themePreference() === option.preference;
+        <button
+          mat-menu-item
+          type="button"
+          role="menuitemradio"
+          [class.ep-menu-item-selected]="selected"
+          [attr.aria-checked]="selected"
+          (click)="setTheme(option.preference)"
+        >
+          <mat-icon [class.invisible]="!selected" aria-hidden="true" svgIcon="check"></mat-icon>
+          <span>{{ t(option.labelKey) }}</span>
+        </button>
+      }
+    </mat-menu>
+
+    <mat-menu #languageMenu="matMenu" xPosition="before">
+      @for (language of languages; track language.code) {
+        @let selected = activeLanguage() === language.code;
+        <button
+          mat-menu-item
+          type="button"
+          role="menuitemradio"
+          [attr.lang]="language.code"
+          [class.ep-menu-item-selected]="selected"
+          [attr.aria-checked]="selected"
+          (click)="setLanguage(language.code)"
+        >
+          <mat-icon [class.invisible]="!selected" aria-hidden="true" svgIcon="check"></mat-icon>
+          <span>{{ language.label }}</span>
+        </button>
+      }
+    </mat-menu>
+  }
+</ng-container>

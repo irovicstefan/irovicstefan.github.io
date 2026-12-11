@@ -1,0 +1,29 @@
+// Who is signed in, as the page title: the avatar next to the name and email.
+.profile-identity {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: var(--ep-space-md);
+}
+
+.profile-identity-copy {
+  min-width: 0;
+
+  h1,
+  p {
+    overflow-wrap: anywhere;
+  }
+}
+
+// The name field with its save button; the button moves below the field on a narrow screen.
+.profile-name-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ep-space-sm);
+
+  mat-form-field {
+    flex: 1 1 12rem;
+  }
+}

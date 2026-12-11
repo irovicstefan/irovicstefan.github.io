@@ -81,11 +81,7 @@
             [title]="t('auth.invite.wrongAccount.title')"
             [description]="t('auth.invite.wrongAccount.text', { email: invitation.maskedEmail, current: user.email })"
           >
-            <form method="post" [attr.action]="logoutUrl">
-              <input type="hidden" name="__RequestVerificationToken" [value]="logoutToken()" />
-              <input type="hidden" name="returnUrl" [value]="returnPath()" />
-              <button matButton="filled" type="submit">{{ t('auth.invite.wrongAccount.action') }}</button>
-            </form>
+            <button matButton="filled" type="button" (click)="signOutToSwitch()">{{ t('auth.invite.wrongAccount.action') }}</button>
           </app-error-state>
         } @else {
           <div class="auth-form">

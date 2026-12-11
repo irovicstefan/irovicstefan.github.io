@@ -105,6 +105,7 @@ export default {
     themeDark: 'Tamna',
     themeSystem: 'Sistemska',
     account: 'Nalog',
+    accountOf: 'Nalog: {{ name }}',
     profile: 'Profil',
     signOut: 'Odjavi se',
     venues: 'Objekti',

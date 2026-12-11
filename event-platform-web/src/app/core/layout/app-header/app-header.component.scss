@@ -104,12 +104,6 @@
   }
 }
 
-.header-account-name {
-  padding: var(--ep-space-xs) var(--ep-space-md);
-  color: var(--ep-color-text-muted);
-  overflow-wrap: anywhere;
-}
-
 @media (max-width: 29.99rem) {
   .portal-title {
     display: none;

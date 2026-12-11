@@ -114,6 +114,14 @@ export default {
     contextSwitcherHint:
       'At the end of the header for every account that works somewhere: venues, events (upcoming first) and administration. Selecting a place points its navigation section to it; more than eight places get a search field.',
     download: 'Download the seating plan as PDF',
+    linkListActions: 'Link list with row actions',
+    linkListActionsHint:
+      'A row with its own actions (a ⋮ menu) keeps them next to the link, never inside it; the whole row highlights on hover. Used on the profile under "Where you work".',
+    actionsFor: 'Actions for {{ name }}',
+    leaveTeam: 'Leave team',
+    accountMenu: 'Account menu and avatar',
+    accountMenuHint:
+      'The signed-in account at the end of the header: who is signed in, the profile, the theme and language (submenus) and signing out. Shown here: the initials button (.ep-avatar-button) and app-avatar in its sizes: small in the header, medium in the menu, large on the profile. Pages without an account show the theme and language buttons instead.',
     linkList: 'Link list',
     eventMeta: '{{ guests }} guests · {{ tables }} tables',
     active: 'Activated',

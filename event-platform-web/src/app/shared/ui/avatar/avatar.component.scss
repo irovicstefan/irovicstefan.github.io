@@ -1,0 +1,30 @@
+:host {
+  --avatar-size: var(--ep-avatar-size-md);
+
+  display: inline-flex;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ep-radius-full);
+  background: var(--ep-color-primary);
+  color: var(--ep-color-on-primary);
+  font-family: var(--ep-font-sans);
+  font-size: var(--ep-font-size-body);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: 1;
+  user-select: none;
+}
+
+:host([data-size='sm']) {
+  --avatar-size: var(--ep-avatar-size-sm);
+
+  font-size: var(--ep-font-size-small);
+}
+
+:host([data-size='lg']) {
+  --avatar-size: var(--ep-avatar-size-lg);
+
+  font-size: var(--ep-font-size-title);
+}
