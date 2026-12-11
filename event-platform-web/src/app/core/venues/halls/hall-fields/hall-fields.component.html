@@ -48,7 +48,7 @@
         [maxlength]="limits.notes"
         [readonly]="readonly()"
       ></textarea>
-      <mat-hint align="end">{{ form().controls.notes.value.length }} / {{ limits.notes }}</mat-hint>
+      <mat-hint align="end" class="ep-field-counter">{{ form().controls.notes.value.length }} / {{ limits.notes }}</mat-hint>
     </mat-form-field>
   </div>
 </div>

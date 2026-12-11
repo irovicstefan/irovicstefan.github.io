@@ -68,6 +68,7 @@ export const venueRoutes: Routes = [
       {
         path: 'profile',
         title: 'navigation.venueProfile',
+        canDeactivate: [confirmLeavingUnsaved],
         loadComponent: () => import('./pages/profile/venue-profile.page').then(({ VenueProfilePage }) => VenueProfilePage),
       },
       {

@@ -52,6 +52,8 @@ export class TeamTableComponent {
 
   readonly heading = input.required<string>();
   readonly description = input<string>();
+  // What an empty table says instead of the generic "no members yet" (e.g. no organizer yet).
+  readonly emptyText = input<string>();
   readonly members = input<readonly TeamMember[]>([]);
   readonly invitations = input<readonly TeamInvitation[]>([]);
   // Seats shared by members and pending invitations; null shows no count.

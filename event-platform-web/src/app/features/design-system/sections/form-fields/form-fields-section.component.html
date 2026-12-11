@@ -79,7 +79,7 @@
             [placeholder]="t('designSystem.formFields.venueNotePlaceholder')"
           ></textarea>
           <mat-hint>{{ t('designSystem.formFields.venueNoteHint') }}</mat-hint>
-          <mat-hint align="end">{{ form.controls.venueNote.value.length }} / {{ venueNoteMaxLength }}</mat-hint>
+          <mat-hint align="end" class="ep-field-counter">{{ form.controls.venueNote.value.length }} / {{ venueNoteMaxLength }}</mat-hint>
         </mat-form-field>
       </div>
 

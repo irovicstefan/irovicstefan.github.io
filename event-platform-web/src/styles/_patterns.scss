@@ -466,6 +466,12 @@
   color: var(--ep-color-danger);
 }
 
+// Character counter of a field: <mat-hint align="end" class="ep-field-counter">12 / 500</mat-hint>.
+// It stays on one line, so on a phone the hint beside it wraps instead of the count.
+.ep-field-counter {
+  white-space: nowrap;
+}
+
 // Dialogs and forms
 
 // Deliberate exception to "no Material DOM": the dialog title reserves a fixed 40px baseline

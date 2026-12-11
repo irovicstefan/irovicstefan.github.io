@@ -29,4 +29,5 @@ export default {
   createdNotSent: 'Događaj „{{ name }}“ je napravljen, ali mejl sa pozivom nije poslat. Pošaljite ga ponovo u delu Organizator.',
   createdNotInvited: 'Događaj „{{ name }}“ je napravljen, ali organizator nije pozvan. {{ reason }}',
   saved: 'Događaj je sačuvan.',
+  noOrganizer: 'Organizator još nije pozvan.',
 } satisfies typeof en;

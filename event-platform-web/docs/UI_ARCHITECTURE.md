@@ -165,7 +165,7 @@ Datepicker and timepicker use the native date adapter from `provideMaterialDefau
 | `.ep-table-stack` (on the `table`), `.ep-table-wide`, `[attr.data-label]` | below 640px a row stops scrolling sideways: the first cell (the name) on top, the other cells as muted lines under it, `.ep-table-actions` on the right; cells marked `.ep-table-wide` are left out there, and a cell with `data-label` (a count) shows its column name. The header stays for screen readers. Every list table uses it; tables that compare numbers across columns (the kitchen view) keep scrolling |
 | `.ep-table-paginator` | `mat-paginator` as the table footer (last child of `.ep-table-shell`); labels are translated globally by `TranslatedPaginatorIntl` |
 | `.ep-search-field` | 18rem search field in a toolbar; below 640px it shares the row with the status filter |
-| `.ep-field`, `.ep-field-label`, `.ep-field-required` | labeled form control |
+| `.ep-field`, `.ep-field-label`, `.ep-field-required`, `.ep-field-counter` | labeled form control; the counter (`mat-hint align="end"`) stays on one line |
 | `.ep-text-muted` | secondary text (counts, metadata, "not assigned") |
 | `.ep-dialog-description`, `.ep-dialog-fields` | dialog forms; a failed request is shown in the dialog with `app-error-state` |
 | `.ep-setting-fields`, `.ep-setting-field`, `.ep-setting-field-copy` | label-and-control rows on settings pages; a row whose control is one action is `app-setting-action` |

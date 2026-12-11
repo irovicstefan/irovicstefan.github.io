@@ -96,24 +96,30 @@ internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventSt
     private IQueryable<Invitation> PendingOwnerInvitations(Guid eventId, DateTimeOffset now) =>
         db.Invitations.Pending(now).Where(invitation => invitation.Kind == InvitationKind.EventHandover && invitation.EventId == eventId);
 
-    private IQueryable<VenueEvent> Query(Guid? venueId, DateTimeOffset now, Guid? eventId = null) =>
-        from item in InScope(venueId).AsNoTracking()
-        where eventId == null || item.Id == eventId
-        join venue in db.Venues on item.VenueOrganizationId equals (Guid?)venue.Id
-        orderby item.Date, item.Name, item.Id
-        select new VenueEvent(item.Id, item.Name, item.Date, item.Lifecycle, venue.Id, venue.Name, venue.IsActive, item.CreatedAtUtc,
-            (from membership in db.EventMemberships
-             where membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner
-             join user in db.Users on membership.UserId equals user.Id
-             orderby user.DisplayName ?? user.Email, user.Id
-             select new EventOrganizer(user.Id, user.DisplayName ?? user.Email, user.Email)).ToList(),
-            // The pending handover invitation (Pending() inlined: a helper call inside the projection
-            // cannot be translated to SQL).
-            (from invitation in db.Invitations
-             where invitation.EventId == item.Id && invitation.Kind == InvitationKind.EventHandover &&
-                 invitation.AcceptedAtUtc == null && invitation.RevokedAtUtc == null && invitation.ExpiresAtUtc > now
-             join creator in db.Users on invitation.CreatedByUserId equals creator.Id
-             orderby invitation.CreatedAtUtc descending
-             select new PendingInvitation(invitation.Email, invitation.CreatedAtUtc, invitation.ExpiresAtUtc, creator.DisplayName ?? creator.Email))
-                .FirstOrDefault());
+    // Upcoming events first, the nearest on top; past events after them, the latest first, so the list
+    // does not start with last season.
+    private IQueryable<VenueEvent> Query(Guid? venueId, DateTimeOffset now, Guid? eventId = null)
+    {
+        var firstCurrentDate = Event.FirstCurrentDate(now);
+        return from item in InScope(venueId).AsNoTracking()
+            where eventId == null || item.Id == eventId
+            join venue in db.Venues on item.VenueOrganizationId equals (Guid?)venue.Id
+            orderby item.Date < firstCurrentDate, item.Date < firstCurrentDate ? DateOnly.MinValue : item.Date, item.Date descending,
+                item.Name, item.Id
+            select new VenueEvent(item.Id, item.Name, item.Date, item.Lifecycle, venue.Id, venue.Name, venue.IsActive, item.CreatedAtUtc,
+                (from membership in db.EventMemberships
+                 where membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner
+                 join user in db.Users on membership.UserId equals user.Id
+                 orderby user.DisplayName ?? user.Email, user.Id
+                 select new EventOrganizer(user.Id, user.DisplayName ?? user.Email, user.Email)).ToList(),
+                // The pending handover invitation (Pending() inlined: a helper call inside the projection
+                // cannot be translated to SQL).
+                (from invitation in db.Invitations
+                 where invitation.EventId == item.Id && invitation.Kind == InvitationKind.EventHandover &&
+                     invitation.AcceptedAtUtc == null && invitation.RevokedAtUtc == null && invitation.ExpiresAtUtc > now
+                 join creator in db.Users on invitation.CreatedByUserId equals creator.Id
+                 orderby invitation.CreatedAtUtc descending
+                 select new PendingInvitation(invitation.Email, invitation.CreatedAtUtc, invitation.ExpiresAtUtc, creator.DisplayName ?? creator.Email))
+                    .FirstOrDefault());
+    }
 }

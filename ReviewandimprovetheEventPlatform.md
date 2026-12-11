@@ -1,6 +1,15 @@
 Review and improve the Event Platform as it is implemented today: find and fix real problems, improve the UI/UX where there is clear room for it, and refactor or reorganize code where that makes the product better. This is a quality pass on existing functionality, not a new feature.
 
-Optional focus for this run: <area, e.g. "venue portal", "auth and invitations", "admin">. If empty, cover the whole implemented product.
+Optional focus for this run: "Venues"
+
+## Budget
+My usage limit is tight, and you cannot see it, so work in small steps where stopping at any point loses little:
+- Scope: review only the focus area above. If the focus is empty, do not review the whole product: name the 2–3 areas most worth reviewing, with one sentence each, and stop.
+- Do not use subagents or parallel reviewers. Do the review yourself.
+- Read only the files of the area in scope; no repository-wide scans.
+- Browser: walk only the flows in scope, once at 390px and once at desktop. Check the dark theme only on screens you change. Take screenshots only when you need to look at something.
+- Report at most 10 items, highest impact first. Then stop and wait, even if I said to implement directly.
+- Implement one group at a time (for example bugs 1–3). After each group, run the builds and tests once, write a two-line status (done / remaining) and wait for "continue".
 
 ## Before you start
 - Read AGENTS.md (root, event-platform-web/, event-platform-api/) and the web docs (docs/ARCHITECTURE.md, docs/UI_ARCHITECTURE.md). They are binding.

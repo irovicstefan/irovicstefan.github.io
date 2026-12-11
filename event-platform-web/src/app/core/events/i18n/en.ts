@@ -29,4 +29,6 @@ export default {
   createdNotSent: 'Event "{{ name }}" created, but the invitation email could not be sent. Send it again in the organizer section.',
   createdNotInvited: 'Event "{{ name }}" created, but the organizer was not invited. {{ reason }}',
   saved: 'Event saved.',
+  // The organizer section while nobody owns the event and no invitation is pending.
+  noOrganizer: 'The organizer has not been invited yet.',
 };

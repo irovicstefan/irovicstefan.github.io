@@ -11,8 +11,8 @@ internal sealed class HallStore(EventPlatformDbContext db) : IHallStore
             : await InVenue(venueId).AsNoTracking()
             .OrderBy(hall => hall.Name).ThenBy(hall => hall.Id)
             .Select(hall => new HallSummary(hall.Id, hall.Name, hall.Level, hall.IsStepFree, hall.Columns, hall.Rows,
-                db.HallItems.Count(item => item.HallId == hall.Id && Tables.Contains(item.Type)),
-                db.HallItems.Where(item => item.HallId == hall.Id && Tables.Contains(item.Type)).Sum(item => item.MaxSeats ?? 0)))
+                db.HallItems.Count(item => item.HallId == hall.Id && HallItemTypes.Tables.Contains(item.Type)),
+                db.HallItems.Where(item => item.HallId == hall.Id && HallItemTypes.Tables.Contains(item.Type)).Sum(item => item.MaxSeats ?? 0)))
             .ToListAsync(cancellationToken);
 
     public async Task<HallDetail?> FindAsync(Guid venueId, Guid hallId, int itemLimit, CancellationToken cancellationToken)
@@ -123,8 +123,6 @@ internal sealed class HallStore(EventPlatformDbContext db) : IHallStore
         await transaction.CommitAsync(cancellationToken);
         return true;
     }
-
-    private static readonly HallItemType[] Tables = [HallItemType.RoundTable, HallItemType.SquareTable, HallItemType.LongTable];
 
     // Halls of an existing venue (the soft-delete filter hides deleted venues), so a hall of a deleted
     // venue, or of another venue, is not found.

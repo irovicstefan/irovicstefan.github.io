@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -10,6 +9,8 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Observable, finalize } from 'rxjs';
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
+import { getApiProblemDetails } from '../../../http/api-problem-details';
+import { problemMessage } from '../../../http/problem-message';
 import { gridSizeControl, hallDetailsFormGroup, hallDetailsRequest } from '../hall-form';
 import { HallFieldsComponent } from '../hall-fields/hall-fields.component';
 import { hallLimits } from '../hall-rules';
@@ -69,9 +70,8 @@ export class HallCreateDialogComponent {
       .subscribe({
         next: (hall) => this.dialogRef.close(hall),
         error: (error: unknown) => {
-          const problem: { detail?: string; traceId?: string } | null = error instanceof HttpErrorResponse ? error.error : null;
-          this.errorMessage.set(problem?.detail || this.transloco.translate('common.actionFailed'));
-          this.traceId.set(problem?.traceId);
+          this.errorMessage.set(problemMessage(error, this.transloco));
+          this.traceId.set(getApiProblemDetails(error)?.traceId);
         },
       });
   }

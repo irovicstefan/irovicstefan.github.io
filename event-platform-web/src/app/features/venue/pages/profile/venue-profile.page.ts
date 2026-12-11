@@ -7,6 +7,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { finalize } from 'rxjs';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { problemMessage } from '../../../../core/http/problem-message';
+import { UnsavedChanges } from '../../../../core/routing/unsaved-changes.guard';
 import { isPrototypeVenue } from '../../../../core/prototype/prototype-data';
 import { venueProfileFormGroup, venueProfileRequest, venueProfileValue } from '../../../../core/venues/venue-profile';
 import { VenueProfileFieldsComponent } from '../../../../core/venues/venue-profile-fields/venue-profile-fields.component';
@@ -20,7 +21,7 @@ import { VenueSummary } from '../../data-access/venues.types';
 
 // The venue profile (plan 8.2 VEN-01): address, contact, description, arrival and parking, which the
 // organizers of the venue's events see. Owners change it, coordinators read it; name and city are
-// kept by the platform admin.
+// kept by the platform admin. Unsaved edits are confirmed before leaving the page.
 @Component({
   selector: 'app-venue-profile-page',
   imports: [
@@ -35,8 +36,9 @@ import { VenueSummary } from '../../data-access/venues.types';
     VenueProfileViewComponent,
   ],
   templateUrl: './venue-profile.page.html',
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
 })
-export class VenueProfilePage {
+export class VenueProfilePage implements UnsavedChanges {
   private readonly api = inject(VenuesApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly notification = inject(NotificationService);
@@ -63,6 +65,14 @@ export class VenueProfilePage {
       const profile = this.profile.value();
       if (profile) untracked(() => this.form.reset(venueProfileValue(profile)));
     });
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
+
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) event.preventDefault();
   }
 
   protected save(): void {

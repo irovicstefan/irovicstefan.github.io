@@ -82,3 +82,11 @@
     display: none;
   }
 }
+
+// A low landmark (one row on a phone) has no room for the icon above its name: the name says more,
+// so the icon goes. A narrow one keeps the icon instead, and an icon-only landmark (pillar) keeps it.
+@container (max-height: 2.75rem) and (min-width: 2.5rem) {
+  .hall-item-icon:has(+ .hall-item-label) {
+    display: none;
+  }
+}

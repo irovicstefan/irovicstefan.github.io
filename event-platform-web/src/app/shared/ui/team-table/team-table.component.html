@@ -113,7 +113,7 @@
       </table>
     </div>
   } @else {
-    <p class="ep-surface-body m-0 ep-text-muted">{{ t('common.team.empty') }}</p>
+    <p class="ep-surface-body m-0 ep-text-muted">{{ emptyText() || t('common.team.empty') }}</p>
   }
 
   <mat-menu #rowMenu="matMenu" xPosition="before">

@@ -21,12 +21,10 @@
     <header class="ep-page-header">
       <div>
         <h1>{{ current.name }}</h1>
-        <p>
-          @if (current.level) {
-            {{ current.level }} ·
-          }
-          {{ t('halls.stats', { tables: stats()?.tables, seats: stats()?.seats }) }}
-        </p>
+        <!-- The table and seat totals are in the scheme's header, where they follow the unsaved draft. -->
+        @if (current.level) {
+          <p>{{ current.level }}</p>
+        }
       </div>
       @if (current.isStepFree) {
         <app-status-badge tone="success" dot>{{ t('halls.stepFreeShort') }}</app-status-badge>

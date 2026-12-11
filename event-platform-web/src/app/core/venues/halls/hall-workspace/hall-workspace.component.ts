@@ -14,10 +14,10 @@ import { NotificationService } from '../../../../shared/ui/notification/notifica
 import { SettingActionComponent } from '../../../../shared/ui/setting-action/setting-action.component';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
 import { getApiProblemDetails } from '../../../http/api-problem-details';
+import { problemMessage } from '../../../http/problem-message';
 import { HallEditorComponent } from '../hall-editor/hall-editor.component';
 import { HallFieldsComponent } from '../hall-fields/hall-fields.component';
 import { hallDetailsFormGroup, hallDetailsRequest, hallDetailsValue } from '../hall-form';
-import { tableStats } from '../hall-rules';
 import { HallLayoutRequest, HallsClient } from '../hall.types';
 
 type HallAction = 'details' | 'layout' | 'delete';
@@ -61,7 +61,6 @@ export class HallWorkspaceComponent {
     stream: ({ params }) => params.client.get(params.hallId),
   });
   protected readonly problem = computed(() => getApiProblemDetails(this.hall.error()));
-  protected readonly stats = computed(() => (this.hall.hasValue() ? tableStats(this.hall.value().items) : null));
   protected readonly running = signal<HallAction | null>(null);
   protected readonly form = hallDetailsFormGroup();
   private readonly editor = viewChild(HallEditorComponent);
@@ -159,7 +158,7 @@ export class HallWorkspaceComponent {
   // A scheme changed meanwhile, or a hall that is gone, is loaded again.
   private fail(error: unknown): void {
     const problem = getApiProblemDetails(error);
-    this.notification.error(problem?.detail || this.transloco.translate('common.actionFailed'));
+    this.notification.error(problemMessage(error, this.transloco));
     if (problem?.code === 'HALL_CHANGED' || problem?.status === 404) this.hall.reload();
   }
 }

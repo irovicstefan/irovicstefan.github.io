@@ -56,7 +56,7 @@
         [maxlength]="limits.description"
         [readonly]="readonly()"
       ></textarea>
-      <mat-hint align="end">{{ form().controls.description.value.length }} / {{ limits.description }}</mat-hint>
+      <mat-hint align="end" class="ep-field-counter">{{ form().controls.description.value.length }} / {{ limits.description }}</mat-hint>
     </mat-form-field>
   </div>
   <div class="ep-field md:col-span-2">
@@ -73,7 +73,7 @@
         [readonly]="readonly()"
       ></textarea>
       <mat-hint>{{ t('arrivalInfoHint') }}</mat-hint>
-      <mat-hint align="end">{{ form().controls.arrivalInfo.value.length }} / {{ limits.arrivalInfo }}</mat-hint>
+      <mat-hint align="end" class="ep-field-counter">{{ form().controls.arrivalInfo.value.length }} / {{ limits.arrivalInfo }}</mat-hint>
     </mat-form-field>
   </div>
 </div>
