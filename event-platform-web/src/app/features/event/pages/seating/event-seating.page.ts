@@ -18,7 +18,7 @@ import {
   EventTableNameDialogData,
 } from '../../components/event-table-name-dialog/event-table-name-dialog.component';
 import { EventTablePlanComponent } from '../../components/event-table-plan/event-table-plan.component';
-import { EventsApi } from '../../data-access/events.api';
+import { EventSummary, EventsApi } from '../../data-access/events.api';
 
 // Seating for the event's members (plan 8.5): the tables of the hall the venue chose for the event
 // (its own copy of the hall scheme), then the venue (VEN-01). Owners and editors name tables for the
@@ -44,14 +44,14 @@ export class EventSeatingPage {
   private readonly notification = inject(NotificationService);
   private readonly transloco = inject(TranslocoService);
 
-  // Bound from the route.
+  // Bound from the route. The event as the portal resolved it, with the member's role (only the name for
+  // the example event); the role decides the actions, the API checks them again.
   readonly eventId = input.required<string>();
+  readonly event = input.required<Partial<EventSummary>>({ alias: 'workspace' });
 
   protected readonly isDemo = computed(() => isPrototypeEvent(this.eventId()));
   private readonly realEventId = computed(() => (this.isDemo() ? undefined : this.eventId()));
-  // The member's role decides the actions; without it the tables are only shown.
-  private readonly event = rxResource({ params: this.realEventId, stream: ({ params }) => this.api.get(params) });
-  protected readonly canEdit = computed(() => ['owner', 'editor'].includes(this.event.value()?.role ?? ''));
+  protected readonly canEdit = computed(() => this.event().role === 'owner' || this.event().role === 'editor');
 
   protected readonly venue = rxResource({ params: this.realEventId, stream: ({ params }) => this.api.getVenue(params) });
   protected readonly venueProblem = computed(() => getApiProblemDetails(this.venue.error()));

@@ -1075,6 +1075,12 @@ mejl sa pozivom (ili isti link preko WhatsApp-a) → /invite/:token → prijava 
 Leva navigacija: sekcije Objekat, Događaj, Administracija (prema pristupu), na dnu Profil
 Meni naloga u header-u (inicijali): Profil, Tema ▸, Jezik ▸, Odjavi se (→ /)
 
+Raspored događaja (8.5):
+/venues/:venueId/events → „Novi događaj“ → sala (jedina se bira sama, ili „Izabraću kasnije“)
+/venues/:venueId/events/:eventId → „Sala“ → /venues/:venueId/events/:eventId/layout → kopija šeme, novija šema sale, promena sale, „ne koristimo“
+                     (admin isto: /admin/events/:eventId → /admin/events/:eventId/layout)
+/events/:eventId/seating → mapa i spisak stolova → izbor stola → naziv za događaj, „ne koristimo“ (vlasnik i urednik), zatim objekat
+
 Aktivacija (plaćanje) i dan proslave:
 /venues/:venueId/events/:eventId → pre aktivacije samo osnovni podaci i brojevi, „Podseti organizatora“
 /events/:eventId/publish → „Aktiviraj događaj“ (prototip: bez stvarne naplate)
@@ -1231,8 +1237,8 @@ Dijagram prikazuje konceptualne relacije, ne kompletnu fizičku šemu. U prvoj v
 | Event | ID, proizvoljan naziv, opcioni type code, datum/vreme, timezone, lifecycle, default locale, enabled modules |
 | EventMembership | Vlasnik/uređivač/čitalac i konkretna prava u jednom događaju, aktivnost i vreme nastanka |
 | EventVenueAccess | Veza događaja sa partnerskim objektom i opseg prava. Operativni pristup zahteva aktivno pravo korišćenja događaja. |
-| EventLayout | Raspored događaja: kopija šeme sale, izvorna sala, dimenzije mreže, verzija za proveru istovremenih izmena; kasnije potvrđene verzije |
-| EventLayoutItem | Sto ili orijentir događaja: kopija stavke šeme (poreklo opciono), oznaka, položaj, najveći broj mesta i oznaka „ne koristimo“ |
+| EventLayout | Raspored događaja (jedan po događaju): izvorna sala i verzija njene šeme u trenutku kopiranja (da se ponudi novija šema), vreme kopiranja, dimenzije mreže, verzija za proveru istovremenih izmena; kasnije potvrđene verzije |
+| EventLayoutItem | Sto ili orijentir događaja: kopija stavke šeme (poreklo opciono, po njemu ponovno preuzimanje iste sale zadržava izbore organizatora), oznaka, položaj, najveći broj mesta, oznaka posebnog stola, oznaka „ne koristimo“ i naziv stola za događaj (do 60 znakova) |
 | GuestGroup / Household | Porodica, grupa, domaćinstvo ili pratnja; naziv, opcioni RSVP grupni token kasnije |
 | Guest | Događaj, grupa opciono, originalno ime, status, kategorija, needsSeat, needsMeal, relevantne napomene |
 | TableAssignment | Guest, EventLayout, EventTable, opciona istorija; ne mora biti numerisana stolica |
@@ -1352,6 +1358,12 @@ Sale i raspored pre gostiju (usvojeno 1.12.2026). Organizator pre unosa gostiju 
 2. **Sale i šeme:** stavka „Sale i rasporedi“ u portalu objekta i sale u admin portalu: lista sala, detalj sale sa podacima, editorom na mreži i tabelom stolova.
 3. **Raspored događaja:** izbor sale pri kreiranju događaja ili kasnije, kopija šeme, editor za objekat; mapa i „ne koristimo“ za organizatora.
 4. Zatim gosti (P1-09) i raspoređivanje za stolove (P1-11), sa brojem gostiju po stolu i upozorenjem na prekoračenje maksimuma.
+
+**Status:** faze 1–3 implementirane 11.12.2026. Raspored događaja radi u portalu objekta, u admin portalu i u portalu događaja:
+
+- Sala se bira u formi novog događaja (jedina sala sama, inače izbor ili „Izabraću kasnije“) ili kasnije na stranici događaja. Vlasnik objekta i admin na stranici rasporeda događaja menjaju kopiju šeme, preuzimaju noviju šemu iste sale (izbori organizatora ostaju) i menjaju salu (izbori se gube, uz potvrdu); koordinator raspored samo vidi.
+- Organizator na stranici „Raspored sedenja“ vidi salu, mapu i spisak stolova; sto bira klikom ili tastaturom. Vlasnik i urednik događaja daju stolu naziv za događaj i označavaju „ne koristimo“; posmatrač samo gleda. Nekorišćen sto ostaje na mapi (isprekidan) i ne ulazi u zbir stolova i mesta.
+- Uslov „dok nijedan gost nije raspoređen“ za ponovno preuzimanje i promenu sale (8.5) uvodi se sa raspoređivanjem gostiju (P1-11); do tada su obe radnje uvek dozvoljene.
 
 Ograničenja, kao kod timova: najviše 10 sala po objektu i 150 stavki (stolova i orijentira) po šemi; vrednosti su u podešavanjima API-ja.
 

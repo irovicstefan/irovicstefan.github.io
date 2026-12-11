@@ -46,7 +46,7 @@ Sign-in has no passwords (plan 16.8). `/login` (`SignInPage`) asks for the email
 
 Signed-in accounts never see the landing page or a sign-in page: `redirectSignedIn` and `redirectSignedInFromLogin` send them to their start page (or to the `returnUrl` of the sign-in page). `core/workspaces/WorkspaceService` loads the memberships (`/api/events`, `/api/venues` and `canAccessAdmin` from `/api/auth/me`) and picks the start page: the last workspace used (stored per account in `localStorage` when the shell's place changes, together with the last venue and event) if it is still available, otherwise the first workspace, otherwise `/account`. `WorkspaceService.loaded` holds the memberships last loaded; the shell builds the navigation sections and the header switcher from them and the current place (`core/workspaces/workspace-navigation.ts`), so every reload (opening the switcher, a rename, an accepted invitation, the start page) updates both. Until the memberships load, or if loading fails, the current portal still shows its section.
 
-The event and venue routes resolve the resource (`workspace`: the event, or the venue with the account's role in it) from the scoped read endpoints, which also checks access before a page opens. The shell shows its name in the section heading and the switcher, and every page of the portal gets it as the `workspace` input (`input.required<VenueSummary>({ alias: 'workspace' })`), so a page knows the role without loading it again. A missing or inaccessible resource uses the standard not-found error. Event creation starts at the venue (plan 7.1) and arrives with the next delivery. The remaining demo flow uses synthetic data under the existing demo IDs:
+The event and venue routes resolve the resource (`workspace`: the event, or the venue with the account's role in it) from the scoped read endpoints, which also checks access before a page opens. The shell shows its name in the section heading and the switcher, and every page of the portal gets it as the `workspace` input (`input.required<VenueSummary>({ alias: 'workspace' })`; the event portal's `EventSummary`, only the name for the example event), so a page knows the role without loading it again. A missing or inaccessible resource uses the standard not-found error. Event creation starts at the venue (plan 7.1), with the hall of the event (plan 8.5). The flows, with the remaining demo under synthetic data and the existing demo IDs:
 
 ```text
 /  →  "Sign in" → /login → email → code from the email (or its link → /login/verify) → start page (admin | venue | event | /account)
@@ -57,6 +57,12 @@ header switcher → venue | event | Administration
 /  →  "See an example" → /e/k7Qm2xP9 (guest page skeleton)
 /invite/demo → "Accept invitation" → /events/demo
 Side navigation: Venue, Event, Administration sections (by access), Profile at the bottom; header account menu → Profile | Theme ▸ | Language ▸ | Sign out
+
+Event layout (plan 8.5):
+/venues/:venueId/events → "New event" → hall (the only one is chosen, or "Choose later")
+/venues/:venueId/events/:eventId → "Hall" → …/layout: the event's copy in the scheme editor, newer hall scheme, change of hall
+                                   (admin: /admin/events/:eventId → /admin/events/:eventId/layout)
+/events/:eventId/seating → map and table list → pick a table → name for the event, "Mark as not used" (owner, editor)
 
 Activation and the event day:
 /venues/demo/events/demo → locked: basics and counts, "Remind the organizer"
@@ -79,7 +85,7 @@ src/
     │   ├── auth/                   session lookup, hosted sign-in URLs, route guards
     │   ├── venues/                 venue profile (VEN-01) and halls (VEN-04, plan 8.5) shared by the venue, admin and event portals:
     │   │                           profile form and view; hall types and rules, HallsClient, hall list and page, scheme editor
-    │   │                           (gridstack, lazy stylesheet) and read-only map (CSS grid); scopes `halls`, `venueProfile`
+    │   │                           (gridstack, lazy stylesheet) and read-only map (CSS grid, tables can be picked); scopes `halls`, `venueProfile`
     │   ├── events/                 the venue's view of an event (VenueEvent) and the event draft dialog of the venue and admin
     │   │                           portals; scope `eventDraft`. `layout/`: the event's copy of a hall scheme (plan 8.5), with
     │   │                           EventLayoutClient, hall choice dialog, hall section and layout screen; scope `eventLayout`
