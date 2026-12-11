@@ -1,18 +1,36 @@
 <div *transloco="let t" class="hall-map-scroll" tabindex="0" role="region" [attr.aria-label]="t('halls.mapRegion')">
+  <!-- An image to read, or a group of table buttons to pick from. -->
   <div
     class="hall-map"
-    role="img"
+    [attr.role]="selectable() ? 'group' : 'img'"
     [attr.aria-label]="t('halls.mapLabel', { tables: stats().tables, seats: stats().seats })"
     [style.--hall-columns]="columns()"
     [style.--hall-rows]="rows()"
   >
     @for (item of items(); track $index) {
-      <app-hall-item
-        [item]="item"
-        [showSeats]="showSeats()"
-        [style.grid-column]="item.x + 1 + ' / span ' + item.width"
-        [style.grid-row]="item.y + 1 + ' / span ' + item.height"
-      />
+      @if (canPick(item)) {
+        <app-hall-item
+          class="hall-map-pick"
+          tabindex="0"
+          role="button"
+          [attr.aria-label]="describe(item)"
+          [attr.aria-pressed]="item.id === selectedId()"
+          [item]="item"
+          [selected]="item.id === selectedId()"
+          [showSeats]="showSeats()"
+          [style.grid-column]="item.x + 1 + ' / span ' + item.width"
+          [style.grid-row]="item.y + 1 + ' / span ' + item.height"
+          (click)="pick.emit(item)"
+          (keydown)="onKeydown($event, item)"
+        />
+      } @else {
+        <app-hall-item
+          [item]="item"
+          [showSeats]="showSeats()"
+          [style.grid-column]="item.x + 1 + ' / span ' + item.width"
+          [style.grid-row]="item.y + 1 + ' / span ' + item.height"
+        />
+      }
     }
   </div>
 </div>

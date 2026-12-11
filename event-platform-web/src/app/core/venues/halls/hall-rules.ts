@@ -115,3 +115,15 @@ export function tableStats(items: readonly HallSchemeItem[]): { readonly tables:
   const tables = items.filter(({ type, isUnused }) => isHallTable(type) && !isUnused);
   return { tables: tables.length, seats: tables.reduce((sum, { maxSeats }) => sum + (maxSeats ?? 0), 0) };
 }
+
+// How an item is read out (accessible names, the selection), with the "halls" texts: label or kind,
+// the event's name of a table, kind and seats of a table, its place, and "not used".
+export function describeHallItem(item: HallSchemeItem, t: (key: string, params?: Record<string, unknown>) => string): string {
+  const label = item.label || t(`halls.types.${item.type}`);
+  const name = item.name ? t('halls.namedTable', { label, name: item.name }) : label;
+  const place = t('halls.place', { column: item.x + 1, row: item.y + 1 });
+  if (!isHallTable(item.type)) return t('halls.describeLandmark', { name, place });
+
+  const table = t('halls.describeTable', { name, type: t(`halls.types.${item.type}`), seats: item.maxSeats, place });
+  return item.isUnused ? `${table}, ${t('halls.unused')}` : table;
+}

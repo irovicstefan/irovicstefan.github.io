@@ -16,33 +16,12 @@
 
 .hall-editor-item {
   cursor: grab;
-
-  &:focus-visible {
-    outline: none;
-
-    .hall-item-shape {
-      outline: 3px solid var(--ep-color-focus);
-      outline-offset: 1px;
-    }
-  }
 }
 
 .hall-editor .grid-stack-placeholder > .placeholder-content {
   border: 2px dashed var(--ep-color-primary);
   border-radius: var(--ep-radius-md);
   background: var(--ep-color-action-hover);
-}
-
-.hall-editor-selection {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ep-space-sm);
-  padding: var(--ep-space-sm) var(--ep-space-md);
-  border: 1px solid var(--ep-color-border);
-  border-radius: var(--ep-radius-md);
-  background: var(--ep-color-surface-subtle);
 }
 
 .hall-editor tr.is-selected {

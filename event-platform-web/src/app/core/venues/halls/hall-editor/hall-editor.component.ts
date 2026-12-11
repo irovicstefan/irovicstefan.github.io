@@ -30,13 +30,14 @@ import type { GridStackOptions, GridStackWidget } from 'gridstack';
 import { GridstackComponent, GridstackItemComponent, type nodesCB } from 'gridstack/dist/angular';
 import { Observable, filter, map } from 'rxjs';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
-import { readPreference, writePreference } from '../../../storage/preference-storage';
 import { HallAddTablesDialogComponent, HallAddTablesDialogData } from '../hall-add-tables-dialog/hall-add-tables-dialog.component';
 import { HallGridDialogComponent, HallGridDialogData, HallGridSize } from '../hall-grid-dialog/hall-grid-dialog.component';
 import { HallItemDialogComponent, HallItemDialogData } from '../hall-item-dialog/hall-item-dialog.component';
 import { HallItemComponent } from '../hall-item/hall-item.component';
 import { HallMapComponent } from '../hall-map/hall-map.component';
+import { readShowSeats, writeShowSeats } from '../hall-preferences';
 import {
+  describeHallItem,
   firstFree,
   hallDefaultSizes,
   hallItemIcons,
@@ -57,9 +58,6 @@ interface DraftItem extends HallSchemeItem {
 }
 
 let nextKey = 0;
-
-// Whether the tables show their seats, remembered per device for every hall.
-const showSeatsStorageKey = 'event-platform-hall-show-seats';
 
 // Gridstack's stylesheet is a separate, not injected bundle (angular.json), so only the editor loads
 // it, once, and no other page pays for it.
@@ -142,9 +140,7 @@ export class HallEditorComponent {
   protected readonly notice = signal('');
   // The item list under the scheme, closed until asked for.
   protected readonly listOpen = signal(false);
-  // Off by default: the table labels are what people look for; the seats are always in the list, the
-  // selection toolbar, the totals and the accessible names.
-  protected readonly showSeats = signal(readPreference(showSeatsStorageKey) === 'true');
+  protected readonly showSeats = signal(readShowSeats());
 
   protected readonly editing = computed(() => this.canEdit() && this.wide());
   protected readonly selected = computed(() => this.items().find(({ key }) => key === this.selectedKey()));
@@ -246,13 +242,7 @@ export class HallEditorComponent {
   }
 
   protected describe(item: HallSchemeItem): string {
-    const t = (key: string, params?: Record<string, unknown>) => this.transloco.translate(key, params);
-    const name = item.name ? t('halls.namedTable', { label: item.label, name: item.name }) : this.name(item);
-    const place = t('halls.place', { column: item.x + 1, row: item.y + 1 });
-    if (!isHallTable(item.type)) return t('halls.describeLandmark', { name, place });
-
-    const table = t('halls.describeTable', { name, type: t(`halls.types.${item.type}`), seats: item.maxSeats, place });
-    return item.isUnused ? `${table}, ${t('halls.unused')}` : table;
+    return describeHallItem(item, (key, params) => this.transloco.translate(key, params));
   }
 
   // Only a saved table: one added in the draft does not exist for the event yet.
@@ -291,7 +281,7 @@ export class HallEditorComponent {
 
   protected setShowSeats(show: boolean): void {
     this.showSeats.set(show);
-    writePreference(showSeatsStorageKey, String(show));
+    writeShowSeats(show);
   }
 
   protected select(item: DraftItem): void {

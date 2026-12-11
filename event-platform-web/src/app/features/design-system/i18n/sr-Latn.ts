@@ -42,6 +42,11 @@ export default {
     title: 'Šema sale',
     hint: 'Stolovi i orijentiri na mreži (gridstack, samo u editoru). Prevlačenje, strelice ili izmena u listi; „Broj mesta na stolovima“ prikazuje broj mesta (podrazumevano isključeno); ispod širine tableta šema je mapa za čitanje (CSS grid). Kopija za događaj označava i stolove koje ne koristimo (isprekidano i bledo, van zbira) i prikazuje naziv stola za događaj u spisku i opisu. Čuvanje ovde ostaje na ovoj stranici.',
   },
+  hallPick: {
+    title: 'Mapa sale sa izabranim stolom',
+    hint: 'Mapa za čitanje (CSS grid, bez biblioteke editora) na kojoj su stolovi dugmad: klik, Enter ili razmak bira sto, a traka izbora (.ep-selection-bar) ispod mape ga imenuje pored njegovih radnji. Organizator na stranici rasporeda sedenja odatle daje naziv stolu i označava da se ne koristi; iste radnje su i u meniju spiska stolova.',
+    clear: 'Poništi izbor',
+  },
   team: {
     title: 'Članovi i pozivi',
     hint: 'Jedini način upravljanja ljudima: članovi i pozivi koji čekaju u istoj tabeli, mesta u zaglavlju, isti dijalog za poziv svuda. Pozivi idu mejlom; link se prikazuje jednom, odmah posle slanja, za kopiranje. Adresa koja počinje sa „fail“ prikazuje stanje kada mejl nije poslat, a sa „added“ kako platformski admin odmah dodaje postojeći nalog.',

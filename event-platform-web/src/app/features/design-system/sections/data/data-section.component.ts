@@ -19,7 +19,8 @@ import { matchesSearch } from '../../../../shared/text/search-text';
 import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../shared/ui/team-invite-dialog/team-invite-dialog.component';
 import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
 import { HallEditorComponent, HallTableUse } from '../../../../core/venues/halls/hall-editor/hall-editor.component';
-import { HallLayoutRequest, HallScheme } from '../../../../core/venues/halls/hall.types';
+import { HallMapComponent } from '../../../../core/venues/halls/hall-map/hall-map.component';
+import { HallLayoutRequest, HallScheme, HallSchemeItem } from '../../../../core/venues/halls/hall.types';
 import { Team, TeamInvitation, TeamInviteResult, TeamMember, TeamRoleChange } from '../../../../shared/ui/team-table/team.types';
 import { DsExampleComponent } from '../../components/ds-example/ds-example.component';
 import { DsSectionComponent } from '../../components/ds-section/ds-section.component';
@@ -127,6 +128,7 @@ const sampleHall: HallScheme = {
     TableFilterComponent,
     TeamTableComponent,
     HallEditorComponent,
+    HallMapComponent,
     TranslocoDirective,
   ],
   templateUrl: './data-section.component.html',
@@ -137,6 +139,8 @@ export class DataSectionComponent {
 
   // Hall scheme editor: saving keeps the draft in the page only.
   protected readonly hall = signal<HallScheme>(sampleHall);
+  // Read-only map with picking (the organizer's tables).
+  protected readonly pickedHallItem = signal<HallSchemeItem | null>(null);
 
   protected markHallTable({ id, isUnused }: HallTableUse): void {
     this.hall.update((hall) => ({ ...hall, items: hall.items.map((item) => (item.id === id ? { ...item, isUnused } : item)) }));

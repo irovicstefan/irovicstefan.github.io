@@ -32,6 +32,9 @@ export interface EventLayoutDetail {
   readonly itemLimit: number;
 }
 
+// Same limit as the API (EventLayoutItem.MaxNameLength).
+export const eventTableNameMaxLength = 60;
+
 // The hall of an event in the event lists; tables and seats count only the tables in use.
 export interface EventLayoutSummary {
   readonly hallId: string;

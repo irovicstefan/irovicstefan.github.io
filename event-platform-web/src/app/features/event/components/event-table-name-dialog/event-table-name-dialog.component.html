@@ -1,0 +1,33 @@
+<form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
+  <h2 mat-dialog-title>{{ t('eventPortal.tableName.title', { label: data.table.label }) }}</h2>
+  <mat-dialog-content>
+    <p class="ep-dialog-description">{{ t('eventPortal.tableName.intro') }}</p>
+    <div class="ep-dialog-fields">
+      <div class="ep-field">
+        <label class="ep-field-label" for="event-table-name">{{ t('eventPortal.tableName.label') }}</label>
+        <mat-form-field>
+          <input
+            id="event-table-name"
+            matInput
+            autocomplete="off"
+            formControlName="name"
+            [maxlength]="maxLength"
+            [placeholder]="t('eventPortal.tableName.placeholder')"
+          />
+          <mat-hint>{{ t('eventPortal.tableName.hint') }}</mat-hint>
+          <mat-hint align="end" class="ep-field-counter">{{ form.controls.name.value.length }} / {{ maxLength }}</mat-hint>
+        </mat-form-field>
+      </div>
+      @if (errorMessage(); as message) {
+        <app-error-state [title]="t('eventPortal.tableName.error')" [description]="message" [traceId]="traceId()" />
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" mat-dialog-close [disabled]="saving()">{{ t('common.cancel') }}</button>
+    <button matButton="filled" type="submit" disabledInteractive [disabled]="saving()" [showProgress]="saving()">
+      <mat-spinner progressIndicator />
+      {{ t('eventPortal.tableName.submit') }}
+    </button>
+  </mat-dialog-actions>
+</form>

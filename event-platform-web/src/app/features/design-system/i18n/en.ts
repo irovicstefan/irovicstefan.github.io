@@ -41,6 +41,11 @@ export default {
     title: 'Hall scheme',
     hint: 'Tables and landmarks on a grid (gridstack, editor only). Drag, use the arrow keys, or edit in the list; "Seats on tables" shows the seats (off by default); below the tablet width the scheme is the read-only CSS grid map. An event\'s copy also marks tables as not used (dashed and faded, left out of the totals) and shows a table\'s name for the event in the list and the tooltip. Saving here stays on this page.',
   },
+  hallPick: {
+    title: 'Hall map with a picked table',
+    hint: "The read-only map (CSS grid, no editor library) where tables are buttons: click, Enter or Space picks one, and the selection bar (.ep-selection-bar) under the map names it next to its actions. The organizer's seating page names tables and marks them as not used from there; the same actions are in the table list's menu.",
+    clear: 'Clear the selection',
+  },
   team: {
     title: 'Members and invitations',
     hint: 'The one way people are managed: members and pending invitations in one table, seats in the header, the same invite dialog everywhere. Invitations go by email; the link is shown once, right after sending, for copying. An address starting with "fail" shows the state when the email could not be sent, one starting with "added" how the platform admin adds an existing account at once.',

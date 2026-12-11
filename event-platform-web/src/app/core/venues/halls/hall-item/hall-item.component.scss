@@ -58,6 +58,17 @@
   outline-offset: 1px;
 }
 
+// An item people pick (editor, the organizer's map) shows the focus on its shape, so a round table
+// gets a round ring.
+:host(:focus-visible) {
+  outline: none;
+}
+
+:host(:focus-visible) .hall-item-shape {
+  outline: 3px solid var(--ep-color-focus);
+  outline-offset: 1px;
+}
+
 .hall-item-label {
   max-inline-size: 100%;
   overflow: hidden;

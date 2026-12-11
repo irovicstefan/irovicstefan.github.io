@@ -35,3 +35,7 @@
   background-size: calc(100% / var(--hall-columns)) calc(100% / var(--hall-rows));
   background-origin: content-box;
 }
+
+.hall-map-pick {
+  cursor: pointer;
+}

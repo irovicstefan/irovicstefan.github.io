@@ -179,4 +179,25 @@
   <app-ds-section [heading]="t('designSystem.hallScheme.title')" [hint]="t('designSystem.hallScheme.hint')">
     <app-hall-editor [scheme]="hall()" canEdit canMarkUnused (save)="saveHall($event)" (markUnused)="markHallTable($event)" />
   </app-ds-section>
+
+  <app-ds-section [heading]="t('designSystem.hallPick.title')" [hint]="t('designSystem.hallPick.hint')">
+    <div class="grid gap-4">
+      <app-hall-map
+        selectable
+        [columns]="hall().columns"
+        [rows]="hall().rows"
+        [items]="hall().items"
+        [selectedId]="pickedHallItem()?.id ?? null"
+        (pick)="pickedHallItem.set($event)"
+      />
+      @if (pickedHallItem(); as item) {
+        <div class="ep-selection-bar" role="toolbar" [attr.aria-label]="t('halls.selectedActions', { name: item.label })">
+          <span class="font-semibold">{{ item.name ? t('halls.namedTable', { label: item.label, name: item.name }) : item.label }}</span>
+          <button matIconButton type="button" [attr.aria-label]="t('designSystem.hallPick.clear')" (click)="pickedHallItem.set(null)">
+            <mat-icon aria-hidden="true" svgIcon="close"></mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+  </app-ds-section>
 </ng-container>
