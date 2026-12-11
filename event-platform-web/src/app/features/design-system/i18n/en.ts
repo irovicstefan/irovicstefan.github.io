@@ -39,7 +39,7 @@ export default {
   },
   hallScheme: {
     title: 'Hall scheme',
-    hint: 'Tables and landmarks on a grid (gridstack, editor only). Drag, use the arrow keys, or edit in the list; below the tablet width the scheme is the read-only CSS grid map. Saving here stays on this page.',
+    hint: 'Tables and landmarks on a grid (gridstack, editor only). Drag, use the arrow keys, or edit in the list; "Seats on tables" shows the seats (off by default); below the tablet width the scheme is the read-only CSS grid map. Saving here stays on this page.',
   },
   team: {
     title: 'Members and invitations',

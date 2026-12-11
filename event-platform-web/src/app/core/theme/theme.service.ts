@@ -5,13 +5,14 @@ import { readPreference, writePreference } from '../storage/preference-storage';
 export type ThemePreference = 'light' | 'dark' | 'system';
 
 const themeStorageKey = 'event-platform-theme';
-const themePreferences: readonly ThemePreference[] = ['light', 'dark', 'system'];
+const themePreferences: readonly ThemePreference[] = ['system', 'light', 'dark'];
 
-// The choices as the account menu, the staff header and the profile show them.
+// The choices as the account menu, the staff header and the profile show them: the default
+// (system) first.
 export const themeOptions = [
+  { preference: 'system', labelKey: 'header.themeSystem', icon: 'contrast' },
   { preference: 'light', labelKey: 'header.themeLight', icon: 'light_mode' },
   { preference: 'dark', labelKey: 'header.themeDark', icon: 'dark_mode' },
-  { preference: 'system', labelKey: 'header.themeSystem', icon: 'contrast' },
 ] as const satisfies readonly { preference: ThemePreference; labelKey: string; icon: string }[];
 
 export type ThemeOption = (typeof themeOptions)[number];
@@ -23,7 +24,7 @@ export class ThemeService {
   private readonly document = inject(DOCUMENT);
 
   readonly preference = signal<ThemePreference>(this.getInitialPreference());
-  readonly option = computed(() => themeOptions.find(({ preference }) => preference === this.preference()) ?? themeOptions[2]);
+  readonly option = computed(() => themeOptions.find(({ preference }) => preference === this.preference()) ?? themeOptions[0]);
 
   constructor() {
     this.apply(this.preference());

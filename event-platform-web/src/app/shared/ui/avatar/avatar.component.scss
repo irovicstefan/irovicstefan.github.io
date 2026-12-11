@@ -15,6 +15,9 @@
   font-weight: var(--ep-font-weight-semibold);
   line-height: 1;
   user-select: none;
+  // An inline box would sit on the text baseline of its parent (e.g. 2-3px low inside an icon
+  // button, off-center from its round hover layer); a box aligns by its top edge instead.
+  vertical-align: top;
 }
 
 :host([data-size='sm']) {

@@ -348,6 +348,7 @@ Restoran ne mora da ponovo crta salu za svaki događaj niti održava paralelne E
 - Ime i prezime ili alternativna oznaka; kontakt je opcion i uglavnom nije potreban za samu pretragu stola.
 - Grupisanje porodica/domaćinstava, prijatelja, kolega, pratnje, proizvoljnih grupa; grupa nije isto što i sto.
 - Podrška za odrasle, decu i bebe; odvojeno od tipa menija i potrebe za mestom. Dodatni statusi dolaska mogu biti ručno evidentirani (npr. nepoznato, očekuje se, ne dolazi), i pre automatizovanog RSVP-a.
+- Vrsta osobe „angažovani“ (fotograf, snimatelj, bend, DJ, koordinator), odvojeno od podele na odrasle, decu i bebe: zauzima mesto i obrok, pa ulazi u potrebna mesta i broj obroka, ali ne ulazi u broj pozvanih, ne dobija pozivnicu i ne učestvuje u RSVP-u. Raspoređuje se za sto kao bilo koji gost (usvojeno 11.12.2026).
 - Gost koji dolazi sa pratnjom: imenovani ili još neimenovani pratilac; svaki zauzet fizički položaj mora biti uračunat. Ne duplirati pratnju u zbiru.
 - Unos obroka, organizacionih napomena i potrebe za pristupačnim mestom kada je neophodno. Privatne beleške organizatora odvojiti od napomena koje vidi restoran.
 - Pretraga, sortiranje i filter po grupi, statusu, obroku i stolu; masovne akcije uz potvrdu.
@@ -361,9 +362,10 @@ Restoran ne mora da ponovo crta salu za svaki događaj niti održava paralelne E
 **Šema sale (usvojeno 1.12.2026):** vlasnik objekta (i admin) sam crta šemu svake sale na mreži, bez CAD editora:
 
 - Sala ima naziv, nivo (npr. prizemlje, sprat, terasa), oznaku da li je dostupna bez stepenica, napomenu i dimenzije mreže (kolone × redovi). Objekat može imati više sala; jedna sala ima jednu šemu, bez varijanti (varijante kasnije, ako ih pilot traži).
-- Na mreži su stolovi i orijentiri. Sto ima stabilan ID, oznaku/broj, oblik (okrugli, kvadratni, dugački vodoravno ili uspravno), veličinu u poljima mreže, **najveći broj mesta** i opcionu oznaku „poseban sto“ (mladenci, deca). Orijentiri su mali skup: ulaz, bina/mladenci, šank, plesni podijum i stub. Stolovi i orijentiri se ne preklapaju i lepe se za polja mreže.
+- Na mreži su stolovi i orijentiri. Sto ima stabilan ID, oznaku/broj, oblik (okrugli, kvadratni, dugački vodoravno ili uspravno), veličinu u poljima mreže, **najveći broj mesta** i opcionu oznaku „poseban sto“ (mladenci, deca). Orijentiri su mali skup: ulaz, bina/mladenci, šank, švedski sto, plesni podijum, stub i „ostalo“ sa obaveznim nazivom (slatki sto, DJ, foto kutak). Orijentir nema mesta i ne ulazi u kapacitet, pa švedski sto nije sto nego orijentir (usvojeno 11.12.2026). Stolovi i orijentiri se ne preklapaju i lepe se za polja mreže.
 - Brz unos: „dodaj N stolova istog oblika i maksimuma“; novi stolovi zauzimaju prva slobodna polja, pa se razmeste prevlačenjem. Zbir najvećeg broja mesta svih stolova je kapacitet sale.
 - Prevlačenje nikad nije jedini način: pored mape uvek postoji tabela stolova, a izmena kroz dijalog (oznaka, oblik, maksimum, položaj) i pomeranje strelicama rade i tastaturom. Uređivanje je za tablet i računar; na telefonu su lista i mapa za čitanje.
+- Na stolovima se podrazumevano vidi samo oznaka, da šema bude pregledna. Prekidač „Broj mesta na stolovima“ prikazuje i najveći broj mesta; izbor se pamti na uređaju (usvojeno 11.12.2026). Broj mesta je uvek i u listi stolova, u opisu izabranog stola i u zbiru sale.
 - Tehnički: editor koristi gridstack (kao DataBobIQ) i učitava se samo u portalima; mapa za čitanje je običan CSS grid iz istih podataka, pa ne opterećuje stranicu za goste.
 
 **Raspored događaja:** pri kreiranju događaja (ili kasnije) vlasnik objekta bira salu; ako objekat ima jednu salu, bira se automatski. Događaj dobija sopstvenu kopiju šeme. Dok nijedan gost nije raspoređen, kopija se može ponovo uzeti iz šeme sale. Podela posla:
@@ -372,6 +374,7 @@ Restoran ne mora da ponovo crta salu za svaki događaj niti održava paralelne E
 |---|---|---|
 | Označiti sto kao „ne koristimo“ i vratiti ga | da | da |
 | Raspoređivati goste za stolove | da | ne |
+| Dati stolu naziv za ovaj događaj (npr. „Fotografi i muzika“), bez izmene sale | da | ne |
 | Pomerati, dodavati i uklanjati stolove, menjati najveći broj mesta | ne | da |
 
 Organizator vidi sve stolove i ne mora sve da koristi. Broj ljudi za stolom je broj raspoređenih gostiju (do najvećeg broja mesta), pa objekat iz toga zna koliko stolica postavlja. Kad je raspored gostiju gotov, objekat prilagođava salu (pomera stolove, uklanja nekorišćene). Objekat ne može da ukloni sto na kome su gosti niti da mu smanji maksimum ispod broja raspoređenih gostiju; pomeranje je uvek dozvoljeno. Obe strane menjaju isti raspored, pa čuvanje proverava verziju: izmena napravljena u međuvremenu se ne prepisuje, nego se korisniku kaže da učita novo stanje. Posle potvrde restoranu (VEN-09) svaka izmena pravi novu verziju.
@@ -393,9 +396,9 @@ Organizator vidi sve stolove i ne mora sve da koristi. Broj ljudi za stolom je b
 
 | Veličina | Značenje |
 |---|---|
-| Broj pozvanih/evidentiranih osoba | Svi individualni gosti prema aktivnoj definiciji spiska; ne mešati sa brojem pozivnica |
+| Broj pozvanih/evidentiranih osoba | Svi individualni gosti prema aktivnoj definiciji spiska, bez angažovanih; ne mešati sa brojem pozivnica |
 | Broj očekivanih gostiju | Oni koji se računaju kao očekivani za događaj |
-| Broj potrebnih mesta | Aktivni gosti kojima treba fizičko mesto, uključujući decu sa stolicom |
+| Broj potrebnih mesta | Aktivni gosti kojima treba fizičko mesto, uključujući decu sa stolicom i angažovane |
 | Broj dodeljenih mesta | Aktivna mesta koja imaju dodeljen sto |
 | Broj obroka | Gosti kojima je potreban obrok, po tipu |
 | Broj naplativih obroka | Prema dogovoru restorana i organizatora; nije nužno jednak broju ljudi ili stolica |
@@ -407,6 +410,7 @@ Primer: dve odrasle osobe i dete mogu imati tri stolice, ali beba bez stolice/ob
 Početne opcije: standardni, vegetarijanski, veganski i drugi meni; predlog dodatnih opcija su dečji meni, bez obroka i prilagođeni tip restorana. Tipovi nisu vezani za vrstu događaja. Restoran može definisati dozvoljene opcije i nazive; organizator bira po gostu. `Other` može imati opcionu kratku napomenu uz jasnu kontrolu pristupa. Ako se meni ne vodi, modul se isključuje.
 
 - Zbir po tipu obroka i stolu; izveštaj za kuhinju i koordinatora, sa verzijom i datumom.
+- Angažovani su u izveštaju posebna stavka (npr. „Angažovani: 5 obroka, sto 4“), jer se obično služe u pauzi i često drugačije naplaćuju; u naplativim obrocima su prikazani odvojeno (usvojeno 11.12.2026).
 - Jasno razdvojiti podrazumevani meni od još neizabranog (nepoznatog). Ne prepisivati nepoznato kao potvrđen izbor.
 - Napomena o posebnom obroku namenjena restoranu nije javna, niti se prikazuje drugom gostu.
 - Preferencija vegetarijanskog/veganskog menija nije automatski zdravstveni podatak. Alergije i medicinske dijete mogu otkriti zdravstveno stanje; ne uvoditi njihovo detaljno prikupljanje bez posebne analize pravnog osnova, bezbednosti, pristupa i postupanja restorana. U pilotu koristiti minimalne operativne informacije i poseban dogovor sa restoranom, ne slobodne medicinske opise.

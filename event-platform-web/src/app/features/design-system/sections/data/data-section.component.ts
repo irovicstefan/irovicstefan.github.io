@@ -103,6 +103,8 @@ const sampleHall: HallDetail = {
       maxSeats: 10,
       isSpecial: false,
     })),
+    { id: 'ds-buffet', type: 'buffet', label: null, x: 14, y: 3, width: 1, height: 5, maxSeats: null, isSpecial: false },
+    { id: 'ds-sweets', type: 'other', label: 'Slatki sto', x: 1, y: 9, width: 3, height: 1, maxSeats: null, isSpecial: false },
     { id: 'ds-floor', type: 'danceFloor', label: null, x: 5, y: 9, width: 6, height: 2, maxSeats: null, isSpecial: false },
     { id: 'ds-entrance', type: 'entrance', label: null, x: 7, y: 11, width: 2, height: 1, maxSeats: null, isSpecial: false },
   ],

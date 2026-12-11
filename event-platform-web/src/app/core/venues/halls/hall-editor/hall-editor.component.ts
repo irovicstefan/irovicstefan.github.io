@@ -23,12 +23,14 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTableModule } from '@angular/material/table';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import type { GridStackOptions, GridStackWidget } from 'gridstack';
 import { GridstackComponent, GridstackItemComponent, type nodesCB } from 'gridstack/dist/angular';
-import { filter, map } from 'rxjs';
+import { Observable, filter, map } from 'rxjs';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
+import { readPreference, writePreference } from '../../../storage/preference-storage';
 import { HallAddTablesDialogComponent, HallAddTablesDialogData } from '../hall-add-tables-dialog/hall-add-tables-dialog.component';
 import { HallGridDialogComponent, HallGridDialogData, HallGridSize } from '../hall-grid-dialog/hall-grid-dialog.component';
 import { HallItemDialogComponent, HallItemDialogData } from '../hall-item-dialog/hall-item-dialog.component';
@@ -44,6 +46,7 @@ import {
   isHallTable,
   keepsSquare,
   minimumGrid,
+  requiresHallLabel,
   tableStats,
 } from '../hall-rules';
 import { HallDetail, HallItemType, HallLandmarkType, HallLayoutItem, HallLayoutRequest } from '../hall.types';
@@ -54,6 +57,9 @@ interface DraftItem extends HallLayoutItem {
 }
 
 let nextKey = 0;
+
+// Whether the tables show their seats, remembered per device for every hall.
+const showSeatsStorageKey = 'event-platform-hall-show-seats';
 
 // Gridstack's stylesheet is a separate, not injected bundle (angular.json), so only the editor loads
 // it, once, and no other page pays for it.
@@ -70,7 +76,8 @@ function loadGridstackStyles(document: Document): void {
 // The scheme editor of a hall (plan 8.5): tables and landmarks on a grid, dragged and resized with
 // gridstack, saved as a whole. Dragging is never the only way: the list below the grid edits every
 // item in a dialog (kind, label, seats, column and row), and a selected item moves with the arrow
-// keys, opens with Enter and is removed with Delete. Below the tablet width, and for readers, the
+// keys, opens with Enter and is removed with Delete; Escape or a click on an empty part of the
+// scheme clears the selection. "Seats" shows the seats on the tables (off by default, kept per device). Below the tablet width, and for readers, the
 // scheme is the read-only map. The list is closed by default on every screen. The parent saves
 // (`save`) and passes the saved hall back.
 //
@@ -88,6 +95,7 @@ function loadGridstackStyles(document: Document): void {
     MatIconModule,
     MatMenuModule,
     MatProgressSpinnerModule,
+    MatSlideToggleModule,
     MatTableModule,
     StatusBadgeComponent,
     TranslocoDirective,
@@ -124,6 +132,9 @@ export class HallEditorComponent {
   protected readonly notice = signal('');
   // The item list under the scheme, closed until asked for.
   protected readonly listOpen = signal(false);
+  // Off by default: the table labels are what people look for; the seats are always in the list, the
+  // selection toolbar, the totals and the accessible names.
+  protected readonly showSeats = signal(readPreference(showSeatsStorageKey) === 'true');
 
   protected readonly editing = computed(() => this.canEdit() && this.wide());
   protected readonly selected = computed(() => this.items().find(({ key }) => key === this.selectedKey()));
@@ -158,6 +169,8 @@ export class HallEditorComponent {
   }));
   protected readonly columnsShown = ['item', 'seats', 'place', 'actions'];
   protected readonly landmarkTypes = hallLandmarkTypes;
+  // Landmarks named in a dialog before they are placed ("other").
+  protected readonly requiresLabel = requiresHallLabel;
   protected readonly icons = hallItemIcons;
   protected readonly isTable = isHallTable;
 
@@ -222,14 +235,34 @@ export class HallEditorComponent {
     );
   }
 
-  // Gridstack starts a drag on press and keeps the browser from focusing the item; the keys need it.
+  // Selected on press, not on click: a drag ends without a click, and the item being dragged or
+  // resized is the one selected.
+  protected onItemPress(item: DraftItem): void {
+    this.select(item);
+  }
+
+  // Focused on click: gridstack starts a drag on press and blurs the active element, and the keys
+  // need the focus.
   protected onItemClick(event: MouseEvent, item: DraftItem): void {
     (event.currentTarget as HTMLElement).focus();
     this.select(item);
   }
 
+  protected setShowSeats(show: boolean): void {
+    this.showSeats.set(show);
+    writePreference(showSeatsStorageKey, String(show));
+  }
+
   protected select(item: DraftItem): void {
     this.selectedKey.set(item.key);
+  }
+
+  // A click on an empty part of the scheme clears the selection, as in other editors. Clicks on an
+  // item or its resize handle (inside its gridstack-item) select or resize instead.
+  protected onBoardClick(event: MouseEvent): void {
+    if (!(event.target as Element).closest('gridstack-item')) {
+      this.selectedKey.set(null);
+    }
   }
 
   protected onItemKeydown(event: KeyboardEvent, item: DraftItem): void {
@@ -243,6 +276,10 @@ export class HallEditorComponent {
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
       this.remove(item);
+    } else if (event.key === 'Escape' && this.selectedKey() === item.key) {
+      // Clears the selection; the item keeps the focus, so Tab and the arrows continue from here.
+      event.preventDefault();
+      this.selectedKey.set(null);
     }
   }
 
@@ -264,23 +301,7 @@ export class HallEditorComponent {
 
   protected edit(item: DraftItem): void {
     this.select(item);
-    this.dialog
-      .open<HallItemDialogComponent, HallItemDialogData, HallLayoutItem>(HallItemDialogComponent, {
-        data: {
-          item,
-          others: this.othersThan(item),
-          otherTableLabels: this.items()
-            .filter((other) => other.key !== item.key && isHallTable(other.type))
-            .map(({ label }) => label ?? ''),
-          columns: this.columns(),
-          rows: this.rows(),
-        },
-        width: '36rem',
-        maxWidth: 'calc(100vw - 2rem)',
-      })
-      .afterClosed()
-      .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe((changed) => this.replace({ ...changed, key: item.key }));
+    this.openItemDialog(item).subscribe((changed) => this.replace({ ...changed, key: item.key }));
   }
 
   protected remove(item: DraftItem): void {
@@ -314,10 +335,12 @@ export class HallEditorComponent {
       return;
     }
     const item: DraftItem = { key: `new-${nextKey++}`, id: null, type, label: null, ...place, ...size, maxSeats: null, isSpecial: false };
-    this.items.update((items) => [...items, item]);
-    this.selectedKey.set(item.key);
-    this.rebuild();
-    this.announce('halls.landmarkAdded', { name: this.name(item) });
+    if (requiresHallLabel(type)) {
+      // "Other" means nothing without its name: it is named (and may be placed) before it appears.
+      this.openItemDialog(item, true).subscribe((named) => this.place({ ...named, key: item.key }));
+      return;
+    }
+    this.place(item);
   }
 
   protected resizeGrid(): void {
@@ -348,6 +371,34 @@ export class HallEditorComponent {
       rows: this.rows(),
       items: this.items().map(({ key: _, ...item }) => item),
     });
+  }
+
+  private place(item: DraftItem): void {
+    this.items.update((items) => [...items, item]);
+    this.selectedKey.set(item.key);
+    this.rebuild();
+    this.announce('halls.landmarkAdded', { name: this.name(item) });
+  }
+
+  // Edits an item of the draft, or names a new one (`adding`); emits only when confirmed.
+  private openItemDialog(item: DraftItem, adding = false): Observable<HallLayoutItem> {
+    return this.dialog
+      .open<HallItemDialogComponent, HallItemDialogData, HallLayoutItem>(HallItemDialogComponent, {
+        data: {
+          item,
+          others: this.othersThan(item),
+          otherTableLabels: this.items()
+            .filter((other) => other.key !== item.key && isHallTable(other.type))
+            .map(({ label }) => label ?? ''),
+          columns: this.columns(),
+          rows: this.rows(),
+          adding,
+        },
+        width: '36rem',
+        maxWidth: 'calc(100vw - 2rem)',
+      })
+      .afterClosed()
+      .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef));
   }
 
   private reset(hall: HallDetail): void {

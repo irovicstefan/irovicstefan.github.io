@@ -42,9 +42,18 @@
   </div>
 
   <div class="ep-surface-body grid gap-4">
+    <!-- How the scheme is shown, for everyone who sees it: apart from the editing actions above. -->
+    <div class="flex flex-wrap items-start gap-x-6 gap-y-2">
+      @if (editing()) {
+        <p class="m-0 max-w-3xl flex-1 basis-64 ep-text-muted">{{ t('halls.editorHint') }}</p>
+      }
+      <mat-slide-toggle class="ms-auto" [checked]="showSeats()" (change)="setShowSeats($event.checked)">
+        {{ t('halls.showSeats') }}
+      </mat-slide-toggle>
+    </div>
     @if (editing()) {
-      <p class="m-0 ep-text-muted">{{ t('halls.editorHint') }}</p>
-      <div class="hall-editor-board">
+      <!-- Clearing the selection with the mouse; keyboard users press Escape on the item. -->
+      <div class="hall-editor-board" (click)="onBoardClick($event)">
         <!-- Rebuilt from the draft after outside changes. The wrapper keeps <gridstack> from being the
              root of the removed view: gridstack removes its element from the parent when destroyed. -->
         @for (current of [revision()]; track current) {
@@ -67,6 +76,8 @@
                     [attr.aria-pressed]="selectedKey() === item.key"
                     [item]="item"
                     [selected]="selectedKey() === item.key"
+                    [showSeats]="showSeats()"
+                    (pointerdown)="onItemPress(item)"
                     (click)="onItemClick($event, item)"
                     (focus)="select(item)"
                     (dblclick)="edit(item)"
@@ -110,7 +121,7 @@
         </div>
       }
     } @else {
-      <app-hall-map [columns]="columns()" [rows]="rows()" [items]="items()" />
+      <app-hall-map [columns]="columns()" [rows]="rows()" [items]="items()" [showSeats]="showSeats()" />
     }
     <p class="sr-only" aria-live="polite">{{ notice() }}</p>
   </div>
@@ -197,7 +208,7 @@
     @for (type of landmarkTypes; track type) {
       <button mat-menu-item type="button" [disabled]="remaining() <= 0" (click)="addLandmark(type)">
         <mat-icon aria-hidden="true" [svgIcon]="icons[type]"></mat-icon>
-        <span>{{ t('halls.addLandmark', { name: t('halls.types.' + type) }) }}</span>
+        <span>{{ t(requiresLabel(type) ? 'halls.addNamedLandmark' : 'halls.addLandmark', { name: t('halls.types.' + type) }) }}</span>
       </button>
     }
   </mat-menu>

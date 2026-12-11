@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, booleanAttribute, computed, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { tableStats } from '../hall-rules';
 import { HallLayoutItem } from '../hall.types';
@@ -18,6 +18,8 @@ export class HallMapComponent {
   readonly columns = input.required<number>();
   readonly rows = input.required<number>();
   readonly items = input.required<readonly HallLayoutItem[]>();
+  // The seats on every table, as in the editor.
+  readonly showSeats = input(false, { transform: booleanAttribute });
 
   protected readonly stats = computed(() => tableStats(this.items()));
 }

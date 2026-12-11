@@ -3,7 +3,8 @@ import { Observable } from 'rxjs';
 // Halls and their schemes on a grid (plan 8.5). Contract of /api/venues/{id}/halls and
 // /api/admin/venues/{id}/halls. Positions and sizes are grid cells from column 0, row 0.
 export type HallTableType = 'roundTable' | 'squareTable' | 'longTable';
-export type HallLandmarkType = 'entrance' | 'stage' | 'bar' | 'danceFloor' | 'pillar';
+// Landmarks have no seats: a buffet is a landmark, not a table; `other` is named by its label.
+export type HallLandmarkType = 'entrance' | 'stage' | 'bar' | 'danceFloor' | 'pillar' | 'buffet' | 'other';
 export type HallItemType = HallTableType | HallLandmarkType;
 
 export interface HallLayoutItem {

@@ -8,7 +8,8 @@ public static class HallLayoutRules
         columns is >= Hall.MinGridSize and <= Hall.MaxGridSize && rows is >= Hall.MinGridSize and <= Hall.MaxGridSize;
 
     // Normalizes the labels (trimmed, blank landmark labels missing) and checks every item and the
-    // scheme: inside the grid, no overlaps, unique table labels, table sizes and seats in range.
+    // scheme: inside the grid, no overlaps, a label where the type needs one, unique table labels,
+    // table sizes and seats in range.
     public static IReadOnlyList<HallLayoutItem>? TryNormalize(
         int columns, int rows, IReadOnlyList<HallLayoutItem> items, int itemLimit)
     {
@@ -25,12 +26,14 @@ public static class HallLayoutRules
             var isTable = item.Type.IsTable();
             if (!Enum.IsDefined(item.Type) || (item.Id is { } id && !ids.Add(id)) || label?.Length > HallItem.MaxLabelLength)
                 return null;
+            if (label is null && item.Type.RequiresLabel())
+                return null;
             if (item.Width < 1 || item.Height < 1 || item.X < 0 || item.Y < 0 ||
                 item.X + item.Width > columns || item.Y + item.Height > rows)
                 return null;
             if (isTable)
             {
-                if (label is null || !labels.Add(label) || item.MaxSeats is not (>= 1 and <= HallItem.MaxSeatsPerTable) ||
+                if (!labels.Add(label!) || item.MaxSeats is not (>= 1 and <= HallItem.MaxSeatsPerTable) ||
                     item.Width > HallItem.MaxTableSize || item.Height > HallItem.MaxTableSize ||
                     (item.Type is HallItemType.RoundTable or HallItemType.SquareTable && item.Width != item.Height))
                     return null;

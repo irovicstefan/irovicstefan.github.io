@@ -1,5 +1,5 @@
 <form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
-  <h2 mat-dialog-title>{{ t(isTable ? 'halls.editTable' : 'halls.editLandmark') }}</h2>
+  <h2 mat-dialog-title>{{ t(data.adding ? 'halls.newLandmark' : isTable ? 'halls.editTable' : 'halls.editLandmark') }}</h2>
   <mat-dialog-content>
     <div class="ep-dialog-fields grid gap-x-5 sm:grid-cols-2">
       <div class="ep-field">
@@ -14,19 +14,26 @@
       </div>
       <div class="ep-field">
         <label class="ep-field-label" for="hall-item-label">
-          {{ t(isTable ? 'halls.tableLabel' : 'halls.landmarkLabel') }}
-          @if (isTable) {
+          {{ t(isTable ? 'halls.tableLabel' : type() === 'other' ? 'halls.otherLabel' : 'halls.landmarkLabel') }}
+          @if (labelRequired()) {
             <span class="ep-field-required" aria-hidden="true">*</span>
           }
         </label>
         <mat-form-field>
-          <input id="hall-item-label" matInput formControlName="label" autocomplete="off" [maxlength]="limits.label" [required]="isTable" />
+          <input
+            id="hall-item-label"
+            matInput
+            formControlName="label"
+            autocomplete="off"
+            [maxlength]="limits.label"
+            [required]="labelRequired()"
+          />
           @if (form.controls.label.hasError('required')) {
-            <mat-error>{{ t('halls.labelRequired') }}</mat-error>
+            <mat-error>{{ t(isTable ? 'halls.labelRequired' : 'halls.otherLabelRequired') }}</mat-error>
           } @else if (form.controls.label.hasError('taken')) {
             <mat-error>{{ t('halls.labelTaken') }}</mat-error>
           } @else if (!isTable) {
-            <mat-hint>{{ t('halls.landmarkLabelHint') }}</mat-hint>
+            <mat-hint>{{ t(type() === 'other' ? 'halls.otherLabelHint' : 'halls.landmarkLabelHint') }}</mat-hint>
           }
         </mat-form-field>
       </div>
@@ -93,6 +100,6 @@
   </mat-dialog-content>
   <mat-dialog-actions align="end">
     <button matButton="text" type="button" mat-dialog-close>{{ t('common.cancel') }}</button>
-    <button matButton="filled" type="submit">{{ t('halls.apply') }}</button>
+    <button matButton="filled" type="submit">{{ t(data.adding ? 'halls.add' : 'halls.apply') }}</button>
   </mat-dialog-actions>
 </form>

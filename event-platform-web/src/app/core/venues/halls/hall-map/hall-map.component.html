@@ -9,6 +9,7 @@
     @for (item of items(); track $index) {
       <app-hall-item
         [item]="item"
+        [showSeats]="showSeats()"
         [style.grid-column]="item.x + 1 + ' / span ' + item.width"
         [style.grid-row]="item.y + 1 + ' / span ' + item.height"
       />

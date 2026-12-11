@@ -15,7 +15,7 @@ export const hallLimits = {
 } as const;
 
 export const hallTableTypes: readonly HallTableType[] = ['roundTable', 'squareTable', 'longTable'];
-export const hallLandmarkTypes: readonly HallLandmarkType[] = ['entrance', 'stage', 'bar', 'danceFloor', 'pillar'];
+export const hallLandmarkTypes: readonly HallLandmarkType[] = ['entrance', 'stage', 'bar', 'buffet', 'danceFloor', 'pillar', 'other'];
 
 // Small landmarks are drawn as an icon only; their name is in a tooltip (and in the item list).
 export const hallIconOnlyTypes: readonly HallItemType[] = ['pillar'];
@@ -29,6 +29,8 @@ export const hallItemIcons: Record<HallItemType, string> = {
   bar: 'local_bar',
   danceFloor: 'music_note',
   pillar: 'view_column',
+  buffet: 'room_service',
+  other: 'category',
 };
 
 // The size a new item gets.
@@ -41,10 +43,17 @@ export const hallDefaultSizes: Record<HallItemType, { readonly width: number; re
   bar: { width: 3, height: 1 },
   danceFloor: { width: 4, height: 3 },
   pillar: { width: 1, height: 1 },
+  buffet: { width: 4, height: 1 },
+  other: { width: 2, height: 1 },
 };
 
 export function isHallTable(type: HallItemType): type is HallTableType {
   return (hallTableTypes as readonly string[]).includes(type);
+}
+
+// A table is found by its label; "other" means nothing without one (HallItemTypes.RequiresLabel).
+export function requiresHallLabel(type: HallItemType): boolean {
+  return isHallTable(type) || type === 'other';
 }
 
 // Round and square tables keep both sides equal.
