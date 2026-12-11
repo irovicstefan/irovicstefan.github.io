@@ -1,6 +1,6 @@
 Review and improve the Event Platform as it is implemented today: find and fix real problems, improve the UI/UX where there is clear room for it, and refactor or reorganize code where that makes the product better. This is a quality pass on existing functionality, not a new feature.
 
-Optional focus for this run: "Venues"
+Optional focus for this run: "last 3 commits : event layout seating plan"
 
 ## Budget
 My usage limit is tight, and you cannot see it, so work in small steps where stopping at any point loses little:
