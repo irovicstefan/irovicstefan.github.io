@@ -28,7 +28,7 @@ public sealed class AdminEventsController(VenueEventService events, CurrentAccou
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<VenueEvent>> Create(CreateAdminEventRequest request, CancellationToken cancellationToken)
     {
-        var result = await events.CreateAsync(request.VenueId!.Value, request.Name, request.Date!.Value, request.HallId, account.Id, cancellationToken);
+        var result = await events.CreateAsync(request.VenueId!.Value, request.Name, request.Date!.Value, request.HallIds, account.Id, cancellationToken);
         return result.IsSuccess
             ? CreatedAtAction(nameof(Get), new { eventId = result.Value.Id }, result.Value)
             : ApiProblems.ToActionResult(HttpContext, result.Error);
@@ -39,13 +39,14 @@ public sealed class AdminEventsController(VenueEventService events, CurrentAccou
     public async Task<ActionResult<VenueEvent>> Get(Guid eventId, CancellationToken cancellationToken) =>
         (await events.GetAsync(eventId, null, cancellationToken)).ToActionResult(this);
 
-    // Only while no organizer owns the event (409 EVENT_HAS_OWNER).
+    // The date always; the name only while no organizer owns the event (409 EVENT_HAS_OWNER when it
+    // changes).
     [HttpPut("{eventId:guid}")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<VenueEvent>> Update(Guid eventId, EventDetailsRequest request, CancellationToken cancellationToken) =>
-        (await events.UpdateAsync(eventId, null, request.Name, request.Date!.Value, cancellationToken)).ToActionResult(this);
+        (await events.UpdateAsync(eventId, null, request.Name, request.Date!.Value, CultureInfo.CurrentUICulture, cancellationToken)).ToActionResult(this);
 
     // Soft delete of any event, also one an organizer owns (support and clean-up); its members lose access.
     [HttpDelete("{eventId:guid}")]

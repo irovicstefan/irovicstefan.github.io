@@ -31,10 +31,3 @@ h1 {
   font-size: var(--ep-font-size-small);
   text-align: center;
 }
-
-// Links inside a sentence are underlined, so they are not distinguished by color alone.
-.auth-links a {
-  color: var(--ep-color-primary);
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}

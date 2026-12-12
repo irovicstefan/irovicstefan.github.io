@@ -38,6 +38,15 @@ export class SurfacesSectionComponent {
     guestPageEnabled: new FormControl(true, { nonNullable: true }),
   });
 
+  // Sample venue profile: several rows saved together with the button in the footer.
+  protected readonly profileForm = new FormGroup({
+    phone: new FormControl('+381 21 555 0100', { nonNullable: true }),
+    arrival: new FormControl('', { nonNullable: true }),
+  });
+
+  // Sample user data, shown only.
+  protected readonly venueName = 'Restoran Lipa';
+
   // The sample actions only show the progress state; a real page asks for confirmation first.
   protected readonly running = signal<'signOut' | 'delete' | null>(null);
 

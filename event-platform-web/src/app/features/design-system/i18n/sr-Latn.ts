@@ -44,8 +44,10 @@ export default {
   },
   hallPick: {
     title: 'Mapa sale sa izabranim stolom',
-    hint: 'Mapa za čitanje (CSS grid, bez biblioteke editora) na kojoj su stolovi dugmad: klik, Enter ili razmak bira sto, a traka izbora (.ep-selection-bar) ispod mape ga imenuje pored njegovih radnji. Legenda objašnjava oznake koje mapa prikazuje (poseban sto, ne koristimo). Organizator na stranici rasporeda sedenja odatle daje naziv stolu i označava da se ne koristi; iste radnje su i u meniju spiska stolova.',
+    hint: 'Mapa za čitanje (CSS grid, bez biblioteke editora) na kojoj su stolovi dugmad: klik, Enter ili razmak bira sto, a traka izbora (.ep-selection-bar) ispod mape ga imenuje pored njegovih radnji. Klik na prazan deo mape, Escape ili × poništava izbor (iz trake se fokus vraća na sto). Legenda objašnjava oznake koje mapa prikazuje (poseban sto, ne koristimo). Organizator na stranici rasporeda sedenja odatle daje naziv stolu i označava da se ne koristi; iste radnje su i u meniju spiska stolova. Spisak ponavlja mapu kao tekst, pa je zatvoren iza dugmeta za otvaranje (.ep-disclosure: tekstualno dugme sa aria-expanded i strelicom koja se okreće, kao u editoru sale); sto izabran u spisku prikazuje se na mapi.',
     clear: 'Poništi izbor',
+    showList: 'Prikaži spisak stolova ({{ count }})',
+    list: 'Stolovi primera sale',
   },
   team: {
     title: 'Članovi i pozivi',
@@ -128,6 +130,9 @@ export default {
     accountMenu: 'Meni naloga i avatar',
     accountMenuHint:
       'Prijavljeni nalog na kraju zaglavlja: ko je prijavljen, profil, tema i jezik (podmeniji) i odjava. Ovde su prikazani dugme sa inicijalima (.ep-avatar-button) i app-avatar u svim veličinama: mali u zaglavlju, srednji u meniju, veliki na profilu. Stranice bez naloga umesto toga prikazuju dugmad za temu i jezik.',
+    textLinks: 'Tekstualni linkovi',
+    textLinksText:
+      'Naziv koji otvara svoju stranicu, broj telefona ili email adresa su u primarnoj boji i podvučeni, pa se ne oslanjaju samo na boju. Dugmad, liste linkova i navigacija sami stilizuju svoje linkove.',
     linkList: 'Lista linkova',
     eventMeta: 'Gosti: {{ guests }} · stolovi: {{ tables }}',
     active: 'Aktiviran',
@@ -211,16 +216,22 @@ export default {
   },
   surfaces: {
     title: 'Površine i podešavanja',
-    hint: 'Kartice grupišu povezan sadržaj; redovi podešavanja stavljaju objašnjenje pored kontrole.',
+    hint: 'Kartice grupišu povezan sadržaj. Red podešavanja ima objašnjenje levo, a polje, vrednost ili akciju desno; polje koje se čuva samo ima dugme pored sebe (.ep-setting-field-control), a vrednost koja se samo prikazuje koristi .ep-setting-field-value.',
     eventSettings: 'Podešavanja događaja',
     eventSettingsHint: 'Osnovne informacije koje vide gosti.',
-    save: 'Sačuvaj izmene',
     eventName: 'Naziv događaja',
     eventNameHint: 'Prikazuje se kao naslov stranice za goste.',
+    venue: 'Objekat',
+    venueHint: 'Određuje se kada objekat napravi događaj.',
     defaultLanguage: 'Podrazumevani jezik',
     defaultLanguageHint: 'Gosti prvo vide ovaj jezik i mogu da ga promene.',
     guestPage: 'Stranica za goste',
     guestPageHint: 'Gosti otvaraju stranicu preko linka ili QR koda.',
+    profile: 'Profil objekta',
+    profileHint: 'Više redova koji se čuvaju zajedno: jedno „Sačuvaj“ u podnožju površine (.ep-surface-footer).',
+    phone: 'Telefon',
+    arrival: 'Dolazak i parking',
+    arrivalHint: 'Npr. ulaz, parking mesta, javni prevoz.',
     dangerZone: 'Nalog i brisanje',
     dangerZoneHint:
       'Redovi sa po jednom akcijom (app-setting-action). Akcije koje brišu su crvena tekstualna dugmad na dnu stranice detalja.',

@@ -134,7 +134,7 @@
 
   @if (listed().length) {
     <!-- The list repeats the map as text: closed by default, opened for details, phones and readers. -->
-    <div class="hall-editor-list-toggle">
+    <div class="ep-disclosure">
       <button
         matButton="text"
         type="button"
@@ -143,7 +143,7 @@
         [attr.aria-expanded]="listOpen()"
         (click)="listOpen.set(!listOpen())"
       >
-        <mat-icon aria-hidden="true" svgIcon="keyboard_arrow_down" class="hall-editor-list-chevron" [class.is-open]="listOpen()"></mat-icon>
+        <mat-icon class="ep-disclosure-chevron" aria-hidden="true" svgIcon="keyboard_arrow_down"></mat-icon>
         {{ t(listOpen() ? 'halls.hideList' : 'halls.showList', { count: listed().length }) }}
       </button>
     </div>

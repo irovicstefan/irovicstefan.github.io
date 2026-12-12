@@ -11,8 +11,9 @@ internal sealed class EventStore(EventPlatformDbContext db) : IEventStore
     public Task<EventSummary?> FindAsync(Guid userId, Guid eventId, CancellationToken cancellationToken) =>
         ForUser(userId, eventId).SingleOrDefaultAsync(cancellationToken);
 
-    public Task<bool> UpdateAsync(Guid eventId, string name, DateOnly date, CancellationToken cancellationToken) =>
-        WriteAsync(eventId, () => db.UpdateEventDetailsAsync(eventId, name, date, cancellationToken), cancellationToken);
+    public Task<bool> RenameAsync(Guid eventId, string name, CancellationToken cancellationToken) =>
+        WriteAsync(eventId, () => db.Events.Where(item => item.Id == eventId)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(item => item.Name, name), cancellationToken), cancellationToken);
 
     public Task<bool> DeleteAsync(Guid eventId, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
         WriteAsync(eventId, () => db.SoftDeleteEventAsync(eventId, actorId, now, cancellationToken), cancellationToken);

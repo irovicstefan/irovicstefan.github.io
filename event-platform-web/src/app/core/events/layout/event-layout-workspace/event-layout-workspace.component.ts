@@ -1,11 +1,10 @@
 import { Component, booleanAttribute, DestroyRef, computed, inject, input, signal, viewChild } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Observable, filter, finalize } from 'rxjs';
+import { Observable, filter, finalize, switchMap } from 'rxjs';
 import { ConfirmationDialogService } from '../../../../shared/ui/confirmation-dialog/confirmation-dialog.service';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
@@ -17,16 +16,15 @@ import { getApiProblemDetails } from '../../../http/api-problem-details';
 import { problemMessage } from '../../../http/problem-message';
 import { HallEditorComponent, HallTableUse } from '../../../venues/halls/hall-editor/hall-editor.component';
 import { HallLayoutRequest } from '../../../venues/halls/hall.types';
-import { EventHallDialogComponent, EventHallDialogData, EventHallDialogResult } from '../event-hall-dialog/event-hall-dialog.component';
-import { EventLayoutClient, EventLayoutDetail, eventScheme } from '../event-layout.types';
+import { EventLayoutClient, EventLayoutDetail, EventLayouts, eventScheme } from '../event-layout.types';
 
-type LayoutAction = 'hall' | 'retake' | 'layout' | 'table';
+type LayoutAction = 'retake' | 'layout' | 'table' | 'remove';
 
-// The venue's screen of an event's layout (plan 8.5 "Raspored događaja"): the hall it was copied
-// from, then the copy in the scheme editor. Venue owners and the admin choose or change the hall, take
-// the hall's newer scheme again, change the copy and mark tables unused; the venue team reads it. A
-// layout changed meanwhile (EVENT_LAYOUT_CHANGED) is loaded again, with a message. Texts: scopes
-// "eventLayout" and "halls".
+// The venue's screen of one hall of an event (plan 8.5 "Raspored događaja"): the event's copy of the
+// hall's scheme in the scheme editor. Venue owners and the admin change the copy, mark tables unused,
+// take the hall's newer scheme again and remove the hall from the event (dangerous action at the
+// bottom); the venue team reads it. A copy changed meanwhile (EVENT_LAYOUT_CHANGED) is loaded again,
+// with a message; a hall removed meanwhile shows that it is gone. Texts: scopes "eventLayout" and "halls".
 @Component({
   selector: 'app-event-layout-workspace',
   imports: [
@@ -46,53 +44,37 @@ type LayoutAction = 'hall' | 'retake' | 'layout' | 'table';
 export class EventLayoutWorkspaceComponent {
   private readonly confirmation = inject(ConfirmationDialogService);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dialog = inject(MatDialog);
   private readonly notification = inject(NotificationService);
+  private readonly router = inject(Router);
   private readonly transloco = inject(TranslocoService);
 
   readonly client = input.required<EventLayoutClient>();
+  readonly layoutId = input.required<string>();
   readonly canManage = input(false, { transform: booleanAttribute });
-  // Router commands of the event page (back link).
+  // Router commands of the event page (back link, and where removing the hall leads).
   readonly eventLink = input.required<readonly unknown[]>();
 
-  protected readonly layout = rxResource({
+  // All halls of the event: every change answers with them.
+  protected readonly layouts = rxResource({
     params: () => this.client(),
-    stream: ({ params }) => params.get(),
+    stream: ({ params }) => params.list(),
   });
-  protected readonly problem = computed(() => getApiProblemDetails(this.layout.error()));
-  // 404: the venue has not chosen the hall yet (or the event is gone, which the event page tells).
-  protected readonly noHall = computed(() => this.problem()?.status === 404);
-  protected readonly scheme = computed(() => (this.layout.hasValue() ? eventScheme(this.layout.value()) : null));
+  protected readonly problem = computed(() => getApiProblemDetails(this.layouts.error()));
+  protected readonly layout = computed(() =>
+    this.layouts.hasValue() ? (this.layouts.value().layouts.find(({ id }) => id === this.layoutId()) ?? null) : undefined,
+  );
+  protected readonly scheme = computed(() => {
+    const layout = this.layout();
+    return layout ? eventScheme(layout, this.layouts.value()!.itemLimit) : null;
+  });
   protected readonly running = signal<LayoutAction | null>(null);
   private readonly editor = viewChild(HallEditorComponent);
-  // A new copy replaces the scheme, so unsaved changes are saved or discarded first.
+  // A new copy replaces the scheme and removal drops it, so unsaved changes are saved or discarded first.
   protected readonly editorDirty = computed(() => !!this.editor()?.dirty());
 
   // Unsaved changes of the copy, for the page's leave guard.
   hasUnsavedChanges(): boolean {
     return this.editorDirty();
-  }
-
-  protected chooseHall(): void {
-    if (this.running() || this.editorDirty()) return;
-
-    const current = this.layout.hasValue() ? this.layout.value() : null;
-    this.dialog
-      .open<EventHallDialogComponent, EventHallDialogData, EventHallDialogResult>(EventHallDialogComponent, {
-        data: { client: this.client(), current },
-        width: '32rem',
-        maxWidth: 'calc(100vw - 2rem)',
-      })
-      .afterClosed()
-      .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe((result) => {
-        if ('changedMeanwhile' in result) {
-          this.fail(result.changedMeanwhile);
-          return;
-        }
-        this.layout.set(result.layout);
-        this.notification.success(this.transloco.translate('eventLayout.copied', { name: result.layout.hall.name }));
-      });
   }
 
   // The same hall's newer scheme; tables from the same hall item keep the organizer's choices.
@@ -107,21 +89,52 @@ export class EventLayoutWorkspaceComponent {
         confirmLabel: this.transloco.translate('eventLayout.retake.confirm'),
       })
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.run('retake', this.client().copyHall(layout.hall.id, layout.version), 'eventLayout.retake.done', params));
+      .subscribe(() => this.run('retake', this.client().retake(layout.id, layout.version), 'eventLayout.retake.done', params));
   }
 
   protected saveLayout(request: HallLayoutRequest): void {
-    this.run('layout', this.client().saveLayout(request), 'eventLayout.saved');
+    this.run('layout', this.client().saveLayout(this.layoutId(), request), 'eventLayout.saved');
   }
 
   protected setTableUse({ id, isUnused }: HallTableUse): void {
-    const table = this.layout.value()?.items.find((item) => item.id === id);
+    const table = this.layout()?.items.find((item) => item.id === id);
     this.run('table', this.client().setTableUnused(id, isUnused), isUnused ? 'halls.markedUnused' : 'halls.markedUsed', {
       label: table?.label ?? '',
     });
   }
 
-  private run(action: LayoutAction, request: Observable<EventLayoutDetail>, doneKey: string, params?: Record<string, string>): void {
+  // Back to the event page, which lists the halls left.
+  protected remove(layout: EventLayoutDetail): void {
+    if (this.running() || this.editorDirty()) return;
+
+    const params = { name: layout.hall.name };
+    this.confirmation
+      .confirm({
+        title: this.transloco.translate('eventLayout.remove.title', params),
+        message: this.transloco.translate('eventLayout.remove.message', params),
+        confirmLabel: this.transloco.translate('eventLayout.remove.action'),
+        tone: 'danger',
+      })
+      .pipe(
+        filter(Boolean),
+        switchMap(() => {
+          this.running.set('remove');
+          return this.client()
+            .remove(layout.id)
+            .pipe(finalize(() => this.running.set(null)));
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.notification.success(this.transloco.translate('eventLayout.remove.done', params));
+          void this.router.navigate(this.eventLink());
+        },
+        error: (error: unknown) => this.fail(error),
+      });
+  }
+
+  private run(action: LayoutAction, request: Observable<EventLayouts>, doneKey: string, params?: Record<string, string>): void {
     if (this.running()) return;
 
     this.running.set(action);
@@ -131,18 +144,18 @@ export class EventLayoutWorkspaceComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (layout) => {
-          this.layout.set(layout);
+        next: (layouts) => {
+          this.layouts.set(layouts);
           this.notification.success(this.transloco.translate(doneKey, params));
         },
         error: (error: unknown) => this.fail(error),
       });
   }
 
-  // A layout changed meanwhile, or a table that is gone, is loaded again.
+  // A copy changed meanwhile, or a hall or table that is gone, is loaded again.
   private fail(error: unknown): void {
     const problem = getApiProblemDetails(error);
     this.notification.error(problemMessage(error, this.transloco));
-    if (problem?.code === 'EVENT_LAYOUT_CHANGED' || problem?.status === 404) this.layout.reload();
+    if (problem?.code === 'EVENT_LAYOUT_CHANGED' || problem?.status === 404) this.layouts.reload();
   }
 }

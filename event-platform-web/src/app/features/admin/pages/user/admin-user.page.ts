@@ -63,7 +63,7 @@ export class AdminUserPage {
     const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
     return {
       createdAt: dateTime.format(new Date(account.createdAtUtc)),
-      lastSignInAt: account.lastSignInAtUtc ? dateTime.format(new Date(account.lastSignInAtUtc)) : '–',
+      lastSignInAt: account.lastSignInAtUtc ? dateTime.format(new Date(account.lastSignInAtUtc)) : null,
       eventDates: new Map(account.events.map((event) => [event.id, date.format(new Date(event.date))])),
     };
   });

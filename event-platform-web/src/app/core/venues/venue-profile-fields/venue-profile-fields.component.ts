@@ -6,13 +6,15 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { VenueProfileForm, venueProfileLimits } from '../venue-profile';
 
-// The fields of the venue profile inside a page's form (venue portal, admin portal). The page owns
-// the form group (built with venueProfileControls) and the save action.
+// The fields of the venue profile as settings rows (.ep-setting-field) inside a page's form (venue
+// portal, admin portal): the host is the list of rows, so a page puts it in a surface as its body and
+// projects the rows that come first. The page owns the form group (built with venueProfileControls)
+// and the save action.
 @Component({
   selector: 'app-venue-profile-fields',
   imports: [MatFormFieldModule, MatInputModule, ReactiveFormsModule, TextFieldModule, TranslocoDirective],
   templateUrl: './venue-profile-fields.component.html',
-  host: { class: 'contents' },
+  host: { class: 'ep-setting-fields' },
 })
 export class VenueProfileFieldsComponent {
   readonly form = input.required<FormGroup<VenueProfileForm>>();

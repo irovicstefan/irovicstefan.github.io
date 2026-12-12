@@ -31,7 +31,7 @@ export interface EventDraftDialogData {
   readonly event?: VenueEvent;
   // The admin chooses the venue of a new draft from these active venues; a venue portal passes none.
   readonly venues?: Observable<readonly EventDraftVenue[]>;
-  // The halls of the new draft's venue (`venueId` as in `save`), to choose the one whose scheme the event
+  // The halls of the new draft's venue (`venueId` as in `save`), to choose the ones whose schemes the event
   // copies; without it the dialog offers no choice.
   readonly halls?: (venueId: string | null) => Observable<readonly HallSummary[]>;
   // `venueId` is the chosen venue, or null without a choice.
@@ -62,10 +62,10 @@ export function announceCreatedEvent(
 }
 
 // Creates or edits an event draft of a partner venue (plan 8.2 VEN-02, 8.3 EVT-01), in the venue portal
-// and in the admin portal (which chooses the venue). A new draft gets its hall (plan 8.5): the venue's
-// only hall without asking, one of several when chosen here, or later on the event page. It may invite
-// its organizer by email right away (plan 16.9); the dialog closes with the saved event. Texts: scope
-// "eventDraft".
+// and in the admin portal (which chooses the venue). A new draft gets its halls (plan 8.5): the venue's
+// only hall without asking, one or several of several halls when chosen here, or later on the event page. It may invite
+// its organizer by email right away (plan 16.9); the dialog closes with the saved event. After the
+// organizer accepts, editing changes only the date. Texts: scope "eventDraft".
 @Component({
   selector: 'app-event-draft-dialog',
   imports: [
@@ -89,6 +89,9 @@ export class EventDraftDialogComponent {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly mode = this.data.event ? 'edit' : 'create';
+  // Once an organizer owns the event the name is theirs; the venue still changes the date, which is
+  // agreed with it (plan 19.1). The name is sent unchanged.
+  protected readonly owned = !!this.data.event?.organizers.length;
   protected readonly choosesVenue = !this.data.event && !!this.data.venues;
   protected readonly venues = rxResource({
     params: () => (this.choosesVenue ? this.data.venues : undefined),
@@ -101,13 +104,13 @@ export class EventDraftDialogComponent {
   protected readonly form = new FormGroup({
     // Disabled (and so not validated) without a venue choice.
     venueId: new FormControl({ value: '', disabled: !this.choosesVenue }, { nonNullable: true, validators: Validators.required }),
-    name: new FormControl(this.data.event?.name ?? '', {
-      nonNullable: true,
-      validators: [requiredText, Validators.maxLength(eventNameMaxLength)],
-    }),
+    name: new FormControl(
+      { value: this.data.event?.name ?? '', disabled: this.owned },
+      { nonNullable: true, validators: [requiredText, Validators.maxLength(eventNameMaxLength)] },
+    ),
     date: new FormControl<Date | null>(this.data.event ? fromDateOnly(this.data.event.date) : null, Validators.required),
-    // Only for a new draft; empty chooses later.
-    hallId: new FormControl('', { nonNullable: true }),
+    // Only for a new draft; none chooses later.
+    hallIds: new FormControl<readonly string[]>([], { nonNullable: true }),
     // Only for a new draft.
     organizerEmail: new FormControl('', { nonNullable: true, validators: emailAddress }),
   });
@@ -129,18 +132,22 @@ export class EventDraftDialogComponent {
   });
 
   constructor() {
-    // A hall of another venue is no choice.
-    this.form.controls.venueId.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.form.controls.hallId.reset());
+    // Halls of another venue are no choice.
+    this.form.controls.venueId.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.form.controls.hallIds.reset());
   }
 
   protected submit(): void {
     if (this.saving()) return;
 
     this.form.markAllAsTouched();
-    const { venueId, name, date, hallId, organizerEmail } = this.form.getRawValue();
+    const { venueId, name, date, hallIds, organizerEmail } = this.form.getRawValue();
     if (this.form.invalid || !date) return;
 
-    const request = { name: name.trim(), date: toDateOnly(date), ...(this.mode === 'create' ? { hallId: hallId || null } : {}) };
+    const request = {
+      ...(this.owned ? {} : { name: name.trim() }),
+      date: toDateOnly(date),
+      ...(this.mode === 'create' ? { hallIds } : {}),
+    };
     const email = organizerEmail.trim();
     this.submitError.set(null);
     this.setSaving(true);

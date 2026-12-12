@@ -49,7 +49,7 @@ export const venueRoutes: Routes = [
             loadComponent: () => import('./pages/venue-event/venue-event.page').then(({ VenueEventPage }) => VenueEventPage),
           },
           {
-            path: ':eventId/layout',
+            path: ':eventId/layouts/:layoutId',
             title: 'pageTitle.eventLayout',
             canDeactivate: [confirmLeavingUnsaved],
             loadComponent: () =>

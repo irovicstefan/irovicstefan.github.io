@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="Subject" xml:space="preserve"><value>Novi datum za {0}</value></data>
+  <data name="Intro" xml:space="preserve"><value>Objekat {0} je promenio datum vašeg događaja „{1}“ na Event Platform.</value></data>
+  <data name="NewDate" xml:space="preserve"><value>Novi datum: {0}</value></data>
+  <data name="PreviousDate" xml:space="preserve"><value>Prethodni datum: {0}</value></data>
+  <data name="Check" xml:space="preserve"><value>Gosti, raspored i sve ostalo ostaju kako su bili. Ako gosti već znaju prethodni datum, javite im promenu.</value></data>
+  <data name="LinkIntro" xml:space="preserve"><value>Otvorite događaj:</value></data>
+  <data name="LinkLabel" xml:space="preserve"><value>Otvori događaj</value></data>
+  <data name="Account" xml:space="preserve"><value>Prijavite se sa {0}.</value></data>
+  <data name="Unexpected" xml:space="preserve"><value>Ako ovo nije datum koji ste dogovorili, javite se objektu.</value></data>
+  <data name="Signature" xml:space="preserve"><value>Event Platform</value></data>
+</root>

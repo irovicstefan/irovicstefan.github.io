@@ -6,7 +6,8 @@ public interface IEventStore
 {
     Task<IReadOnlyList<EventSummary>> ListAsync(Guid userId, CancellationToken cancellationToken);
     Task<EventSummary?> FindAsync(Guid userId, Guid eventId, CancellationToken cancellationToken);
-    Task<bool> UpdateAsync(Guid eventId, string name, DateOnly date, CancellationToken cancellationToken);
+    // Only the name: the date belongs to the venue, which may change it at the same time.
+    Task<bool> RenameAsync(Guid eventId, string name, CancellationToken cancellationToken);
     // Soft-deletes the event and revokes its pending invitations.
     Task<bool> DeleteAsync(Guid eventId, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken);
 }

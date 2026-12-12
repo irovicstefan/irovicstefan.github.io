@@ -1,42 +1,37 @@
-<div *transloco="let t; prefix: 'halls'" class="contents" [formGroup]="form()">
-  <div class="ep-field">
-    <label class="ep-field-label" [for]="idPrefix() + '-name'">
-      {{ t('name') }}<span class="ep-field-required" aria-hidden="true">*</span>
-    </label>
+<ng-container *transloco="let t; prefix: 'halls'">
+  @let controls = form().controls;
+
+  <!-- The controls once; the layout below only places them. -->
+  <ng-template #nameControl>
     <mat-form-field>
       <input
         [id]="idPrefix() + '-name'"
         matInput
-        formControlName="name"
+        [formControl]="controls.name"
         autocomplete="off"
         required
         [maxlength]="limits.name"
         [readonly]="readonly()"
       />
-      @if (form().controls.name.hasError('required')) {
+      @if (controls.name.hasError('required')) {
         <mat-error>{{ t('nameRequired') }}</mat-error>
       }
     </mat-form-field>
-  </div>
-  <div class="ep-field">
-    <label class="ep-field-label" [for]="idPrefix() + '-level'">{{ t('level') }}</label>
+  </ng-template>
+  <ng-template #levelControl>
     <mat-form-field>
       <input
         [id]="idPrefix() + '-level'"
         matInput
-        formControlName="level"
+        [formControl]="controls.level"
         autocomplete="off"
         [maxlength]="limits.level"
         [placeholder]="t('levelPlaceholder')"
         [readonly]="readonly()"
       />
     </mat-form-field>
-  </div>
-  <div class="ep-field md:col-span-2">
-    <mat-checkbox formControlName="isStepFree">{{ t('stepFree') }}</mat-checkbox>
-  </div>
-  <div class="ep-field md:col-span-2">
-    <label class="ep-field-label" [for]="idPrefix() + '-notes'">{{ t('notes') }}</label>
+  </ng-template>
+  <ng-template #notesControl>
     <mat-form-field>
       <textarea
         [id]="idPrefix() + '-notes'"
@@ -44,11 +39,56 @@
         cdkTextareaAutosize
         cdkAutosizeMinRows="2"
         cdkAutosizeMaxRows="5"
-        formControlName="notes"
+        [formControl]="controls.notes"
         [maxlength]="limits.notes"
         [readonly]="readonly()"
       ></textarea>
-      <mat-hint align="end" class="ep-field-counter">{{ form().controls.notes.value.length }} / {{ limits.notes }}</mat-hint>
+      <mat-hint align="end" class="ep-field-counter">{{ controls.notes.value.length }} / {{ limits.notes }}</mat-hint>
     </mat-form-field>
-  </div>
-</div>
+  </ng-template>
+
+  @if (layout() === 'rows') {
+    <div class="ep-setting-field">
+      <div class="ep-setting-field-copy">
+        <label [for]="idPrefix() + '-name'">{{ t('name') }}</label>
+      </div>
+      <ng-container *ngTemplateOutlet="nameControl" />
+    </div>
+    <div class="ep-setting-field">
+      <div class="ep-setting-field-copy">
+        <label [for]="idPrefix() + '-level'">{{ t('level') }}</label>
+      </div>
+      <ng-container *ngTemplateOutlet="levelControl" />
+    </div>
+    <div class="ep-setting-field">
+      <div class="ep-setting-field-copy">
+        <label [id]="idPrefix() + '-step-free'">{{ t('stepFree') }}</label>
+      </div>
+      <mat-slide-toggle [formControl]="controls.isStepFree" [aria-labelledby]="idPrefix() + '-step-free'" />
+    </div>
+    <div class="ep-setting-field">
+      <div class="ep-setting-field-copy">
+        <label [for]="idPrefix() + '-notes'">{{ t('notes') }}</label>
+      </div>
+      <ng-container *ngTemplateOutlet="notesControl" />
+    </div>
+  } @else {
+    <div class="ep-field">
+      <label class="ep-field-label" [for]="idPrefix() + '-name'">
+        {{ t('name') }}<span class="ep-field-required" aria-hidden="true">*</span>
+      </label>
+      <ng-container *ngTemplateOutlet="nameControl" />
+    </div>
+    <div class="ep-field">
+      <label class="ep-field-label" [for]="idPrefix() + '-level'">{{ t('level') }}</label>
+      <ng-container *ngTemplateOutlet="levelControl" />
+    </div>
+    <div class="ep-field md:col-span-2">
+      <mat-checkbox [formControl]="controls.isStepFree">{{ t('stepFree') }}</mat-checkbox>
+    </div>
+    <div class="ep-field md:col-span-2">
+      <label class="ep-field-label" [for]="idPrefix() + '-notes'">{{ t('notes') }}</label>
+      <ng-container *ngTemplateOutlet="notesControl" />
+    </div>
+  }
+</ng-container>

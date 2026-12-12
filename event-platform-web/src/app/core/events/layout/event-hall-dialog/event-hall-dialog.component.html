@@ -1,7 +1,7 @@
 <form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
-  <h2 mat-dialog-title>{{ t('eventLayout.dialog.title.' + mode) }}</h2>
+  <h2 mat-dialog-title>{{ t('eventLayout.dialog.title') }}</h2>
   <mat-dialog-content>
-    <p class="ep-dialog-description">{{ t('eventLayout.dialog.intro.' + mode) }}</p>
+    <p class="ep-dialog-description">{{ t('eventLayout.dialog.intro') }}</p>
     <div class="ep-dialog-fields">
       @if (halls.error()) {
         <app-error-state [title]="t('eventLayout.dialog.loadError')" [description]="t('common.loadFailed')">
@@ -9,6 +9,8 @@
         </app-error-state>
       } @else if (halls.hasValue() && !halls.value().length) {
         <p class="m-0 ep-text-muted">{{ t('eventLayout.dialog.noHalls') }}</p>
+      } @else if (halls.hasValue() && !choices().length) {
+        <p class="m-0 ep-text-muted">{{ t('eventLayout.dialog.allAdded') }}</p>
       } @else {
         <div class="ep-field">
           <label id="event-hall-label" class="ep-field-label" for="event-hall">
@@ -22,7 +24,7 @@
               formControlName="hallId"
               [placeholder]="t(halls.isLoading() ? 'common.loading' : 'eventLayout.dialog.placeholder')"
             >
-              @for (hall of halls.value(); track hall.id) {
+              @for (hall of choices(); track hall.id) {
                 <mat-option [value]="hall.id">
                   {{ t('eventLayout.dialog.option', { name: hall.name, tables: hall.tableCount, seats: hall.seatCapacity }) }}
                 </mat-option>
@@ -45,11 +47,11 @@
       matButton="filled"
       type="submit"
       disabledInteractive
-      [disabled]="saving() || (halls.hasValue() && !halls.value().length)"
+      [disabled]="saving() || (halls.hasValue() && !choices().length)"
       [showProgress]="saving()"
     >
       <mat-spinner progressIndicator />
-      {{ t('eventLayout.dialog.submit.' + mode) }}
+      {{ t('eventLayout.addHall') }}
     </button>
   </mat-dialog-actions>
 </form>

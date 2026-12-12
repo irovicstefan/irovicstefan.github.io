@@ -5,8 +5,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ThemePreference, ThemeService, themeOptions } from '../../theme/theme.service';
 
-// The theme choice as its own header button, for the staff pages (no account, so no account menu).
-// Signed-in pages choose the theme in the account menu and on the profile.
+// The theme choice as its own header button. On a phone a signed-in header moves it into the account
+// menu; the profile also holds it.
 @Component({
   selector: 'app-theme-menu',
   imports: [MatButtonModule, MatIconModule, MatMenuModule, TranslocoDirective],

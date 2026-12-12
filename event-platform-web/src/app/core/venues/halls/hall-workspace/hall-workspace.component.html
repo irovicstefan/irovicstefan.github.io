@@ -31,51 +31,66 @@
       }
     </header>
 
-    <section class="ep-surface-shell" aria-labelledby="hall-details-heading">
-      <div class="ep-surface-header">
-        <div>
-          <h2 id="hall-details-heading">{{ t('halls.details') }}</h2>
+    @if (canManage()) {
+      <form class="ep-surface-shell" aria-labelledby="hall-details-heading" [formGroup]="form" (ngSubmit)="saveDetails()">
+        <div class="ep-surface-header">
+          <div>
+            <h2 id="hall-details-heading">{{ t('halls.details') }}</h2>
+          </div>
         </div>
-      </div>
-      <div class="ep-surface-body">
-        @if (canManage()) {
-          <form class="grid max-w-3xl gap-5" [formGroup]="form" (ngSubmit)="saveDetails()">
-            <div class="grid gap-5 md:grid-cols-2">
-              <app-hall-fields [form]="form" idPrefix="hall-details" [readonly]="running() === 'details'" />
+        <app-hall-fields class="ep-surface-body" [form]="form" idPrefix="hall-details" layout="rows" [readonly]="running() === 'details'" />
+        <div class="ep-surface-footer">
+          <button
+            matButton="filled"
+            type="submit"
+            disabledInteractive
+            [disabled]="running() !== null || form.pristine"
+            [showProgress]="running() === 'details'"
+          >
+            <mat-spinner progressIndicator />
+            {{ t('common.save') }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <section class="ep-surface-shell" aria-labelledby="hall-details-heading">
+        <div class="ep-surface-header">
+          <div>
+            <h2 id="hall-details-heading">{{ t('halls.details') }}</h2>
+          </div>
+        </div>
+        <div class="ep-surface-body ep-setting-fields">
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <strong>{{ t('halls.name') }}</strong>
             </div>
-            <div>
-              <button
-                matButton="filled"
-                type="submit"
-                disabledInteractive
-                [disabled]="running() !== null || form.pristine"
-                [showProgress]="running() === 'details'"
-              >
-                <mat-spinner progressIndicator />
-                {{ t('common.save') }}
-              </button>
+            <p class="ep-setting-field-value">{{ current.name }}</p>
+          </div>
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <strong>{{ t('halls.level') }}</strong>
             </div>
-          </form>
-        } @else {
-          <dl class="grid gap-4 m-0 sm:grid-cols-2">
-            <div>
-              <dt class="ep-text-muted">{{ t('halls.level') }}</dt>
-              <dd>{{ current.level || t('venueProfile.notProvided') }}</dd>
+            <p class="ep-setting-field-value" [class.ep-text-muted]="!current.level">
+              {{ current.level || t('venueProfile.notProvided') }}
+            </p>
+          </div>
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <strong>{{ t('halls.stepFree') }}</strong>
             </div>
-            <div>
-              <dt class="ep-text-muted">{{ t('halls.stepFreeLabel') }}</dt>
-              <dd>{{ t(current.isStepFree ? 'halls.yes' : 'halls.no') }}</dd>
+            <p class="ep-setting-field-value">{{ t(current.isStepFree ? 'halls.yes' : 'halls.no') }}</p>
+          </div>
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <strong>{{ t('halls.notes') }}</strong>
             </div>
-            @if (current.notes) {
-              <div class="sm:col-span-2">
-                <dt class="ep-text-muted">{{ t('halls.notes') }}</dt>
-                <dd class="whitespace-pre-line">{{ current.notes }}</dd>
-              </div>
-            }
-          </dl>
-        }
-      </div>
-    </section>
+            <p class="ep-setting-field-value whitespace-pre-line" [class.ep-text-muted]="!current.notes">
+              {{ current.notes || t('venueProfile.notProvided') }}
+            </p>
+          </div>
+        </div>
+      </section>
+    }
 
     <app-hall-editor [scheme]="current" [canEdit]="canManage()" [saving]="running() === 'layout'" (save)="saveLayout($event)" />
 

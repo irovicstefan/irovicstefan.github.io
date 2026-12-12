@@ -1,13 +1,18 @@
+using EventPlatform.Application.Common;
+
 namespace EventPlatform.Application.Features.Seating;
 
-// The event's own copy of a hall scheme (plan 8.5 "Raspored događaja"): one per event of a partner
-// venue, taken when the venue chooses the hall. Changing or deleting the hall later does not change it.
-public sealed class EventLayout
+// An event's own copy of one hall scheme (plan 8.5 "Raspored događaja"). An event of a partner venue has
+// one per hall the venue gives it (none, one or several, e.g. two floors), taken when the hall is added.
+// Changing or deleting the hall later does not change it; removing the hall from the event deletes the
+// copy with its tables.
+public sealed class EventLayout : ISoftDeletable
 {
+    public Guid Id { get; init; } = Guid.NewGuid();
     public Guid EventId { get; init; }
     // The hall the scheme was copied from, and the version of its scheme at that moment, so the venue
     // sees when the hall was changed afterwards.
-    public Guid HallId { get; set; }
+    public Guid HallId { get; init; }
     public int HallVersion { get; set; }
     public int Columns { get; set; }
     public int Rows { get; set; }
@@ -16,4 +21,6 @@ public sealed class EventLayout
     // touch fields the scheme save keeps.
     public int Version { get; set; } = 1;
     public required DateTimeOffset CopiedAtUtc { get; set; }
+    public DateTimeOffset? DeletedAtUtc { get; set; }
+    public Guid? DeletedByUserId { get; set; }
 }

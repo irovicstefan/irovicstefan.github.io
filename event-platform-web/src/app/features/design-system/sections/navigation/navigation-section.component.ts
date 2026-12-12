@@ -41,6 +41,7 @@ export class NavigationSectionComponent {
     { name: 'Proslava 40. rođendana', guests: 86, tables: 11, active: true },
     { name: 'Krštenje', guests: 42, tables: 6, active: false },
   ] as const;
+  protected readonly sampleVenue = { name: 'Restoran Lipa', phone: '+381 21 555 0100' } as const;
   protected readonly sampleVenues = [
     { name: 'Restoran Lipa', city: 'Beograd', roleKey: 'workspace.roles.owner' },
     { name: 'Sala Dunav', city: 'Novi Sad', roleKey: 'workspace.roles.coordinator' },

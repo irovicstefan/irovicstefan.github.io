@@ -39,7 +39,7 @@
   <data name="HALL_CHANGED_Title" xml:space="preserve"><value>The scheme was changed</value></data>
   <data name="HALL_CHANGED_Detail" xml:space="preserve"><value>Someone saved this hall's scheme meanwhile. Load the current scheme and make your changes again.</value></data>
   <data name="EVENT_LAYOUT_CHANGED_Title" xml:space="preserve"><value>The layout was changed</value></data>
-  <data name="EVENT_LAYOUT_CHANGED_Detail" xml:space="preserve"><value>Someone changed this event's layout meanwhile (saved it or chose a hall). You now see the current layout; repeat your change if it is still needed.</value></data>
+  <data name="EVENT_LAYOUT_CHANGED_Detail" xml:space="preserve"><value>Someone changed this event's halls meanwhile (saved a layout, took a newer scheme or added the hall). You now see the current halls; repeat your change if it is still needed.</value></data>
   <data name="TEAM_LIMIT_REACHED_Title" xml:space="preserve"><value>Team is full</value></data>
   <data name="TEAM_LIMIT_REACHED_Detail" xml:space="preserve"><value>Every seat of this team is taken by a member or a pending invitation. Remove a member or revoke an invitation first.</value></data>
   <data name="TEAM_MEMBER_EXISTS_Title" xml:space="preserve"><value>Already a member</value></data>

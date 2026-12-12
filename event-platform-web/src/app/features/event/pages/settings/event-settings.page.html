@@ -19,68 +19,36 @@
       }
     </app-error-state>
   } @else if (event.value(); as event) {
+    <!-- One row per detail, as on the profile: what it is on the left, the field or value on the right. -->
     <section class="ep-surface-shell" aria-labelledby="event-settings-details">
       <div class="ep-surface-header">
         <div>
           <h2 id="event-settings-details">{{ t('eventPortal.settings.details') }}</h2>
-          <p>{{ t(isOwner() ? 'eventPortal.settings.detailsText' : 'eventPortal.settings.ownerOnly') }}</p>
+          <p>{{ t('eventPortal.settings.detailsText') }}</p>
         </div>
       </div>
-      <div class="ep-surface-body">
+      <div class="ep-surface-body ep-setting-fields">
         @if (isOwner()) {
-          <form class="grid max-w-2xl gap-5" [formGroup]="form" (ngSubmit)="save()">
-            <div class="grid gap-5 md:grid-cols-2">
-              <div class="ep-field">
-                <label class="ep-field-label" for="event-settings-name">
-                  {{ t('eventPortal.settings.name') }}<span class="ep-field-required" aria-hidden="true">*</span>
-                </label>
-                <mat-form-field>
-                  <input
-                    id="event-settings-name"
-                    matInput
-                    formControlName="name"
-                    autocomplete="off"
-                    required
-                    [maxlength]="nameMaxLength"
-                    [readonly]="running() === 'details'"
-                  />
-                  @if (form.controls.name.hasError('required')) {
-                    <mat-error>{{ t('eventPortal.settings.nameRequired') }}</mat-error>
-                  }
-                </mat-form-field>
-              </div>
-              <div class="ep-field">
-                <label class="ep-field-label" for="event-settings-date">
-                  {{ t('eventPortal.settings.date') }}<span class="ep-field-required" aria-hidden="true">*</span>
-                </label>
-                <mat-form-field>
-                  <input
-                    id="event-settings-date"
-                    matInput
-                    formControlName="date"
-                    required
-                    [min]="minDate"
-                    [matDatepicker]="datePicker"
-                    [readonly]="running() === 'details'"
-                  />
-                  <mat-datepicker-toggle
-                    matIconSuffix
-                    [for]="datePicker"
-                    [disabled]="running() === 'details'"
-                    [aria-label]="t('eventPortal.settings.openCalendar')"
-                  />
-                  <mat-datepicker #datePicker />
-                  @if (form.controls.date.hasError('matDatepickerParse')) {
-                    <mat-error>{{ t('eventPortal.settings.dateInvalid') }}</mat-error>
-                  } @else if (form.controls.date.hasError('matDatepickerMin')) {
-                    <mat-error>{{ t('eventPortal.settings.datePast') }}</mat-error>
-                  } @else if (form.controls.date.hasError('required')) {
-                    <mat-error>{{ t('eventPortal.settings.dateRequired') }}</mat-error>
-                  }
-                </mat-form-field>
-              </div>
+          <form class="ep-setting-field" [formGroup]="form" (ngSubmit)="save()">
+            <div class="ep-setting-field-copy">
+              <label for="event-settings-name">{{ t('eventPortal.settings.name') }}</label>
+              <span>{{ t('eventPortal.settings.nameText') }}</span>
             </div>
-            <div>
+            <div class="ep-setting-field-control">
+              <mat-form-field>
+                <input
+                  id="event-settings-name"
+                  matInput
+                  formControlName="name"
+                  autocomplete="off"
+                  required
+                  [maxlength]="nameMaxLength"
+                  [readonly]="running() === 'details'"
+                />
+                @if (form.controls.name.hasError('required')) {
+                  <mat-error>{{ t('eventPortal.settings.nameRequired') }}</mat-error>
+                }
+              </mat-form-field>
               <button
                 matButton="filled"
                 type="submit"
@@ -94,17 +62,22 @@
             </div>
           </form>
         } @else {
-          <dl class="grid gap-4 sm:grid-cols-2">
-            <div>
-              <dt class="ep-text-muted">{{ t('eventPortal.settings.name') }}</dt>
-              <dd>{{ event.name }}</dd>
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <strong>{{ t('eventPortal.settings.name') }}</strong>
+              <span>{{ t('eventPortal.settings.nameByOwner') }}</span>
             </div>
-            <div>
-              <dt class="ep-text-muted">{{ t('eventPortal.settings.date') }}</dt>
-              <dd>{{ dateLabel() }}</dd>
-            </div>
-          </dl>
+            <p class="ep-setting-field-value">{{ event.name }}</p>
+          </div>
         }
+        <!-- The date is agreed with the venue, which changes it; only owners get the email about it. -->
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('eventPortal.settings.date') }}</strong>
+            <span>{{ t(isOwner() ? 'eventPortal.settings.dateByVenue' : 'eventPortal.settings.dateByVenueReader') }}</span>
+          </div>
+          <p class="ep-setting-field-value">{{ dateLabel() }}</p>
+        </div>
       </div>
     </section>
 

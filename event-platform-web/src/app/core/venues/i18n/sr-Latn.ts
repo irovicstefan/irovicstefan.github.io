@@ -17,7 +17,6 @@ export default {
     levelPlaceholder: 'Npr. prizemlje, sprat, terasa',
     stepFree: 'Dostupna bez stepenica',
     stepFreeShort: 'Bez stepenica',
-    stepFreeLabel: 'Bez stepenica',
     notes: 'Napomena',
     columns: 'Kolone',
     rows: 'Redovi',
@@ -145,6 +144,7 @@ export default {
   venueProfile: {
     name: 'Objekat',
     address: 'Adresa',
+    addressHint: 'Organizatori je otvaraju u aplikaciji za mape.',
     phone: 'Telefon',
     email: 'Email',
     description: 'O objektu',

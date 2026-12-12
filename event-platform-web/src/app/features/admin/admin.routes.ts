@@ -58,7 +58,7 @@ export const adminRoutes: Routes = [
             loadComponent: () => import('./pages/event/admin-event.page').then(({ AdminEventPage }) => AdminEventPage),
           },
           {
-            path: ':eventId/layout',
+            path: ':eventId/layouts/:layoutId',
             title: 'pageTitle.eventLayout',
             canDeactivate: [confirmLeavingUnsaved],
             loadComponent: () =>

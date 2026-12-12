@@ -1,4 +1,11 @@
-<div *transloco="let t" class="hall-map-scroll" tabindex="0" role="region" [attr.aria-label]="t('halls.mapRegion')">
+<div
+  *transloco="let t"
+  class="hall-map-scroll"
+  tabindex="0"
+  role="region"
+  [attr.aria-label]="t('halls.mapRegion')"
+  (keydown.escape)="onMapEscape($event)"
+>
   <!-- An image to read, or a group of table buttons to pick from. -->
   <div
     class="hall-map"
@@ -6,6 +13,7 @@
     [attr.aria-label]="t('halls.mapLabel', { tables: stats().tables, seats: stats().seats })"
     [style.--hall-columns]="columns()"
     [style.--hall-rows]="rows()"
+    (click)="onMapClick($event)"
   >
     @for (item of items(); track $index) {
       @if (canPick(item)) {

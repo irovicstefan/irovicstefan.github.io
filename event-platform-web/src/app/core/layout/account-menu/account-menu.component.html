@@ -25,15 +25,17 @@
         <mat-icon aria-hidden="true" svgIcon="person"></mat-icon>
         <span>{{ t('header.profile') }}</span>
       </a>
-      <!-- Submenus open towards the page (before), since the menu sits at the end of the header. -->
-      <button mat-menu-item type="button" [matMenuTriggerFor]="themeMenu">
-        <mat-icon aria-hidden="true" [svgIcon]="activeTheme().icon"></mat-icon>
-        <span>{{ t('header.theme') }}: {{ t(activeTheme().labelKey) }}</span>
-      </button>
-      <button mat-menu-item type="button" [matMenuTriggerFor]="languageMenu">
-        <mat-icon aria-hidden="true" svgIcon="translate"></mat-icon>
-        <span>{{ t('header.language') }}: {{ activeLanguageLabel() }}</span>
-      </button>
+      @if (preferences()) {
+        <!-- Submenus open towards the page (before), since the menu sits at the end of the header. -->
+        <button mat-menu-item type="button" [matMenuTriggerFor]="themeMenu">
+          <mat-icon aria-hidden="true" [svgIcon]="activeTheme().icon"></mat-icon>
+          <span>{{ t('header.theme') }}: {{ t(activeTheme().labelKey) }}</span>
+        </button>
+        <button mat-menu-item type="button" [matMenuTriggerFor]="languageMenu">
+          <mat-icon aria-hidden="true" svgIcon="translate"></mat-icon>
+          <span>{{ t('header.language') }}: {{ activeLanguageLabel() }}</span>
+        </button>
+      }
       <mat-divider />
       <button mat-menu-item type="button" (click)="signOut()">
         <mat-icon aria-hidden="true" svgIcon="logout"></mat-icon>

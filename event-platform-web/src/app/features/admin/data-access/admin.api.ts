@@ -3,7 +3,7 @@ import { Service, inject } from '@angular/core';
 import { map, switchMap } from 'rxjs';
 import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor';
 import { APP_CONFIG } from '../../../core/config/app-config';
-import { EventLayoutClient, EventLayoutDetail } from '../../../core/events/layout/event-layout.types';
+import { EventLayoutClient, EventLayouts } from '../../../core/events/layout/event-layout.types';
 import { EventDraftRequest, OwnerInvitationLink, VenueEvent } from '../../../core/events/venue-event';
 import { TeamClient } from '../../../core/teams/team-client';
 import { HallDetail, HallSummary, HallsClient } from '../../../core/venues/halls/hall.types';
@@ -107,16 +107,19 @@ export class AdminApi {
     };
   }
 
-  // The layout of any venue's event, as in the venue portal; the halls are those of the event's venue.
+  // The halls of any venue's event, as in the venue portal; the halls to add are those of the event's venue.
   eventLayout(eventId: string): EventLayoutClient {
-    const url = `${this.url}/events/${eventId}/layout`;
+    const url = `${this.url}/events/${encodeURIComponent(eventId)}`;
+    const layoutUrl = (layoutId: string) => `${url}/layouts/${encodeURIComponent(layoutId)}`;
     return {
-      get: () => this.http.get<EventLayoutDetail>(url, this.options),
+      list: () => this.http.get<EventLayouts>(`${url}/layouts`, this.options),
       halls: () => this.getEvent(eventId).pipe(switchMap((event) => this.venueHalls(event.venueId).list())),
-      copyHall: (hallId, version) => this.http.put<EventLayoutDetail>(`${url}/hall`, { hallId, version }, this.options),
-      saveLayout: (request) => this.http.put<EventLayoutDetail>(url, request, this.options),
+      addHall: (hallId) => this.http.post<EventLayouts>(`${url}/layouts`, { hallId }, this.options),
+      saveLayout: (layoutId, request) => this.http.put<EventLayouts>(layoutUrl(layoutId), request, this.options),
+      retake: (layoutId, version) => this.http.post<EventLayouts>(`${layoutUrl(layoutId)}/retake`, { version }, this.options),
+      remove: (layoutId) => this.http.delete<EventLayouts>(layoutUrl(layoutId), this.options),
       setTableUnused: (tableId, isUnused) =>
-        this.http.put<EventLayoutDetail>(`${url}/tables/${tableId}/unused`, { isUnused }, this.options),
+        this.http.put<EventLayouts>(`${url}/tables/${encodeURIComponent(tableId)}/unused`, { isUnused }, this.options),
     };
   }
 
@@ -132,7 +135,7 @@ export class AdminApi {
     return this.http.get<VenueEvent>(`${this.url}/events/${eventId}`, this.options);
   }
 
-  // Only while no organizer owns the event (EVENT_HAS_OWNER).
+  // The date always; the name only while no organizer owns the event (EVENT_HAS_OWNER when it changes).
   updateEvent(eventId: string, request: EventDraftRequest) {
     return this.http.put<VenueEvent>(`${this.url}/events/${eventId}`, request, this.options);
   }

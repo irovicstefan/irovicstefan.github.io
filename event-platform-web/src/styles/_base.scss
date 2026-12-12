@@ -28,6 +28,24 @@ textarea {
   font: inherit;
 }
 
+// Text links (names in tables, a venue's phone and email, links in a sentence) are the primary color
+// and underlined, so they are not told apart by color alone (WCAG 1.4.1); the underline is quiet until
+// hover. :where() keeps the specificity at zero: buttons, list rows, navigation and the brand style
+// their anchors themselves.
+:where(a[href]) {
+  color: var(--ep-color-primary);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color var(--ep-motion-duration-fast);
+}
+
+:where(a[href]):hover {
+  color: var(--ep-color-primary-hover);
+  text-decoration-color: currentcolor;
+}
+
 h1,
 h2,
 h3 {

@@ -1,5 +1,5 @@
 <form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
-  <h2 mat-dialog-title>{{ t('eventPortal.tableName.title', { label: data.table.label }) }}</h2>
+  <h2 mat-dialog-title>{{ t('eventPortal.tableName.title', { label: data.label }) }}</h2>
   <mat-dialog-content>
     <p class="ep-dialog-description">{{ t('eventPortal.tableName.intro') }}</p>
     <div class="ep-dialog-fields">

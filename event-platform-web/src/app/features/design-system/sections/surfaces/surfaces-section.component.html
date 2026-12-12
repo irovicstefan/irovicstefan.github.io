@@ -6,7 +6,6 @@
           <strong>{{ t('designSystem.surfaces.eventSettings') }}</strong>
           <p>{{ t('designSystem.surfaces.eventSettingsHint') }}</p>
         </div>
-        <button matButton="filled" type="button" class="ep-button-sm">{{ t('designSystem.surfaces.save') }}</button>
       </div>
 
       <div class="ep-surface-body">
@@ -16,9 +15,20 @@
               <label for="ds-event-name">{{ t('designSystem.surfaces.eventName') }}</label>
               <span>{{ t('designSystem.surfaces.eventNameHint') }}</span>
             </div>
-            <mat-form-field>
-              <input id="ds-event-name" matInput autocomplete="off" formControlName="eventName" />
-            </mat-form-field>
+            <div class="ep-setting-field-control">
+              <mat-form-field>
+                <input id="ds-event-name" matInput autocomplete="off" formControlName="eventName" />
+              </mat-form-field>
+              <button matButton="filled" type="button" [disabled]="form.controls.eventName.pristine">{{ t('common.save') }}</button>
+            </div>
+          </div>
+
+          <div class="ep-setting-field">
+            <div class="ep-setting-field-copy">
+              <strong>{{ t('designSystem.surfaces.venue') }}</strong>
+              <span>{{ t('designSystem.surfaces.venueHint') }}</span>
+            </div>
+            <p class="ep-setting-field-value">{{ venueName }}</p>
           </div>
 
           <div class="ep-setting-field">
@@ -43,6 +53,37 @@
             <mat-slide-toggle formControlName="guestPageEnabled" aria-labelledby="ds-guest-page-label" />
           </div>
         </div>
+      </div>
+    </form>
+
+    <form class="ep-surface-shell mt-6" [formGroup]="profileForm">
+      <div class="ep-surface-header">
+        <div>
+          <strong>{{ t('designSystem.surfaces.profile') }}</strong>
+          <p>{{ t('designSystem.surfaces.profileHint') }}</p>
+        </div>
+      </div>
+      <div class="ep-surface-body ep-setting-fields">
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <label for="ds-profile-phone">{{ t('designSystem.surfaces.phone') }}</label>
+          </div>
+          <mat-form-field>
+            <input id="ds-profile-phone" matInput type="tel" autocomplete="off" formControlName="phone" />
+          </mat-form-field>
+        </div>
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <label for="ds-profile-arrival">{{ t('designSystem.surfaces.arrival') }}</label>
+            <span>{{ t('designSystem.surfaces.arrivalHint') }}</span>
+          </div>
+          <mat-form-field>
+            <textarea id="ds-profile-arrival" matInput rows="3" formControlName="arrival"></textarea>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="ep-surface-footer">
+        <button matButton="filled" type="button" [disabled]="profileForm.pristine">{{ t('common.save') }}</button>
       </div>
     </form>
 

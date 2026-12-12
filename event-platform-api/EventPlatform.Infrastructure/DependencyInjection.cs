@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<ISignInMailer, SmtpSignInMailer>();
         services.AddScoped<IInvitationMailer, SmtpInvitationMailer>();
         services.AddScoped<IVenueMemberMailer, SmtpVenueMemberMailer>();
+        services.AddScoped<IEventDateMailer, SmtpEventDateMailer>();
         services.AddHttpClient<IBotCheck, TurnstileBotCheck>(client => client.Timeout = TimeSpan.FromSeconds(10));
         services.AddHostedService<AuthRetentionService>();
         return services;

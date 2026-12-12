@@ -2,7 +2,6 @@ import { Component, DestroyRef, computed, effect, inject, input, signal, untrack
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -15,7 +14,7 @@ import { isPrototypeEvent } from '../../../../core/prototype/prototype-data';
 import { TeamManagerComponent } from '../../../../core/teams/team-manager/team-manager.component';
 import { WorkspaceService } from '../../../../core/workspaces/workspace.service';
 import { eventRoles } from '../../../../core/workspaces/workspace.types';
-import { dateOnlyFormat, fromDateOnly, startOfToday, toDateOnly } from '../../../../shared/date/date-only';
+import { dateOnlyFormat } from '../../../../shared/date/date-only';
 import { requiredText } from '../../../../shared/forms/required-text';
 import { ConfirmationDialogService } from '../../../../shared/ui/confirmation-dialog/confirmation-dialog.service';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
@@ -31,8 +30,9 @@ const nameMaxLength = 200;
 type SettingsAction = 'details' | 'delete';
 
 // "Collaborators & settings" of an event (plan 8.3 EVT-03, EVT-09, 14.2): the owner manages the
-// collaborators, changes the name and date and can delete the event (soft delete: it disappears for
-// its members and the venue). Other members see the details only.
+// collaborators, renames the event and can delete it (soft delete: it disappears for its members and
+// the venue). The date is agreed with the venue, which changes it (plan 19.1), so it is shown only.
+// Other members see the details only.
 @Component({
   selector: 'app-event-settings-page',
   imports: [
@@ -40,7 +40,6 @@ type SettingsAction = 'details' | 'delete';
     ErrorStateComponent,
     LoadingStateComponent,
     MatButtonModule,
-    MatDatepickerModule,
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
@@ -80,17 +79,15 @@ export class EventSettingsPage {
   });
   protected readonly running = signal<SettingsAction | null>(null);
   protected readonly nameMaxLength = nameMaxLength;
-  protected readonly minDate = startOfToday();
   protected readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [requiredText, Validators.maxLength(nameMaxLength)] }),
-    date: new FormControl<Date | null>(null, Validators.required),
   });
 
   constructor() {
     // The form follows the saved event; a failed save keeps what was typed.
     effect(() => {
       const event = this.event.value();
-      if (event) untracked(() => this.form.reset({ name: event.name, date: fromDateOnly(event.date) }));
+      if (event) untracked(() => this.form.reset({ name: event.name }));
     });
   }
 
@@ -98,12 +95,12 @@ export class EventSettingsPage {
     if (this.running()) return;
 
     this.form.markAllAsTouched();
-    const { name, date } = this.form.getRawValue();
-    if (this.form.invalid || this.form.pristine || !date) return;
+    const { name } = this.form.getRawValue();
+    if (this.form.invalid || this.form.pristine) return;
 
     this.running.set('details');
     this.api
-      .update(this.eventId(), { name: name.trim(), date: toDateOnly(date) })
+      .rename(this.eventId(), name.trim())
       .pipe(
         finalize(() => this.running.set(null)),
         takeUntilDestroyed(this.destroyRef),

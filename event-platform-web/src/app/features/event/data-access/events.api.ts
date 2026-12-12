@@ -2,7 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor';
 import { APP_CONFIG } from '../../../core/config/app-config';
-import { EventLayoutDetail } from '../../../core/events/layout/event-layout.types';
+import { EventLayouts } from '../../../core/events/layout/event-layout.types';
 import { TeamClient } from '../../../core/teams/team-client';
 import { VenueProfile } from '../../../core/venues/venue-profile';
 import { EventRole } from '../../../core/workspaces/workspace.types';
@@ -14,11 +14,6 @@ export interface EventSummary {
   // "yyyy-MM-dd"
   readonly date: string;
   readonly role: EventRole;
-}
-
-export interface EventDetailsRequest {
-  readonly name: string;
-  readonly date: string;
 }
 
 @Service()
@@ -36,24 +31,25 @@ export class EventsApi {
     return this.http.get<VenueProfile>(`${this.eventUrl(eventId)}/venue`, this.options);
   }
 
-  // The event's table layout (plan 8.5), for every member; 404 while the venue has not chosen the hall.
-  getLayout(eventId: string) {
-    return this.http.get<EventLayoutDetail>(`${this.eventUrl(eventId)}/layout`, this.options);
+  // The event's halls with their tables (plan 8.5), for every member; empty until the venue gives the
+  // event a hall.
+  getLayouts(eventId: string) {
+    return this.http.get<EventLayouts>(`${this.eventUrl(eventId)}/layouts`, this.options);
   }
 
-  // "We do not use this table", and back; owners and editors. Answers with the whole layout.
+  // "We do not use this table", and back; owners and editors. Answers with all halls.
   setTableUnused(eventId: string, tableId: string, isUnused: boolean) {
-    return this.http.put<EventLayoutDetail>(`${this.tableUrl(eventId, tableId)}/unused`, { isUnused }, this.options);
+    return this.http.put<EventLayouts>(`${this.tableUrl(eventId, tableId)}/unused`, { isUnused }, this.options);
   }
 
   // The table's name for this event (e.g. "Photographers and band"), null removes it; owners and editors.
   setTableName(eventId: string, tableId: string, name: string | null) {
-    return this.http.put<EventLayoutDetail>(`${this.tableUrl(eventId, tableId)}/name`, { name }, this.options);
+    return this.http.put<EventLayouts>(`${this.tableUrl(eventId, tableId)}/name`, { name }, this.options);
   }
 
-  // Owner only.
-  update(eventId: string, request: EventDetailsRequest) {
-    return this.http.put<EventSummary>(this.eventUrl(eventId), request, this.options);
+  // Owner only. The date is agreed with the venue, which changes it.
+  rename(eventId: string, name: string) {
+    return this.http.put<EventSummary>(this.eventUrl(eventId), { name }, this.options);
   }
 
   // Owner only; soft delete.
@@ -80,6 +76,6 @@ export class EventsApi {
   }
 
   private tableUrl(eventId: string, tableId: string): string {
-    return `${this.eventUrl(eventId)}/layout/tables/${encodeURIComponent(tableId)}`;
+    return `${this.eventUrl(eventId)}/tables/${encodeURIComponent(tableId)}`;
   }
 }

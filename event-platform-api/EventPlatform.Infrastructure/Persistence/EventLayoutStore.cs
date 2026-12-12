@@ -6,74 +6,105 @@ namespace EventPlatform.Infrastructure.Persistence;
 
 internal sealed class EventLayoutStore(EventPlatformDbContext db) : IEventLayoutStore
 {
-    public async Task<EventLayoutDetail?> FindAsync(Guid eventId, Guid? venueId, int itemLimit, CancellationToken cancellationToken)
+    public async Task<EventLayouts?> FindAsync(Guid eventId, Guid? venueId, int itemLimit, CancellationToken cancellationToken)
     {
-        var layout = await db.EventLayouts.AsNoTracking()
-            .SingleOrDefaultAsync(item => item.EventId == eventId && db.Events.OfVenue(venueId).Any(evt => evt.Id == eventId), cancellationToken);
-        if (layout is null)
+        if (!await db.Events.OfVenue(venueId).AnyAsync(item => item.Id == eventId, cancellationToken))
             return null;
 
-        // The hall may have been deleted after the copy; the layout still names it.
-        var hall = await db.HallsWithDeleted().AsNoTracking()
-            .Where(hall => hall.Id == layout.HallId)
-            .Select(hall => new EventLayoutHall(hall.Id, hall.Name, hall.Level, hall.IsStepFree,
-                hall.DeletedAtUtc == null && hall.LayoutVersion != layout.HallVersion))
-            .SingleAsync(cancellationToken);
+        var layouts = await db.EventLayouts.AsNoTracking().Where(layout => layout.EventId == eventId).ToListAsync(cancellationToken);
+        if (layouts.Count == 0)
+            return new EventLayouts(eventId, [], itemLimit);
 
-        var items = await db.EventLayoutItems.AsNoTracking()
-            .Where(item => item.EventId == eventId)
-            .OrderBy(item => item.Y).ThenBy(item => item.X)
-            .Select(item => new EventLayoutEntry(item.Id, item.Type, item.Label, item.Name, item.X, item.Y, item.Width, item.Height,
-                item.MaxSeats, item.IsSpecial, item.IsUnused))
-            .ToListAsync(cancellationToken);
-        return new EventLayoutDetail(eventId, hall, layout.Columns, layout.Rows, layout.Version, items, itemLimit);
+        // A hall may have been deleted after the copy; the layout still names it.
+        var hallIds = layouts.Select(layout => layout.HallId).ToList();
+        var halls = await db.HallsWithDeleted().AsNoTracking()
+            .Where(hall => hallIds.Contains(hall.Id))
+            .ToDictionaryAsync(hall => hall.Id, cancellationToken);
+
+        var layoutIds = layouts.Select(layout => layout.Id).ToList();
+        var items = (await db.EventLayoutItems.AsNoTracking()
+                .Where(item => layoutIds.Contains(item.EventLayoutId))
+                .OrderBy(item => item.Y).ThenBy(item => item.X)
+                .ToListAsync(cancellationToken))
+            .ToLookup(item => item.EventLayoutId);
+
+        var details = layouts
+            .Select(layout =>
+            {
+                var hall = halls[layout.HallId];
+                return new EventLayoutDetail(
+                    layout.Id,
+                    new EventLayoutHall(hall.Id, hall.Name, hall.Level, hall.IsStepFree,
+                        hall.DeletedAtUtc == null && hall.LayoutVersion != layout.HallVersion, hall.DeletedAtUtc != null),
+                    layout.Columns, layout.Rows, layout.Version,
+                    items[layout.Id].Select(item => new EventLayoutEntry(item.Id, item.Type, item.Label, item.Name, item.X, item.Y,
+                        item.Width, item.Height, item.MaxSeats, item.IsSpecial, item.IsUnused)).ToList());
+            })
+            .OrderBy(layout => layout.Hall.Name, StringComparer.CurrentCultureIgnoreCase).ThenBy(layout => layout.Id)
+            .ToList();
+        return new EventLayouts(eventId, details, itemLimit);
     }
 
+    public Task<EventLayoutChange> AddHallAsync(
+        Guid eventId, Guid? venueId, Guid hallId, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        WriteAsync(eventId, venueId, async () =>
+        {
+            var eventVenueId = await db.Events.Where(item => item.Id == eventId)
+                .Select(item => item.VenueOrganizationId!.Value).SingleAsync(cancellationToken);
+            // A hall of the event's venue; the lock keeps its scheme as it is until the copy is saved.
+            if (await db.LockVenueHallsAsync(eventVenueId, [hallId], cancellationToken) is not [var hall])
+                return EventLayoutChange.NotFound;
+            if (await db.EventLayouts.AnyAsync(layout => layout.EventId == eventId && layout.HallId == hallId, cancellationToken))
+                return EventLayoutChange.Changed;
+
+            await db.AddLayoutAsync(eventId, hall, actorId, now, cancellationToken);
+            return EventLayoutChange.Done;
+        }, cancellationToken);
+
     // Seated guests come with P1-11; from then on a copy is taken again only while no guest is seated.
-    public Task<EventLayoutChange> CopyHallAsync(
-        Guid eventId, Guid? venueId, Guid hallId, int? expectedVersion, Guid actorId, DateTimeOffset now,
+    public Task<EventLayoutChange> RetakeAsync(
+        Guid eventId, Guid? venueId, Guid layoutId, int expectedVersion, Guid actorId, DateTimeOffset now,
         CancellationToken cancellationToken) =>
         WriteAsync(eventId, venueId, async () =>
         {
-            var version = await db.EventLayouts.Where(layout => layout.EventId == eventId)
-                .Select(layout => (int?)layout.Version).SingleOrDefaultAsync(cancellationToken);
-            if (version != expectedVersion)
+            var layout = await FindLayoutAsync(eventId, layoutId, cancellationToken);
+            if (layout is null)
+                return EventLayoutChange.NotFound;
+            if (layout.Version != expectedVersion)
                 return EventLayoutChange.Changed;
 
-            // A hall of the event's venue; the lock keeps its scheme as it is until the copy is saved.
-            if (!await db.LockHallAsync(hallId, cancellationToken))
+            // A deleted hall has no scheme to take any more.
+            if (!await db.LockHallAsync(layout.HallId, cancellationToken))
                 return EventLayoutChange.NotFound;
 
-            var hall = await db.Halls.AsNoTracking().SingleOrDefaultAsync(hall => hall.Id == hallId &&
-                db.Events.Any(evt => evt.Id == eventId && evt.VenueOrganizationId == hall.VenueOrganizationId), cancellationToken);
-            if (hall is null)
-                return EventLayoutChange.NotFound;
-
-            await db.CopyHallAsync(eventId, hall, actorId, now, cancellationToken);
+            var hall = await db.Halls.AsNoTracking().SingleAsync(hall => hall.Id == layout.HallId, cancellationToken);
+            await db.CopyHallAsync(layout, hall, actorId, now, cancellationToken);
+            layout.Version++;
             return EventLayoutChange.Done;
         }, cancellationToken);
 
     // Seated guests come with P1-11; from then on a table with guests is not removed and its most seats
     // do not go below the guests seated at it.
     public Task<EventLayoutChange> SaveAsync(
-        Guid eventId, Guid? venueId, int expectedVersion, int columns, int rows, IReadOnlyList<HallLayoutItem> items,
+        Guid eventId, Guid? venueId, Guid layoutId, int expectedVersion, int columns, int rows, IReadOnlyList<HallLayoutItem> items,
         Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
         WriteAsync(eventId, venueId, async () =>
         {
-            var layout = await db.EventLayouts.SingleOrDefaultAsync(layout => layout.EventId == eventId, cancellationToken);
+            var layout = await FindLayoutAsync(eventId, layoutId, cancellationToken);
             if (layout is null)
                 return EventLayoutChange.NotFound;
             if (layout.Version != expectedVersion)
                 return EventLayoutChange.Changed;
 
-            var existing = await db.EventLayoutItems.Where(item => item.EventId == eventId).ToDictionaryAsync(item => item.Id, cancellationToken);
+            var existing = await db.EventLayoutItems.Where(item => item.EventLayoutId == layoutId)
+                .ToDictionaryAsync(item => item.Id, cancellationToken);
             foreach (var item in items)
             {
                 // An id the layout does not have (e.g. of an item removed meanwhile) starts a new item.
                 var target = item.Id is { } id && existing.Remove(id, out var found) ? found : null;
                 if (target is null)
                 {
-                    target = new EventLayoutItem { EventId = eventId };
+                    target = new EventLayoutItem { EventLayoutId = layoutId };
                     db.EventLayoutItems.Add(target);
                 }
 
@@ -105,6 +136,26 @@ internal sealed class EventLayoutStore(EventPlatformDbContext db) : IEventLayout
             return EventLayoutChange.Done;
         }, cancellationToken);
 
+    // Seated guests come with P1-11; from then on a hall with seated guests is not removed.
+    public Task<EventLayoutChange> RemoveAsync(
+        Guid eventId, Guid? venueId, Guid layoutId, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        WriteAsync(eventId, venueId, async () =>
+        {
+            var layout = await FindLayoutAsync(eventId, layoutId, cancellationToken);
+            if (layout is null)
+                return EventLayoutChange.NotFound;
+
+            foreach (var item in await db.EventLayoutItems.Where(item => item.EventLayoutId == layoutId).ToListAsync(cancellationToken))
+            {
+                item.DeletedAtUtc = now;
+                item.DeletedByUserId = actorId;
+            }
+
+            layout.DeletedAtUtc = now;
+            layout.DeletedByUserId = actorId;
+            return EventLayoutChange.Done;
+        }, cancellationToken);
+
     public async Task<bool> SetTableUnusedAsync(
         Guid eventId, Guid? venueId, Guid tableId, bool isUnused, CancellationToken cancellationToken) =>
         await ChangeTableAsync(eventId, venueId, tableId, table => table.IsUnused = isUnused, cancellationToken) == EventLayoutChange.Done;
@@ -116,8 +167,10 @@ internal sealed class EventLayoutStore(EventPlatformDbContext db) : IEventLayout
         Guid eventId, Guid? venueId, Guid tableId, Action<EventLayoutItem> change, CancellationToken cancellationToken) =>
         WriteAsync(eventId, venueId, async () =>
         {
+            // A table of a hall the event still has (the soft-delete filter hides removed layouts).
             var table = await db.EventLayoutItems.SingleOrDefaultAsync(item =>
-                item.Id == tableId && item.EventId == eventId && HallItemTypes.Tables.Contains(item.Type), cancellationToken);
+                item.Id == tableId && HallItemTypes.Tables.Contains(item.Type) &&
+                db.EventLayouts.Any(layout => layout.Id == item.EventLayoutId && layout.EventId == eventId), cancellationToken);
             if (table is null)
                 return EventLayoutChange.NotFound;
 
@@ -125,8 +178,12 @@ internal sealed class EventLayoutStore(EventPlatformDbContext db) : IEventLayout
             return EventLayoutChange.Done;
         }, cancellationToken);
 
-    // Runs a change to the layout of an event in scope under the event row lock, so the venue's saves,
-    // new copies and the per-table choices serialize; saves and commits only a change that is done.
+    private Task<EventLayout?> FindLayoutAsync(Guid eventId, Guid layoutId, CancellationToken cancellationToken) =>
+        db.EventLayouts.SingleOrDefaultAsync(layout => layout.Id == layoutId && layout.EventId == eventId, cancellationToken);
+
+    // Runs a change to the halls of an event in scope under the event row lock, so the venue's saves,
+    // new copies, added and removed halls and the per-table choices serialize; saves and commits only a
+    // change that is done.
     private async Task<EventLayoutChange> WriteAsync(
         Guid eventId, Guid? venueId, Func<Task<EventLayoutChange>> change, CancellationToken cancellationToken)
     {

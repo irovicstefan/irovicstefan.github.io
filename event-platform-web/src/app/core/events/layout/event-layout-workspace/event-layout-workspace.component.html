@@ -6,65 +6,50 @@
     </a>
   </div>
 
-  @if (noHall()) {
-    <header class="ep-page-header">
-      <div>
-        <h1>{{ t('eventLayout.title') }}</h1>
-      </div>
-    </header>
-    <app-empty-state
-      icon="table_restaurant"
-      [title]="t('eventLayout.noHall')"
-      [description]="t(canManage() ? 'eventLayout.noHallText' : 'eventLayout.noHallReader')"
-    >
-      @if (canManage()) {
-        <button matButton="filled" type="button" (click)="chooseHall()">{{ t('eventLayout.chooseHall') }}</button>
-      }
-    </app-empty-state>
-  } @else if (layout.error()) {
+  @if (layouts.error()) {
     <app-error-state
       [title]="t('eventLayout.loadError')"
       [description]="problem()?.detail || t('common.loadFailed')"
       [traceId]="problem()?.traceId"
     >
-      <button matButton="outlined" type="button" (click)="layout.reload()">{{ t('common.retry') }}</button>
+      @if (problem()?.status !== 404) {
+        <button matButton="outlined" type="button" (click)="layouts.reload()">{{ t('common.retry') }}</button>
+      }
     </app-error-state>
-  } @else if (layout.value(); as current) {
+  } @else if (layout() === null) {
+    <app-empty-state icon="table_restaurant" [title]="t('eventLayout.notFound')" [description]="t('eventLayout.notFoundText')">
+      <a matButton="outlined" [routerLink]="eventLink()">{{ t('eventLayout.back') }}</a>
+    </app-empty-state>
+  } @else if (layout(); as current) {
     <header class="ep-page-header">
       <div>
-        <h1>{{ t('eventLayout.title') }}</h1>
-        <p>{{ current.hall.level ? current.hall.name + ' · ' + current.hall.level : current.hall.name }}</p>
+        <h1>{{ current.hall.name }}</h1>
+        @let intro = t(current.hall.isDeleted ? 'eventLayout.deletedIntro' : 'eventLayout.hallIntro');
+        <p>{{ current.hall.level ? current.hall.level + ' · ' + intro : intro }}</p>
       </div>
       @if (current.hall.isStepFree) {
         <app-status-badge tone="success" dot>{{ t('halls.stepFreeShort') }}</app-status-badge>
       }
     </header>
 
-    @if (canManage()) {
-      <section class="ep-surface-shell" aria-labelledby="event-layout-hall-heading">
+    @if (canManage() && current.hall.hasNewerScheme) {
+      <section class="ep-surface-shell" aria-labelledby="event-layout-newer-heading">
         <div class="ep-surface-header">
           <div>
-            <h2 id="event-layout-hall-heading">{{ t('eventLayout.hall') }}</h2>
-            <p>{{ t(editorDirty() ? 'eventLayout.saveFirst' : 'eventLayout.hallIntro') }}</p>
+            <h2 id="event-layout-newer-heading">{{ t('eventLayout.newer.title') }}</h2>
+            @if (editorDirty()) {
+              <p>{{ t('eventLayout.saveFirst') }}</p>
+            }
           </div>
         </div>
         <div class="ep-surface-body ep-setting-fields">
-          @if (current.hall.hasNewerScheme) {
-            <app-setting-action
-              [title]="t('eventLayout.newer.title')"
-              [description]="t('eventLayout.newer.text', { name: current.hall.name })"
-              [label]="t('eventLayout.retake.confirm')"
-              [disabled]="running() !== null || editorDirty()"
-              [running]="running() === 'retake'"
-              (action)="retake(current)"
-            />
-          }
           <app-setting-action
-            [title]="current.hall.name"
-            [description]="t('eventLayout.changeText')"
-            [label]="t('eventLayout.changeHall')"
+            [title]="t('eventLayout.newer.action')"
+            [description]="t('eventLayout.newer.text')"
+            [label]="t('eventLayout.retake.confirm')"
             [disabled]="running() !== null || editorDirty()"
-            (action)="chooseHall()"
+            [running]="running() === 'retake'"
+            (action)="retake(current)"
           />
         </div>
       </section>
@@ -78,6 +63,30 @@
       (save)="saveLayout($event)"
       (markUnused)="setTableUse($event)"
     />
+
+    @if (canManage()) {
+      <section class="ep-surface-shell" aria-labelledby="event-layout-remove-heading">
+        <div class="ep-surface-header">
+          <div>
+            <h2 id="event-layout-remove-heading">{{ t('eventLayout.remove.section') }}</h2>
+            @if (editorDirty()) {
+              <p>{{ t('eventLayout.saveFirst') }}</p>
+            }
+          </div>
+        </div>
+        <div class="ep-surface-body ep-setting-fields">
+          <app-setting-action
+            tone="danger"
+            [title]="t('eventLayout.remove.action')"
+            [description]="t('eventLayout.remove.text')"
+            [label]="t('eventLayout.remove.action')"
+            [disabled]="running() !== null || editorDirty()"
+            [running]="running() === 'remove'"
+            (action)="remove(current)"
+          />
+        </div>
+      </section>
+    }
   } @else {
     <app-loading-state />
   }

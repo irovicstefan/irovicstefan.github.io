@@ -3,15 +3,15 @@ using EventPlatform.Application.Features.Halls;
 
 namespace EventPlatform.Application.Features.Seating;
 
-// A table or landmark of an event's layout: a copy of a hall item (or one the venue added for this
-// event), with the choices made for the event. The id stays stable across saves, so guests can be
+// A table or landmark of one hall of an event (EventLayout): a copy of a hall item (or one the venue added
+// for this event), with the choices made for the event. The id stays stable across saves, so guests can be
 // seated at it (P1-11). Position, size and seats follow the rules of the hall scheme (HallLayoutRules).
 public sealed class EventLayoutItem : ISoftDeletable
 {
     public const int MaxNameLength = 60;
 
     public Guid Id { get; init; } = Guid.NewGuid();
-    public Guid EventId { get; init; }
+    public Guid EventLayoutId { get; init; }
     // The hall item it was copied from; missing for an item the venue added to this event only.
     public Guid? SourceItemId { get; set; }
     public HallItemType Type { get; set; }

@@ -27,16 +27,3 @@
 .hall-editor tr.is-selected {
   background: var(--ep-color-navigation-selected);
 }
-
-.hall-editor-list-toggle {
-  padding: var(--ep-space-xs) var(--ep-space-md);
-  border-block-start: 1px solid var(--ep-color-border);
-}
-
-.hall-editor-list-chevron {
-  transition: transform var(--ep-motion-duration-fast);
-
-  &.is-open {
-    transform: rotate(180deg);
-  }
-}

@@ -1,8 +1,10 @@
-<dl *transloco="let t; prefix: 'venueProfile'" class="grid gap-4 m-0 sm:grid-cols-2">
+<ng-container *transloco="let t; prefix: 'venueProfile'">
   @let venue = profile();
-  <div>
-    <dt class="ep-text-muted">{{ t('address') }}</dt>
-    <dd>
+  <div class="ep-setting-field">
+    <div class="ep-setting-field-copy">
+      <strong>{{ t('address') }}</strong>
+    </div>
+    <div class="ep-setting-field-value">
       @if (venue.address) {
         <div>{{ venue.address }}, {{ venue.city }}</div>
         @if (mapUrl(); as url) {
@@ -14,46 +16,54 @@
       } @else {
         {{ venue.city }}
       }
-    </dd>
+    </div>
   </div>
-  <div>
-    <dt class="ep-text-muted">{{ t('phone') }}</dt>
-    <dd>
+  <div class="ep-setting-field">
+    <div class="ep-setting-field-copy">
+      <strong>{{ t('phone') }}</strong>
+    </div>
+    <div class="ep-setting-field-value">
       @if (venue.phone) {
         <a [href]="'tel:' + venue.phone">{{ venue.phone }}</a>
       } @else {
         <span class="ep-text-muted">{{ t('notProvided') }}</span>
       }
-    </dd>
+    </div>
   </div>
-  <div>
-    <dt class="ep-text-muted">{{ t('email') }}</dt>
-    <dd class="break-all">
+  <div class="ep-setting-field">
+    <div class="ep-setting-field-copy">
+      <strong>{{ t('email') }}</strong>
+    </div>
+    <div class="ep-setting-field-value">
       @if (venue.email) {
         <a [href]="'mailto:' + venue.email">{{ venue.email }}</a>
       } @else {
         <span class="ep-text-muted">{{ t('notProvided') }}</span>
       }
-    </dd>
+    </div>
   </div>
-  <div class="sm:col-span-2">
-    <dt class="ep-text-muted">{{ t('description') }}</dt>
-    <dd class="whitespace-pre-line">
+  <div class="ep-setting-field">
+    <div class="ep-setting-field-copy">
+      <strong>{{ t('description') }}</strong>
+    </div>
+    <div class="ep-setting-field-value whitespace-pre-line">
       @if (venue.description) {
         {{ venue.description }}
       } @else {
         <span class="ep-text-muted">{{ t('notProvided') }}</span>
       }
-    </dd>
+    </div>
   </div>
-  <div class="sm:col-span-2">
-    <dt class="ep-text-muted">{{ t('arrivalInfo') }}</dt>
-    <dd class="whitespace-pre-line">
+  <div class="ep-setting-field">
+    <div class="ep-setting-field-copy">
+      <strong>{{ t('arrivalInfo') }}</strong>
+    </div>
+    <div class="ep-setting-field-value whitespace-pre-line">
       @if (venue.arrivalInfo) {
         {{ venue.arrivalInfo }}
       } @else {
         <span class="ep-text-muted">{{ t('notProvided') }}</span>
       }
-    </dd>
+    </div>
   </div>
-</dl>
+</ng-container>

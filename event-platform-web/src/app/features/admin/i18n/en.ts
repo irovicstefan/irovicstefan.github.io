@@ -34,6 +34,7 @@ export default {
     details: 'Details',
     createdAt: 'Account created',
     lastSignInAt: 'Last sign-in',
+    neverSignedIn: 'No sign-in yet',
     access: 'Access',
     accessNote: 'Changes apply from the account’s next request.',
     selfNote: 'This is your account. Another admin has to change your status or admin role.',
@@ -121,7 +122,11 @@ export default {
     invitationText:
       'We email the invitation to the organizer. By accepting it with that address, they become the event owner and prepare guests and seating.',
     acceptedText: 'The organizer prepares the event. Its guests and seating are visible only to the event members.',
-    detailsOwned: 'The organizer now manages the event and changes its name and date.',
+    name: 'Event name',
+    nameOwned: 'The organizer changes it.',
+    nameDraft: 'You and the venue can change it until the organizer accepts the invitation.',
+    dateDraft: 'Agreed between the venue and the organizer.',
+    dateOwned: 'Agreed between the venue and the organizer. When it changes, the event owners get an email.',
     venueInactiveText: 'The venue is deactivated, so no invitation can be sent. Activate the venue first.',
     edit: {
       action: 'Edit',
@@ -187,6 +192,7 @@ export default {
     notFoundText: 'It may have been removed, or the link is wrong.',
     createdAt: 'created {{ date }}',
     details: 'Venue details',
+    nameText: 'Only the platform admin changes the name and city; the venue owners change the rest of the profile.',
     saved: 'Changes to {{ name }} were saved.',
     members: 'Members',
     membersNote:

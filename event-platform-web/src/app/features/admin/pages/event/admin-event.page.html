@@ -36,48 +36,50 @@
       <div class="ep-surface-header">
         <div>
           <h2 id="admin-event-details">{{ t('admin.event.details') }}</h2>
-          @if (event.organizers.length) {
-            <p>{{ t('admin.event.detailsOwned') }}</p>
-          }
         </div>
-        @if (!event.organizers.length) {
-          <button
-            matButton="outlined"
-            type="button"
-            class="ep-button-sm"
-            disabledInteractive
-            [disabled]="busy()"
-            (click)="editEvent(event)"
-          >
-            <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
-            {{ t('admin.event.edit.action') }}
-          </button>
-        }
+        <!-- The date always (agreed with the venue); the name until the organizer accepts. -->
+        <button matButton="outlined" type="button" class="ep-button-sm" disabledInteractive [disabled]="busy()" (click)="editEvent(event)">
+          <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
+          {{ t('admin.event.edit.action') }}
+        </button>
       </div>
-      <div class="ep-surface-body">
-        <dl class="grid gap-4 sm:grid-cols-3">
-          <div>
-            <dt class="ep-text-muted">{{ t('admin.events.date') }}</dt>
-            <dd>{{ details()?.dateLabel }}</dd>
+      <div class="ep-surface-body ep-setting-fields">
+        @let owned = event.organizers.length > 0;
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('admin.event.name') }}</strong>
+            <span>{{ t(owned ? 'admin.event.nameOwned' : 'admin.event.nameDraft') }}</span>
           </div>
-          <div>
-            <dt class="ep-text-muted">{{ t('admin.status.label') }}</dt>
-            <dd>{{ t('admin.events.lifecycle.' + event.lifecycle) }}</dd>
+          <p class="ep-setting-field-value">{{ event.name }}</p>
+        </div>
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('admin.events.date') }}</strong>
+            <span>{{ t(owned ? 'admin.event.dateOwned' : 'admin.event.dateDraft') }}</span>
           </div>
-          <div>
-            <dt class="ep-text-muted">{{ t('admin.venues.createdAt') }}</dt>
-            <dd>{{ details()?.createdLabel }}</dd>
+          <p class="ep-setting-field-value">{{ details()?.dateLabel }}</p>
+        </div>
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('admin.status.label') }}</strong>
           </div>
-        </dl>
+          <p class="ep-setting-field-value">{{ t('admin.events.lifecycle.' + event.lifecycle) }}</p>
+        </div>
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('admin.venues.createdAt') }}</strong>
+          </div>
+          <p class="ep-setting-field-value">{{ details()?.createdLabel }}</p>
+        </div>
       </div>
     </section>
 
     <app-event-hall-section
-      [layout]="event.layout"
+      [halls]="event.halls"
       [client]="layoutClient()"
       canManage
       [disabled]="busy()"
-      [layoutLink]="['layout']"
+      [layoutsLink]="['layouts']"
       (changed)="reloadEvent()"
     />
 

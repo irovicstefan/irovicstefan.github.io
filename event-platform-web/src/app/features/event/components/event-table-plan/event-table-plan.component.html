@@ -1,8 +1,8 @@
-<section *transloco="let t" class="ep-surface-shell" aria-labelledby="event-table-plan-heading">
+<section *transloco="let t" class="ep-surface-shell" [attr.aria-labelledby]="headingId()">
   @let hall = layout().hall;
   <div class="ep-surface-header">
     <div>
-      <h2 id="event-table-plan-heading">{{ hall.name }}</h2>
+      <h2 [id]="headingId()">{{ hall.name }}</h2>
       <p>
         @if (hall.level) {
           {{ hall.level }} ·
@@ -35,10 +35,16 @@
         [showSeats]="showSeats()"
         [selectedId]="selectedId()"
         (pick)="select($event)"
+        (clear)="clearSelection()"
       />
 
       @if (selected(); as table) {
-        <div class="ep-selection-bar" role="toolbar" [attr.aria-label]="t('halls.selectedActions', { name: table.label })">
+        <div
+          class="ep-selection-bar"
+          role="toolbar"
+          [attr.aria-label]="t('halls.selectedActions', { name: labelOf(table) })"
+          (keydown.escape)="clearFromBar(table)"
+        >
           <span class="font-semibold">{{ describe(table) }}</span>
           <div class="flex flex-wrap items-center gap-1">
             @if (canEdit()) {
@@ -51,7 +57,7 @@
                 {{ t(table.isUnused ? 'halls.markUsed' : 'halls.markUnused') }}
               </button>
             }
-            <button matIconButton type="button" [attr.aria-label]="t('eventPortal.seating.clearSelection')" (click)="clearSelection()">
+            <button matIconButton type="button" [attr.aria-label]="t('eventPortal.seating.clearSelection')" (click)="clearFromBar(table)">
               <mat-icon aria-hidden="true" svgIcon="close"></mat-icon>
             </button>
           </div>
@@ -59,7 +65,27 @@
       }
     </div>
 
-    <div class="ep-table-scroll event-table-plan-list" tabindex="0" role="region" [attr.aria-label]="t('eventPortal.seating.list')">
+    <div class="ep-disclosure">
+      <button
+        matButton="text"
+        type="button"
+        class="ep-button-sm"
+        [attr.aria-controls]="listId()"
+        [attr.aria-expanded]="listOpen()"
+        (click)="listOpen.set(!listOpen())"
+      >
+        <mat-icon class="ep-disclosure-chevron" aria-hidden="true" svgIcon="keyboard_arrow_down"></mat-icon>
+        {{ listOpen() ? t('halls.hideList') : t('eventPortal.seating.showList', { count: tables().length }) }}
+      </button>
+    </div>
+    <div
+      class="ep-table-scroll"
+      tabindex="0"
+      role="region"
+      [id]="listId()"
+      [hidden]="!listOpen()"
+      [attr.aria-label]="t('eventPortal.seating.list', { name: hall.name })"
+    >
       <table mat-table class="ep-table ep-table-stack" [dataSource]="tables()">
         <ng-container matColumnDef="table">
           <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap">{{ t('eventPortal.seating.table') }}</th>
@@ -98,7 +124,7 @@
               matIconButton
               type="button"
               [disabled]="busy()"
-              [attr.aria-label]="t('halls.actionsFor', { name: table.label })"
+              [attr.aria-label]="t('halls.actionsFor', { name: labelOf(table) })"
               [matMenuTriggerFor]="tableMenu"
               [matMenuTriggerData]="{ table }"
             >

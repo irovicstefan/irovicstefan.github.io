@@ -42,11 +42,13 @@
       <app-context-switcher [switcher]="switcher" (opened)="contextSwitcherOpened.emit()" />
     }
 
-    @if (signedIn()) {
-      <app-account-menu />
-    } @else {
+    <!-- On a phone the account menu holds theme and language, so the place name keeps its room. -->
+    @if (!signedIn() || !phone()) {
       <app-theme-menu />
       <app-language-menu />
+    }
+    @if (signedIn()) {
+      <app-account-menu [preferences]="phone()" />
     }
   </div>
 </header>

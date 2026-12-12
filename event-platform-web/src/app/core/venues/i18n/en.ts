@@ -17,7 +17,6 @@ export default {
     levelPlaceholder: 'E.g. ground floor, first floor, terrace',
     stepFree: 'Reachable without stairs',
     stepFreeShort: 'Step-free',
-    stepFreeLabel: 'Without stairs',
     notes: 'Notes',
     columns: 'Columns',
     rows: 'Rows',
@@ -146,6 +145,7 @@ export default {
   venueProfile: {
     name: 'Venue',
     address: 'Address',
+    addressHint: 'Organizers open it in their map app.',
     phone: 'Phone',
     email: 'Email',
     description: 'About the venue',

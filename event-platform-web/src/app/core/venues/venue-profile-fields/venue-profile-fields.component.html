@@ -1,79 +1,93 @@
-<div *transloco="let t; prefix: 'venueProfile'" class="contents" [formGroup]="form()">
-  <div class="ep-field md:col-span-2">
-    <label class="ep-field-label" [for]="idPrefix() + '-address'">{{ t('address') }}</label>
+<ng-container *transloco="let t; prefix: 'venueProfile'">
+  @let controls = form().controls;
+  <!-- Rows of the page that come first (the admin's name and city). -->
+  <ng-content />
+  <div class="ep-setting-field">
+    <div class="ep-setting-field-copy">
+      <label [for]="idPrefix() + '-address'">{{ t('address') }}</label>
+      <span>{{ t('addressHint') }}</span>
+    </div>
     <mat-form-field>
       <input
         [id]="idPrefix() + '-address'"
         matInput
-        formControlName="address"
+        [formControl]="controls.address"
         autocomplete="street-address"
         [maxlength]="limits.address"
         [readonly]="readonly()"
       />
     </mat-form-field>
   </div>
-  <div class="ep-field">
-    <label class="ep-field-label" [for]="idPrefix() + '-phone'">{{ t('phone') }}</label>
+  <div class="ep-setting-field">
+    <div class="ep-setting-field-copy">
+      <label [for]="idPrefix() + '-phone'">{{ t('phone') }}</label>
+    </div>
     <mat-form-field>
       <input
         [id]="idPrefix() + '-phone'"
         matInput
         type="tel"
-        formControlName="phone"
+        [formControl]="controls.phone"
         autocomplete="tel"
         [maxlength]="limits.phone"
         [readonly]="readonly()"
       />
     </mat-form-field>
   </div>
-  <div class="ep-field">
-    <label class="ep-field-label" [for]="idPrefix() + '-email'">{{ t('email') }}</label>
+  <div class="ep-setting-field">
+    <div class="ep-setting-field-copy">
+      <label [for]="idPrefix() + '-email'">{{ t('email') }}</label>
+    </div>
     <mat-form-field>
       <input
         [id]="idPrefix() + '-email'"
         matInput
         type="email"
-        formControlName="email"
+        [formControl]="controls.email"
         autocomplete="email"
         [maxlength]="limits.email"
         [readonly]="readonly()"
       />
-      @if (form().controls.email.hasError('email')) {
+      @if (controls.email.hasError('email')) {
         <mat-error>{{ t('emailInvalid') }}</mat-error>
       }
     </mat-form-field>
   </div>
-  <div class="ep-field md:col-span-2">
-    <label class="ep-field-label" [for]="idPrefix() + '-description'">{{ t('description') }}</label>
+  <div class="ep-setting-field">
+    <div class="ep-setting-field-copy">
+      <label [for]="idPrefix() + '-description'">{{ t('description') }}</label>
+    </div>
     <mat-form-field>
       <textarea
         [id]="idPrefix() + '-description'"
         matInput
         cdkTextareaAutosize
-        cdkAutosizeMinRows="2"
-        cdkAutosizeMaxRows="6"
-        formControlName="description"
+        cdkAutosizeMinRows="3"
+        cdkAutosizeMaxRows="8"
+        [formControl]="controls.description"
         [maxlength]="limits.description"
         [readonly]="readonly()"
       ></textarea>
-      <mat-hint align="end" class="ep-field-counter">{{ form().controls.description.value.length }} / {{ limits.description }}</mat-hint>
+      <mat-hint align="end" class="ep-field-counter">{{ controls.description.value.length }} / {{ limits.description }}</mat-hint>
     </mat-form-field>
   </div>
-  <div class="ep-field md:col-span-2">
-    <label class="ep-field-label" [for]="idPrefix() + '-arrival'">{{ t('arrivalInfo') }}</label>
+  <div class="ep-setting-field">
+    <div class="ep-setting-field-copy">
+      <label [for]="idPrefix() + '-arrival'">{{ t('arrivalInfo') }}</label>
+      <span>{{ t('arrivalInfoHint') }}</span>
+    </div>
     <mat-form-field>
       <textarea
         [id]="idPrefix() + '-arrival'"
         matInput
         cdkTextareaAutosize
-        cdkAutosizeMinRows="2"
-        cdkAutosizeMaxRows="6"
-        formControlName="arrivalInfo"
+        cdkAutosizeMinRows="3"
+        cdkAutosizeMaxRows="8"
+        [formControl]="controls.arrivalInfo"
         [maxlength]="limits.arrivalInfo"
         [readonly]="readonly()"
       ></textarea>
-      <mat-hint>{{ t('arrivalInfoHint') }}</mat-hint>
-      <mat-hint align="end" class="ep-field-counter">{{ form().controls.arrivalInfo.value.length }} / {{ limits.arrivalInfo }}</mat-hint>
+      <mat-hint align="end" class="ep-field-counter">{{ controls.arrivalInfo.value.length }} / {{ limits.arrivalInfo }}</mat-hint>
     </mat-form-field>
   </div>
-</div>
+</ng-container>

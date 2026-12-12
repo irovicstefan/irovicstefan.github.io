@@ -33,11 +33,9 @@
       <div class="ep-surface-header">
         <div>
           <h2 id="venue-event-details">{{ t('venuePortal.event.details') }}</h2>
-          @if (event.organizers.length) {
-            <p>{{ t('venuePortal.event.detailsOwned') }}</p>
-          }
         </div>
-        @if (canEditDraft()) {
+        <!-- The date always (agreed with the venue); the name until the organizer accepts. -->
+        @if (canManage()) {
           <button
             matButton="outlined"
             type="button"
@@ -51,30 +49,47 @@
           </button>
         }
       </div>
-      <div class="ep-surface-body">
-        <dl class="grid gap-4 sm:grid-cols-3">
-          <div>
-            <dt class="ep-text-muted">{{ t('venuePortal.events.date') }}</dt>
-            <dd>{{ details()?.dateLabel }}</dd>
+      <div class="ep-surface-body ep-setting-fields">
+        @let owned = event.organizers.length > 0;
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('venuePortal.event.name') }}</strong>
+            <span>{{
+              t(owned ? 'venuePortal.event.nameOwned' : canManage() ? 'venuePortal.event.nameDraft' : 'venuePortal.event.nameDraftReader')
+            }}</span>
           </div>
-          <div>
-            <dt class="ep-text-muted">{{ t('venuePortal.event.lifecycle') }}</dt>
-            <dd>{{ t('venuePortal.lifecycle.' + event.lifecycle) }}</dd>
+          <p class="ep-setting-field-value">{{ event.name }}</p>
+        </div>
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('venuePortal.events.date') }}</strong>
+            <span>{{
+              t(!canManage() ? 'venuePortal.event.dateReader' : owned ? 'venuePortal.event.dateOwned' : 'venuePortal.event.dateDraft')
+            }}</span>
           </div>
-          <div>
-            <dt class="ep-text-muted">{{ t('venuePortal.event.createdAt') }}</dt>
-            <dd>{{ details()?.createdLabel }}</dd>
+          <p class="ep-setting-field-value">{{ details()?.dateLabel }}</p>
+        </div>
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('venuePortal.event.lifecycle') }}</strong>
           </div>
-        </dl>
+          <p class="ep-setting-field-value">{{ t('venuePortal.lifecycle.' + event.lifecycle) }}</p>
+        </div>
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('venuePortal.event.createdAt') }}</strong>
+          </div>
+          <p class="ep-setting-field-value">{{ details()?.createdLabel }}</p>
+        </div>
       </div>
     </section>
 
     <app-event-hall-section
-      [layout]="event.layout"
+      [halls]="event.halls"
       [client]="layoutClient()"
       [canManage]="canManage()"
       [disabled]="busy()"
-      [layoutLink]="['layout']"
+      [layoutsLink]="['layouts']"
       (changed)="venueEvent.reload()"
     />
 

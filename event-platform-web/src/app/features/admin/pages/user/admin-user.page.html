@@ -38,17 +38,19 @@
           <h2 id="admin-user-details">{{ t('admin.user.details') }}</h2>
         </div>
       </div>
-      <div class="ep-surface-body">
-        <dl class="grid gap-4 sm:grid-cols-3">
-          <div>
-            <dt class="ep-text-muted">{{ t('admin.user.createdAt') }}</dt>
-            <dd>{{ labels()?.createdAt }}</dd>
+      <div class="ep-surface-body ep-setting-fields">
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('admin.user.createdAt') }}</strong>
           </div>
-          <div>
-            <dt class="ep-text-muted">{{ t('admin.user.lastSignInAt') }}</dt>
-            <dd>{{ labels()?.lastSignInAt }}</dd>
+          <p class="ep-setting-field-value">{{ labels()?.createdAt }}</p>
+        </div>
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <strong>{{ t('admin.user.lastSignInAt') }}</strong>
           </div>
-        </dl>
+          <p class="ep-setting-field-value">{{ labels()?.lastSignInAt ?? t('admin.user.neverSignedIn') }}</p>
+        </div>
       </div>
     </section>
 

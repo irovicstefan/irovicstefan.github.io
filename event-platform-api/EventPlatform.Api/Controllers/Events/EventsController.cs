@@ -12,7 +12,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace EventPlatform.Api.Controllers.Events;
 
-// The event portal for the event's members; the owner changes name and date, deletes the event (EVT-09)
+// The event portal for the event's members; the owner renames and deletes the event (EVT-09; the date
+// is agreed with the venue, which changes it)
 // and manages its collaborators (EVT-03); owners and editors prepare the seating plan (plan 8.5).
 [ApiController]
 [Authorize]
@@ -42,9 +43,9 @@ public sealed class EventsController(
     [HttpPut("{eventId:guid}")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<EventSummary>> Update(Guid eventId, EventDetailsRequest request, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<EventSummary>> Update(Guid eventId, EventNameRequest request, CancellationToken cancellationToken) =>
         (await AuthorizeEventAsync(eventId, ApiAuthorization.ManageEvent, cancellationToken)).Denied ??
-        (await events.UpdateAsync(account.Id, eventId, request.Name, request.Date!.Value, cancellationToken)).ToActionResult(this);
+        (await events.RenameAsync(account.Id, eventId, request.Name, cancellationToken)).ToActionResult(this);
 
     // Soft delete: the event disappears for its members and the venue; the record stays.
     [HttpDelete("{eventId:guid}")]
@@ -60,27 +61,27 @@ public sealed class EventsController(
         (await AuthorizeEventAsync(eventId, ApiAuthorization.ReadEvent, cancellationToken)).Denied ??
         (await venues.GetEventVenueAsync(eventId, cancellationToken)).ToActionResult(this);
 
-    // The venue's hall for this event, as its own copy, for every member. 404 also before the venue
-    // chooses the hall (and for an event without a venue).
-    [HttpGet("{eventId:guid}/layout")]
-    public async Task<ActionResult<EventLayoutDetail>> GetLayout(Guid eventId, CancellationToken cancellationToken) =>
+    // The venue's halls for this event, each as the event's own copy, for every member; an empty list
+    // before the venue gives the event a hall (404 for an event without a venue).
+    [HttpGet("{eventId:guid}/layouts")]
+    public async Task<ActionResult<EventLayouts>> GetLayouts(Guid eventId, CancellationToken cancellationToken) =>
         (await AuthorizeEventAsync(eventId, ApiAuthorization.ReadEvent, cancellationToken)).Denied ??
         (await layouts.GetAsync(eventId, null, cancellationToken)).ToActionResult(this);
 
     // "We do not use this table", and back. The venue changes the tables themselves.
-    [HttpPut("{eventId:guid}/layout/tables/{tableId:guid}/unused")]
+    [HttpPut("{eventId:guid}/tables/{tableId:guid}/unused")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<EventLayoutDetail>> SetTableUnused(
+    public async Task<ActionResult<EventLayouts>> SetTableUnused(
         Guid eventId, Guid tableId, EventTableUnusedRequest request, CancellationToken cancellationToken) =>
         (await AuthorizeEventAsync(eventId, ApiAuthorization.EditEvent, cancellationToken)).Denied ??
         (await layouts.SetTableUnusedAsync(eventId, null, tableId, request.IsUnused!.Value, cancellationToken)).ToActionResult(this);
 
     // A name of the table for this event only (e.g. "Photographers and band"); the hall keeps its label.
-    [HttpPut("{eventId:guid}/layout/tables/{tableId:guid}/name")]
+    [HttpPut("{eventId:guid}/tables/{tableId:guid}/name")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    public async Task<ActionResult<EventLayoutDetail>> SetTableName(
+    public async Task<ActionResult<EventLayouts>> SetTableName(
         Guid eventId, Guid tableId, EventTableNameRequest request, CancellationToken cancellationToken) =>
         (await AuthorizeEventAsync(eventId, ApiAuthorization.EditEvent, cancellationToken)).Denied ??
         (await layouts.SetTableNameAsync(eventId, tableId, request.Name, cancellationToken)).ToActionResult(this);

@@ -1,5 +1,5 @@
 import { StatusBadgeTone } from '../../shared/ui/status-badge/status-badge.component';
-import { EventLayoutSummary } from './layout/event-layout.types';
+import { EventHallSummary } from './layout/event-layout.types';
 
 // Event drafts of partner venues and their handover to the organizer (plan 7.1), shared by the venue
 // portal and the admin portal. Contract of /api/venues/{id}/events and /api/admin/events.
@@ -18,7 +18,7 @@ export interface PendingInvitation {
   readonly createdByName: string;
 }
 
-// An event of a venue: basics, its hall, organizers and the pending handover invitation (no guests before activation).
+// An event of a venue: basics, its halls, organizers and the pending handover invitation (no guests before activation).
 export interface VenueEvent {
   readonly id: string;
   readonly name: string;
@@ -29,19 +29,21 @@ export interface VenueEvent {
   readonly venueName: string;
   readonly venueIsActive: boolean;
   readonly createdAtUtc: string;
-  // Missing until the venue chooses the hall.
-  readonly layout: EventLayoutSummary | null;
+  // By name; empty until the venue gives the event a hall.
+  readonly halls: readonly EventHallSummary[];
   readonly organizers: readonly EventOrganizer[];
   readonly ownerInvitation: PendingInvitation | null;
 }
 
 // Name and date of a draft, for creating and editing it.
 export interface EventDraftRequest {
-  readonly name: string;
+  // Left out when the organizer owns the event: the venue then changes only the date, and a name the
+  // organizer changed meanwhile stays.
+  readonly name?: string;
   readonly date: string;
-  // Creating only: a hall of the venue, whose scheme the event copies. Without it the venue's only
-  // hall is used; a venue with several halls may choose later.
-  readonly hallId?: string | null;
+  // Creating only: halls of the venue (one, several or all), whose schemes the event copies. Without
+  // them the venue's only hall is used; a venue with several halls may choose later.
+  readonly hallIds?: readonly string[];
 }
 
 // Returned once, when the invitation is sent; the server keeps only a hash of the token. `emailSent` is

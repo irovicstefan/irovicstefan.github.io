@@ -2,8 +2,8 @@ using EventPlatform.Application.Results;
 
 namespace EventPlatform.Application.Features.Events;
 
-// The event portal for the event's members. Callers authorize first: changing name and date and
-// deleting the event belong to its owner (plan 8.3 EVT-09).
+// The event portal for the event's members. Callers authorize first: renaming and deleting the event
+// belong to its owner (plan 8.3 EVT-09). The date is agreed with the venue, which changes it (plan 19.1).
 public sealed class EventService(IEventStore store, TimeProvider time)
 {
     public Task<IReadOnlyList<EventSummary>> ListAsync(Guid userId, CancellationToken cancellationToken) =>
@@ -15,15 +15,14 @@ public sealed class EventService(IEventStore store, TimeProvider time)
         return item is null ? Result<EventSummary>.Failure(AppErrors.NotFound) : Result<EventSummary>.Success(item);
     }
 
-    public async Task<Result<EventSummary>> UpdateAsync(
-        Guid userId, Guid eventId, string name, DateOnly date, CancellationToken cancellationToken)
+    public async Task<Result<EventSummary>> RenameAsync(Guid userId, Guid eventId, string name, CancellationToken cancellationToken)
     {
         if (await store.FindAsync(userId, eventId, cancellationToken) is not { } saved)
             return Result<EventSummary>.Failure(AppErrors.NotFound);
-        if (!Event.TryNormalize(ref name, date, saved.Date, time.GetUtcNow()))
+        if (!Event.TryNormalize(ref name, saved.Date, saved.Date, time.GetUtcNow()))
             return Result<EventSummary>.Failure(AppErrors.InvalidRequest);
 
-        return await store.UpdateAsync(eventId, name, date, cancellationToken)
+        return await store.RenameAsync(eventId, name, cancellationToken)
             ? await GetAsync(userId, eventId, cancellationToken)
             : Result<EventSummary>.Failure(AppErrors.NotFound);
     }

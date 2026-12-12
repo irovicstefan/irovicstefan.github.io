@@ -36,6 +36,7 @@ export default {
     details: 'Detalji',
     createdAt: 'Nalog napravljen',
     lastSignInAt: 'Poslednja prijava',
+    neverSignedIn: 'Još nema prijave',
     access: 'Pristup',
     accessNote: 'Promene važe od sledećeg zahteva ovog naloga.',
     selfNote: 'Ovo je vaš nalog. Vaš status ili admin ulogu mora da promeni drugi admin.',
@@ -123,7 +124,11 @@ export default {
     invitationText:
       'Poziv šaljemo organizatoru mejlom. Kada ga prihvati sa tom adresom, postaje vlasnik događaja i priprema goste i raspored.',
     acceptedText: 'Organizator priprema događaj. Goste i raspored vide samo članovi događaja.',
-    detailsOwned: 'Događajem sada upravlja organizator i on menja naziv i datum.',
+    name: 'Naziv događaja',
+    nameOwned: 'Menja ga organizator.',
+    nameDraft: 'Vi i objekat možete da ga menjate dok organizator ne prihvati poziv.',
+    dateDraft: 'Dogovaraju ga objekat i organizator.',
+    dateOwned: 'Dogovaraju ga objekat i organizator. Kada se promeni, vlasnici događaja dobijaju mejl.',
     venueInactiveText: 'Objekat je deaktiviran, pa poziv ne može da se pošalje. Prvo aktivirajte objekat.',
     edit: {
       action: 'Izmeni',
@@ -173,7 +178,8 @@ export default {
     createdOwnerAdded: 'Objekat {{ name }} je napravljen. Vlasnik je {{ email }} i obaveštenje je poslato mejlom.',
     createdOwnerNotNotified: 'Objekat {{ name }} je napravljen i {{ email }} je vlasnik, ali mejl sa obaveštenjem nije poslat.',
     createdInvited: 'Objekat {{ name }} je napravljen, a poziv za vlasnika je poslat na {{ email }}.',
-    createdNotSent: 'Objekat {{ name }} je napravljen, ali mejl sa pozivom za {{ email }} nije poslat. Pošaljite ga ponovo u tabeli članova.',
+    createdNotSent:
+      'Objekat {{ name }} je napravljen, ali mejl sa pozivom za {{ email }} nije poslat. Pošaljite ga ponovo u tabeli članova.',
     venue: 'Objekat',
     owners: 'Vlasnici',
     createdAt: 'Napravljen',
@@ -188,6 +194,7 @@ export default {
     notFoundText: 'Možda je uklonjen ili je link pogrešan.',
     createdAt: 'napravljen {{ date }}',
     details: 'Podaci objekta',
+    nameText: 'Naziv i grad menja samo administrator platforme; ostatak profila menjaju vlasnici objekta.',
     saved: 'Izmene objekta {{ name }} su sačuvane.',
     members: 'Članovi',
     membersNote:

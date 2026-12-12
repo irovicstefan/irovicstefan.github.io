@@ -27,72 +27,69 @@
       }}</app-status-badge>
     </header>
 
-    <section class="ep-surface-shell" aria-labelledby="admin-venue-details">
+    <form class="ep-surface-shell" aria-labelledby="admin-venue-details" [formGroup]="detailsForm" (ngSubmit)="saveDetails()">
       <div class="ep-surface-header">
         <div>
           <h2 id="admin-venue-details">{{ t('admin.venue.details') }}</h2>
         </div>
       </div>
-      <div class="ep-surface-body">
-        <form class="grid max-w-3xl gap-5" [formGroup]="detailsForm" (ngSubmit)="saveDetails()">
-          <div class="grid gap-5 md:grid-cols-2">
-            <div class="ep-field">
-              <label class="ep-field-label" for="admin-venue-detail-name">
-                {{ t('admin.venues.name') }}<span class="ep-field-required" aria-hidden="true">*</span>
-              </label>
-              <mat-form-field>
-                <input
-                  id="admin-venue-detail-name"
-                  matInput
-                  formControlName="name"
-                  required
-                  [maxlength]="nameMaxLength"
-                  [readonly]="running() === 'details'"
-                />
-                @if (detailsForm.controls.name.hasError('required')) {
-                  <mat-error>{{ t('admin.venues.nameRequired') }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
-            <div class="ep-field">
-              <label class="ep-field-label" for="admin-venue-detail-city">
-                {{ t('admin.venues.city') }}<span class="ep-field-required" aria-hidden="true">*</span>
-              </label>
-              <mat-form-field>
-                <input
-                  id="admin-venue-detail-city"
-                  matInput
-                  formControlName="city"
-                  required
-                  [maxlength]="cityMaxLength"
-                  [readonly]="running() === 'details'"
-                />
-                @if (detailsForm.controls.city.hasError('required')) {
-                  <mat-error>{{ t('admin.venues.cityRequired') }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
-            <app-venue-profile-fields
-              [form]="detailsForm.controls.profile"
-              idPrefix="admin-venue-profile"
+      <app-venue-profile-fields
+        class="ep-surface-body"
+        [form]="detailsForm.controls.profile"
+        idPrefix="admin-venue-profile"
+        [readonly]="running() === 'details'"
+      >
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <label for="admin-venue-detail-name">{{ t('admin.venues.name') }}</label>
+            <span>{{ t('admin.venue.nameText') }}</span>
+          </div>
+          <mat-form-field>
+            <input
+              id="admin-venue-detail-name"
+              matInput
+              formControlName="name"
+              required
+              [maxlength]="nameMaxLength"
               [readonly]="running() === 'details'"
             />
+            @if (detailsForm.controls.name.hasError('required')) {
+              <mat-error>{{ t('admin.venues.nameRequired') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+        <div class="ep-setting-field">
+          <div class="ep-setting-field-copy">
+            <label for="admin-venue-detail-city">{{ t('admin.venues.city') }}</label>
           </div>
-          <div>
-            <button
-              matButton="filled"
-              type="submit"
-              disabledInteractive
-              [disabled]="running() !== null || detailsForm.pristine"
-              [showProgress]="running() === 'details'"
-            >
-              <mat-spinner progressIndicator />
-              {{ t('common.save') }}
-            </button>
-          </div>
-        </form>
+          <mat-form-field>
+            <input
+              id="admin-venue-detail-city"
+              matInput
+              formControlName="city"
+              required
+              [maxlength]="cityMaxLength"
+              [readonly]="running() === 'details'"
+            />
+            @if (detailsForm.controls.city.hasError('required')) {
+              <mat-error>{{ t('admin.venues.cityRequired') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </app-venue-profile-fields>
+      <div class="ep-surface-footer">
+        <button
+          matButton="filled"
+          type="submit"
+          disabledInteractive
+          [disabled]="running() !== null || detailsForm.pristine"
+          [showProgress]="running() === 'details'"
+        >
+          <mat-spinner progressIndicator />
+          {{ t('common.save') }}
+        </button>
       </div>
-    </section>
+    </form>
 
     <app-team-manager
       [client]="team()"

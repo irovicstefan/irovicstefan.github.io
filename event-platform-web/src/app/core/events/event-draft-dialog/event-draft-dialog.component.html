@@ -1,7 +1,7 @@
 <form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
   <h2 mat-dialog-title>{{ t('eventDraft.title.' + mode) }}</h2>
   <mat-dialog-content>
-    <p class="ep-dialog-description">{{ t('eventDraft.intro.' + mode) }}</p>
+    <p class="ep-dialog-description">{{ t(owned ? 'eventDraft.intro.editOwned' : 'eventDraft.intro.' + mode) }}</p>
     <div class="ep-dialog-fields">
       @if (choosesVenue) {
         @if (venues.error()) {
@@ -48,7 +48,7 @@
             [maxlength]="nameMaxLength"
             [readonly]="saving()"
           />
-          <mat-hint>{{ t('eventDraft.nameHint') }}</mat-hint>
+          <mat-hint>{{ t(owned ? 'eventDraft.nameOwned' : 'eventDraft.nameHint') }}</mat-hint>
           @if (form.controls.name.hasError('required')) {
             <mat-error>{{ t('eventDraft.nameRequired') }}</mat-error>
           }
@@ -83,8 +83,14 @@
         <div class="ep-field">
           <label id="event-draft-hall-label" class="ep-field-label" for="event-draft-hall">{{ t('eventDraft.hall') }}</label>
           <mat-form-field>
-            <mat-select id="event-draft-hall" formControlName="hallId" aria-labelledby="event-draft-hall-label">
-              <mat-option value="">{{ t('eventDraft.hallLater') }}</mat-option>
+            <!-- None chosen: the venue chooses later on the event page. -->
+            <mat-select
+              id="event-draft-hall"
+              multiple
+              formControlName="hallIds"
+              aria-labelledby="event-draft-hall-label"
+              [placeholder]="t('eventDraft.hallLater')"
+            >
               @for (hall of halls.value(); track hall.id) {
                 <mat-option [value]="hall.id">{{ t('eventDraft.hallOption', { name: hall.name, seats: hall.seatCapacity }) }}</mat-option>
               }

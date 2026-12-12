@@ -15,15 +15,3 @@
     overflow-wrap: anywhere;
   }
 }
-
-// The name field with its save button; the button moves below the field on a narrow screen.
-.profile-name-field {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--ep-space-sm);
-
-  mat-form-field {
-    flex: 1 1 12rem;
-  }
-}

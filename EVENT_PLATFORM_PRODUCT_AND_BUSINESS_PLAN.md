@@ -314,7 +314,7 @@ MVP ne zahteva kompleksan CMS, billing engine ili full analytics platformu. Jedn
 | VEN-01 | Profil partnera | Naziv, logo, adresa, kontakt, fotografije, informacije o dolasku i parkingu. U MVP-u prvo adresa, kontakt telefon i email, kratak opis i informacije o dolasku i parkingu; organizator ih vidi u svom događaju. |
 | VEN-02 | Upravljanje događajima | Vlasnik objekta kreira nacrt za svoj objekat. Pregled i pretraga povezanih događaja po datumu. |
 | VEN-03 | Pozivanje organizatora | Vlasnik objekta ili platformski admin izdaje poziv za vlasnika konkretnog događaja. U prvoj verziji može da kopira link. Poziv može da istekne ili da se opozove. |
-| VEN-04 | Sale i izbor rasporeda | Vlasnik objekta crta šemu svake sale na mreži; pri kreiranju događaja bira salu, a događaj dobija sopstvenu kopiju šeme |
+| VEN-04 | Sale i izbor rasporeda | Vlasnik objekta crta šemu svake sale na mreži; događaju dodeljuje jednu ili više sala (npr. oba sprata), a događaj dobija sopstvenu kopiju šeme svake sale |
 | VEN-05 | Pregled gostiju | Ukupan broj, pretraga po imenu/stolu, neraspoređeni, otkazani/aktivni i relevantne napomene |
 | VEN-06 | Vizuelni raspored | Broj stolova, kapacitet, zauzetost, lista po stolu i mapa |
 | VEN-07 | Pregled obroka | Zbir po tipu i stolu, posebne napomene dostupne samo ovlašćenim osobama |
@@ -340,7 +340,7 @@ Restoran ne mora da ponovo crta salu za svaki događaj niti održava paralelne E
 | EVT-06 | Jezik događaja | Podrazumevani i dostupni jezici, prevod slobodnog teksta po potrebi, preview |
 | EVT-07 | Dashboard | Broj gostiju, zauzeta mesta, neraspoređeni, obroci, status rasporeda, objave i uplate |
 | EVT-08 | Preview i publishing | Mobilni preview, upozorenja za nedovršene podatke, objava/sakrivanje, link/QR, ponovna objava |
-| EVT-09 | Upravljanje životnim ciklusom | Promena datuma, otkazivanje, završetak, arhiviranje, izvoz i zahtev za brisanje |
+| EVT-09 | Upravljanje životnim ciklusom | Promena naziva, otkazivanje, završetak, arhiviranje, izvoz i zahtev za brisanje. Datum se dogovara sa objektom i menja ga objekat (19.1); kad objekat ili admin promeni datum događaja koji organizator već vodi, svaki vlasnik događaja dobija mejl sa novim i prethodnim datumom (usvojeno 12.12.2026). |
 
 ### 8.4. Guest Management — spisak gostiju
 
@@ -368,10 +368,11 @@ Restoran ne mora da ponovo crta salu za svaki događaj niti održava paralelne E
 - Na stolovima se podrazumevano vidi samo oznaka, da šema bude pregledna. Prekidač „Broj mesta na stolovima“ prikazuje i najveći broj mesta; izbor se pamti na uređaju (usvojeno 11.12.2026). Broj mesta je uvek i u listi stolova, u opisu izabranog stola i u zbiru sale.
 - Tehnički: editor koristi gridstack (kao DataBobIQ) i učitava se samo u portalima; mapa za čitanje je običan CSS grid iz istih podataka, pa ne opterećuje stranicu za goste.
 
-**Raspored događaja:** pri kreiranju događaja (ili kasnije) vlasnik objekta bira salu; ako objekat ima jednu salu, bira se automatski. Događaj dobija sopstvenu kopiju šeme. Dok nijedan gost nije raspoređen, kopija se može ponovo uzeti iz šeme sale. Podela posla:
+**Raspored događaja (više sala usvojeno 12.12.2026):** pri kreiranju događaja (ili kasnije) vlasnik objekta bira jednu ili više sala, npr. oba sprata; ako objekat ima jednu salu, bira se automatski. Događaj može biti i bez sale dok se ne odluči. Događaj dobija sopstvenu kopiju šeme svake dodeljene sale. Vlasnik objekta i admin dodaju sale objekta događaju i uklanjaju ih; „promena sale“ ne postoji: doda se druga sala, a stara ukloni (uklanjanje briše kopiju sa njenim stolovima, a kasnije neće biti dozvoljeno dok su za njenim stolovima raspoređeni gosti, P1-11). Svaka kopija ima svoju verziju, ponovno preuzimanje novije šeme svoje sale i ograničenje od 150 stavki. Ako objekat obriše salu, događaji zadržavaju njene kopije, a stranica događaja i stranica sale kažu da je sala obrisana iz objekta (novija šema se tada više ne nudi). Uz svaku salu događaja objekat vidi koliko stolova organizator koristi od ukupnog broja („Stolovi u upotrebi: 1 od 2“). Sale događaja prikazuju se po nazivu; ručni redosled (npr. prizemlje pre sprata) se ne uvodi sada. Ako ga pilot objekat zatraži, redosled se čuva na sali objekta, ne na događaju: vlasnik ga podešava u „Sale i rasporedi“ (strelicama, i tastaturom), a svi događaji ga prate (odluka 12.12.2026). Oznake stolova su jedinstvene samo unutar sale, pa se sa više sala sto uvek navodi sa salom („Terasa · 1“). Dok nijedan gost nije raspoređen, kopija se može ponovo uzeti iz šeme sale. Podela posla:
 
 | Radnja na rasporedu događaja | Organizator (vlasnik ili urednik događaja) | Vlasnik objekta i admin |
 |---|---|---|
+| Dodati salu objekta događaju i ukloniti je | ne | da |
 | Označiti sto kao „ne koristimo“ i vratiti ga | da | da |
 | Raspoređivati goste za stolove | da | ne |
 | Dati stolu naziv za ovaj događaj (npr. „Fotografi i muzika“), bez izmene sale | da | ne |
@@ -381,7 +382,7 @@ Organizator vidi sve stolove i ne mora sve da koristi. Broj ljudi za stolom je b
 
 **Rad organizatora:**
 
-- Vidi raspored sale koji je objekat izabrao (sopstvena kopija događaja) i isključi stolove koji mu ne trebaju.
+- Vidi sale koje je objekat dodelio događaju (svaka sa sopstvenom kopijom šeme), uz zbir sala, stolova u upotrebi i mesta preko svih sala, i isključi stolove koji mu ne trebaju.
 - Dodaj gosta na sto iz spiska, prevuci između stolova gde je praktično ili koristi dostupnu komandu iz menija (drag & drop ne sme biti jedini način).
 - Prikaz neraspoređenih gostiju, slobodnih mesta, zauzetosti i broja posebnih obroka po stolu.
 - Dodeljivanje pojedinačno ili za grupu; premeštanje gosta/grupe, uklanjanje dodele, pretraga i filtriranje.
@@ -671,6 +672,8 @@ Ovo su sintetički primeri za UX i testiranje, ne realni klijenti ili potvrđeni
 ### 14.4. Boje, font i izbor palete
 
 **Odluka (29.11.2026):** aplikacija (portali, restoran, doček, kuhinja) koristi paletu **„Šljiva“**: tamna šljiva kao glavna boja na toplim, skoro belim pozadinama. Utisak je miran i profesionalan, ali topliji i svečaniji od hladnog poslovnog izgleda. Paleta je izabrana poređenjem četiri predloga na pravim ekranima (Indigo, Šljiva, Žalfija, Ponoć i pesak). Sve boje prolaze kontrast prema WCAG 2.2 AA u svetloj i tamnoj temi. Boje statusa (zelena, narandžasta, crvena, plava) ne zavise od palete. „Event Platform“ je i dalje radni naziv; kada se izabere konačan brend, paleta se usklađuje sa njim.
+
+**Tamna tema (12.12.2026):** tamna tema je **„Šljiva i zlato“**, „večernje izdanje“ iste palete: pozadine tamne šljive i zlato boje šampanjca kao glavna boja (dugmad, izbor, fokus, linkovi, ivice stolova). Šljiva nosi brend u obe teme, a zlato tamnu temu čini svečanijom. Izabrana je poređenjem tri predloga na pravim ekranima (dublja šljiva sa roze, šljiva i zlato, šampanjac na crnoj). Zlato ostaje akcenat, nikad velika površina; izabrane stavke (trenutna stranica, izabrani red, izabrana opcija u grupi dugmadi) dobijaju svetliju šljivu, jer zlato preko šljive deluje mutno braon. U tamnoj temi je boja upozorenja narandžasta, da se ne pomeša sa zlatom. Sve boje prolaze kontrast prema WCAG 2.2 AA.
 
 **Font (29.11.2026):** naslovi i naziv aplikacije koriste **Lora**, topao i čitljiv serif. Tekst, dugmad, polja i tabele ostaju u sistemskom fontu, zbog čitljivosti i brzine. Lora je izabrana poređenjem sa Playfair Display i Cormorant Garamond na pravim ekranima: jasna je i na manjim naslovima, na telefonu i u tamnoj temi, i deluje svečano, ali ne samo „venčano“. Ima latinicu sa našim slovima i ćirilicu. Font se isporučuje sa našeg servera (bez spoljnih servisa) i preuzima se samo pismo koje stranica koristi.
 
@@ -1053,7 +1056,7 @@ Okvirne javne cene Hetzner Cloud-a za EU lokacije, novembar 2026, posle povećan
 
   Naslov sekcije nosi vrstu i naziv izabranog objekta, odnosno događaja; stavke prikazuju vrste, ne nazive, i bez podnaslova su. Sekcija se skuplja klikom i ostaje skupljena na tom uređaju, a sama se otvara kad korisnik pređe na njen objekat ili događaj. Sekcija trenutnog mesta prikazuje se i dok se članstva ne učitaju. Kasnije stavke događaja prate uključene module (14.2).
 - **Header bira na šta sekcije pokazuju.** Desno u header-u stoji naziv mesta na kom je korisnik (objekat, događaj ili Administracija; na ostalim stranicama „Radni prostori“), a meni nudi sva mesta na kojima radi: objekte, događaje (prvo predstojeći, pa prošli) i administraciju. Izbor objekta otvara njegov pregled i od tada sekcija Objekat pokazuje na njega; isto važi za događaj. Pamti se poslednji objekat i poslednji događaj, pa sekcija koja nije trenutna vodi tamo gde je korisnik poslednji put radio. Kad mesta ima više od osam, meni ima polje za pretragu. Izbor vidi svaki nalog koji radi bar na jednom mestu; nema linka za povratak u levoj navigaciji ni tabele objekata ili događaja (`/venues` i `/events` vode na početnu stranu, kao i brisanje događaja). Platformski admin pregled svih događaja ima u admin portalu (`/admin/events`), bez privatnih podataka događaja. Vlasnik objekta kreira događaj iz portala objekta, a platformski admin iz admin portala uz izbor objekta. Navigacija samo sakriva; API i dalje proverava pristup svakom objektu i događaju.
-- **Meni naloga i profil (usvojeno 11.12.2026).** Desno u header-u stoje inicijali prijavljenog naloga. Meni prikazuje ko je prijavljen (ime i email), Profil, Temu i Jezik (podmeniji) i Odjavu. Tema i jezik su lična podešavanja, pa ne zauzimaju mesto u header-u na telefonu; stranice bez naloga i dalje imaju dugme za jezik (javni sajt, prijava, greške), a doček i kuhinja i dugme za temu. Profil prikazuje ko je prijavljen, „Gde radite“ (objekti, događaji i administracija, sa ulogom; iz tima objekta ili događaja može se izaći sa „Napusti tim“, osim kad je korisnik poslednji vlasnik), ime, podešavanja ovog uređaja (jezik i tema) i odjavu sa ovog i sa svih drugih uređaja.
+- **Meni naloga i profil (usvojeno 11.12.2026, izmenjeno 12.12.2026).** Desno u header-u stoje dugmad za temu i jezik, pa inicijali prijavljenog naloga. Meni prikazuje ko je prijavljen (ime i email), Profil i Odjavu. Na telefonu (uži od 480px) tema i jezik prelaze u meni naloga (podmeniji), da bi izbor mesta zadržao prostor; na tabletu i računaru su u header-u, gde se brže menjaju. Stranice bez naloga i dalje imaju dugme za jezik (javni sajt, prijava, greške), a doček i kuhinja i dugme za temu. Profil prikazuje ko je prijavljen, „Gde radite“ (objekti, događaji i administracija, sa ulogom; iz tima objekta ili događaja može se izaći sa „Napusti tim“, osim kad je korisnik poslednji vlasnik), ime, podešavanja ovog uređaja (jezik i tema) i odjavu sa ovog i sa svih drugih uređaja.
 - **Pozivi koriste jedan URL** (`/invite/:token`). Vlasnik objekta ili platformski admin poziva vlasnika događaja, vlasnik događaja poziva saradnike, a vlasnik objekta ili admin poziva tim objekta. Token je opoziv i vremenski ograničen (18.2). Poziv se šalje mejlom na adresu osobe i važi samo za nalog sa tom adresom (16.9).
 - **Svi ekrani za upravljanje izgledaju isto (usvojeno 1.12.2026).** Svaki entitet ima listu i detalj. Lista je tabela sa pretragom, filterom statusa i glavnim dugmetom gore desno; klik na red otvara detalj. Detalj uvek ima isti redosled: zaglavlje sa nazivom i statusom, „Podaci“ (forma), zatim tabelarne sekcije, a na dnu opasne akcije (deaktivacija, brisanje).
 - **Ljudima se svuda upravlja istom tabelom „Članovi“** (tim objekta, saradnici događaja, organizator događaja u portalu objekta i u admin portalu, tim objekta u admin portalu). Kolone su Član (ime i email), Uloga i Status, plus meni akcija. Poziv koji čeka je red u istoj tabeli, sa adresom na koju je poslat, statusom „Poziv čeka“, rokom važenja i imenom onoga ko ga je napravio, i akcijama „Pošalji ponovo“ i „Opozovi“. Zaglavlje ima dugme „Pozovi“ i broj zauzetih mesta (npr. 4 / 10). Dugme otvara isti dijalog svuda: email i uloga, pa „Pošalji pozivnicu“; posle slanja dijalog nudi i link te pozivnice za kopiranje (16.9). U timu objekta admin istim dijalogom odmah dodaje postojeći nalog. Tabela i dijalog su zajedničke komponente, prikazane u `/design-system`.
@@ -1073,13 +1076,14 @@ Portal objekta (vlasnik) ili /admin → kreiranje nacrta i poziv organizatoru me
 mejl sa pozivom (ili isti link preko WhatsApp-a) → /invite/:token → prijava kodom na pozvanu adresu po potrebi (nalog nastaje pri prvoj prijavi) → „Prihvati poziv“ → portal događaja ili objekta
 /admin/venues → novi objekat: naziv, grad, email vlasnika → postojeći nalog odmah postaje vlasnik, inače mu stiže poziv
 Leva navigacija: sekcije Objekat, Događaj, Administracija (prema pristupu), na dnu Profil
-Meni naloga u header-u (inicijali): Profil, Tema ▸, Jezik ▸, Odjavi se (→ /)
+Header: tema, jezik, meni naloga (inicijali): Profil, (na telefonu: Tema ▸, Jezik ▸), Odjavi se (→ /)
 
 Raspored događaja (8.5):
-/venues/:venueId/events → „Novi događaj“ → sala (jedina se bira sama, ili „Izabraću kasnije“)
-/venues/:venueId/events/:eventId → „Sala“ → /venues/:venueId/events/:eventId/layout → kopija šeme, novija šema sale, promena sale, „ne koristimo“
-                     (admin isto: /admin/events/:eventId → /admin/events/:eventId/layout)
-/events/:eventId/seating → mapa i spisak stolova → izbor stola → naziv za događaj, „ne koristimo“ (vlasnik i urednik), zatim objekat
+/venues/:venueId/events → „Novi događaj“ → sale (jedina se bira sama; od više: jedna, više ili nijedna = „Izaberi kasnije“)
+/venues/:venueId/events/:eventId → „Sale“ → „Dodaj salu“ | ⋮ „Ukloni iz događaja“ | sala → /venues/:venueId/events/:eventId/layouts/:layoutId
+                     → kopija šeme te sale, novija šema sale, „ne koristimo“, „Ukloni iz događaja“
+                     (admin isto: /admin/events/:eventId → /admin/events/:eventId/layouts/:layoutId)
+/events/:eventId/seating → zbir preko svih sala → po sali mapa i spisak stolova → izbor stola → naziv za događaj, „ne koristimo“ (vlasnik i urednik), zatim objekat
 
 Aktivacija (plaćanje) i dan proslave:
 /venues/:venueId/events/:eventId → pre aktivacije samo osnovni podaci i brojevi, „Podseti organizatora“
@@ -1237,8 +1241,8 @@ Dijagram prikazuje konceptualne relacije, ne kompletnu fizičku šemu. U prvoj v
 | Event | ID, proizvoljan naziv, opcioni type code, datum/vreme, timezone, lifecycle, default locale, enabled modules |
 | EventMembership | Vlasnik/uređivač/čitalac i konkretna prava u jednom događaju, aktivnost i vreme nastanka |
 | EventVenueAccess | Veza događaja sa partnerskim objektom i opseg prava. Operativni pristup zahteva aktivno pravo korišćenja događaja. |
-| EventLayout | Raspored događaja (jedan po događaju): izvorna sala i verzija njene šeme u trenutku kopiranja (da se ponudi novija šema), vreme kopiranja, dimenzije mreže, verzija za proveru istovremenih izmena; kasnije potvrđene verzije |
-| EventLayoutItem | Sto ili orijentir događaja: kopija stavke šeme (poreklo opciono, po njemu ponovno preuzimanje iste sale zadržava izbore organizatora), oznaka, položaj, najveći broj mesta, oznaka posebnog stola, oznaka „ne koristimo“ i naziv stola za događaj (do 60 znakova) |
+| EventLayout | Kopija jedne sale za događaj (jedna po događaju i sali, sopstveni ID; usvojeno 12.12.2026): izvorna sala i verzija njene šeme u trenutku kopiranja (da se ponudi novija šema), vreme kopiranja, dimenzije mreže, verzija za proveru istovremenih izmena, meko brisanje pri uklanjanju sale iz događaja; kasnije potvrđene verzije |
+| EventLayoutItem | Sto ili orijentir jedne kopije sale (pripada svom EventLayout-u): kopija stavke šeme (poreklo opciono, po njemu ponovno preuzimanje iste sale zadržava izbore organizatora), oznaka, položaj, najveći broj mesta, oznaka posebnog stola, oznaka „ne koristimo“ i naziv stola za događaj (do 60 znakova) |
 | GuestGroup / Household | Porodica, grupa, domaćinstvo ili pratnja; naziv, opcioni RSVP grupni token kasnije |
 | Guest | Događaj, grupa opciono, originalno ime, status, kategorija, needsSeat, needsMeal, relevantne napomene |
 | TableAssignment | Guest, EventLayout, EventTable, opciona istorija; ne mora biti numerisana stolica |
@@ -1356,16 +1360,16 @@ Sale i raspored pre gostiju (usvojeno 1.12.2026). Organizator pre unosa gostiju 
 
 1. **Profil objekta (VEN-01, osnovno):** adresa, kontakt, kratak opis, dolazak i parking; menja vlasnik objekta (stavka „Profil objekta“) i admin, a organizator ih vidi na stranici „Raspored sedenja“ svog događaja.
 2. **Sale i šeme:** stavka „Sale i rasporedi“ u portalu objekta i sale u admin portalu: lista sala, detalj sale sa podacima, editorom na mreži i tabelom stolova.
-3. **Raspored događaja:** izbor sale pri kreiranju događaja ili kasnije, kopija šeme, editor za objekat; mapa i „ne koristimo“ za organizatora.
+3. **Raspored događaja:** izbor sala pri kreiranju događaja ili kasnije, kopija šeme svake sale, editor za objekat; mapa i „ne koristimo“ za organizatora.
 4. Zatim gosti (P1-09) i raspoređivanje za stolove (P1-11), sa brojem gostiju po stolu i upozorenjem na prekoračenje maksimuma.
 
 **Status:** faze 1–3 implementirane 11.12.2026. Raspored događaja radi u portalu objekta, u admin portalu i u portalu događaja:
 
-- Sala se bira u formi novog događaja (jedina sala sama, inače izbor ili „Izabraću kasnije“) ili kasnije na stranici događaja. Vlasnik objekta i admin na stranici rasporeda događaja menjaju kopiju šeme, preuzimaju noviju šemu iste sale (izbori organizatora ostaju) i menjaju salu (izbori se gube, uz potvrdu); koordinator raspored samo vidi.
-- Organizator na stranici „Raspored sedenja“ vidi salu, mapu i spisak stolova; sto bira klikom ili tastaturom. Vlasnik i urednik događaja daju stolu naziv za događaj i označavaju „ne koristimo“; posmatrač samo gleda. Nekorišćen sto ostaje na mapi (isprekidan) i ne ulazi u zbir stolova i mesta.
-- Uslov „dok nijedan gost nije raspoređen“ za ponovno preuzimanje i promenu sale (8.5) uvodi se sa raspoređivanjem gostiju (P1-11); do tada su obe radnje uvek dozvoljene.
+- Sale se biraju u formi novog događaja (jedina sala sama, inače jedna, više ili nijedna, „Izaberi kasnije“) ili kasnije na stranici događaja, u sekciji „Sale“ („Dodaj salu“, „Ukloni iz događaja“ uz potvrdu). Više sala po događaju implementirano 12.12.2026 (migracija `EventHalls`). Vlasnik objekta i admin na stranici rasporeda jedne sale menjaju kopiju šeme, preuzimaju noviju šemu iste sale (izbori organizatora ostaju) i uklanjaju salu iz događaja; koordinator raspored samo vidi.
+- Organizator na stranici „Raspored sedenja“ vidi zbir preko svih sala i, po sali, mapu i spisak stolova; sa više sala sto se navodi sa salom („Terasa · 1“). Sto bira klikom ili tastaturom. Vlasnik i urednik događaja daju stolu naziv za događaj i označavaju „ne koristimo“; posmatrač samo gleda. Nekorišćen sto ostaje na mapi (isprekidan) i ne ulazi u zbir stolova i mesta.
+- Uslov „dok nijedan gost nije raspoređen“ za ponovno preuzimanje i uklanjanje sale (8.5) uvodi se sa raspoređivanjem gostiju (P1-11); do tada su obe radnje uvek dozvoljene.
 
-Ograničenja, kao kod timova: najviše 10 sala po objektu i 150 stavki (stolova i orijentira) po šemi; vrednosti su u podešavanjima API-ja.
+Ograničenja, kao kod timova: najviše 10 sala po objektu i 150 stavki (stolova i orijentira) po šemi, kao i po kopiji sale u događaju; vrednosti su u podešavanjima API-ja.
 
 Sopstvena prijava pre faze 3 (usvojeno 8.12.2026). Pošto se baza ionako briše, prijava iz 16.8 radi se pre rasporeda događaja, u fazama koje se pojedinačno proveravaju:
 
@@ -1383,7 +1387,7 @@ Pozivi mejlom pre faze 3 (usvojeno 8.12.2026). Pozivi iz 16.9 rade se pre raspor
 Brisanje, deaktivacija i pristup:
 
 - Brisanje je uvek logičko: red ostaje u bazi sa vremenom brisanja i nalogom koji je brisao (`deleted_at_utc`, `deleted_by_user_id`) i više se nigde ne prikazuje. Nijedan red se ne briše fizički; strani ključevi to i ne dozvoljavaju. Uklanjanje člana deaktivira članstvo, a opoziv poziva ga označava kao opozvan.
-- Naziv i datum nacrta menja vlasnik objekta ili admin, samo dok organizator ne prihvati poziv. Posle toga događajem upravlja organizator: u podešavanjima događaja menja naziv i datum i briše događaj (EVT-09; samo `Owner`). Događaj briše i vlasnik objekta, jer ga je on napravio, i pre i posle prihvatanja poziva (usvojeno 1.12.2026), kao i admin, radi podrške i čišćenja (ADM-09). Kad događaj ima organizatora, potvrda brisanja kaže da organizator i saradnici gube pristup. Brisanje događaja opoziva sve njegove pozive koji čekaju.
+- Naziv nacrta menja vlasnik objekta ili admin, samo dok organizator ne prihvati poziv; posle toga naziv menja organizator. Datum se dogovara sa objektom, pa ga menjaju vlasnik objekta i admin, i pre i posle prihvatanja poziva; organizator ga vidi u podešavanjima događaja, ali ga ne menja (usvojeno 12.12.2026). Kad se datum promeni posle prihvatanja, svaki aktivni vlasnik događaja dobija poseban mejl: objekat, naziv događaja, novi i prethodni datum i link na događaj. Mejl je na jeziku onoga ko menja datum, jer nalog još ne čuva jezik (isto kao obaveštenje članu tima objekta). Ako slanje ne uspe, promena ostaje, a greška se beleži u log; urednici i posmatrači ne dobijaju mejl. Organizator u podešavanjima događaja menja naziv i briše događaj (EVT-09; samo `Owner`). Događaj briše i vlasnik objekta, jer ga je on napravio, i pre i posle prihvatanja poziva (usvojeno 1.12.2026), kao i admin, radi podrške i čišćenja (ADM-09). Kad događaj ima organizatora, potvrda brisanja kaže da organizator i saradnici gube pristup. Brisanje događaja opoziva sve njegove pozive koji čekaju.
 - Objekat briše samo admin i samo ako objekat nema događaja (npr. napravljen greškom). Objekat sa događajima se deaktivira.
 - Deaktiviran objekat se ne otvara timu objekta. Linkovi za poziv organizatoru koji čekaju se opozivaju, jer tim više ne može sam da ih opozove; ponovna aktivacija ih ne vraća. Za događaj neaktivnog objekta ne može se napraviti novi link. Organizatori zadržavaju svoje događaje (6.2).
 - Deaktiviran nalog nema pristup nigde; članstva ostaju i vraćaju se ponovnom aktivacijom. Obrisan objekat ili događaj ne daje pristup nikome.

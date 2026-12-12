@@ -4,7 +4,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { filter, finalize } from 'rxjs';
-import { EventLayoutDetail, EventLayoutEntry } from '../../../../core/events/layout/event-layout.types';
+import { EventLayoutEntry, EventLayouts, tableLabelIn } from '../../../../core/events/layout/event-layout.types';
+import { isHallTable } from '../../../../core/venues/halls/hall-rules';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { problemMessage } from '../../../../core/http/problem-message';
 import { isPrototypeEvent } from '../../../../core/prototype/prototype-data';
@@ -20,9 +21,10 @@ import {
 import { EventTablePlanComponent } from '../../components/event-table-plan/event-table-plan.component';
 import { EventSummary, EventsApi } from '../../data-access/events.api';
 
-// Seating for the event's members (plan 8.5): the tables of the hall the venue chose for the event
-// (its own copy of the hall scheme), then the venue (VEN-01). Owners and editors name tables for the
-// event and leave out the ones they do not need; viewers read. Assigning guests to tables follows
+// Seating for the event's members (plan 8.5): the tables of every hall the venue gave the event (each
+// its own copy of the hall scheme), one section per hall with the totals over all halls on top, then the
+// venue (VEN-01). With several halls tables are named with their hall ("Terasa · 1"). Owners and
+// editors name tables for the event and leave out the ones they do not need; viewers read. Assigning guests to tables follows
 // with the guest list (P1-09, P1-11).
 @Component({
   selector: 'app-event-seating-page',
@@ -57,29 +59,41 @@ export class EventSeatingPage {
   protected readonly venueProblem = computed(() => getApiProblemDetails(this.venue.error()));
   protected readonly noVenue = computed(() => this.venueProblem()?.status === 404);
 
-  protected readonly layout = rxResource({ params: this.realEventId, stream: ({ params }) => this.api.getLayout(params) });
-  protected readonly layoutProblem = computed(() => getApiProblemDetails(this.layout.error()));
-  // 404: the venue has not chosen the hall yet.
-  protected readonly noHall = computed(() => this.layoutProblem()?.status === 404);
+  protected readonly layouts = rxResource({ params: this.realEventId, stream: ({ params }) => this.api.getLayouts(params) });
+  protected readonly layoutsProblem = computed(() => getApiProblemDetails(this.layouts.error()));
+  protected readonly severalHalls = computed(() => (this.layouts.value()?.layouts.length ?? 0) > 1);
+  // Over all halls; only tables in use count their seats.
+  protected readonly totals = computed(() => {
+    const layouts = this.layouts.value()?.layouts ?? [];
+    const tables = layouts.flatMap(({ items }) => items.filter(({ type }) => isHallTable(type)));
+    const used = tables.filter(({ isUnused }) => !isUnused);
+    return {
+      halls: layouts.length,
+      used: used.length,
+      total: tables.length,
+      seats: used.reduce((sum, { maxSeats }) => sum + (maxSeats ?? 0), 0),
+    };
+  });
   protected readonly saving = signal(false);
 
   protected rename(table: EventLayoutEntry): void {
     if (this.saving()) return;
 
     const eventId = this.eventId();
+    const label = this.labelOf(table);
     this.dialog
-      .open<EventTableNameDialogComponent, EventTableNameDialogData, EventLayoutDetail>(EventTableNameDialogComponent, {
-        data: { table, save: (name) => this.api.setTableName(eventId, table.id, name) },
+      .open<EventTableNameDialogComponent, EventTableNameDialogData, EventLayouts>(EventTableNameDialogComponent, {
+        data: { table, label, save: (name) => this.api.setTableName(eventId, table.id, name) },
         width: '32rem',
         maxWidth: 'calc(100vw - 2rem)',
       })
       .afterClosed()
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe((layout) => {
-        this.layout.set(layout);
-        const name = layout.items.find(({ id }) => id === table.id)?.name;
+      .subscribe((layouts) => {
+        this.layouts.set(layouts);
+        const name = layouts.layouts.flatMap(({ items }) => items).find(({ id }) => id === table.id)?.name;
         this.notification.success(
-          this.transloco.translate(name ? 'eventPortal.seating.named' : 'eventPortal.seating.nameRemoved', { label: table.label, name }),
+          this.transloco.translate(name ? 'eventPortal.seating.named' : 'eventPortal.seating.nameRemoved', { label, name }),
         );
       });
   }
@@ -88,6 +102,7 @@ export class EventSeatingPage {
     if (this.saving()) return;
 
     const isUnused = !table.isUnused;
+    const label = this.labelOf(table);
     this.saving.set(true);
     this.api
       .setTableUnused(this.eventId(), table.id, isUnused)
@@ -96,19 +111,23 @@ export class EventSeatingPage {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (layout) => {
-          this.layout.set(layout);
-          this.notification.success(
-            this.transloco.translate(isUnused ? 'halls.markedUnused' : 'halls.markedUsed', {
-              label: table.label,
-            }),
-          );
+        next: (layouts) => {
+          this.layouts.set(layouts);
+          this.notification.success(this.transloco.translate(isUnused ? 'halls.markedUnused' : 'halls.markedUsed', { label }));
         },
         error: (error: unknown) => {
           this.notification.error(problemMessage(error, this.transloco));
           // The venue removed the table or the hall meanwhile.
-          if (getApiProblemDetails(error)?.status === 404) this.layout.reload();
+          if (getApiProblemDetails(error)?.status === 404) this.layouts.reload();
         },
       });
+  }
+
+  // With several halls a table is named with its hall.
+  private labelOf(table: EventLayoutEntry): string {
+    const hall = this.severalHalls()
+      ? this.layouts.value()?.layouts.find(({ items }) => items.some(({ id }) => id === table.id))?.hall.name
+      : null;
+    return tableLabelIn(hall ?? null, table.label);
   }
 }

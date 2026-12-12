@@ -10,17 +10,19 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Observable, finalize } from 'rxjs';
 import { getApiProblemDetails } from '../../../../core/http/api-problem-details';
 import { problemMessage } from '../../../../core/http/problem-message';
-import { EventLayoutDetail, EventLayoutEntry, eventTableNameMaxLength } from '../../../../core/events/layout/event-layout.types';
+import { EventLayoutEntry, EventLayouts, eventTableNameMaxLength } from '../../../../core/events/layout/event-layout.types';
 import { ErrorStateComponent } from '../../../../shared/ui/error-state/error-state.component';
 
 export interface EventTableNameDialogData {
   readonly table: EventLayoutEntry;
-  // Saves the name (null removes it) and answers with the changed layout.
-  readonly save: (name: string | null) => Observable<EventLayoutDetail>;
+  // How the table is named on the page, with its hall when the event has several.
+  readonly label: string;
+  // Saves the name (null removes it) and answers with all halls.
+  readonly save: (name: string | null) => Observable<EventLayouts>;
 }
 
 // Names a table for this event only (plan 8.5), e.g. "Photographers and band"; the hall keeps its
-// label. An empty name removes it. Closes with the changed layout and stays open, with the typed name,
+// label. An empty name removes it. Closes with all halls and stays open, with the typed name,
 // when saving fails.
 @Component({
   selector: 'app-event-table-name-dialog',
@@ -38,7 +40,7 @@ export interface EventTableNameDialogData {
 })
 export class EventTableNameDialogComponent {
   private readonly destroyRef = inject(DestroyRef);
-  private readonly dialogRef = inject<MatDialogRef<EventTableNameDialogComponent, EventLayoutDetail>>(MatDialogRef);
+  private readonly dialogRef = inject<MatDialogRef<EventTableNameDialogComponent, EventLayouts>>(MatDialogRef);
   private readonly transloco = inject(TranslocoService);
   protected readonly data = inject<EventTableNameDialogData>(MAT_DIALOG_DATA);
 
@@ -68,7 +70,7 @@ export class EventTableNameDialogComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (layout) => this.dialogRef.close(layout),
+        next: (layouts) => this.dialogRef.close(layouts),
         error: (error: unknown) => {
           this.errorMessage.set(problemMessage(error, this.transloco));
           this.traceId.set(getApiProblemDetails(error)?.traceId);

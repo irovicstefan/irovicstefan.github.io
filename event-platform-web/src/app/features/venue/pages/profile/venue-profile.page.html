@@ -17,31 +17,33 @@
       <button matButton="outlined" type="button" (click)="profile.reload()">{{ t('common.retry') }}</button>
     </app-error-state>
   } @else if (profile.value(); as profile) {
-    <section class="ep-surface-shell" aria-labelledby="venue-profile-details">
-      <div class="ep-surface-header">
-        <div>
-          <h2 id="venue-profile-details">{{ profile.name }}</h2>
-          <p>{{ t(isOwner() ? 'venuePortal.profile.ownerText' : 'venuePortal.profile.ownerOnly') }}</p>
+    @if (isOwner()) {
+      <form class="ep-surface-shell" aria-labelledby="venue-profile-details" [formGroup]="form" (ngSubmit)="save()">
+        <div class="ep-surface-header">
+          <div>
+            <h2 id="venue-profile-details">{{ profile.name }}</h2>
+            <p>{{ t('venuePortal.profile.ownerText') }}</p>
+          </div>
         </div>
-      </div>
-      <div class="ep-surface-body">
-        @if (isOwner()) {
-          <form class="grid max-w-3xl gap-5" [formGroup]="form" (ngSubmit)="save()">
-            <div class="grid gap-5 md:grid-cols-2">
-              <app-venue-profile-fields [form]="form" idPrefix="venue-profile" [readonly]="saving()" />
-            </div>
-            <div>
-              <button matButton="filled" type="submit" disabledInteractive [disabled]="saving() || form.pristine" [showProgress]="saving()">
-                <mat-spinner progressIndicator />
-                {{ t('common.save') }}
-              </button>
-            </div>
-          </form>
-        } @else {
-          <app-venue-profile-view [profile]="profile" />
-        }
-      </div>
-    </section>
+        <app-venue-profile-fields class="ep-surface-body" [form]="form" idPrefix="venue-profile" [readonly]="saving()" />
+        <div class="ep-surface-footer">
+          <button matButton="filled" type="submit" disabledInteractive [disabled]="saving() || form.pristine" [showProgress]="saving()">
+            <mat-spinner progressIndicator />
+            {{ t('common.save') }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <section class="ep-surface-shell" aria-labelledby="venue-profile-details">
+        <div class="ep-surface-header">
+          <div>
+            <h2 id="venue-profile-details">{{ profile.name }}</h2>
+            <p>{{ t('venuePortal.profile.ownerOnly') }}</p>
+          </div>
+        </div>
+        <app-venue-profile-view class="ep-surface-body" [profile]="profile" />
+      </section>
+    }
   } @else {
     <app-loading-state />
   }

@@ -11,7 +11,9 @@ import { HallItemComponent } from '../hall-item/hall-item.component';
 //
 // `selectable`: saved tables are buttons that pick a table (`pick`) by click, Enter or Space, and the
 // picked one (`selectedId`) is marked; the parent shows its details and actions, and `focusTable()`
-// brings a table picked elsewhere (a list) into view. `legend` explains the marks the map uses (plan 8.5),
+// brings a table picked elsewhere (a list) into view. A click on an empty part of the map (or on a
+// landmark) and Escape anywhere in the map ask to clear the selection (`clear`), as in the hall editor;
+// the focus stays where it was. `legend` explains the marks the map uses (plan 8.5),
 // drawn with the same items: a special table and, in an event's copy, an unused one.
 const legendSample = { id: null, label: null, x: 0, y: 0, width: 1, height: 1, maxSeats: null } as const;
 const legendEntries: readonly {
@@ -46,6 +48,7 @@ export class HallMapComponent {
   readonly selectedId = input<string | null>(null);
   readonly legend = input(false, { transform: booleanAttribute });
   readonly pick = output<HallSchemeItem>();
+  readonly clear = output<void>();
 
   protected readonly stats = computed(() => tableStats(this.items()));
   // Only the marks the map shows.
@@ -66,6 +69,20 @@ export class HallMapComponent {
 
   protected describe(item: HallSchemeItem): string {
     return describeHallItem(item, (key, params) => this.transloco.translate(key, params));
+  }
+
+  // Clicks on a table pick it instead.
+  protected onMapClick(event: MouseEvent): void {
+    if (this.selectedId() !== null && !(event.target as Element).closest('.hall-map-pick')) {
+      this.clear.emit();
+    }
+  }
+
+  protected onMapEscape(event: Event): void {
+    if (this.selectable() && this.selectedId() !== null) {
+      event.preventDefault();
+      this.clear.emit();
+    }
   }
 
   protected onKeydown(event: KeyboardEvent, item: HallSchemeItem): void {

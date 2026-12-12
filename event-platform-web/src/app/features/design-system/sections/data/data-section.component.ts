@@ -20,6 +20,7 @@ import { TeamInviteDialogComponent, TeamInviteDialogData } from '../../../../sha
 import { TeamTableComponent } from '../../../../shared/ui/team-table/team-table.component';
 import { HallEditorComponent, HallTableUse } from '../../../../core/venues/halls/hall-editor/hall-editor.component';
 import { HallMapComponent } from '../../../../core/venues/halls/hall-map/hall-map.component';
+import { isHallTable } from '../../../../core/venues/halls/hall-rules';
 import { HallLayoutRequest, HallScheme, HallSchemeItem } from '../../../../core/venues/halls/hall.types';
 import { Team, TeamInvitation, TeamInviteResult, TeamMember, TeamRoleChange } from '../../../../shared/ui/team-table/team.types';
 import { DsExampleComponent } from '../../components/ds-example/ds-example.component';
@@ -139,8 +140,23 @@ export class DataSectionComponent {
 
   // Hall scheme editor: saving keeps the draft in the page only.
   protected readonly hall = signal<HallScheme>(sampleHall);
-  // Read-only map with picking (the organizer's tables).
+  // Read-only map with picking (the organizer's tables), and its tables behind a disclosure.
   protected readonly pickedHallItem = signal<HallSchemeItem | null>(null);
+  protected readonly hallTables = computed(() => this.hall().items.filter(({ type }) => isHallTable(type)));
+  protected readonly hallListOpen = signal(false);
+  protected readonly hallListColumns = ['table', 'seats'];
+
+  // A table picked in the list: the map scrolls to it and the selection bar shows it.
+  protected showHallPick(map: HallMapComponent, item: HallSchemeItem): void {
+    this.pickedHallItem.set(item);
+    if (item.id) map.focusTable(item.id);
+  }
+
+  // As on the seating page: the bar disappears with the selection, so the focus goes back to the table.
+  protected clearHallPick(map: HallMapComponent, item: HallSchemeItem): void {
+    this.pickedHallItem.set(null);
+    if (item.id) map.focusTable(item.id);
+  }
 
   protected markHallTable({ id, isUnused }: HallTableUse): void {
     this.hall.update((hall) => ({ ...hall, items: hall.items.map((item) => (item.id === id ? { ...item, isUnused } : item)) }));

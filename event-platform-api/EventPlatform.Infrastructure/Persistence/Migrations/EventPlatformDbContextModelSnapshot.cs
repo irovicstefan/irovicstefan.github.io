@@ -529,9 +529,10 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("EventPlatform.Application.Features.Seating.EventLayout", b =>
                 {
-                    b.Property<Guid>("EventId")
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
-                        .HasColumnName("event_id");
+                        .HasColumnName("id");
 
                     b.Property<int>("Columns")
                         .HasColumnType("integer")
@@ -540,6 +541,18 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CopiedAtUtc")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("copied_at_utc");
+
+                    b.Property<DateTimeOffset?>("DeletedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at_utc");
+
+                    b.Property<Guid?>("DeletedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by_user_id");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("event_id");
 
                     b.Property<Guid>("HallId")
                         .HasColumnType("uuid")
@@ -557,11 +570,19 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("version");
 
-                    b.HasKey("EventId")
+                    b.HasKey("Id")
                         .HasName("pk_event_layouts");
+
+                    b.HasIndex("DeletedByUserId")
+                        .HasDatabaseName("ix_event_layouts_deleted_by_user_id");
 
                     b.HasIndex("HallId")
                         .HasDatabaseName("ix_event_layouts_hall_id");
+
+                    b.HasIndex("EventId", "HallId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_event_layouts_event_id_hall_id")
+                        .HasFilter("deleted_at_utc IS NULL");
 
                     b.ToTable("event_layouts", (string)null);
                 });
@@ -581,9 +602,9 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("deleted_by_user_id");
 
-                    b.Property<Guid>("EventId")
+                    b.Property<Guid>("EventLayoutId")
                         .HasColumnType("uuid")
-                        .HasColumnName("event_id");
+                        .HasColumnName("event_layout_id");
 
                     b.Property<int>("Height")
                         .HasColumnType("integer")
@@ -639,8 +660,8 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                     b.HasIndex("DeletedByUserId")
                         .HasDatabaseName("ix_event_layout_items_deleted_by_user_id");
 
-                    b.HasIndex("EventId")
-                        .HasDatabaseName("ix_event_layout_items_event_id");
+                    b.HasIndex("EventLayoutId")
+                        .HasDatabaseName("ix_event_layout_items_event_layout_id");
 
                     b.HasIndex("SourceItemId")
                         .HasDatabaseName("ix_event_layout_items_source_item_id");
@@ -860,9 +881,15 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("EventPlatform.Application.Features.Seating.EventLayout", b =>
                 {
+                    b.HasOne("EventPlatform.Application.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("DeletedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_event_layouts_users_deleted_by_user_id");
+
                     b.HasOne("EventPlatform.Application.Features.Events.Event", null)
-                        .WithOne()
-                        .HasForeignKey("EventPlatform.Application.Features.Seating.EventLayout", "EventId")
+                        .WithMany()
+                        .HasForeignKey("EventId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_event_layouts_events_event_id");
@@ -885,10 +912,10 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
 
                     b.HasOne("EventPlatform.Application.Features.Seating.EventLayout", null)
                         .WithMany()
-                        .HasForeignKey("EventId")
+                        .HasForeignKey("EventLayoutId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
-                        .HasConstraintName("fk_event_layout_items_event_layouts_event_id");
+                        .HasConstraintName("fk_event_layout_items_event_layouts_event_layout_id");
 
                     b.HasOne("EventPlatform.Application.Features.Halls.HallItem", null)
                         .WithMany()

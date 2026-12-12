@@ -43,8 +43,10 @@ export default {
   },
   hallPick: {
     title: 'Hall map with a picked table',
-    hint: "The read-only map (CSS grid, no editor library) where tables are buttons: click, Enter or Space picks one, and the selection bar (.ep-selection-bar) under the map names it next to its actions. The legend explains the marks the map shows (special, not used). The organizer's seating page names tables and marks them as not used from there; the same actions are in the table list's menu.",
+    hint: "The read-only map (CSS grid, no editor library) where tables are buttons: click, Enter or Space picks one, and the selection bar (.ep-selection-bar) under the map names it next to its actions. A click on an empty part of the map, Escape or × clears the selection (from the bar the focus goes back to the table). The legend explains the marks the map shows (special, not used). The organizer's seating page names tables and marks them as not used from there; the same actions are in the table list's menu. The list repeats the map as text, so it is closed behind a disclosure (.ep-disclosure: a text button with aria-expanded and a turning chevron, as in the hall editor); a table picked there is shown on the map.",
     clear: 'Clear the selection',
+    showList: 'Show the list of tables ({{ count }})',
+    list: 'Tables of the sample hall',
   },
   team: {
     title: 'Members and invitations',
@@ -127,6 +129,9 @@ export default {
     accountMenu: 'Account menu and avatar',
     accountMenuHint:
       'The signed-in account at the end of the header: who is signed in, the profile, the theme and language (submenus) and signing out. Shown here: the initials button (.ep-avatar-button) and app-avatar in its sizes: small in the header, medium in the menu, large on the profile. Pages without an account show the theme and language buttons instead.',
+    textLinks: 'Text links',
+    textLinksText:
+      'A name that opens its page, a phone number or an email address is the primary color and underlined, so it does not rely on color alone. Buttons, link lists and navigation style their anchors themselves.',
     linkList: 'Link list',
     eventMeta: '{{ guests }} guests · {{ tables }} tables',
     active: 'Activated',
@@ -210,16 +215,22 @@ export default {
   },
   surfaces: {
     title: 'Surfaces and settings',
-    hint: 'Cards group related content; settings rows put the explanation next to the control.',
+    hint: 'Cards group related content. A settings row puts the explanation on the left and the field, value or action on the right; a field saved on its own has its button next to it (.ep-setting-field-control), a value that is only shown uses .ep-setting-field-value.',
     eventSettings: 'Event settings',
     eventSettingsHint: 'Basic information shown to guests.',
-    save: 'Save changes',
     eventName: 'Event name',
     eventNameHint: 'Shown as the title of the guest page.',
+    venue: 'Venue',
+    venueHint: 'Set when the venue creates the event.',
     defaultLanguage: 'Default language',
     defaultLanguageHint: 'Guests see this language first and can switch.',
     guestPage: 'Guest page',
     guestPageHint: 'Guests can open the page with the link or QR code.',
+    profile: 'Venue profile',
+    profileHint: 'Several rows saved together: one Save in the footer of the surface (.ep-surface-footer).',
+    phone: 'Phone',
+    arrival: 'Arrival and parking',
+    arrivalHint: 'E.g. entrance, parking spaces, public transport.',
     dangerZone: 'Account and deletion',
     dangerZoneHint:
       'Rows with one action each (app-setting-action). Destructive actions are red text buttons at the bottom of a detail page.',

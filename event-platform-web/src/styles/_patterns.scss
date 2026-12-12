@@ -121,6 +121,17 @@
   line-height: var(--ep-line-height-small);
 }
 
+// The closing actions of a surface whose body is one form of several rows (the venue profile): the
+// save button at the end, where the reader finishes the form.
+.ep-surface-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ep-space-sm);
+  padding: var(--ep-space-sm) var(--ep-space-md);
+  border-top: 1px solid var(--ep-color-border);
+}
+
 .ep-surface-header,
 .ep-table-toolbar {
   display: flex;
@@ -407,6 +418,28 @@
   background: var(--ep-color-surface-subtle);
 }
 
+// Disclosure: a text button closing a surface that shows and hides a secondary block, e.g. the list that
+// repeats a map as text (hall editor, the organizer's tables). The chevron turns with aria-expanded, so
+// the open state lives in one place:
+// <div class="ep-disclosure">
+//   <button matButton="text" class="ep-button-sm" aria-controls="list-id" [attr.aria-expanded]="open()" (click)="…">
+//     <mat-icon class="ep-disclosure-chevron" aria-hidden="true" svgIcon="keyboard_arrow_down" />…
+//   </button>
+// </div>
+// <div id="list-id" [hidden]="!open()">…</div>
+.ep-disclosure {
+  padding: var(--ep-space-xs) var(--ep-space-md);
+  border-block-start: 1px solid var(--ep-color-border);
+}
+
+.ep-disclosure-chevron {
+  transition: transform var(--ep-motion-duration-fast);
+}
+
+[aria-expanded='true'] .ep-disclosure-chevron {
+  transform: rotate(180deg);
+}
+
 // Notifications
 
 .ep-snackbar--success {
@@ -508,7 +541,8 @@ h2[mat-dialog-title]::before {
   width: 100%;
 }
 
-// Label-and-control rows for settings pages (event settings, venue profile).
+// Label-and-control rows for settings pages (profile, event settings): the explanation on the left,
+// the field, value or action on the right; one column on a narrow screen.
 .ep-setting-fields {
   display: grid;
 }
@@ -549,6 +583,25 @@ h2[mat-dialog-title]::before {
 
 .ep-setting-field mat-form-field {
   width: 100%;
+}
+
+// A field saved on its own (the profile name, the event name): the field with its save button, which
+// moves below the field on a narrow column.
+.ep-setting-field-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ep-space-sm);
+
+  mat-form-field {
+    flex: 1 1 12rem;
+  }
+}
+
+// A value that is shown only (the account email, a date the venue changes).
+.ep-setting-field-value {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 39.99rem) {

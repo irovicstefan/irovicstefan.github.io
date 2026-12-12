@@ -1,15 +1,9 @@
 Review and improve the Event Platform as it is implemented today: find and fix real problems, improve the UI/UX where there is clear room for it, and refactor or reorganize code where that makes the product better. This is a quality pass on existing functionality, not a new feature.
 
-Optional focus for this run: "last 3 commits : event layout seating plan"
+## Focus
+Focus for this run: "all functionalities related to uncommitted changes + other functionalities that rely on those uncommitted changes"
 
-## Budget
-My usage limit is tight, and you cannot see it, so work in small steps where stopping at any point loses little:
-- Scope: review only the focus area above. If the focus is empty, do not review the whole product: name the 2–3 areas most worth reviewing, with one sentence each, and stop.
-- Do not use subagents or parallel reviewers. Do the review yourself.
-- Read only the files of the area in scope; no repository-wide scans.
-- Browser: walk only the flows in scope, once at 390px and once at desktop. Check the dark theme only on screens you change. Take screenshots only when you need to look at something.
-- Report at most 10 items, highest impact first. Then stop and wait, even if I said to implement directly.
-- Implement one group at a time (for example bugs 1–3). After each group, run the builds and tests once, write a two-line status (done / remaining) and wait for "continue".
+Context: NOCNI_IZVESTAJ.md describes tonight's changes and the decisions already made (date changed by venue/admin only, name by the organizer after acceptance, date email to event owners in the language of whoever changes the date, halls ordered by name, no "change hall"). Do not reopen these; report only if the implementation contradicts them. NOCNI_PLAN.md and NOCNI_IZVESTAJ.md are working notes, not part of the review.
 
 ## Before you start
 - Read AGENTS.md (root, event-platform-web/, event-platform-api/) and the web docs (docs/ARCHITECTURE.md, docs/UI_ARCHITECTURE.md). They are binding.
@@ -38,7 +32,7 @@ Improve through the design system. When a pattern is missing, add it once global
 
 ## Refactoring and reorganization
 - You are free to refactor anything that clearly improves correctness, clarity or maintainability: naming, responsibilities, layer boundaries, duplicated logic, dead code, misplaced files, stale comments, outdated docs.
-- Treat the database as if it does not exist yet. There are no production data to protect. If the data model, entity names, constraints or relationships should be different, change them. You may propose replacing the existing migrations with one clean initial migration. Do not create or apply migrations yourself: tell me the exact command to run (from the repo root, with full -p/-s paths).
+- Treat the database as if it does not exist yet. There are no production data to protect. If the data model, entity names, constraints or relationships should be different, change them. You may propose replacing the existing migrations with one clean initial migration. Do not create or apply migrations yourself: tell me the exact command to run (from the repo root, with full -p/-s paths). EventHalls is already applied to the dev DB; if you propose one clean initial migration, include the exact steps to reset the dev DB.
 - API contracts between the API and the web app may change too; update both sides together.
 - Follow AGENTS.md: no speculative abstractions, no new layers, stores, facades or generic CRUD without a concrete need. Promote code to shared only when it is reused for real. Keep each refactor scoped to a real benefit, and say what that benefit is.
 

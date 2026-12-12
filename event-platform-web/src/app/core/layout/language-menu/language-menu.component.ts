@@ -8,7 +8,8 @@ import { LanguageService } from '../../i18n/language.service';
 
 // The language choice: a button with the active language that opens the list of languages. On every
 // page without an account (public site, sign-in, error page, the staff header), so the language can be
-// changed before signing in; signed-in pages choose it in the account menu and on the profile.
+// changed before signing in, and in the signed-in header; on a phone that header moves it into the
+// account menu. The profile also holds it.
 @Component({
   selector: 'app-language-menu',
   imports: [MatButtonModule, MatIconModule, MatMenuModule, TranslocoDirective],

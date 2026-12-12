@@ -3,6 +3,9 @@
     <div>
       <h1>{{ t('navigation.seating') }}</h1>
       <p>{{ t('eventPortal.seating.intro') }}</p>
+      @if (severalHalls()) {
+        <p>{{ t('eventPortal.seating.totals', totals()) }}</p>
+      }
     </div>
   </header>
 
@@ -11,35 +14,38 @@
   } @else if (noVenue()) {
     <app-empty-state icon="storefront" [title]="t('eventPortal.seating.noVenue')" />
   } @else {
-    @if (noHall()) {
-      <section class="ep-surface-shell" aria-labelledby="event-seating-tables">
-        <div class="ep-surface-header">
-          <div>
-            <h2 id="event-seating-tables">{{ t('eventPortal.seating.tables') }}</h2>
-          </div>
-        </div>
-        <app-empty-state
-          icon="table_restaurant"
-          [title]="t('eventPortal.seating.tablesPending')"
-          [description]="t('eventPortal.seating.tablesPendingText')"
-        />
-      </section>
-    } @else if (layout.error()) {
+    @if (layouts.error()) {
       <app-error-state
         [title]="t('eventPortal.seating.tablesLoadError')"
-        [description]="layoutProblem()?.detail || t('common.loadFailed')"
-        [traceId]="layoutProblem()?.traceId"
+        [description]="layoutsProblem()?.detail || t('common.loadFailed')"
+        [traceId]="layoutsProblem()?.traceId"
       >
-        <button matButton="outlined" type="button" (click)="layout.reload()">{{ t('common.retry') }}</button>
+        <button matButton="outlined" type="button" (click)="layouts.reload()">{{ t('common.retry') }}</button>
       </app-error-state>
-    } @else if (layout.value(); as layout) {
-      <app-event-table-plan
-        [layout]="layout"
-        [canEdit]="canEdit()"
-        [busy]="saving()"
-        (rename)="rename($event)"
-        (toggleUse)="toggleUse($event)"
-      />
+    } @else if (layouts.value(); as current) {
+      @for (layout of current.layouts; track layout.id) {
+        <app-event-table-plan
+          [layout]="layout"
+          [canEdit]="canEdit()"
+          [hallInNames]="severalHalls()"
+          [busy]="saving()"
+          (rename)="rename($event)"
+          (toggleUse)="toggleUse($event)"
+        />
+      } @empty {
+        <section class="ep-surface-shell" aria-labelledby="event-seating-tables">
+          <div class="ep-surface-header">
+            <div>
+              <h2 id="event-seating-tables">{{ t('eventPortal.seating.tables') }}</h2>
+            </div>
+          </div>
+          <app-empty-state
+            icon="table_restaurant"
+            [title]="t('eventPortal.seating.tablesPending')"
+            [description]="t('eventPortal.seating.tablesPendingText')"
+          />
+        </section>
+      }
     } @else {
       <app-loading-state />
     }
@@ -60,9 +66,7 @@
             <p>{{ t('eventPortal.seating.venueText') }}</p>
           </div>
         </div>
-        <div class="ep-surface-body">
-          <app-venue-profile-view [profile]="venue" />
-        </div>
+        <app-venue-profile-view class="ep-surface-body" [profile]="venue" />
       </section>
     }
   }

@@ -6,13 +6,6 @@ namespace EventPlatform.Infrastructure.Persistence;
 // (RowLocks.LockEventAsync) in their transaction.
 internal static class EventWrites
 {
-    internal static Task<int> UpdateEventDetailsAsync(
-        this EventPlatformDbContext db, Guid eventId, string name, DateOnly date, CancellationToken cancellationToken) =>
-        db.Events.Where(item => item.Id == eventId)
-            .ExecuteUpdateAsync(setters => setters
-                .SetProperty(item => item.Name, name)
-                .SetProperty(item => item.Date, date), cancellationToken);
-
     // Soft delete; every pending invitation to the event stops working with it. Memberships stay as
     // a record but grant nothing, because the event is filtered out.
     internal static async Task SoftDeleteEventAsync(

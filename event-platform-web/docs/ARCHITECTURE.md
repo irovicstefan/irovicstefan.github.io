@@ -29,7 +29,7 @@ One Angular application and one deployment serve every user group (plan 16.6, 16
 - **One invitation URL** (`/invite/:token`) covers a venue inviting an organizer, an organizer inviting a collaborator and a venue inviting staff.
 - **Reception and kitchen use a link with a PIN, not an account** (plan 16.7, 18.2). The venue coordinator creates one link per role for one event; it expires the day after the event and can be revoked. Reception sees names and tables only; the kitchen sees meal counts per table and in total, without names. Venue owners and coordinators sign in.
 - **Activation (the organizer's payment) unlocks the event-day features** (plan 8.11): the venue's guest list, seating and exports, reception and kitchen links, the organizer's exports and the guest page. Before activation the venue sees only the basics and counts (no names, seating or meal totals).
-- The header's account menu (who is signed in, Profile, Theme, Language, Sign out) is available on every signed-in page; the product name links to `/`, the start page.
+- The header's theme and language buttons and account menu (who is signed in, Profile, Sign out; on a phone also Theme and Language) are available on every signed-in page; the product name links to `/`, the start page.
 
 ### Route groups in app.routes.ts
 
@@ -56,13 +56,13 @@ header switcher → venue | event | Administration
 / (signed in) → start page
 /  →  "See an example" → /e/k7Qm2xP9 (guest page skeleton)
 /invite/demo → "Accept invitation" → /events/demo
-Side navigation: Venue, Event, Administration sections (by access), Profile at the bottom; header account menu → Profile | Theme ▸ | Language ▸ | Sign out
+Side navigation: Venue, Event, Administration sections (by access), Profile at the bottom; header: theme, language, account menu → Profile | (phone: Theme ▸ | Language ▸) | Sign out
 
 Event layout (plan 8.5):
-/venues/:venueId/events → "New event" → hall (the only one is chosen, or "Choose later")
-/venues/:venueId/events/:eventId → "Hall" → …/layout: the event's copy in the scheme editor, newer hall scheme, change of hall
-                                   (admin: /admin/events/:eventId → /admin/events/:eventId/layout)
-/events/:eventId/seating → map and table list → pick a table → name for the event, "Mark as not used" (owner, editor)
+/venues/:venueId/events → "New event" → halls (the only one is taken; of several, any number, none = later)
+/venues/:venueId/events/:eventId → "Halls" → …/layouts/:layoutId: one hall's copy in the scheme editor, newer hall scheme, removal
+                                   (admin: /admin/events/:eventId → /admin/events/:eventId/layouts/:layoutId)
+/events/:eventId/seating → per hall: map and table list (totals over all halls) → pick a table → name for the event, "Mark as not used" (owner, editor)
 
 Activation and the event day:
 /venues/demo/events/demo → locked: basics and counts, "Remind the organizer"
@@ -87,8 +87,8 @@ src/
     │   │                           profile form and view; hall types and rules, HallsClient, hall list and page, scheme editor
     │   │                           (gridstack, lazy stylesheet) and read-only map (CSS grid, tables can be picked); scopes `halls`, `venueProfile`
     │   ├── events/                 the venue's view of an event (VenueEvent) and the event draft dialog of the venue and admin
-    │   │                           portals; scope `eventDraft`. `layout/`: the event's copy of a hall scheme (plan 8.5), with
-    │   │                           EventLayoutClient, hall choice dialog, hall section and layout screen; scope `eventLayout`
+    │   │                           portals; scope `eventDraft`. `layout/`: the event's copies of its halls' schemes (plan 8.5),
+    │   │                           with EventLayoutClient, add-hall dialog, halls section and layout screen; scope `eventLayout`
     │   ├── teams/                  TeamClient and app-team-manager (venue team, event collaborators, admin)
     │   ├── workspaces/             memberships, start page, last used workspace, navigation sections and switcher
     │   ├── config/                 APP_CONFIG (API base URL)

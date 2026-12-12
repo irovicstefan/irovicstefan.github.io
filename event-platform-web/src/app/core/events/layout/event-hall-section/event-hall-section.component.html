@@ -4,31 +4,74 @@
       <h2 id="event-hall-heading">{{ t('eventLayout.section') }}</h2>
       <p>{{ t('eventLayout.sectionIntro') }}</p>
     </div>
-    @if (!layout() && canManage()) {
-      <button matButton="outlined" type="button" class="ep-button-sm" disabledInteractive [disabled]="disabled()" (click)="chooseHall()">
-        <mat-icon aria-hidden="true" svgIcon="table_restaurant"></mat-icon>
-        {{ t('eventLayout.chooseHall') }}
+    @if (canManage()) {
+      <button
+        #addButton
+        matButton="outlined"
+        type="button"
+        class="ep-button-sm"
+        disabledInteractive
+        [disabled]="busy()"
+        (click)="addHall()"
+      >
+        <mat-icon aria-hidden="true" svgIcon="add"></mat-icon>
+        {{ t('eventLayout.addHall') }}
       </button>
     }
   </div>
   <div class="ep-surface-body">
-    @if (layout(); as current) {
+    @if (halls().length) {
       <ul class="ep-link-list">
-        <li>
-          <a class="ep-link-list-item" [routerLink]="layoutLink()">
-            <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="table_restaurant"></mat-icon>
-            <span class="ep-link-list-copy">
-              <strong>{{ current.hallName }}</strong>
-              <span class="ep-link-list-meta">{{
-                t('eventLayout.summary', { tables: current.tableCount, seats: current.seatCapacity })
-              }}</span>
-            </span>
-            <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
-          </a>
-        </li>
+        @for (hall of halls(); track hall.layoutId) {
+          <li [class.ep-link-list-row]="canManage()">
+            <a class="ep-link-list-item" [routerLink]="layoutLink(hall)">
+              <mat-icon class="ep-link-list-icon" aria-hidden="true" svgIcon="table_restaurant"></mat-icon>
+              <span class="ep-link-list-copy">
+                <strong>{{ hall.hallName }}</strong>
+                <span class="ep-link-list-meta">{{
+                  t('eventLayout.summary', { used: hall.usedTableCount, total: hall.tableCount, seats: hall.seatCapacity })
+                }}</span>
+                @if (hall.isHallDeleted) {
+                  <span class="ep-link-list-meta">{{ t('eventLayout.deleted') }}</span>
+                }
+              </span>
+              @if (!canManage()) {
+                <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
+              }
+            </a>
+            @if (canManage()) {
+              <div class="ep-link-list-actions">
+                <button
+                  matIconButton
+                  type="button"
+                  disabledInteractive
+                  [disabled]="busy()"
+                  [attr.aria-label]="t('eventLayout.actionsFor', { name: hall.hallName })"
+                  [matMenuTriggerFor]="hallMenu"
+                  [matMenuTriggerData]="{ $implicit: hall }"
+                >
+                  @if (removing() === hall.layoutId) {
+                    <mat-spinner diameter="20" />
+                  } @else {
+                    <mat-icon aria-hidden="true" svgIcon="more_vert"></mat-icon>
+                  }
+                </button>
+              </div>
+            }
+          </li>
+        }
       </ul>
     } @else {
       <p class="m-0 ep-text-muted">{{ t(canManage() ? 'eventLayout.noHallText' : 'eventLayout.noHallReader') }}</p>
     }
   </div>
+
+  <mat-menu #hallMenu="matMenu" xPosition="before">
+    <ng-template matMenuContent let-hall>
+      <button mat-menu-item type="button" class="ep-menu-item-danger" (click)="remove(hall)">
+        <mat-icon aria-hidden="true" svgIcon="delete"></mat-icon>
+        <span>{{ t('eventLayout.remove.action') }}</span>
+      </button>
+    </ng-template>
+  </mat-menu>
 </section>

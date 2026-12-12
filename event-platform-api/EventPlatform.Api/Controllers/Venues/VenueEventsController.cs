@@ -32,7 +32,7 @@ public sealed class VenueEventsController(VenueAccess access, VenueEventService 
         if (await access.DenyAsync(this, venueId, ApiAuthorization.ManageVenue, cancellationToken) is { } denied)
             return denied;
 
-        var result = await events.CreateAsync(venueId, request.Name, request.Date!.Value, request.HallId, account.Id, cancellationToken);
+        var result = await events.CreateAsync(venueId, request.Name, request.Date!.Value, request.HallIds, account.Id, cancellationToken);
         return result.IsSuccess
             ? CreatedAtAction(nameof(Get), new { venueId, eventId = result.Value.Id }, result.Value)
             : ApiProblems.ToActionResult(HttpContext, result.Error);
@@ -43,7 +43,8 @@ public sealed class VenueEventsController(VenueAccess access, VenueEventService 
         await access.DenyAsync(this, venueId, ApiAuthorization.ReadVenue, cancellationToken) ??
         (await events.GetAsync(eventId, venueId, cancellationToken)).ToActionResult(this);
 
-    // Only while no organizer owns the event (409 EVENT_HAS_OWNER).
+    // The date always (it is agreed with the venue); the name only while no organizer owns the event
+    // (409 EVENT_HAS_OWNER when it changes).
     [HttpPut("{eventId:guid}")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
@@ -51,7 +52,7 @@ public sealed class VenueEventsController(VenueAccess access, VenueEventService 
     public async Task<ActionResult<VenueEvent>> Update(
         Guid venueId, Guid eventId, EventDetailsRequest request, CancellationToken cancellationToken) =>
         await access.DenyAsync(this, venueId, ApiAuthorization.ManageVenue, cancellationToken) ??
-        (await events.UpdateAsync(eventId, venueId, request.Name, request.Date!.Value, cancellationToken)).ToActionResult(this);
+        (await events.UpdateAsync(eventId, venueId, request.Name, request.Date!.Value, CultureInfo.CurrentUICulture, cancellationToken)).ToActionResult(this);
 
     // Soft delete, also of an event the organizer already owns (plan 19.1); its members lose access.
     [HttpDelete("{eventId:guid}")]

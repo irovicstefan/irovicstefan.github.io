@@ -13,24 +13,26 @@ $ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberatio
 
   // Color
   // Brand palette "Plum" (chosen 29.11.2026): a deep plum on warm off-white neutrals, calm and
-  // professional with a festive touch. Other palettes may follow later (docs/UI_ARCHITECTURE.md).
-  --ep-color-primary: light-dark(#8a2f5f, #f0a8cc);
-  --ep-color-primary-hover: light-dark(#74264f, #f6c4dc);
-  --ep-color-primary-pressed: light-dark(#5f1f41, #fadbe9);
-  --ep-color-on-primary: light-dark(#ffffff, #3d0f27);
-  --ep-color-canvas: light-dark(#fffdfb, #161214);
-  --ep-color-surface: light-dark(#ffffff, #1e191b);
-  --ep-color-surface-subtle: light-dark(#f8f4f1, #2a2326);
-  --ep-color-text: light-dark(#1f1a1c, #ede6e8);
-  --ep-color-text-muted: light-dark(#6b5f63, #b9adb1);
-  --ep-color-text-disabled: light-dark(#aaa0a3, #7a6f73);
-  --ep-color-icon: light-dark(#574b50, #cbbfc3);
-  --ep-color-border: light-dark(#ece5e1, #382f33);
-  --ep-color-border-strong: light-dark(#d8cec9, #4f4449);
+  // professional with a festive touch. Its dark theme, "Plum and gold" (12.12.2026), is an evening
+  // edition: midnight plum surfaces with a champagne gold accent, so the primary changes hue between
+  // the themes on purpose. Other palettes may follow later (docs/UI_ARCHITECTURE.md).
+  --ep-color-primary: light-dark(#8a2f5f, #e7c482);
+  --ep-color-primary-hover: light-dark(#74264f, #efd5a2);
+  --ep-color-primary-pressed: light-dark(#5f1f41, #f5e3c0);
+  --ep-color-on-primary: light-dark(#ffffff, #2a1d05);
+  --ep-color-canvas: light-dark(#fffdfb, #140a11);
+  --ep-color-surface: light-dark(#ffffff, #1d1019);
+  --ep-color-surface-subtle: light-dark(#f8f4f1, #2a1724);
+  --ep-color-text: light-dark(#1f1a1c, #f7ecf1);
+  --ep-color-text-muted: light-dark(#6b5f63, #c8b1bd);
+  --ep-color-text-disabled: light-dark(#aaa0a3, #7d6473);
+  --ep-color-icon: light-dark(#574b50, #dac4cf);
+  --ep-color-border: light-dark(#ece5e1, #3a2232);
+  --ep-color-border-strong: light-dark(#d8cec9, #533246);
   // Boundaries that identify a control (field outlines, unchecked checkbox, toggle track):
   // at least 3:1 against canvas, surface and subtle surface (WCAG 1.4.11).
-  --ep-color-border-accessible: light-dark(#8f8287, #7d7176);
-  --ep-color-focus: light-dark(#8a2f5f, #f0a8cc);
+  --ep-color-border-accessible: light-dark(#8f8287, #93708a);
+  --ep-color-focus: light-dark(#8a2f5f, #e7c482);
   --ep-color-danger: light-dark(#b42318, #ffb4ab);
   --ep-color-danger-border: light-dark(#fecdca, #7f3a35);
   --ep-color-danger-surface: light-dark(#fef3f2, #331d1c);
@@ -38,15 +40,23 @@ $ep-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberatio
   --ep-color-success: light-dark(#067647, #89d185);
   --ep-color-success-border: light-dark(#abefc6, #315a35);
   --ep-color-success-surface: light-dark(#ecfdf3, #172b1a);
-  --ep-color-warning: light-dark(#b54708, #f4bf75);
-  --ep-color-warning-border: light-dark(#fedf89, #6b512d);
-  --ep-color-warning-surface: light-dark(#fffaeb, #302510);
+  // In the dark theme warning is orange rather than amber, so it is not mistaken for the gold accent.
+  --ep-color-warning: light-dark(#b54708, #f7a067);
+  --ep-color-warning-border: light-dark(#fedf89, #74401f);
+  --ep-color-warning-surface: light-dark(#fffaeb, #331c10);
   --ep-color-info: light-dark(#175cd3, #abc7ff);
   --ep-color-info-border: light-dark(#b2ddff, #3c5f8f);
   --ep-color-info-surface: light-dark(#eff8ff, #18263c);
-  --ep-color-action-hover: light-dark(rgb(138 47 95 / 7%), rgb(240 168 204 / 12%));
-  --ep-color-action-pressed: light-dark(rgb(138 47 95 / 14%), rgb(240 168 204 / 20%));
-  --ep-color-navigation-selected: var(--ep-color-action-hover);
+  --ep-color-action-hover: light-dark(rgb(138 47 95 / 7%), rgb(231 196 130 / 11%));
+  --ep-color-action-pressed: light-dark(rgb(138 47 95 / 14%), rgb(231 196 130 / 19%));
+  // A table on a hall scheme: tables are what the scheme is about, so they get a fill of their own
+  // that sits with the palette (the dark theme's plum), not a status color.
+  --ep-color-table-surface: light-dark(#eff8ff, #331a2c);
+  // Selected states are a lighter plum in the dark theme, not a gold tint: gold mixed into plum turns
+  // muddy brown, and the gold stays for actions. `navigation-selected` marks the current page and
+  // selected rows, `selected` the chosen option of a button group.
+  --ep-color-navigation-selected: light-dark(rgb(138 47 95 / 7%), #3b2135);
+  --ep-color-selected: light-dark(rgb(138 47 95 / 14%), #4a2a42);
 
   // Radius
   --ep-radius-0: 0;

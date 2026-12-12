@@ -77,7 +77,6 @@ export class VenueEventPage {
   readonly venue = input.required<VenueSummary>({ alias: 'workspace' });
   protected readonly canManage = computed(() => this.venue().role === 'owner');
   // Name and date belong to the venue only until an organizer owns the event (plan 6.2).
-  protected readonly canEditDraft = computed(() => this.canManage() && this.venueEvent.value()?.organizers.length === 0);
   // Owners delete the event also once an organizer owns it; then the warning names who loses access.
   protected readonly deleteKey = computed(() =>
     this.venueEvent.value()?.organizers.length ? 'venuePortal.deleteOwned' : 'venuePortal.delete',
