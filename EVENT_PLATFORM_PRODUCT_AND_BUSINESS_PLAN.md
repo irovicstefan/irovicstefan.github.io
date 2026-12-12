@@ -345,15 +345,15 @@ Restoran ne mora da ponovo crta salu za svaki događaj niti održava paralelne E
 ### 8.4. Guest Management — spisak gostiju
 
 - Ručni unos, izmena, kopiranje i uklanjanje gosta; više osoba može imati isto ime i prezime.
-- Ime i prezime ili alternativna oznaka; kontakt je opcion i uglavnom nije potreban za samu pretragu stola.
-- Grupisanje porodica/domaćinstava, prijatelja, kolega, pratnje, proizvoljnih grupa; grupa nije isto što i sto.
-- Podrška za odrasle, decu i bebe; odvojeno od tipa menija i potrebe za mestom. Dodatni statusi dolaska mogu biti ručno evidentirani (npr. nepoznato, očekuje se, ne dolazi), i pre automatizovanog RSVP-a.
+- Jedno polje za ime: ime i prezime ili oznaka (npr. „Fotograf“), ne odvojeno ime i prezime. Kontakt se ne čuva; za pretragu stola nije potreban, a manje ličnih podataka je bezbednije (usvojeno 12.12.2026).
+- Bez grupa gostiju (usvojeno 12.12.2026): porodica je više gostiju, a raspoređivanje radi i za više označenih gostiju odjednom. Grupe (domaćinstva) se ponovo razmatraju sa RSVP-om (faza 2), ako jedan odgovor za celo domaćinstvo to zatraži.
+- Kategorija: odrasli, dete, beba, angažovani; odvojeno od tipa menija i potrebe za mestom. Aplikacija predlaže „treba mesto“ i „treba obrok“ prema kategoriji (beba: ni jedno ni drugo), a organizator ih menja (npr. beba u stolici za hranjenje). Status dolaska organizator vodi ručno, pre RSVP-a: očekuje se (podrazumevano), nepoznato, ne dolazi (usvojeno 12.12.2026).
 - Vrsta osobe „angažovani“ (fotograf, snimatelj, bend, DJ, koordinator), odvojeno od podele na odrasle, decu i bebe: zauzima mesto i obrok, pa ulazi u potrebna mesta i broj obroka, ali ne ulazi u broj pozvanih, ne dobija pozivnicu i ne učestvuje u RSVP-u. Raspoređuje se za sto kao bilo koji gost (usvojeno 11.12.2026).
-- Gost koji dolazi sa pratnjom: imenovani ili još neimenovani pratilac; svaki zauzet fizički položaj mora biti uračunat. Ne duplirati pratnju u zbiru.
-- Unos obroka, organizacionih napomena i potrebe za pristupačnim mestom kada je neophodno. Privatne beleške organizatora odvojiti od napomena koje vidi restoran.
-- Pretraga, sortiranje i filter po grupi, statusu, obroku i stolu; masovne akcije uz potvrdu.
-- Excel (.xlsx) i CSV import: preuzimanje šablona, mapiranje očekivanih kolona, pregled pre uvoza, upozorenje o duplikatima i neispravnim redovima, jasan rezultat i mogućnost ispravke. Podržati srpska slova i UTF-8.
-- Duplikat imena nije automatski ista osoba; ponuditi proveru, ne automatsko spajanje. Definisati šta znači ponovno učitavanje istog fajla i omogućiti bezbedan import bez nenamernog dupliranja.
+- Pratnja je poseban gost sa opisnim nazivom (npr. „Pratnja (Marko Marković)“), bez veze sa drugim gostom; kad se ime sazna, naziv se izmeni. Tako se svako zauzeto mesto i obrok računa tačno jednom, bez dupliranja (usvojeno 12.12.2026).
+- Obrok po gostu (8.6) i dve odvojene napomene: napomena za objekat (vidi je restoran kad vidi spisak) i privatna beleška, koju vidi samo tim događaja. Potreba za pristupačnim mestom dodaje se kad zatreba (usvojeno 12.12.2026).
+- Pretraga, sortiranje i filter po kategoriji, statusu, obroku i stolu; masovne akcije uz potvrdu (promena statusa, brisanje, kasnije dodela stola).
+- **Odloženo (12.12.2026), za sada se ne radi:** Excel (.xlsx) i CSV import: preuzimanje šablona, mapiranje očekivanih kolona, pregled pre uvoza, upozorenje o duplikatima i neispravnim redovima, jasan rezultat i mogućnost ispravke. Podržati srpska slova i UTF-8.
+- Duplikat imena nije automatski ista osoba; ponuditi proveru, ne automatsko spajanje. Za import (odložen) definisati šta znači ponovno učitavanje istog fajla i omogućiti bezbedan import bez nenamernog dupliranja.
 - Export spiska i rasporeda uz autorizaciju; zaštititi CSV/Excel od formula ubačenih kroz imena ili napomene.
 - Pravilo otkazivanja: gost koji ne dolazi ne zauzima aktivno mesto ili obrok; zadržavanje istorije i ponovno aktiviranje moraju biti dosledni.
 
@@ -386,7 +386,7 @@ Organizator vidi sve stolove i ne mora sve da koristi. Broj ljudi za stolom je b
 - Vidi sale koje je objekat dodelio događaju (svaka sa sopstvenom kopijom šeme), uz zbir sala, stolova u upotrebi i mesta preko svih sala, i isključi stolove koji mu ne trebaju.
 - Dodaj gosta na sto iz spiska, prevuci između stolova gde je praktično ili koristi dostupnu komandu iz menija (drag & drop ne sme biti jedini način).
 - Prikaz neraspoređenih gostiju, slobodnih mesta, zauzetosti i broja posebnih obroka po stolu.
-- Dodeljivanje pojedinačno ili za grupu; premeštanje gosta/grupe, uklanjanje dodele, pretraga i filtriranje.
+- Dodeljivanje pojedinačno ili za više označenih gostiju odjednom; premeštanje, uklanjanje dodele, pretraga i filtriranje.
 - Upozorenje pri prekoračenju kapaciteta i pokušaju duple dodele; predlog je da se takva verzija ne potvrđuje dok se greške ne reše. Fizički kapacitet (najveći broj mesta) menja samo objekat.
 - Pregled sale, detalji stola na klik, prikaz legende i oznaka stolova, mogućnost zumiranja/pomeranja na manjim ekranima.
 - Na početku dodeljujemo **sto**, ne tačnu numerisanu stolicu; numerisane stolice mogu se dodati kada postoji potreba.
@@ -856,7 +856,7 @@ Predložene funkcionalne granice:
 | Identity & Access | Korisnici, članstva, pozivi, autorizacija, bezbedne sesije |
 | Venues | Partneri, lokacije, sale, šabloni i osoblje |
 | Events | Životni ciklus, vlasništvo, povezivanje partnera, moduli i podešavanja |
-| Guests | Osobe, grupe/domaćinstva, import/export i statusi |
+| Guests | Osobe (bez grupa), kategorije, statusi i obroci; import/export kasnije |
 | Seating | Kopije rasporeda, stolovi, dodele, kapacitet i verzije |
 | Meals | Tipovi obroka, izbor, zbirni i radni izveštaji |
 | Timeline & Information | Aktivnosti, lokacije, prilagodljive sekcije |
@@ -1208,7 +1208,6 @@ erDiagram
     EVENT_LAYOUT ||--o{ EVENT_TABLE : contains
     EVENT ||--o{ GUEST_GROUP : has
     EVENT ||--o{ GUEST : has
-    GUEST_GROUP o|--o{ GUEST : groups
     EVENT_TABLE ||--o{ TABLE_ASSIGNMENT : seats
     GUEST ||--o{ TABLE_ASSIGNMENT : assigned
     EVENT ||--o{ EVENT_MEAL_TYPE : offers
@@ -1244,8 +1243,7 @@ Dijagram prikazuje konceptualne relacije, ne kompletnu fizičku šemu. U prvoj v
 | EventVenueAccess | Veza događaja sa partnerskim objektom i opseg prava. Operativni pristup zahteva aktivno pravo korišćenja događaja. |
 | EventLayout | Kopija jedne sale za događaj (jedna po događaju i sali, sopstveni ID; usvojeno 12.12.2026): izvorna sala i verzija njene šeme u trenutku kopiranja (da se ponudi novija šema), vreme kopiranja, dimenzije mreže, verzija za proveru istovremenih izmena, meko brisanje pri uklanjanju sale iz događaja; kasnije potvrđene verzije |
 | EventLayoutItem | Sto ili orijentir jedne kopije sale (pripada svom EventLayout-u): kopija stavke šeme (poreklo opciono, po njemu ponovno preuzimanje iste sale zadržava izbore organizatora), oznaka, položaj, najveći broj mesta, oznaka posebnog stola, oznaka „ne koristimo“ i naziv stola za događaj (do 60 znakova) |
-| GuestGroup / Household | Porodica, grupa, domaćinstvo ili pratnja; naziv, opcioni RSVP grupni token kasnije |
-| Guest | Događaj, grupa opciono, originalno ime, status, kategorija, needsSeat, needsMeal, relevantne napomene |
+| Guest | Događaj, ime (jedno polje, kako je uneto), kategorija (odrasli, dete, beba, angažovani), status dolaska, needsSeat, needsMeal, obrok i kratka napomena uz „ostalo“, napomena za objekat, privatna beleška, meko brisanje; bez grupe i kontakta (12.12.2026) |
 | TableAssignment | Guest, EventLayout, EventTable, opciona istorija; ne mora biti numerisana stolica |
 | EventMealType | Stabilan code, lokalizovani naziv, opcioni venue default, dostupnost, naplativost prema dogovoru |
 | MealChoice | Izbor gosta (može biti polje Guest u MVP-u ili posebna tabela ako je potrebno više izbora) |
@@ -1328,7 +1326,7 @@ Najveći poslovni rizik nije da dizajn nema dovoljno efekata, nego da gost ne mo
 |---|---|---|
 | 1 | Foundation | Repo, CI/CD, baza, Identity, autorizacija, i18n i design system |
 | 2 | Venues & Events | Vlasnik objekta ili platformski admin kreira nacrt za partnerski objekat. Organizator prihvata poziv i postaje vlasnik događaja. |
-| 3 | Guests & Meals | Unos/import, grupe, statusi, meniji, validacija i brojanje |
+| 3 | Guests & Meals | Ručni unos, statusi, meniji, validacija i brojanje (bez grupa; import odložen, 12.12.2026) |
 | 4 | Seating | Šema sale na mreži, kopija za događaj, dodela, tabela, mapa, kapacitet i konkurentne izmene |
 | 5 | Timeline & Information | Protokol, lokacije, sekcije, teme i prevodi sadržaja |
 | 6 | Publishing & Guest UI | Preview, QR, objava, ograničeni lookup, mobilni UI i fallback jezici |
@@ -1371,6 +1369,15 @@ Sale i raspored pre gostiju (usvojeno 1.12.2026). Organizator pre unosa gostiju 
 - Uslov „dok nijedan gost nije raspoređen“ za ponovno preuzimanje, vraćanje na šemu sale i uklanjanje sale (8.5) uvodi se sa raspoređivanjem gostiju (P1-11); do tada su obe radnje uvek dozvoljene.
 
 Ograničenja, kao kod timova: najviše 10 sala po objektu i 150 stavki (stolova i orijentira) po šemi, kao i po kopiji sale u događaju; vrednosti su u podešavanjima API-ja.
+
+Gosti (P1-09) posle rasporeda događaja (usvojeno 12.12.2026), u fazama koje se pojedinačno proveravaju:
+
+1. **Model i API:** gost (8.4, 17.2), spisak sa brojačima (8.5 „Važni brojači“), dodavanje, izmena, brisanje i masovne radnje (status, brisanje). Spisak vide svi članovi događaja, a menjaju ga vlasnici i urednici. Objekat i admin vide samo brojeve, nikad imena (8.2). Najviše 1.000 gostiju po događaju, u podešavanjima API-ja (`GuestLimits`). Urađeno 12.12.2026.
+2. **Stranica „Gosti“** u portalu događaja: tabela sa pretragom, filterima i brojačima, dodavanje i izmena gosta, masovne radnje. Urađeno 12.12.2026: brojači iznad spiska (pozvani, očekuju se, još ne znamo, ne dolaze, angažovani, potrebna mesta), pretraga, filteri po statusu, kategoriji i obroku, dijalog gosta sa „Dodaj i unesi sledećeg“ (zadržava kategoriju i status, za brz unos porodice) i upozorenjem kad isto ime već postoji, kopiranje gosta, a za jednog ili više izabranih gostiju promena statusa i brisanje uz potvrdu. Spisak je uređen po imenu. Urednik radi isto što i vlasnik, a čitalac samo pregleda goste.
+3. **Obroci, osnovno (P1-12):** obrok po gostu i zbir po tipu; opcije koje definiše restoran kasnije.
+4. **Raspoređivanje za stolove (P1-11)** i pravila „dok nijedan gost nije raspoređen“.
+
+Import (P1-10) je odložen i zasad se ne radi.
 
 Sopstvena prijava pre faze 3 (usvojeno 8.12.2026). Pošto se baza ionako briše, prijava iz 16.8 radi se pre rasporeda događaja, u fazama koje se pojedinačno proveravaju:
 
@@ -1511,8 +1518,8 @@ Ovaj backlog je konsolidovana lista funkcionalnosti, namenjena planiranju i dalj
 - [ ] P1-06 — Kreiranje nacrta za partnerski objekat, poziv i prihvatanje vlasništva
 - [ ] P1-07 — Predefined Hall Layouts, nezavisna kopija, osnovni ručni stolovi
 - [ ] P1-08 — Event Portal: dashboard, podešavanja, saradnici i moduli
-- [ ] P1-09 — Guest Management, grupe/porodice/pratnja, statusi, filteri i masovne akcije
-- [ ] P1-10 — Excel/CSV import, preview, validacija, upozorenja na duplikate i export
+- [ ] P1-09 — Guest Management, kategorije, pratnja kao gost, statusi, filteri i masovne akcije (bez grupa, 12.12.2026)
+- [ ] P1-10 — Excel/CSV import, preview, validacija, upozorenja na duplikate i export — odloženo (12.12.2026)
 - [ ] P1-11 — Seating Plan, dodela, premeštanje, kapacitet, mapa i lista
 - [ ] P1-12 — Meal Management, standard/vegetarian/vegan/other, deca i napomene
 - [ ] P1-13 — Odvojeni brojači osoba, mesta, obroka i naplativih obroka

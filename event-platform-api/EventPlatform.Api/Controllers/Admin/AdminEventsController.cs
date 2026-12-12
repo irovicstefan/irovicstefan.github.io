@@ -3,6 +3,7 @@ using EventPlatform.Api.Errors;
 using EventPlatform.Api.Controllers.Events;
 using EventPlatform.Api.Security;
 using EventPlatform.Application.Features.Events;
+using EventPlatform.Application.Features.Guests;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,7 +17,7 @@ namespace EventPlatform.Api.Controllers.Admin;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
 [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-public sealed class AdminEventsController(VenueEventService events, CurrentAccount account) : ControllerBase
+public sealed class AdminEventsController(VenueEventService events, GuestService guests, CurrentAccount account) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<VenueEvent>>> List(CancellationToken cancellationToken) =>
@@ -38,6 +39,12 @@ public sealed class AdminEventsController(VenueEventService events, CurrentAccou
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<VenueEvent>> Get(Guid eventId, CancellationToken cancellationToken) =>
         (await events.GetAsync(eventId, null, cancellationToken)).ToActionResult(this);
+
+    // Only the counts of the guest list, never the names (plan 8.2): the guest list is the organizer's data.
+    [HttpGet("{eventId:guid}/guest-counts")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<GuestCounts>> GetGuestCounts(Guid eventId, CancellationToken cancellationToken) =>
+        (await guests.GetCountsAsync(eventId, null, cancellationToken)).ToActionResult(this);
 
     // The name and the date, also once an organizer owns the event.
     [HttpPut("{eventId:guid}")]

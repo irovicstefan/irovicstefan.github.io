@@ -4,7 +4,7 @@ import { NavigationItem } from '../../core/layout/navigation.types';
 // /events/:eventId. Later the items follow the event's enabled modules (e.g. no Seating for free seating).
 export const eventNavigation: readonly NavigationItem[] = [
   { labelKey: 'navigation.overview', icon: 'space_dashboard', path: '', planned: true },
-  { labelKey: 'navigation.guests', icon: 'group', path: 'guests', planned: true },
+  { labelKey: 'navigation.guests', icon: 'group', path: 'guests' },
   { labelKey: 'navigation.seating', icon: 'table_restaurant', path: 'seating' },
   { labelKey: 'navigation.meals', icon: 'restaurant', path: 'meals', planned: true },
   { labelKey: 'navigation.timeline', icon: 'schedule', path: 'timeline', planned: true },

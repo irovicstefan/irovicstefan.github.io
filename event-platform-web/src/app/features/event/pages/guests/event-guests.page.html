@@ -1,0 +1,323 @@
+<div *transloco="let t" class="ep-page">
+  <header class="ep-page-header">
+    <div>
+      <h1 id="guests-heading">{{ t('navigation.guests') }}</h1>
+      <p>{{ t('eventPortal.guests.intro') }}</p>
+      @if (atLimit()) {
+        <p id="guests-limit">{{ t('eventPortal.guests.limitReached', { limit: guestLimit() }) }}</p>
+      }
+    </div>
+    @if (canEdit() && list.hasValue()) {
+      <div class="ep-page-actions">
+        <button
+          matButton="filled"
+          type="button"
+          aria-haspopup="dialog"
+          disabledInteractive
+          [disabled]="atLimit()"
+          [attr.aria-describedby]="atLimit() ? 'guests-limit' : null"
+          (click)="open()"
+        >
+          <mat-icon aria-hidden="true" svgIcon="person_add"></mat-icon>
+          {{ t('eventPortal.guests.add') }}
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (isDemo()) {
+    <app-empty-state icon="group" [title]="t('eventPortal.guests.prototype')" />
+  } @else if (list.error()) {
+    <app-error-state
+      [title]="t('eventPortal.guests.loadError')"
+      [description]="problem()?.detail || t('common.loadFailed')"
+      [traceId]="problem()?.traceId"
+    >
+      <button matButton="outlined" type="button" (click)="list.reload()">{{ t('common.retry') }}</button>
+    </app-error-state>
+  } @else if (list.hasValue()) {
+    @if (guests().length && counts(); as counts) {
+      <dl class="ep-stat-list">
+        <div class="ep-stat">
+          <dt>{{ t('eventPortal.guests.counts.invited') }}</dt>
+          <dd>{{ counts.invited }}</dd>
+        </div>
+        <div class="ep-stat">
+          <dt>{{ t('eventPortal.guests.counts.expected') }}</dt>
+          <dd>{{ counts.expected }}</dd>
+        </div>
+        <div class="ep-stat">
+          <dt>{{ t('eventPortal.guests.counts.unknown') }}</dt>
+          <dd>{{ counts.unknown }}</dd>
+        </div>
+        <div class="ep-stat">
+          <dt>{{ t('eventPortal.guests.counts.notComing') }}</dt>
+          <dd>{{ counts.notComing }}</dd>
+        </div>
+        <div class="ep-stat">
+          <dt>{{ t('eventPortal.guests.counts.crew') }}</dt>
+          <dd>{{ counts.crew }}</dd>
+        </div>
+        <div class="ep-stat">
+          <dt>{{ t('eventPortal.guests.counts.seats') }}</dt>
+          <dd>{{ counts.seats }}</dd>
+        </div>
+      </dl>
+    }
+
+    <div class="ep-table-shell">
+      @if (guests().length) {
+        <div class="ep-table-toolbar">
+          <mat-form-field class="ep-search-field">
+            <span matPrefix class="ep-form-field-prefix">
+              <mat-icon class="ep-form-field-icon" aria-hidden="true" svgIcon="search"></mat-icon>
+            </span>
+            <input
+              #searchInput
+              matInput
+              type="search"
+              autocomplete="off"
+              [formControl]="search"
+              [placeholder]="t('eventPortal.guests.search')"
+              [attr.aria-label]="t('eventPortal.guests.search')"
+            />
+            @if (search.value) {
+              <button
+                matIconButton
+                matSuffix
+                class="ep-form-field-action"
+                type="button"
+                [attr.aria-label]="t('eventPortal.guests.clearSearch')"
+                (click)="search.setValue(''); searchInput.focus()"
+              >
+                <mat-icon aria-hidden="true" svgIcon="close"></mat-icon>
+              </button>
+            }
+          </mat-form-field>
+          <div class="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+            <app-table-filter
+              [options]="statusFilters"
+              labelKeyPrefix="eventPortal.guests.statusFilter."
+              [label]="t('eventPortal.guests.statusFilterLabel')"
+              [(value)]="statusFilter"
+            />
+            <app-table-filter
+              compact
+              [options]="categoryFilters"
+              labelKeyPrefix="eventPortal.guests.categoryFilter."
+              [label]="t('eventPortal.guests.categoryFilterLabel')"
+              [(value)]="categoryFilter"
+            />
+            <app-table-filter
+              compact
+              [options]="mealFilters"
+              labelKeyPrefix="eventPortal.guests.mealFilter."
+              [label]="t('eventPortal.guests.mealFilterLabel')"
+              [(value)]="mealFilter"
+            />
+          </div>
+        </div>
+
+        @if (selected().length) {
+          <div class="ep-selection-bar" role="toolbar" [attr.aria-label]="t('eventPortal.guests.selectionActions')">
+            <span class="font-semibold">{{ t('eventPortal.guests.selected', { count: selected().length }) }}</span>
+            <div class="flex flex-wrap items-center gap-2">
+              @if (!allSelected()) {
+                <button matButton="text" type="button" class="ep-button-sm" (click)="selectAll()">
+                  {{ t('eventPortal.guests.selectAllShown', { count: rows().length }) }}
+                </button>
+              }
+              <button
+                matButton="outlined"
+                type="button"
+                class="ep-button-sm"
+                disabledInteractive
+                [disabled]="running()"
+                [matMenuTriggerFor]="statusMenu"
+              >
+                {{ t('eventPortal.guests.changeStatus') }}
+                <mat-icon iconPositionEnd aria-hidden="true" svgIcon="arrow_drop_down"></mat-icon>
+              </button>
+              <button
+                matButton="outlined"
+                type="button"
+                class="ep-button-sm ep-button-danger"
+                disabledInteractive
+                [disabled]="running()"
+                (click)="delete(selected())"
+              >
+                {{ t('eventPortal.guests.delete') }}
+              </button>
+              <button matIconButton type="button" [attr.aria-label]="t('eventPortal.guests.clearSelection')" (click)="deselect()">
+                <mat-icon aria-hidden="true" svgIcon="close"></mat-icon>
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Says how many guests a search or filter shows, as it changes. -->
+        <p class="sr-only" role="status">
+          @if (filtered()) {
+            {{ t('eventPortal.guests.shown', { shown: rows().length, total: guests().length }) }}
+          }
+        </p>
+
+        @if (rows().length) {
+          <div #tableRegion class="ep-table-scroll" tabindex="0" role="region" aria-labelledby="guests-heading">
+            <table mat-table class="ep-table ep-table-stack" [dataSource]="rows()" [trackBy]="trackById">
+              <ng-container matColumnDef="select">
+                <th mat-header-cell *matHeaderCellDef class="ep-table-select ep-table-wide">
+                  <mat-checkbox
+                    [checked]="allSelected()"
+                    [indeterminate]="selected().length > 0 && !allSelected()"
+                    [aria-label]="t('eventPortal.guests.selectAll')"
+                    (change)="toggleAll()"
+                  />
+                </th>
+                <td mat-cell *matCellDef="let guest" class="ep-table-select">
+                  <mat-checkbox
+                    [checked]="isSelected(guest)"
+                    [aria-label]="t('eventPortal.guests.select', { name: guest.name })"
+                    (change)="toggle(guest)"
+                  />
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>{{ t('eventPortal.guests.name') }}</th>
+                <td mat-cell *matCellDef="let guest">
+                  <button type="button" class="ep-text-link" aria-haspopup="dialog" (click)="open({ guest })">{{ guest.name }}</button>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="category">
+                <th mat-header-cell *matHeaderCellDef>{{ t('eventPortal.guests.categoryLabel') }}</th>
+                <td mat-cell *matCellDef="let guest" class="ep-table-nowrap">
+                  {{ t('eventPortal.guests.category.' + guest.category) }}
+                  @if (!guest.needsSeat) {
+                    <span class="ep-text-muted">· {{ t('eventPortal.guests.noSeat') }}</span>
+                  }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>{{ t('eventPortal.guests.statusLabel') }}</th>
+                <td mat-cell *matCellDef="let guest">
+                  <app-status-badge dot [tone]="statusTone(guest)">{{ t('eventPortal.guests.status.' + guest.status) }}</app-status-badge>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="meal">
+                <th mat-header-cell *matHeaderCellDef>{{ t('eventPortal.guests.mealLabel') }}</th>
+                <td mat-cell *matCellDef="let guest">
+                  @if (!guest.needsMeal) {
+                    <span class="ep-text-muted">{{ t('eventPortal.guests.noMeal') }}</span>
+                  } @else if (guest.meal === 'notChosen') {
+                    <span class="ep-text-muted">{{ t('eventPortal.guests.meal.notChosen') }}</span>
+                  } @else {
+                    {{ t('eventPortal.guests.meal.' + guest.meal) }}
+                    @if (guest.meal === 'other' && guest.mealNote) {
+                      <span class="ep-text-muted">· {{ guest.mealNote }}</span>
+                    }
+                  }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="notes">
+                <th mat-header-cell *matHeaderCellDef class="ep-table-wide">{{ t('eventPortal.guests.notes') }}</th>
+                <td mat-cell *matCellDef="let guest" class="ep-table-wide">
+                  <div class="grid max-w-xs gap-1">
+                    @if (guest.venueNote) {
+                      <span class="line-clamp-2">
+                        <span class="ep-text-muted">{{ t('eventPortal.guests.venueNoteShort') }}:</span> {{ guest.venueNote }}
+                      </span>
+                    }
+                    @if (guest.privateNote) {
+                      <span class="line-clamp-2">
+                        <span class="ep-text-muted">{{ t('eventPortal.guests.privateNoteShort') }}:</span> {{ guest.privateNote }}
+                      </span>
+                    }
+                  </div>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef class="ep-table-actions">
+                  <span class="sr-only">{{ t('eventPortal.guests.actions') }}</span>
+                </th>
+                <td mat-cell *matCellDef="let guest" class="ep-table-actions">
+                  <button
+                    matIconButton
+                    type="button"
+                    disabledInteractive
+                    [disabled]="running()"
+                    [attr.aria-label]="t('eventPortal.guests.actionsFor', { name: guest.name })"
+                    [matMenuTriggerFor]="rowMenu"
+                    [matMenuTriggerData]="{ guest }"
+                  >
+                    <mat-icon aria-hidden="true" svgIcon="more_vert"></mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+              <tr mat-row *matRowDef="let guest; columns: columns()" [class.ep-table-row-selected]="isSelected(guest)"></tr>
+            </table>
+          </div>
+        } @else {
+          <app-empty-state
+            icon="search_off"
+            [title]="t('eventPortal.guests.noMatches')"
+            [description]="t('eventPortal.guests.noMatchesText')"
+          >
+            <button matButton="outlined" type="button" (click)="showAll()">{{ t('eventPortal.guests.showAll') }}</button>
+          </app-empty-state>
+        }
+      } @else {
+        <app-empty-state
+          icon="group"
+          [title]="t('eventPortal.guests.empty')"
+          [description]="t(canEdit() ? 'eventPortal.guests.emptyText' : 'eventPortal.guests.emptyReader')"
+        >
+          @if (canEdit()) {
+            <button matButton="outlined" type="button" aria-haspopup="dialog" (click)="open()">
+              <mat-icon aria-hidden="true" svgIcon="person_add"></mat-icon>
+              {{ t('eventPortal.guests.addFirst') }}
+            </button>
+          }
+        </app-empty-state>
+      }
+    </div>
+  } @else {
+    <app-loading-state />
+  }
+
+  <mat-menu #rowMenu="matMenu" xPosition="before">
+    <ng-template matMenuContent let-guest="guest">
+      <button mat-menu-item type="button" (click)="open({ guest })">
+        <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
+        <span>{{ t('eventPortal.guests.edit') }}</span>
+      </button>
+      <button mat-menu-item type="button" [disabled]="atLimit()" (click)="open({ copyOf: guest })">
+        <mat-icon aria-hidden="true" svgIcon="content_copy"></mat-icon>
+        <span>{{ t('eventPortal.guests.copy') }}</span>
+      </button>
+      <mat-divider />
+      @for (status of statuses; track status) {
+        @if (status !== guest.status) {
+          <button mat-menu-item type="button" (click)="setStatus([guest], status)">
+            <mat-icon aria-hidden="true" [svgIcon]="statusIcons[status]"></mat-icon>
+            <span>{{ t('eventPortal.guests.markAs.' + status) }}</span>
+          </button>
+        }
+      }
+      <mat-divider />
+      <button mat-menu-item type="button" class="ep-menu-item-danger" (click)="delete([guest])">
+        <mat-icon aria-hidden="true" svgIcon="delete"></mat-icon>
+        <span>{{ t('eventPortal.guests.delete') }}</span>
+      </button>
+    </ng-template>
+  </mat-menu>
+
+  <mat-menu #statusMenu="matMenu">
+    @for (status of statuses; track status) {
+      <button mat-menu-item type="button" (click)="setStatus(selected(), status)">
+        <mat-icon aria-hidden="true" [svgIcon]="statusIcons[status]"></mat-icon>
+        <span>{{ t('eventPortal.guests.markAs.' + status) }}</span>
+      </button>
+    }
+  </mat-menu>
+</div>

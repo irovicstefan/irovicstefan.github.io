@@ -37,6 +37,11 @@ export const eventRoutes: Routes = [
     ],
     children: [
       {
+        path: 'guests',
+        title: 'navigation.guests',
+        loadComponent: () => import('./pages/guests/event-guests.page').then(({ EventGuestsPage }) => EventGuestsPage),
+      },
+      {
         path: 'seating',
         title: 'navigation.seating',
         loadComponent: () => import('./pages/seating/event-seating.page').then(({ EventSeatingPage }) => EventSeatingPage),

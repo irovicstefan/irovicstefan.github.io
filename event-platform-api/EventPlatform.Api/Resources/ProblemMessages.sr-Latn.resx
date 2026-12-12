@@ -34,6 +34,8 @@
   <data name="VENUE_HAS_EVENTS_Detail" xml:space="preserve"><value>Objekat sa događajima ne može da se obriše. Umesto toga ga deaktivirajte.</value></data>
   <data name="EVENT_LAST_OWNER_Title" xml:space="preserve"><value>Događaju je potreban vlasnik</value></data>
   <data name="EVENT_LAST_OWNER_Detail" xml:space="preserve"><value>Događaj mora imati bar jednog aktivnog vlasnika. Prvo dodelite ulogu vlasnika drugom članu.</value></data>
+  <data name="GUEST_LIMIT_REACHED_Title" xml:space="preserve"><value>Previše gostiju</value></data>
+  <data name="GUEST_LIMIT_REACHED_Detail" xml:space="preserve"><value>Događaj već ima najveći dozvoljeni broj gostiju. Prvo obrišite goste koji više nisu na spisku.</value></data>
   <data name="HALL_LIMIT_REACHED_Title" xml:space="preserve"><value>Previše sala</value></data>
   <data name="HALL_LIMIT_REACHED_Detail" xml:space="preserve"><value>Objekat već ima najveći dozvoljeni broj sala. Prvo obrišite salu koju više ne koristite.</value></data>
   <data name="HALL_CHANGED_Title" xml:space="preserve"><value>Šema je izmenjena</value></data>

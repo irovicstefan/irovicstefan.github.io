@@ -182,6 +182,19 @@
   white-space: nowrap;
 }
 
+// Row selection for actions on several rows: a first column of checkboxes,
+//   <th mat-header-cell class="ep-table-select ep-table-wide"><mat-checkbox [aria-label]="…select all" /></th>
+//   <td mat-cell class="ep-table-select"><mat-checkbox [aria-label]="…select name" /></td>
+// a selected row gets .ep-table-row-selected, and the actions go in an .ep-selection-bar above the table.
+.ep-table :is(th[mat-header-cell], td[mat-cell]).ep-table-select {
+  width: 1%;
+  padding-inline: var(--ep-space-xs) 0;
+}
+
+.ep-table tr[mat-row].ep-table-row-selected {
+  background: var(--ep-color-navigation-selected);
+}
+
 .ep-table :is(th[mat-header-cell], td[mat-cell]).ep-table-actions {
   width: 1%;
   padding-inline: var(--ep-space-sm);
@@ -275,7 +288,7 @@
       white-space: normal;
     }
 
-    td[mat-cell]:not(:first-child) {
+    td[mat-cell]:not(:first-child, .ep-table-select + td) {
       color: var(--ep-color-text-muted);
       font-size: var(--ep-font-size-small);
       line-height: var(--ep-line-height-small);
@@ -292,6 +305,27 @@
       grid-column: 2;
       width: auto;
       padding: 0;
+    }
+
+    // With a selection column the checkbox sits left of the name, and the other lines under the name.
+    tr[mat-row]:has(> td.ep-table-select) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      padding-inline-start: var(--ep-space-xs);
+
+      > td[mat-cell] {
+        grid-column: 2;
+      }
+
+      > td[mat-cell].ep-table-select {
+        grid-row: 1;
+        grid-column: 1;
+        width: auto;
+        padding: 0;
+      }
+
+      > td[mat-cell].ep-table-actions {
+        grid-column: 3;
+      }
     }
 
     .ep-table-wide {
@@ -404,8 +438,10 @@
   line-height: var(--ep-line-height-section);
 }
 
-// The item picked on a scheme or map, described with its actions next to it (hall editor, the
-// organizer's tables): <div class="ep-selection-bar" role="toolbar" aria-label="…">text, buttons</div>.
+// The item picked on a scheme or map, or the rows picked in a table, described with their actions next
+// to it (hall editor, the organizer's tables, the guest list):
+// <div class="ep-selection-bar" role="toolbar" aria-label="…">text, buttons</div>. Inside a table shell
+// it is a band under the toolbar.
 .ep-selection-bar {
   display: flex;
   flex-wrap: wrap;
@@ -416,6 +452,45 @@
   border: 1px solid var(--ep-color-border);
   border-radius: var(--ep-radius-md);
   background: var(--ep-color-surface-subtle);
+}
+
+.ep-table-shell > .ep-selection-bar {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+// Key counts of a page (guests coming, seats needed), each a label with its number:
+// <dl class="ep-stat-list"><div class="ep-stat"><dt>Coming</dt><dd>98</dd></div>…</dl>
+.ep-stat-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: var(--ep-space-sm);
+  margin: 0;
+}
+
+.ep-stat {
+  display: grid;
+  align-content: start;
+  gap: var(--ep-space-2xs);
+  padding: var(--ep-space-sm) var(--ep-space-md);
+  border: 1px solid var(--ep-color-border-strong);
+  border-radius: var(--ep-radius-md);
+  background: var(--ep-color-surface);
+}
+
+.ep-stat dt {
+  color: var(--ep-color-text-muted);
+  font-size: var(--ep-font-size-small);
+  line-height: var(--ep-line-height-small);
+}
+
+.ep-stat dd {
+  margin: 0;
+  font-family: var(--ep-font-heading);
+  font-size: var(--ep-font-size-title);
+  font-weight: var(--ep-font-weight-semibold);
+  line-height: var(--ep-line-height-title);
+  font-variant-numeric: tabular-nums;
 }
 
 // Disclosure: a text button closing a surface that shows and hides a secondary block, e.g. the list that

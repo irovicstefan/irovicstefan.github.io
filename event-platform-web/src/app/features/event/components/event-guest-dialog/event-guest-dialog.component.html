@@ -1,0 +1,201 @@
+<ng-container *transloco="let t">
+  @if (mode === 'view') {
+    <h2 mat-dialog-title>{{ form.controls.name.value }}</h2>
+    <mat-dialog-content>
+      <dl class="m-0 grid gap-4 sm:grid-cols-2">
+        <div>
+          <dt class="ep-field-label">{{ t('eventPortal.guest.category') }}</dt>
+          <dd class="m-0">{{ t('eventPortal.guests.category.' + form.controls.category.value) }}</dd>
+        </div>
+        <div>
+          <dt class="ep-field-label">{{ t('eventPortal.guest.status') }}</dt>
+          <dd class="m-0">{{ t('eventPortal.guests.status.' + form.controls.status.value) }}</dd>
+        </div>
+        <div>
+          <dt class="ep-field-label">{{ t('eventPortal.guest.seat') }}</dt>
+          <dd class="m-0">{{ t(form.controls.needsSeat.value ? 'eventPortal.guest.seatYes' : 'eventPortal.guest.seatNo') }}</dd>
+        </div>
+        <div>
+          <dt class="ep-field-label">{{ t('eventPortal.guest.meal') }}</dt>
+          <dd class="m-0">
+            {{ needsMeal() ? t('eventPortal.guests.meal.' + meal()) : t('eventPortal.guests.noMeal') }}
+            @if (needsMeal() && meal() === 'other' && form.controls.mealNote.value) {
+              · {{ form.controls.mealNote.value }}
+            }
+          </dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="ep-field-label">{{ t('eventPortal.guest.venueNote') }}</dt>
+          <dd class="m-0 whitespace-pre-line" [class.ep-text-muted]="!form.controls.venueNote.value">
+            {{ form.controls.venueNote.value || t('eventPortal.guest.noNote') }}
+          </dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="ep-field-label">{{ t('eventPortal.guest.privateNote') }}</dt>
+          <dd class="m-0 whitespace-pre-line" [class.ep-text-muted]="!form.controls.privateNote.value">
+            {{ form.controls.privateNote.value || t('eventPortal.guest.noNote') }}
+          </dd>
+        </div>
+      </dl>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button matButton="filled" type="button" mat-dialog-close>{{ t('common.close') }}</button>
+    </mat-dialog-actions>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit(false)">
+      <h2 mat-dialog-title>{{ t('eventPortal.guest.title.' + mode) }}</h2>
+      <mat-dialog-content>
+        <!-- A status region from the start, so the guest added with "save and add another" is announced. -->
+        <p class="ep-dialog-description" role="status">
+          @if (added(); as name) {
+            {{ t('eventPortal.guest.added', { name }) }}
+          } @else if (copyOf; as name) {
+            {{ t('eventPortal.guest.introCopy', { name }) }}
+          } @else {
+            {{ t('eventPortal.guest.intro') }}
+          }
+        </p>
+        <div class="ep-dialog-fields grid gap-x-5 sm:grid-cols-2">
+          <div class="ep-field sm:col-span-2">
+            <label class="ep-field-label" for="guest-name">
+              {{ t('eventPortal.guest.name') }}<span class="ep-field-required" aria-hidden="true">*</span>
+            </label>
+            <mat-form-field>
+              <input
+                #nameInput
+                id="guest-name"
+                matInput
+                formControlName="name"
+                autocomplete="off"
+                required
+                cdkFocusInitial
+                [maxlength]="limits.name"
+                [readonly]="saving()"
+              />
+              @if (form.controls.name.hasError('required')) {
+                <mat-error>{{ t('eventPortal.guest.nameRequired') }}</mat-error>
+              } @else if (sameName(); as name) {
+                <mat-hint>{{ t('eventPortal.guest.sameName', { name }) }}</mat-hint>
+              } @else {
+                <mat-hint>{{ t('eventPortal.guest.nameHint') }}</mat-hint>
+              }
+            </mat-form-field>
+          </div>
+          <div class="ep-field">
+            <label id="guest-category-label" class="ep-field-label" for="guest-category">{{ t('eventPortal.guest.category') }}</label>
+            <mat-form-field>
+              <mat-select id="guest-category" formControlName="category" aria-labelledby="guest-category-label">
+                @for (category of categories; track category) {
+                  <mat-option [value]="category">{{ t('eventPortal.guests.category.' + category) }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="ep-field">
+            <label id="guest-status-label" class="ep-field-label" for="guest-status">{{ t('eventPortal.guest.status') }}</label>
+            <mat-form-field>
+              <mat-select id="guest-status" formControlName="status" aria-labelledby="guest-status-label">
+                @for (status of statuses; track status) {
+                  <mat-option [value]="status">{{ t('eventPortal.guests.status.' + status) }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="ep-field sm:col-span-2" role="group" aria-labelledby="guest-needs-label" aria-describedby="guest-needs-hint">
+            <span id="guest-needs-label" class="ep-field-label">{{ t('eventPortal.guest.needs') }}</span>
+            <div class="flex flex-wrap gap-x-6">
+              <mat-checkbox formControlName="needsSeat">{{ t('eventPortal.guest.needsSeat') }}</mat-checkbox>
+              <mat-checkbox formControlName="needsMeal">{{ t('eventPortal.guest.needsMeal') }}</mat-checkbox>
+            </div>
+            <span id="guest-needs-hint" class="ep-text-muted">{{ t('eventPortal.guest.needsHint') }}</span>
+          </div>
+          @if (needsMeal()) {
+            <div class="ep-field">
+              <label id="guest-meal-label" class="ep-field-label" for="guest-meal">{{ t('eventPortal.guest.meal') }}</label>
+              <mat-form-field>
+                <mat-select id="guest-meal" formControlName="meal" aria-labelledby="guest-meal-label">
+                  @for (meal of meals; track meal) {
+                    <mat-option [value]="meal">{{ t('eventPortal.guests.meal.' + meal) }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+            @if (meal() === 'other') {
+              <div class="ep-field">
+                <label class="ep-field-label" for="guest-meal-note">{{ t('eventPortal.guest.mealNote') }}</label>
+                <mat-form-field>
+                  <input
+                    id="guest-meal-note"
+                    matInput
+                    formControlName="mealNote"
+                    autocomplete="off"
+                    [maxlength]="limits.mealNote"
+                    [placeholder]="t('eventPortal.guest.mealNotePlaceholder')"
+                    [readonly]="saving()"
+                  />
+                </mat-form-field>
+              </div>
+            }
+          }
+          <div class="ep-field sm:col-span-2">
+            <label class="ep-field-label" for="guest-venue-note">{{ t('eventPortal.guest.venueNote') }}</label>
+            <mat-form-field>
+              <textarea
+                id="guest-venue-note"
+                matInput
+                cdkTextareaAutosize
+                cdkAutosizeMinRows="2"
+                cdkAutosizeMaxRows="5"
+                formControlName="venueNote"
+                [maxlength]="limits.note"
+                [readonly]="saving()"
+              ></textarea>
+              <mat-hint>{{ t('eventPortal.guest.venueNoteHint') }}</mat-hint>
+              <mat-hint align="end" class="ep-field-counter">{{ form.controls.venueNote.value.length }} / {{ limits.note }}</mat-hint>
+            </mat-form-field>
+          </div>
+          <div class="ep-field sm:col-span-2">
+            <label class="ep-field-label" for="guest-private-note">{{ t('eventPortal.guest.privateNote') }}</label>
+            <mat-form-field>
+              <textarea
+                id="guest-private-note"
+                matInput
+                cdkTextareaAutosize
+                cdkAutosizeMinRows="2"
+                cdkAutosizeMaxRows="5"
+                formControlName="privateNote"
+                [maxlength]="limits.note"
+                [readonly]="saving()"
+              ></textarea>
+              <mat-hint>{{ t('eventPortal.guest.privateNoteHint') }}</mat-hint>
+              <mat-hint align="end" class="ep-field-counter">{{ form.controls.privateNote.value.length }} / {{ limits.note }}</mat-hint>
+            </mat-form-field>
+          </div>
+          @if (errorMessage(); as message) {
+            <app-error-state class="sm:col-span-2" [title]="t('eventPortal.guest.error.' + mode)" [description]="message" />
+          }
+        </div>
+      </mat-dialog-content>
+      <mat-dialog-actions align="end">
+        <button matButton="text" type="button" mat-dialog-close [disabled]="saving() !== null">{{ t('common.cancel') }}</button>
+        @if (mode === 'create') {
+          <button
+            matButton="outlined"
+            type="button"
+            disabledInteractive
+            [disabled]="saving() !== null"
+            [showProgress]="saving() === 'next'"
+            (click)="submit(true)"
+          >
+            <mat-spinner progressIndicator />
+            {{ t('eventPortal.guest.next') }}
+          </button>
+        }
+        <button matButton="filled" type="submit" disabledInteractive [disabled]="saving() !== null" [showProgress]="saving() === 'save'">
+          <mat-spinner progressIndicator />
+          {{ t('eventPortal.guest.submit.' + mode) }}
+        </button>
+      </mat-dialog-actions>
+    </form>
+  }
+</ng-container>

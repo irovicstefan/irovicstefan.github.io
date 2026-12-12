@@ -17,6 +17,7 @@ internal static class ApiAuthorization
     internal static void AddEventPlatformAuthorization(this IServiceCollection services)
     {
         services.AddScoped<IAuthorizationHandler, ActiveAccountHandler>();
+        services.AddScoped<EventAccess>();
         services.AddScoped<VenueAccess>();
         var activeAccount = new AuthorizationPolicyBuilder().RequireAuthenticatedUser()
             .AddRequirements(new ActiveAccountRequirement()).Build();

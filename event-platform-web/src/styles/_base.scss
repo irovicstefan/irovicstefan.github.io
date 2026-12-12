@@ -28,11 +28,16 @@ textarea {
   font: inherit;
 }
 
+button.ep-text-link {
+  text-align: start;
+}
+
 // Text links (names in tables, a venue's phone and email, links in a sentence) are the primary color
 // and underlined, so they are not told apart by color alone (WCAG 1.4.1); the underline is quiet until
 // hover. :where() keeps the specificity at zero: buttons, list rows, navigation and the brand style
-// their anchors themselves.
-:where(a[href]) {
+// their anchors themselves. A button that opens something in place (a guest's name opening its dialog)
+// looks the same with .ep-text-link.
+:where(a[href], button.ep-text-link) {
   color: var(--ep-color-primary);
   text-decoration-line: underline;
   text-decoration-color: color-mix(in srgb, currentcolor 45%, transparent);
@@ -41,7 +46,7 @@ textarea {
   transition: text-decoration-color var(--ep-motion-duration-fast);
 }
 
-:where(a[href]):hover {
+:where(a[href], button.ep-text-link):hover {
   color: var(--ep-color-primary-hover);
   text-decoration-color: currentcolor;
 }

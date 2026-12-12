@@ -2,6 +2,7 @@ import { Component, computed, inject, linkedSignal, signal } from '@angular/core
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,7 +12,8 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { filter, of } from 'rxjs';
+import { ConfirmationDialogService } from '../../../../shared/ui/confirmation-dialog/confirmation-dialog.service';
 import { EmptyStateComponent } from '../../../../shared/ui/empty-state/empty-state.component';
 import { StatusBadgeComponent, StatusBadgeTone } from '../../../../shared/ui/status-badge/status-badge.component';
 import { TableFilterComponent } from '../../../../shared/ui/table-filter/table-filter.component';
@@ -29,6 +31,7 @@ import { DsSectionComponent } from '../../components/ds-section/ds-section.compo
 type MealCode = 'standard' | 'vegetarian' | 'vegan' | 'child';
 type GuestStatus = 'confirmed' | 'pending' | 'declined';
 type GuestFilter = 'all' | GuestStatus;
+type MealFilter = 'all' | MealCode;
 
 interface SampleGuest {
   readonly id: number;
@@ -117,6 +120,7 @@ const sampleHall: HallScheme = {
     DsSectionComponent,
     EmptyStateComponent,
     MatButtonModule,
+    MatCheckboxModule,
     MatDividerModule,
     MatFormFieldModule,
     MatIconModule,
@@ -135,6 +139,7 @@ const sampleHall: HallScheme = {
   templateUrl: './data-section.component.html',
 })
 export class DataSectionComponent {
+  private readonly confirmation = inject(ConfirmationDialogService);
   private readonly dialog = inject(MatDialog);
   private readonly transloco = inject(TranslocoService);
 
@@ -218,26 +223,100 @@ export class DataSectionComponent {
     this.team.update((team) => ({ ...team, invitations: team.invitations.filter(({ id }) => id !== invitation.id) }));
   }
 
-  protected readonly columns = ['name', 'group', 'table', 'meal', 'status', 'actions'];
+  // Guest table: the status actions and deleting change the local sample.
+  private readonly guestData = signal(sampleGuests);
+  protected readonly guestStatuses: readonly GuestStatus[] = ['confirmed', 'pending', 'declined'];
+  protected readonly stats = computed(() => {
+    const guests = this.guestData();
+    return [
+      { key: 'invited', value: guests.length },
+      ...this.guestStatuses.map((status) => ({ key: status, value: guests.filter((guest) => guest.status === status).length })),
+    ];
+  });
+  protected readonly columns = ['select', 'name', 'group', 'table', 'meal', 'status', 'actions'];
   protected readonly search = new FormControl('', { nonNullable: true });
   private readonly query = toSignal(this.search.valueChanges, { initialValue: '' });
-  protected readonly statusFilters: readonly GuestFilter[] = ['all', 'confirmed', 'pending', 'declined'];
+  protected readonly statusFilters: readonly GuestFilter[] = ['all', ...this.guestStatuses];
   protected readonly statusFilter = signal<GuestFilter>('all');
+  protected readonly mealFilters: readonly MealFilter[] = ['all', 'standard', 'vegetarian', 'vegan', 'child'];
+  protected readonly mealFilter = signal<MealFilter>('all');
   protected readonly guests = computed(() =>
-    sampleGuests.filter(
+    this.guestData().filter(
       (guest) =>
-        (this.statusFilter() === 'all' || guest.status === this.statusFilter()) && matchesSearch(this.query(), guest.name, guest.group),
+        (this.statusFilter() === 'all' || guest.status === this.statusFilter()) &&
+        (this.mealFilter() === 'all' || guest.meal === this.mealFilter()) &&
+        matchesSearch(this.query(), guest.name, guest.group),
     ),
   );
 
   protected readonly pageSizeOptions = [5, 10, 20];
   protected readonly pageSize = signal(5);
   // A new search always starts on the first page.
-  protected readonly pageIndex = linkedSignal({ source: () => [this.query(), this.statusFilter()], computation: () => 0 });
+  protected readonly pageIndex = linkedSignal({
+    source: () => [this.query(), this.statusFilter(), this.mealFilter()],
+    computation: () => 0,
+  });
   protected readonly pagedGuests = computed(() => {
     const start = this.pageIndex() * this.pageSize();
     return this.guests().slice(start, start + this.pageSize());
   });
+
+  // Row selection keeps only the shown rows: a row hidden by a search, a filter or another page drops out.
+  private readonly selection = linkedSignal<readonly SampleGuest[], ReadonlySet<number>>({
+    source: this.pagedGuests,
+    computation: (rows, previous) => {
+      const shown = new Set(rows.map(({ id }) => id));
+      return new Set([...(previous?.value ?? [])].filter((id) => shown.has(id)));
+    },
+  });
+  protected readonly selectedGuests = computed(() => this.pagedGuests().filter(({ id }) => this.selection().has(id)));
+  protected readonly allSelected = computed(
+    () => this.pagedGuests().length > 0 && this.selectedGuests().length === this.pagedGuests().length,
+  );
+
+  protected isSelected(guest: SampleGuest): boolean {
+    return this.selection().has(guest.id);
+  }
+
+  protected toggleGuest(guest: SampleGuest): void {
+    this.selection.update((ids) => {
+      const next = new Set(ids);
+      if (!next.delete(guest.id)) next.add(guest.id);
+      return next;
+    });
+  }
+
+  protected toggleAllGuests(): void {
+    this.selection.set(this.allSelected() ? new Set() : new Set(this.pagedGuests().map(({ id }) => id)));
+  }
+
+  // The bar disappears with the selection, so the focus goes back to the table.
+  protected clearGuestSelection(table: HTMLElement): void {
+    this.selection.set(new Set());
+    table.focus();
+  }
+
+  protected setGuestStatus(guests: readonly SampleGuest[], status: GuestStatus, table: HTMLElement): void {
+    const ids = new Set(guests.map(({ id }) => id));
+    this.guestData.update((all) => all.map((guest) => (ids.has(guest.id) ? { ...guest, status } : guest)));
+    this.clearGuestSelection(table);
+  }
+
+  protected deleteGuests(guests: readonly SampleGuest[], table: HTMLElement): void {
+    this.confirmation
+      .confirm({
+        title: this.transloco.translate('designSystem.data.deleteTitle', { count: guests.length }),
+        message: this.transloco.translate('designSystem.data.deleteMessage'),
+        confirmLabel: this.transloco.translate('designSystem.navigation.delete'),
+        tone: 'danger',
+      })
+      .pipe(filter(Boolean))
+      .subscribe(() => {
+        const ids = new Set(guests.map(({ id }) => id));
+        this.guestData.update((all) => all.filter((guest) => !ids.has(guest.id)));
+        this.clearGuestSelection(table);
+      });
+  }
 
   protected changePage({ pageIndex, pageSize }: PageEvent): void {
     this.pageSize.set(pageSize);

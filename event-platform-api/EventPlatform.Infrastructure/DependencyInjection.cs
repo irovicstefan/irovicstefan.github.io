@@ -1,6 +1,7 @@
 using EventPlatform.Application.Features.Admin;
 using EventPlatform.Application.Features.Auth;
 using EventPlatform.Application.Features.Events;
+using EventPlatform.Application.Features.Guests;
 using EventPlatform.Application.Features.Halls;
 using EventPlatform.Application.Features.Invitations;
 using EventPlatform.Application.Features.Seating;
@@ -25,6 +26,7 @@ public static class DependencyInjection
         services.AddScoped<IEventStore, EventStore>();
         services.AddScoped<IEventLayoutStore, EventLayoutStore>();
         services.AddScoped<IEventTeamStore, EventTeamStore>();
+        services.AddScoped<IGuestStore, GuestStore>();
         services.AddScoped<IHallStore, HallStore>();
         services.AddScoped<IInvitationStore, InvitationStore>();
         services.AddScoped<IVenueEventStore, VenueEventStore>();

@@ -1,5 +1,6 @@
 using EventPlatform.Application.Features.Auth;
 using EventPlatform.Application.Features.Events;
+using EventPlatform.Application.Features.Guests;
 using EventPlatform.Application.Features.Halls;
 using EventPlatform.Application.Features.Invitations;
 using EventPlatform.Application.Features.Seating;
@@ -18,6 +19,7 @@ public sealed class EventPlatformDbContext(DbContextOptions<EventPlatformDbConte
     public DbSet<EventMembership> EventMemberships => Set<EventMembership>();
     public DbSet<EventLayout> EventLayouts => Set<EventLayout>();
     public DbSet<EventLayoutItem> EventLayoutItems => Set<EventLayoutItem>();
+    public DbSet<Guest> Guests => Set<Guest>();
     public DbSet<Hall> Halls => Set<Hall>();
     public DbSet<HallItem> HallItems => Set<HallItem>();
     public DbSet<Invitation> Invitations => Set<Invitation>();

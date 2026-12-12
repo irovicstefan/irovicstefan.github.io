@@ -34,6 +34,8 @@
   <data name="VENUE_HAS_EVENTS_Detail" xml:space="preserve"><value>A venue with events cannot be deleted. Deactivate it instead.</value></data>
   <data name="EVENT_LAST_OWNER_Title" xml:space="preserve"><value>Event needs an owner</value></data>
   <data name="EVENT_LAST_OWNER_Detail" xml:space="preserve"><value>An event must keep at least one active owner. Make another member an owner first.</value></data>
+  <data name="GUEST_LIMIT_REACHED_Title" xml:space="preserve"><value>Too many guests</value></data>
+  <data name="GUEST_LIMIT_REACHED_Detail" xml:space="preserve"><value>The event already has the most guests allowed. Delete guests who are not on the list any more first.</value></data>
   <data name="HALL_LIMIT_REACHED_Title" xml:space="preserve"><value>Too many halls</value></data>
   <data name="HALL_LIMIT_REACHED_Detail" xml:space="preserve"><value>The venue already has the most halls allowed. Delete a hall you no longer use first.</value></data>
   <data name="HALL_CHANGED_Title" xml:space="preserve"><value>The scheme was changed</value></data>

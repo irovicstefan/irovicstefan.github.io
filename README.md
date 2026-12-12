@@ -81,6 +81,8 @@ Team sizes and invitation volume have built-in defaults (10 seats per event, 10 
 
 Halls have defaults as well (10 halls per venue, 150 tables and landmarks per scheme, which also limits an event's copy of each of its halls); override them with a `HallLimits` section (`HallsPerVenue`, `ItemsPerHall`).
 
+The guest list of an event holds at most 1,000 guests by default; override it with a `GuestLimits` section (`GuestsPerEvent`).
+
 Git and publish output exclude this file. ASP.NET Core environment variables override its values. Restart the API after changing startup settings.
 
 In Development nothing else is needed: the code key is generated at startup (codes sent before a restart stop working), emails go to Mailpit and the Turnstile bot check is off.

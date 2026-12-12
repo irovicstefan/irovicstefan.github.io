@@ -10,6 +10,17 @@
       </div>
     </app-ds-example>
 
+    <app-ds-example [label]="t('designSystem.data.stats')">
+      <dl class="ep-stat-list">
+        @for (stat of stats(); track stat.key) {
+          <div class="ep-stat">
+            <dt>{{ t('designSystem.data.statLabels.' + stat.key) }}</dt>
+            <dd>{{ stat.value }}</dd>
+          </div>
+        }
+      </dl>
+    </app-ds-example>
+
     <app-ds-example [label]="t('designSystem.data.table')">
       <div class="ep-table-shell">
         <div class="ep-table-toolbar">
@@ -50,6 +61,13 @@
               [label]="t('designSystem.data.filter')"
               [(value)]="statusFilter"
             />
+            <app-table-filter
+              compact
+              [options]="mealFilters"
+              labelKeyPrefix="designSystem.data.mealFilters."
+              [label]="t('designSystem.data.mealFilter')"
+              [(value)]="mealFilter"
+            />
             <button matButton="filled" type="button">
               <mat-icon aria-hidden="true" svgIcon="person_add"></mat-icon>
               {{ t('designSystem.data.addGuest') }}
@@ -58,11 +76,66 @@
         </div>
 
         @if (guests().length) {
-          <div class="ep-table-scroll">
+          @if (selectedGuests().length) {
+            <div class="ep-selection-bar" role="toolbar" [attr.aria-label]="t('designSystem.data.selectionActions')">
+              <span class="font-semibold">{{ t('designSystem.data.selected', { count: selectedGuests().length }) }}</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <button matButton="outlined" type="button" class="ep-button-sm" [matMenuTriggerFor]="statusMenu">
+                  {{ t('designSystem.data.changeStatus') }}
+                  <mat-icon iconPositionEnd aria-hidden="true" svgIcon="arrow_drop_down"></mat-icon>
+                </button>
+                <button
+                  matButton="outlined"
+                  type="button"
+                  class="ep-button-sm ep-button-danger"
+                  (click)="deleteGuests(selectedGuests(), guestTable)"
+                >
+                  {{ t('designSystem.navigation.delete') }}
+                </button>
+                <button
+                  matIconButton
+                  type="button"
+                  [attr.aria-label]="t('designSystem.data.clearSelection')"
+                  (click)="clearGuestSelection(guestTable)"
+                >
+                  <mat-icon aria-hidden="true" svgIcon="close"></mat-icon>
+                </button>
+              </div>
+            </div>
+            <mat-menu #statusMenu="matMenu">
+              @for (status of guestStatuses; track status) {
+                <button mat-menu-item type="button" (click)="setGuestStatus(selectedGuests(), status, guestTable)">
+                  {{ t('designSystem.guestStatus.' + status) }}
+                </button>
+              }
+            </mat-menu>
+          }
+          <div #guestTable class="ep-table-scroll" tabindex="0" role="region" [attr.aria-label]="t('designSystem.data.guests')">
             <table mat-table class="ep-table ep-table-stack" [dataSource]="pagedGuests()">
+              <ng-container matColumnDef="select">
+                <th mat-header-cell *matHeaderCellDef class="ep-table-select ep-table-wide">
+                  <mat-checkbox
+                    [checked]="allSelected()"
+                    [indeterminate]="selectedGuests().length > 0 && !allSelected()"
+                    [aria-label]="t('designSystem.data.selectAll')"
+                    (change)="toggleAllGuests()"
+                  />
+                </th>
+                <td mat-cell *matCellDef="let guest" class="ep-table-select">
+                  <mat-checkbox
+                    [checked]="isSelected(guest)"
+                    [aria-label]="t('designSystem.data.select', { name: guest.name })"
+                    (change)="toggleGuest(guest)"
+                  />
+                </td>
+              </ng-container>
+
               <ng-container matColumnDef="name">
                 <th mat-header-cell *matHeaderCellDef>{{ t('designSystem.data.name') }}</th>
-                <td mat-cell *matCellDef="let guest" class="ep-table-nowrap">{{ guest.name }}</td>
+                <td mat-cell *matCellDef="let guest" class="ep-table-nowrap">
+                  <!-- .ep-text-link: a name that opens its row in place (the guest dialog); here it selects the row. -->
+                  <button type="button" class="ep-text-link" (click)="toggleGuest(guest)">{{ guest.name }}</button>
+                </td>
               </ng-container>
 
               <ng-container matColumnDef="group">
@@ -112,7 +185,7 @@
               </ng-container>
 
               <tr mat-header-row *matHeaderRowDef="columns"></tr>
-              <tr mat-row *matRowDef="let row; columns: columns"></tr>
+              <tr mat-row *matRowDef="let row; columns: columns" [class.ep-table-row-selected]="isSelected(row)"></tr>
             </table>
           </div>
           <mat-paginator
@@ -130,7 +203,11 @@
             [title]="t('designSystem.data.noResults')"
             [description]="t('designSystem.data.noResultsHint')"
           >
-            <button matButton="outlined" type="button" (click)="search.setValue(''); statusFilter.set('all'); searchInput.focus()">
+            <button
+              matButton="outlined"
+              type="button"
+              (click)="search.setValue(''); statusFilter.set('all'); mealFilter.set('all'); searchInput.focus()"
+            >
               {{ t('designSystem.data.clearSearch') }}
             </button>
           </app-empty-state>
