@@ -80,7 +80,7 @@ export interface EventLayoutClient {
   // A hall the event already has is refused (EVENT_LAYOUT_CHANGED).
   addHall(hallId: string): Observable<EventLayouts>;
   saveLayout(layoutId: string, request: HallLayoutRequest): Observable<EventLayouts>;
-  // The hall's newer scheme; `version` is the copy's.
+  // Copies the hall's current scheme again (its newer scheme, or a reset of the copy); `version` is the copy's.
   retake(layoutId: string, version: number): Observable<EventLayouts>;
   // Removes the hall from the event, with its tables and the event's choices.
   remove(layoutId: string): Observable<EventLayouts>;

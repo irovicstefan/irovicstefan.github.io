@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EventPlatform.Api.Controllers.Seating;
 
 // The halls of a venue's event for its team (plan 8.2 VEN-04, 8.5): the team reads them; owners add and
-// remove halls, change a hall's scheme, take its newer scheme and mark tables unused. Every answer is
+// remove halls, change a hall's scheme, copy the hall's scheme again (newer, or a reset) and mark tables unused. Every answer is
 // the event's whole set of halls (EventLayouts).
 [ApiController]
 [Authorize]
@@ -44,7 +44,8 @@ public sealed class VenueEventLayoutController(VenueAccess access, EventLayoutSe
         (await layouts.SaveAsync(eventId, venueId, layoutId, request.Version, request.Columns, request.Rows, request.Items, account.Id,
             cancellationToken)).ToActionResult(this);
 
-    // The hall's newer scheme, keeping the event's choices of the tables that stay (409 EVENT_LAYOUT_CHANGED
+    // Copies the hall's current scheme again: its newer scheme, or the same one to reset the event's changes
+    // to the copy. Keeps the event's choices of the tables that stay (409 EVENT_LAYOUT_CHANGED
     // when the layout changed meanwhile; 404 for a deleted hall).
     [HttpPost("layouts/{layoutId:guid}/retake")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

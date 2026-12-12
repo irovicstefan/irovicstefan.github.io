@@ -49,7 +49,7 @@
             [label]="t('eventLayout.retake.confirm')"
             [disabled]="running() !== null || editorDirty()"
             [running]="running() === 'retake'"
-            (action)="retake(current)"
+            (action)="retake(current, 'retake')"
           />
         </div>
       </section>
@@ -65,16 +65,28 @@
     />
 
     @if (canManage()) {
-      <section class="ep-surface-shell" aria-labelledby="event-layout-remove-heading">
+      <section class="ep-surface-shell" aria-labelledby="event-layout-danger-heading">
         <div class="ep-surface-header">
           <div>
-            <h2 id="event-layout-remove-heading">{{ t('eventLayout.remove.section') }}</h2>
+            <h2 id="event-layout-danger-heading">{{ t('eventLayout.dangerSection') }}</h2>
             @if (editorDirty()) {
               <p>{{ t('eventLayout.saveFirst') }}</p>
             }
           </div>
         </div>
         <div class="ep-surface-body ep-setting-fields">
+          <!-- A deleted hall has no scheme to go back to. -->
+          @if (!current.hall.isDeleted) {
+            <app-setting-action
+              tone="danger"
+              [title]="t('eventLayout.reset.action')"
+              [description]="t('eventLayout.reset.text')"
+              [label]="t('eventLayout.reset.action')"
+              [disabled]="running() !== null || editorDirty()"
+              [running]="running() === 'reset'"
+              (action)="retake(current, 'reset')"
+            />
+          }
           <app-setting-action
             tone="danger"
             [title]="t('eventLayout.remove.action')"

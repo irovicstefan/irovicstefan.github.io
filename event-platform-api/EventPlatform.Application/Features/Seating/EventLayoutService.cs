@@ -6,8 +6,8 @@ namespace EventPlatform.Application.Features.Seating;
 // The halls of an event, each as the event's own copy of the hall's scheme (plan 8.5 "Raspored
 // događaja"). Callers authorize first:
 // - venue routes pass the venue id: the venue team reads the layouts; the owners add and remove halls,
-//   change a hall's scheme (move, add and remove tables, change their most seats), take a newer scheme
-//   of the hall and mark tables unused;
+//   change a hall's scheme (move, add and remove tables, change their most seats), copy the hall's
+//   scheme again (its newer scheme, or the same one to reset the event's changes) and mark tables unused;
 // - admin routes pass null and may do the same for every venue;
 // - event routes pass null after checking the membership: every member reads the layouts; owners and
 //   editors mark tables unused and name them for the event.

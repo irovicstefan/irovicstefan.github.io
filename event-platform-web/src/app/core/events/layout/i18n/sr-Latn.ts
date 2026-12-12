@@ -31,8 +31,17 @@ export default {
     confirm: 'Preuzmi novu šemu',
     done: 'Preuzeta je nova šema sale „{{ name }}“.',
   },
+  dangerSection: 'Vraćanje i uklanjanje',
+  reset: {
+    action: 'Vrati šemu sale',
+    text: 'Poništava izmene kopije za ovaj događaj. Nazivi stolova koje je dao organizator i stolovi koje ne koristi ostaju.',
+    title: 'Vratiti šemu sale „{{ name }}“?',
+    message:
+      'Stolovi ponovo dobijaju položaj i broj mesta iz sale, stolovi uklonjeni za ovaj događaj se vraćaju, a stolovi dodati samo za ovaj događaj se uklanjaju. Nazivi koje je organizator dao stolovima koji ostaju i stolovi koje ne koristi ostaju kakvi jesu.',
+    confirm: 'Vrati',
+    done: 'Vraćena je šema sale „{{ name }}“.',
+  },
   remove: {
-    section: 'Uklanjanje',
     action: 'Ukloni iz događaja',
     text: 'Kopija ove sale za događaj briše se sa stolovima i izborima organizatora; sama sala ostaje.',
     title: 'Ukloniti „{{ name }}“ iz događaja?',

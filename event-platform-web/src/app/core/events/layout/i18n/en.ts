@@ -31,8 +31,18 @@ export default {
     confirm: 'Take the new scheme',
     done: 'The new scheme of "{{ name }}" was taken.',
   },
+  // The bottom section: undoing the event's changes to the copy, and removing the hall.
+  dangerSection: 'Reset and remove',
+  reset: {
+    action: 'Reset to hall scheme',
+    text: "Undoes this event's changes to the copy. The organizer's table names and tables left out stay.",
+    title: 'Reset "{{ name }}" to the hall scheme?',
+    message:
+      "Tables get their place and seats from the hall again, tables removed for this event come back and tables added only for this event are removed. The organizer's names for the tables that stay, and the tables they left out, stay as they are.",
+    confirm: 'Reset',
+    done: '"{{ name }}" was reset to the hall scheme.',
+  },
   remove: {
-    section: 'Remove',
     action: 'Remove from event',
     text: "The event's copy of this hall is deleted with its tables and the organizer's choices; the hall itself stays.",
     title: 'Remove "{{ name }}" from the event?',

@@ -18,12 +18,12 @@ import { HallEditorComponent, HallTableUse } from '../../../venues/halls/hall-ed
 import { HallLayoutRequest } from '../../../venues/halls/hall.types';
 import { EventLayoutClient, EventLayoutDetail, EventLayouts, eventScheme } from '../event-layout.types';
 
-type LayoutAction = 'retake' | 'layout' | 'table' | 'remove';
+type LayoutAction = 'retake' | 'reset' | 'layout' | 'table' | 'remove';
 
 // The venue's screen of one hall of an event (plan 8.5 "Raspored događaja"): the event's copy of the
 // hall's scheme in the scheme editor. Venue owners and the admin change the copy, mark tables unused,
-// take the hall's newer scheme again and remove the hall from the event (dangerous action at the
-// bottom); the venue team reads it. A copy changed meanwhile (EVENT_LAYOUT_CHANGED) is loaded again,
+// take the hall's newer scheme, reset the copy to the hall's scheme and remove the hall from the event
+// (dangerous actions at the bottom); the venue team reads it. A copy changed meanwhile (EVENT_LAYOUT_CHANGED) is loaded again,
 // with a message; a hall removed meanwhile shows that it is gone. Texts: scopes "eventLayout" and "halls".
 @Component({
   selector: 'app-event-layout-workspace',
@@ -77,19 +77,22 @@ export class EventLayoutWorkspaceComponent {
     return this.editorDirty();
   }
 
-  // The same hall's newer scheme; tables from the same hall item keep the organizer's choices.
-  protected retake(layout: EventLayoutDetail): void {
+  // Copies the hall's current scheme again: its newer scheme ('retake'), or the same one to undo the
+  // event's changes to the copy ('reset', which discards them, so it is confirmed as dangerous). Tables
+  // from the same hall item keep the organizer's choices either way.
+  protected retake(layout: EventLayoutDetail, action: 'retake' | 'reset'): void {
     if (this.running() || this.editorDirty()) return;
 
     const params = { name: layout.hall.name };
     this.confirmation
       .confirm({
-        title: this.transloco.translate('eventLayout.retake.title', params),
-        message: this.transloco.translate('eventLayout.retake.message', params),
-        confirmLabel: this.transloco.translate('eventLayout.retake.confirm'),
+        title: this.transloco.translate(`eventLayout.${action}.title`, params),
+        message: this.transloco.translate(`eventLayout.${action}.message`, params),
+        confirmLabel: this.transloco.translate(`eventLayout.${action}.confirm`),
+        tone: action === 'reset' ? 'danger' : 'default',
       })
       .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.run('retake', this.client().retake(layout.id, layout.version), 'eventLayout.retake.done', params));
+      .subscribe(() => this.run(action, this.client().retake(layout.id, layout.version), `eventLayout.${action}.done`, params));
   }
 
   protected saveLayout(request: HallLayoutRequest): void {
