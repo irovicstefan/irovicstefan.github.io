@@ -135,7 +135,7 @@ export class AdminApi {
     return this.http.get<VenueEvent>(`${this.url}/events/${eventId}`, this.options);
   }
 
-  // The date always; the name only while no organizer owns the event (EVENT_HAS_OWNER when it changes).
+  // The name and the date, also once an organizer owns the event.
   updateEvent(eventId: string, request: EventDraftRequest) {
     return this.http.put<VenueEvent>(`${this.url}/events/${eventId}`, request, this.options);
   }

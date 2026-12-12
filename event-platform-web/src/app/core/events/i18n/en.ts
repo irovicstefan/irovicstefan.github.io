@@ -5,9 +5,9 @@ export default {
   intro: {
     create:
       'Create a draft for a booked celebration, then invite its organizer by email. The organizer becomes the event owner and prepares guests and seating.',
-    edit: 'You can change the name until the organizer accepts the invitation, and the date at any time. An invitation already sent keeps working.',
+    edit: 'You can change the name and the date. An invitation already sent keeps working.',
     editOwned:
-      'The organizer manages the event and its name. The date is agreed with you, so you change it here. The organizer and their team see it right away, and the event owners get an email about the new date.',
+      'The organizer manages the event, and you can still correct its name. The date is agreed with you, so you change it here. The organizer and their team see the changes right away.',
   },
   venue: 'Venue',
   venuePlaceholder: 'Choose an active venue',
@@ -17,7 +17,7 @@ export default {
   name: 'Event name',
   nameHint: 'Any name, e.g. "Ana and Marko – wedding" or "40th birthday".',
   nameRequired: 'Enter the event name.',
-  nameOwned: 'The organizer changes the name.',
+  nameOwned: 'The organizer can change it too.',
   date: 'Date',
   openCalendar: 'Open calendar',
   dateRequired: 'Choose the date.',

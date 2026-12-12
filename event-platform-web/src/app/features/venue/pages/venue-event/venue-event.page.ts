@@ -34,7 +34,7 @@ import { VenueSummary } from '../../data-access/venues.types';
 
 // The venue's view of one event. Before activation (organizer payment) it shows only the basics, the
 // hall with a link to the event's layout, and the handover to the organizer in the shared team table: owners invite the organizer by email
-// (plan 7.1, 8.2 VEN-03, 16.9) and edit the draft until the organizer accepts. Owners can delete the
+// (plan 7.1, 8.2 VEN-03, 16.9) and change the name and date, also once the organizer owns it. Owners can delete the
 // event also afterwards, as they created it. The guest list, seating, exports and staff access unlock
 // after activation (plan 15.1); until those exist, the example venue ("demo") shows them with
 // prototype data (PrototypeVenueEventComponent).

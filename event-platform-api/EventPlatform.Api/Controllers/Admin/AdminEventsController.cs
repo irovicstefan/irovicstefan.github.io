@@ -39,14 +39,12 @@ public sealed class AdminEventsController(VenueEventService events, CurrentAccou
     public async Task<ActionResult<VenueEvent>> Get(Guid eventId, CancellationToken cancellationToken) =>
         (await events.GetAsync(eventId, null, cancellationToken)).ToActionResult(this);
 
-    // The date always; the name only while no organizer owns the event (409 EVENT_HAS_OWNER when it
-    // changes).
+    // The name and the date, also once an organizer owns the event.
     [HttpPut("{eventId:guid}")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<VenueEvent>> Update(Guid eventId, EventDetailsRequest request, CancellationToken cancellationToken) =>
-        (await events.UpdateAsync(eventId, null, request.Name, request.Date!.Value, CultureInfo.CurrentUICulture, cancellationToken)).ToActionResult(this);
+        (await events.UpdateAsync(eventId, null, request.Name, request.Date!.Value, cancellationToken)).ToActionResult(this);
 
     // Soft delete of any event, also one an organizer owns (support and clean-up); its members lose access.
     [HttpDelete("{eventId:guid}")]

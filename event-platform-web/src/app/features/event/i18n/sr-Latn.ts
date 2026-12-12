@@ -55,11 +55,10 @@ export default {
     details: 'Podaci događaja',
     detailsText: 'Vide ih vi, vaši saradnici i objekat.',
     name: 'Naziv događaja',
-    nameText: 'Menjaju ga samo vlasnici događaja.',
-    nameByOwner: 'Menjaju ga vlasnici događaja.',
+    nameText: 'Menjaju ga vlasnici događaja i objekat.',
     nameRequired: 'Unesite naziv događaja.',
     date: 'Datum',
-    dateByVenue: 'Dogovoren sa objektom. Za promenu se obratite objektu; kad ga objekat promeni, dobićete mejl.',
+    dateByVenue: 'Dogovoren sa objektom. Za promenu se obratite objektu.',
     dateByVenueReader: 'Dogovoren sa objektom; menja ga objekat.',
     saved: 'Događaj je sačuvan.',
     delete: {

@@ -43,16 +43,14 @@ public sealed class VenueEventsController(VenueAccess access, VenueEventService 
         await access.DenyAsync(this, venueId, ApiAuthorization.ReadVenue, cancellationToken) ??
         (await events.GetAsync(eventId, venueId, cancellationToken)).ToActionResult(this);
 
-    // The date always (it is agreed with the venue); the name only while no organizer owns the event
-    // (409 EVENT_HAS_OWNER when it changes).
+    // The name and the date (agreed with the venue), also once an organizer owns the event.
     [HttpPut("{eventId:guid}")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<VenueEvent>> Update(
         Guid venueId, Guid eventId, EventDetailsRequest request, CancellationToken cancellationToken) =>
         await access.DenyAsync(this, venueId, ApiAuthorization.ManageVenue, cancellationToken) ??
-        (await events.UpdateAsync(eventId, venueId, request.Name, request.Date!.Value, CultureInfo.CurrentUICulture, cancellationToken)).ToActionResult(this);
+        (await events.UpdateAsync(eventId, venueId, request.Name, request.Date!.Value, cancellationToken)).ToActionResult(this);
 
     // Soft delete, also of an event the organizer already owns (plan 19.1); its members lose access.
     [HttpDelete("{eventId:guid}")]

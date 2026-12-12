@@ -54,11 +54,10 @@ export default {
     details: 'Event details',
     detailsText: 'Shown to you, your collaborators and the venue.',
     name: 'Event name',
-    nameText: 'Only event owners change it.',
-    nameByOwner: 'Event owners change it.',
+    nameText: 'Event owners and the venue change it.',
     nameRequired: 'Enter the event name.',
     date: 'Date',
-    dateByVenue: 'Agreed with the venue. To change it, contact the venue; you get an email when the venue changes it.',
+    dateByVenue: 'Agreed with the venue. To change it, contact the venue.',
     // Only owners get the email.
     dateByVenueReader: 'Agreed with the venue; the venue changes it.',
     saved: 'Event saved.',

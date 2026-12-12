@@ -125,10 +125,9 @@ export default {
       'Poziv šaljemo organizatoru mejlom. Kada ga prihvati sa tom adresom, postaje vlasnik događaja i priprema goste i raspored.',
     acceptedText: 'Organizator priprema događaj. Goste i raspored vide samo članovi događaja.',
     name: 'Naziv događaja',
-    nameOwned: 'Menja ga organizator.',
-    nameDraft: 'Vi i objekat možete da ga menjate dok organizator ne prihvati poziv.',
-    dateDraft: 'Dogovaraju ga objekat i organizator.',
-    dateOwned: 'Dogovaraju ga objekat i organizator. Kada se promeni, vlasnici događaja dobijaju mejl.',
+    nameOwned: 'Možete da ga menjate vi, objekat i organizator.',
+    nameDraft: 'Možete da ga menjate vi i objekat; kada organizator prihvati poziv, može i on.',
+    dateText: 'Dogovaraju ga objekat i organizator.',
     venueInactiveText: 'Objekat je deaktiviran, pa poziv ne može da se pošalje. Prvo aktivirajte objekat.',
     edit: {
       action: 'Izmeni',

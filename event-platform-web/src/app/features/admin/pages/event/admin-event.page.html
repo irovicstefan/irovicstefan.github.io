@@ -37,7 +37,7 @@
         <div>
           <h2 id="admin-event-details">{{ t('admin.event.details') }}</h2>
         </div>
-        <!-- The date always (agreed with the venue); the name until the organizer accepts. -->
+        <!-- The name and the date (agreed with the venue), also once the organizer owns the event. -->
         <button matButton="outlined" type="button" class="ep-button-sm" disabledInteractive [disabled]="busy()" (click)="editEvent(event)">
           <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
           {{ t('admin.event.edit.action') }}
@@ -55,7 +55,7 @@
         <div class="ep-setting-field">
           <div class="ep-setting-field-copy">
             <strong>{{ t('admin.events.date') }}</strong>
-            <span>{{ t(owned ? 'admin.event.dateOwned' : 'admin.event.dateDraft') }}</span>
+            <span>{{ t('admin.event.dateText') }}</span>
           </div>
           <p class="ep-setting-field-value">{{ details()?.dateLabel }}</p>
         </div>

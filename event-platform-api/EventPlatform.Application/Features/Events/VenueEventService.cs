@@ -8,12 +8,12 @@ namespace EventPlatform.Application.Features.Events;
 // Event drafts of partner venues and the invitation that makes an organizer their owner
 // (plan 7.1; 8.2 VEN-02, VEN-03; 8.3 EVT-01). Callers authorize first: venue routes require the
 // account's role in that venue and pass its id, admin routes require the platform role and pass null.
-// Once an organizer owns the event, they manage it (plan 6.2): the venue no longer renames it or
-// invites, but still changes the date, which is agreed with the venue (plan 19.1); the owners get an
-// email about it (EVT-09). The venue owner, who created the event, can still delete it, and so can the
+// Once an organizer owns the event, they manage it (plan 6.2): the venue no longer invites, but still
+// corrects the name (as the organizer can) and changes the date, which is agreed with the venue
+// (plan 19.1). No email goes out about a new date: both sides agree on it beforehand. The venue owner, who created the event, can still delete it, and so can the
 // platform admin (support and clean-up, plan 8.1 ADM-09).
 public sealed class VenueEventService(
-    IVenueEventStore store, InvitationQuota quota, InvitationSender sender, IEventDateMailer dateMailer, TimeProvider time)
+    IVenueEventStore store, InvitationQuota quota, InvitationSender sender, TimeProvider time)
 {
     public Task<IReadOnlyList<VenueEvent>> ListAsync(Guid? venueId, CancellationToken cancellationToken) =>
         store.ListAsync(venueId, time.GetUtcNow(), cancellationToken);
@@ -38,11 +38,9 @@ public sealed class VenueEventService(
             : Result<VenueEvent>.Failure(ToError(change));
     }
 
-    // `culture` is the language of the date email: the account's language is not stored, so it is the one
-    // of whoever changes the date, as with venue team notices.
     // Without a name only the date changes.
     public async Task<Result<VenueEvent>> UpdateAsync(
-        Guid eventId, Guid? venueId, string? name, DateOnly date, CultureInfo culture, CancellationToken cancellationToken)
+        Guid eventId, Guid? venueId, string? name, DateOnly date, CancellationToken cancellationToken)
     {
         if (await store.FindAsync(eventId, venueId, time.GetUtcNow(), cancellationToken) is not { } saved)
             return Result<VenueEvent>.Failure(AppErrors.NotFound);
@@ -51,12 +49,9 @@ public sealed class VenueEventService(
             return Result<VenueEvent>.Failure(AppErrors.InvalidRequest);
 
         var change = await store.UpdateAsync(eventId, venueId, name is null ? null : checkedName, date, cancellationToken);
-        if (change != EventDraftChange.Done)
-            return Result<VenueEvent>.Failure(ToError(change));
-
-        if (date != saved.Date)
-            await NotifyDateAsync(eventId, saved.Date, culture, cancellationToken);
-        return await GetAsync(eventId, venueId, cancellationToken);
+        return change == EventDraftChange.Done
+            ? await GetAsync(eventId, venueId, cancellationToken)
+            : Result<VenueEvent>.Failure(ToError(change));
     }
 
     // Also an event the organizer already owns: the organizer and their collaborators lose access.
@@ -90,27 +85,6 @@ public sealed class VenueEventService(
         await store.RevokeOwnerInvitationAsync(eventId, venueId, time.GetUtcNow(), cancellationToken)
             ? await GetAsync(eventId, venueId, cancellationToken)
             : Result<VenueEvent>.Failure(AppErrors.NotFound);
-
-    // Like an invitation email, a failure does not undo the change: the owners see the new date in the app
-    // anyway. Each owner gets their own email, sent side by side so the request waits for one send only,
-    // and one bad address does not stop the others.
-    private async Task NotifyDateAsync(Guid eventId, DateOnly previousDate, CultureInfo culture, CancellationToken cancellationToken)
-    {
-        if (await store.FindDateNoticeAsync(eventId, previousDate, cancellationToken) is not { } notice)
-            return;
-
-        await Task.WhenAll(notice.OwnerEmails.Select(async email =>
-        {
-            try
-            {
-                await dateMailer.SendAsync(notice, email, culture, cancellationToken);
-            }
-            catch (Exception exception) when (exception is not OperationCanceledException)
-            {
-                // The mailer logs the cause.
-            }
-        }));
-    }
 
     private static AppError ToError(EventDraftChange change) => change switch
     {

@@ -123,10 +123,9 @@ export default {
       'We email the invitation to the organizer. By accepting it with that address, they become the event owner and prepare guests and seating.',
     acceptedText: 'The organizer prepares the event. Its guests and seating are visible only to the event members.',
     name: 'Event name',
-    nameOwned: 'The organizer changes it.',
-    nameDraft: 'You and the venue can change it until the organizer accepts the invitation.',
-    dateDraft: 'Agreed between the venue and the organizer.',
-    dateOwned: 'Agreed between the venue and the organizer. When it changes, the event owners get an email.',
+    nameOwned: 'You, the venue and the organizer can change it.',
+    nameDraft: 'You and the venue can change it; once the organizer accepts the invitation, they can too.',
+    dateText: 'Agreed between the venue and the organizer.',
     venueInactiveText: 'The venue is deactivated, so no invitation can be sent. Activate the venue first.',
     edit: {
       action: 'Edit',

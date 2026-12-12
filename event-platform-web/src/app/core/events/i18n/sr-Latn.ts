@@ -5,9 +5,9 @@ export default {
   intro: {
     create:
       'Napravite nacrt za zakazanu proslavu, a zatim pozovite organizatora mejlom. Organizator postaje vlasnik događaja i priprema goste i raspored.',
-    edit: 'Naziv možete da menjate dok organizator ne prihvati poziv, a datum uvek. Već poslat poziv i dalje važi.',
+    edit: 'Naziv i datum možete da menjate. Već poslat poziv i dalje važi.',
     editOwned:
-      'Događajem i nazivom upravlja organizator. Datum se dogovara sa vama, pa ga menjate ovde. Organizator i njegov tim ga odmah vide, a vlasnici događaja dobijaju mejl o novom datumu.',
+      'Događajem upravlja organizator, a naziv i dalje možete da ispravite. Datum se dogovara sa vama, pa ga menjate ovde. Organizator i njegov tim izmene odmah vide.',
   },
   venue: 'Objekat',
   venuePlaceholder: 'Izaberite aktivan objekat',
@@ -17,7 +17,7 @@ export default {
   name: 'Naziv događaja',
   nameHint: 'Bilo koji naziv, npr. „Ana i Marko – venčanje“ ili „40. rođendan“.',
   nameRequired: 'Unesite naziv događaja.',
-  nameOwned: 'Naziv menja organizator.',
+  nameOwned: 'Može da ga menja i organizator.',
   date: 'Datum',
   openCalendar: 'Otvori kalendar',
   dateRequired: 'Izaberite datum.',

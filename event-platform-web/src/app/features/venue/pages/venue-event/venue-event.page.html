@@ -34,7 +34,7 @@
         <div>
           <h2 id="venue-event-details">{{ t('venuePortal.event.details') }}</h2>
         </div>
-        <!-- The date always (agreed with the venue); the name until the organizer accepts. -->
+        <!-- The name and the date (agreed with the venue), also once the organizer owns the event. -->
         @if (canManage()) {
           <button
             matButton="outlined"
@@ -54,18 +54,14 @@
         <div class="ep-setting-field">
           <div class="ep-setting-field-copy">
             <strong>{{ t('venuePortal.event.name') }}</strong>
-            <span>{{
-              t(owned ? 'venuePortal.event.nameOwned' : canManage() ? 'venuePortal.event.nameDraft' : 'venuePortal.event.nameDraftReader')
-            }}</span>
+            <span>{{ t('venuePortal.event.' + (owned ? 'nameOwned' : 'nameDraft') + (canManage() ? '' : 'Reader')) }}</span>
           </div>
           <p class="ep-setting-field-value">{{ event.name }}</p>
         </div>
         <div class="ep-setting-field">
           <div class="ep-setting-field-copy">
             <strong>{{ t('venuePortal.events.date') }}</strong>
-            <span>{{
-              t(!canManage() ? 'venuePortal.event.dateReader' : owned ? 'venuePortal.event.dateOwned' : 'venuePortal.event.dateDraft')
-            }}</span>
+            <span>{{ t(canManage() ? 'venuePortal.event.dateText' : 'venuePortal.event.dateReader') }}</span>
           </div>
           <p class="ep-setting-field-value">{{ details()?.dateLabel }}</p>
         </div>

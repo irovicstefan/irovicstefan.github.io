@@ -43,12 +43,6 @@ internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventSt
         Guid eventId, Guid? venueId, string? name, DateOnly date, CancellationToken cancellationToken) =>
         ChangeAsync(eventId, venueId, evenWithOwner: true, async () =>
         {
-            // The same name may come back with a new date.
-            if (name is not null &&
-                await db.Events.AnyAsync(item => item.Id == eventId && item.Name != name, cancellationToken) &&
-                await HasOwnerAsync(eventId, cancellationToken))
-                return EventDraftChange.HasOwner;
-
             await db.Events.Where(item => item.Id == eventId)
                 .ExecuteUpdateAsync(setters => setters
                     .SetProperty(item => item.Name, item => name ?? item.Name)
@@ -113,26 +107,6 @@ internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventSt
     }
 
     private IQueryable<Event> InScope(Guid? venueId) => db.Events.OfVenue(venueId);
-
-    public async Task<EventDateNotice?> FindDateNoticeAsync(Guid eventId, DateOnly previousDate, CancellationToken cancellationToken)
-    {
-        var item = await (from e in db.Events.AsNoTracking()
-                          where e.Id == eventId
-                          join venue in db.Venues on e.VenueOrganizationId equals venue.Id
-                          select new { e.Name, e.Date, VenueName = venue.Name })
-            .SingleOrDefaultAsync(cancellationToken);
-        if (item is null)
-            return null;
-
-        var emails = await (from membership in db.EventMemberships.AsNoTracking()
-                            where membership.EventId == eventId && membership.IsActive && membership.Role == EventRole.Owner
-                            join user in db.Users on membership.UserId equals user.Id
-                            where user.IsActive
-                            orderby user.Email
-                            select user.Email)
-            .ToListAsync(cancellationToken);
-        return new EventDateNotice(eventId, item.Name, item.VenueName, previousDate, item.Date, emails);
-    }
 
     private Task<bool> HasOwnerAsync(Guid eventId, CancellationToken cancellationToken) =>
         db.EventMemberships.AnyAsync(

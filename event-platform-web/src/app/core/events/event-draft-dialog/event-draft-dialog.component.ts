@@ -89,8 +89,8 @@ export class EventDraftDialogComponent {
   private readonly transloco = inject(TranslocoService);
 
   protected readonly mode = this.data.event ? 'edit' : 'create';
-  // Once an organizer owns the event the name is theirs; the venue still changes the date, which is
-  // agreed with it (plan 19.1). The name is sent unchanged.
+  // Once an organizer owns the event they manage it, but the venue still corrects the name and changes
+  // the date, which is agreed with it (plan 19.1).
   protected readonly owned = !!this.data.event?.organizers.length;
   protected readonly choosesVenue = !this.data.event && !!this.data.venues;
   protected readonly venues = rxResource({
@@ -104,10 +104,10 @@ export class EventDraftDialogComponent {
   protected readonly form = new FormGroup({
     // Disabled (and so not validated) without a venue choice.
     venueId: new FormControl({ value: '', disabled: !this.choosesVenue }, { nonNullable: true, validators: Validators.required }),
-    name: new FormControl(
-      { value: this.data.event?.name ?? '', disabled: this.owned },
-      { nonNullable: true, validators: [requiredText, Validators.maxLength(eventNameMaxLength)] },
-    ),
+    name: new FormControl(this.data.event?.name ?? '', {
+      nonNullable: true,
+      validators: [requiredText, Validators.maxLength(eventNameMaxLength)],
+    }),
     date: new FormControl<Date | null>(this.data.event ? fromDateOnly(this.data.event.date) : null, Validators.required),
     // Only for a new draft; none chooses later.
     hallIds: new FormControl<readonly string[]>([], { nonNullable: true }),
@@ -144,7 +144,7 @@ export class EventDraftDialogComponent {
     if (this.form.invalid || !date) return;
 
     const request = {
-      ...(this.owned ? {} : { name: name.trim() }),
+      name: name.trim(),
       date: toDateOnly(date),
       ...(this.mode === 'create' ? { hallIds } : {}),
     };
