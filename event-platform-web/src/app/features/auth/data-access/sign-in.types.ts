@@ -2,6 +2,8 @@
 export interface SignInOptions {
   // Null when the bot check is off (development).
   readonly turnstileSiteKey: string | null;
+  // The form the API expects the Turnstile token for; the widget is rendered with it.
+  readonly turnstileAction: string;
   readonly codeLength: number;
 }
 

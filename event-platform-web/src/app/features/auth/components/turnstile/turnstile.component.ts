@@ -57,6 +57,8 @@ export class TurnstileComponent {
   private destroyed = false;
 
   readonly siteKey = input.required<string>();
+  // Which form the token is for; the API refuses a token made for another one.
+  readonly action = input.required<string>();
   // "sr" or "en"; Cloudflare shows its few words in this language.
   readonly language = input('en');
   readonly tokenChange = output<string | null>();
@@ -87,6 +89,7 @@ export class TurnstileComponent {
         this.api = api;
         this.widgetId = api.render(this.container().nativeElement, {
           sitekey: this.siteKey(),
+          action: this.action(),
           language: this.language(),
           theme: 'auto',
           size: 'flexible',

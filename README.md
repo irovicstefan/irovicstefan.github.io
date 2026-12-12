@@ -87,7 +87,7 @@ Git and publish output exclude this file. ASP.NET Core environment variables ove
 
 In Development nothing else is needed: the code key is generated at startup (codes sent before a restart stop working), emails go to Mailpit and the Turnstile bot check is off.
 
-Sign-in limits have the defaults of plan 16.8 (codes valid 10 minutes, 5 attempts per code, a lock for an hour after 10 wrong codes per address in 24 hours, a new code after 60 seconds, at most 3 codes in 15 minutes and 10 per day, sessions 30 days from the last use). Override them in the `Auth` section (`CodeLifetime`, `MaxAttemptsPerCode`, `MaxFailedCodesPerAddress`, `AddressLockDuration`, `ResendDelay`, `MaxCodesPer15Minutes`, `MaxCodesPerDay`, `SessionLifetime`). The API also limits sign-in requests per IP address.
+Sign-in limits have the defaults of plan 16.8 (codes valid 10 minutes, 5 attempts per code, a lock for an hour after 10 wrong codes per address in 24 hours, a new code after 60 seconds, at most 3 codes in 15 minutes and 10 per day, sessions 30 days from the last use and at most 90 days from the sign-in). Override them in the `Auth` section (`CodeLifetime`, `MaxAttemptsPerCode`, `MaxFailedCodesPerAddress`, `AddressLockDuration`, `ResendDelay`, `MaxCodesPer15Minutes`, `MaxCodesPerDay`, `SessionIdleTimeout`, `SessionAbsoluteTimeout`). The API also limits sign-in requests per IP address (a sliding hour).
 
 For deployment, use environment variables. Outside Development the API refuses to start without a valid `PublicOrigin`, the code key, the email server and the Turnstile keys:
 
@@ -96,7 +96,7 @@ For deployment, use environment variables. Outside Development the API refuses t
 - `Auth__CodeSecret`: at least 32 random characters, e.g. from `openssl rand -base64 48`; keep it stable, it keys the code hashes.
 - `Auth__BootstrapAdminEmail`: the first platform admin of the new environment.
 - `Email__Host`, `Email__Port`, `Email__Security` (`StartTls` or `SslOnConnect`), `Email__UserName`, `Email__Password` and `Email__From` (e.g. `Event Platform <no-reply@your-domain>`): the transactional email provider's SMTP server. Set up SPF, DKIM and DMARC for the sending domain so codes do not land in spam.
-- `Turnstile__SiteKey` and `Turnstile__SecretKey`: the Cloudflare Turnstile widget of the domain.
+- `Turnstile__SiteKey` and `Turnstile__SecretKey`: the Cloudflare Turnstile widget of the domain. A token counts only when it was solved on the host of `PublicOrigin` for the sign-in form (Turnstile `hostname` and `action`).
 - `DataProtection__KeyPath`: a mounted persistent directory, so sessions survive restarts.
 
 Further platform admins are assigned under **Admin → Users** by an admin.

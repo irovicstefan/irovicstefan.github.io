@@ -935,6 +935,7 @@ Hetzner VPS (jedna mašina, Docker Compose)
 - **Baza nije izložena internetu.** Nema mapiranja porta; pristup samo preko interne Docker mreže (`db:5432`).
 - **Tajne** (lozinka baze, API ključevi) su u `.env` fajlu na serveru, van repozitorijuma.
 - **Firewall** dozvoljava samo 22 (SSH, samo ključem), 80 i 443.
+- **Cloudflare ispred servera (usvojeno 12.12.2026, radi se pri postavljanju).** Saobraćaj ide preko Cloudflare-a (DNS, WAF, zaštita od DDoS-a) i Cloudflare Tunnel-a: `cloudflared` je dodatni servis koji sam otvara izlaznu vezu, pa se javni 80/443 zatvaraju, a Caddy postaje interni reverse proxy. Tako se Cloudflare ne može zaobići direktnim pristupom IP adresi servera. Provere su u 18.4; primer ispod prikazuje osnovni raspored, bez Tunnel-a.
 
 Skraćeni primer `docker-compose.yml`:
 
@@ -977,7 +978,7 @@ volumes:
 | Namena | Izbor za pilot | Trošak |
 |---|---|---|
 | Object storage (slike, PDF, backup baze) | Cloudflare R2, privatni bucket | Besplatno do 10 GB, bez naplate saobraćaja |
-| Transakcioni mejlovi (kodovi za prijavu, kasnije obaveštenja) | Resend ili Brevo; u razvoju Mailpit u Docker Compose-u | Besplatni nivo dovoljan za pilot |
+| Transakcioni mejlovi (kodovi za prijavu, kasnije obaveštenja) | Brevo (EU hosting podataka), Resend kao rezerva; u razvoju Mailpit u Docker Compose-u | Besplatno 300 mejlova dnevno, dovoljno za pilot uz dnevni budžet mejlova (18.4) |
 | Container registry | GitHub Container Registry (ghcr.io) | Besplatno uz GitHub nalog |
 | CI/CD | GitHub Actions | Besplatno u okviru limita |
 | Monitoring dostupnosti | UptimeRobot ili sličan servis, provera `/health` | Besplatno |
@@ -1102,13 +1103,13 @@ Aktivacija (plaćanje) i dan proslave:
 
 **Polazno stanje.** Aplikacija još nema stvarnih korisnika ni podataka: postojeća baza i migracije se brišu, modeli se prilagođavaju bez prenosa naloga, a početna migracija se pravi iznova.
 
-**Status:** implementirano 8.12.2026 (faze 1–4 iz 19.1): nova početna migracija, API prijave sa mejlovima preko SMTP-a (Mailpit u razvoju), web stranice prijave, ime i odjava sa drugih uređaja u profilu. Auth0 je uklonjen iz koda i podešavanja. Za produkciju ostaju nalog kod servisa za mejlove, DNS zapisi domena (SPF, DKIM, DMARC) i Turnstile ključevi.
+**Status:** implementirano 8.12.2026 (faze 1–4 iz 19.1): nova početna migracija, API prijave sa mejlovima preko SMTP-a (Mailpit u razvoju), web stranice prijave, ime i odjava sa drugih uređaja u profilu. Auth0 je uklonjen iz koda i podešavanja. Za produkciju ostaju nalog kod servisa za mejlove, DNS zapisi domena (SPF, DKIM, DMARC) i Turnstile ključevi. Ojačano 12.12.2026 (18.4): potvrda prijave linkom dugmetom, apsolutni rok sesije, nova sesija pri svakoj prijavi, provera Turnstile domena i forme, klizni prozor za ograničenja po IP adresi i ograničena veličina zahteva.
 
 **Tok prijave (`/login`):**
 
 1. Korisnik unese email (uz Cloudflare Turnstile proveru) i dobije odgovor koji je uvek isti: „Ako je adresa ispravna, poslali smo kod.“ Odgovor ne otkriva da li nalog postoji.
-2. Mejl na jeziku korisnika sadrži šestocifreni kod i link za prijavu jednim klikom. Kod služi kada je mejl otvoren na drugom uređaju, link kada je na istom.
-3. Korisnik unese kod (polje prima i nalepljen kod) ili otvori link. „Pošalji ponovo“ je dostupno posle 60 sekundi, „Promeni adresu“ vraća na prvi korak. Ako je novi kod zatražen prerano (na primer, prvi je tražen na laptopu, a odmah zatim na telefonu), API vraća koliko još treba čekati (`Retry-After`), a stranica prelazi na unos koda i prikazuje odbrojavanje.
+2. Mejl na jeziku korisnika sadrži šestocifreni kod i link za prijavu. Kod služi kada je mejl otvoren na drugom uređaju, link kada je na istom.
+3. Korisnik unese kod (polje prima i nalepljen kod) ili otvori link i potvrdi prijavu dugmetom „Prijavi se“. Samo otvaranje linka ne prijavljuje, jer zaštitni skeneri mejlova otvaraju linkove (neki izvršavaju i skripte stranice) i tako bi potrošili jednokratni link. Ako je na uređaju već prijavljen nalog, stranica kaže da ga prijava linkom zamenjuje (usvojeno 12.12.2026). „Pošalji ponovo“ je dostupno posle 60 sekundi, „Promeni adresu“ vraća na prvi korak. Ako je novi kod zatražen prerano (na primer, prvi je tražen na laptopu, a odmah zatim na telefonu), API vraća koliko još treba čekati (`Retry-After`), a stranica prelazi na unos koda i prikazuje odbrojavanje.
 4. Posle uspešne provere server izdaje sesiju. Pri prvoj prijavi korisnik unosi ime i prezime („Kako da vas zovemo?“), koje se kasnije menja u profilu; email je identitet naloga.
 5. Prijava vraća korisnika tamo odakle je krenuo (npr. na `/invite/:token`), inače na početno mesto (16.7.2).
 
@@ -1124,16 +1125,19 @@ Aktivacija (plaćanje) i dan proslave:
 |---|---|
 | Pogađanje koda | 5 pokušaja po kodu, 10 promašaja po adresi dnevno pa zaključavanje, kod važi 10 minuta |
 | Masovno pravljenje naloga | Nalog nastaje tek posle potvrde koda, dakle tek kada osoba dokaže da poseduje adresu; zahtev za kod ne pravi nalog |
-| Zatrpavanje nečijeg mejla kodovima | Najviše 3 koda u 15 minuta i 10 dnevno po adresi; ograničenje po IP adresi (npr. 20 zahteva na sat) |
-| Botovi | Cloudflare Turnstile na zahtevu za kod (besplatan, bez slagalica i praćenja); u razvoju se može isključiti |
+| Zatrpavanje nečijeg mejla kodovima | Najviše 3 koda u 15 minuta i 10 dnevno po adresi; ograničenje po IP adresi (20 zahteva u kliznom satu) |
+| Botovi | Cloudflare Turnstile na zahtevu za kod (besplatan, bez slagalica i praćenja); u produkciji token važi samo za naš domen i formu prijave (`hostname`, `action`); u razvoju se može isključiti |
+| Skeneri mejlova koji otvaraju linkove | Link otvara stranicu za potvrdu; prijava tek posle klika na „Prijavi se“ |
 | Otkrivanje postojećih naloga | Isti odgovor i isto ponašanje za postojeću i nepostojeću adresu |
-| Ukraden kolačić, deaktiviran nalog | Sesije se čuvaju u bazi i mogu se odmah poništiti |
+| Ukraden kolačić, deaktiviran nalog | Sesije se čuvaju u bazi i mogu se odmah poništiti; sesija ističe najkasnije 90 dana posle prijave; nova prijava u pregledaču poništava njegovu prethodnu sesiju |
+| Preveliki zahtevi | API prima telo zahteva do 1 MB, preko toga odgovara sa 413; upload će imati sopstvena ograničenja (18.2) |
 
 Ograničenja koriste ugrađeni ASP.NET Core rate limiting i brojače u bazi; vrednosti su u podešavanjima API-ja. Svaka prijava i neuspeh beleže se u evidenciju prijava (vreme, ishod, nalog ili adresa, IP), bez kodova i tokena, sa rokom čuvanja od 90 dana. Ishodi su: poslat kod, kod nije poslat (greška servisa za mejlove), prerano tražen kod, ograničenje broja kodova, pogrešan kod, zaključana adresa, neispravan ili iskorišćen link, ispravan kod za deaktiviran nalog i uspešna prijava.
 
 **Sesija:**
 
-- Ista za sve naloge, uključujući platformske administratore: važi 30 dana od poslednjeg korišćenja i produžava se korišćenjem.
+- Ista za sve naloge: važi 30 dana od poslednjeg korišćenja i produžava se korišćenjem, ali najduže 90 dana od prijave, posle čega se korisnik ponovo prijavljuje kodom (usvojeno 12.12.2026). Za administraciju se planira dodatna, kratkotrajna provera passkey-em (18.4), bez skraćivanja obične sesije.
+- Nova prijava u istom pregledaču poništava sesiju koju je on do tada imao, i kad je u pitanju drugi nalog, pa stari kolačić ne ostaje važeći.
 - Kolačić `EventPlatform.Session` je HttpOnly, Secure (u produkciji) i SameSite=Lax i nosi samo referencu na sesiju u bazi; postojeća CSRF zaštita (antiforgery) ostaje.
 - Sesija u bazi: nalog, vreme nastanka i poslednjeg korišćenja (beleži se najviše na nekoliko minuta), ističe i opoziv. Odjava poništava trenutnu sesiju, a u profilu postoji „Odjavi me sa svih drugih uređaja“ za uređaj na kome je korisnik ostao prijavljen; lista sesija se ne prikazuje (usvojeno 8.12.2026), jer jedno dugme pokriva taj slučaj. Deaktivacija naloga poništava sve njegove sesije.
 
@@ -1143,9 +1147,9 @@ Ograničenja koriste ugrađeni ASP.NET Core rate limiting i brojače u bazi; vre
 - Prvi platformski admin određuje se podešavanjem API-ja (adresa koja pri prvoj prijavi dobija ulogu `Admin`); ostale admine dodeljuje admin u admin portalu, kao i do sada.
 - Ko izgubi pristup svom emailu, gubi pristup nalogu; tada pomaže admin, ručnim postupkom.
 
-**Mejlovi:** transakcioni servis (Resend ili Brevo) sa domenom podešenim za slanje (SPF, DKIM, DMARC), tekstualna i HTML verzija, naslov sa kodom radi lakšeg unosa. U razvoju mejlove hvata Mailpit u Docker Compose-u, pa se kod čita u pregledaču.
+**Mejlovi:** transakcioni servis (Brevo, Resend kao rezerva; 16.6.4) sa domenom podešenim za slanje (SPF, DKIM, DMARC), tekstualna i HTML verzija, naslov sa kodom radi lakšeg unosa. U razvoju mejlove hvata Mailpit u Docker Compose-u, pa se kod čita u pregledaču.
 
-**Šta svesno nije deo prve verzije:** Google i ostali social login-i, promena emaila, dodatni drugi faktor (kod iz mejla je već dokaz posedovanja adrese), lista zabranjenih privremenih email domena.
+**Šta svesno nije deo prve verzije:** Google i ostali social login-i, promena emaila, drugi faktor za obične naloge (kod iz mejla je dokaz posedovanja adrese; administracija dobija proveru passkey-em, 18.4), lista zabranjenih privremenih email domena.
 
 ### 16.9. Pozivi mejlom — odluka (usvojeno 8.12.2026)
 
@@ -1296,7 +1300,7 @@ Ovo su projektne preporuke, ne pravna procena konkretnog poslovanja.
 
 - HTTPS, sigurni kolačići/sesije, zaštita od CSRF gde je primenljivo, pravilna CORS politika, validacija ulaza, output encoding, CSP i sanitizacija korisničkog sadržaja.
 - Autentifikacija i resource-based authorization na svakom privatnom endpointu; ulogu nikad ne uzimati iz neproverenog klijentskog zahteva. Izolacija podataka i testovi protiv IDOR/BOLA propusta između događaja i partnera.
-- Minimalna prava za platformske i venue administratore. Platformsku administraciju mogu da otvore aktivni nalozi sa lokalnom ulogom `Admin`; uloga se dodeljuje ručno, samo poznatim nalozima (u pilotu jedan), a prvi admin se određuje podešavanjem API-ja. Svi se prijavljuju kodom iz mejla (16.8); pristup vlasnika i timova je ograničen na sopstvene objekte i događaje, a nalog se blokira deaktivacijom (`is_active`), koja poništava i sve njegove sesije. Pokušaje prijave ograničava aplikacija (kod, adresa, IP, Turnstile; 16.8). Dodatni drugi faktor za admine razmatra se kada admin dobije pristup podacima gostiju ili kada bude više admina. Otvaranje i prihvatanje linkova poziva ograničeno je po IP adresi (16.9); aplikacija će ograničavati i pretragu gosta i unos PIN-a kada se ti tokovi povežu sa API-jem.
+- Minimalna prava za platformske i venue administratore. Platformsku administraciju mogu da otvore aktivni nalozi sa lokalnom ulogom `Admin`; uloga se dodeljuje ručno, samo poznatim nalozima (u pilotu jedan), a prvi admin se određuje podešavanjem API-ja. Svi se prijavljuju kodom iz mejla (16.8); pristup vlasnika i timova je ograničen na sopstvene objekte i događaje, a nalog se blokira deaktivacijom (`is_active`), koja poništava i sve njegove sesije. Pokušaje prijave ograničava aplikacija (kod, adresa, IP, Turnstile; 16.8). Za administraciju se pre prvog stvarnog događaja uvodi dodatna provera passkey-em (18.4). Otvaranje i prihvatanje linkova poziva ograničeno je po IP adresi (16.9); aplikacija će ograničavati i pretragu gosta i unos PIN-a kada se ti tokovi povežu sa API-jem.
 - Tokeni za pozive, RSVP i privatne linkove su dovoljno nasumični, vremenski ograničeni i opozivi. Javni ulazni QR ne sme odavati pristup administraciji ili personalizovanom RSVP-u. Ne upisivati tajne tokene u logove ili analytics.
 - Javni lookup ne vraća spisak gostiju, posebne obroke, privatne napomene, kontakte ili listu kandidata. Rate limiting po događaju i odgovarajućim signalima, kontrola pokušaja i sprečavanje enumeracije; opcioni individualni kod/link za privatnije događaje. Kod neuspeha dati neutralnu poruku i uputiti na osoblje.
 - Šifrovanje u transportu i pri skladištenju prema izabranim servisima, secrets van repozitorijuma, kontrola pristupa bazi/storage-u, rotacija ključeva i zakrpe zavisnosti.
@@ -1317,6 +1321,54 @@ Najveći poslovni rizik nije da dizajn nema dovoljno efekata, nego da gost ne mo
 - Promene pred događaj kontrolisane; jasno istaknuti razlike, obavestiti koordinatora i obnoviti izvoz. Incident runbook: ko je kontakt, kako se isključuje neispravna objava i koristi rezervni spisak.
 - Izbegavati rizične deploy-e neposredno pre zakazanih proslava. Pratiti p95 latency, stopu grešaka, neuspešan lookup i opterećenje, bez beleženja punih imena gostiju u telemetriji.
 - Definisati realno vreme podrške. Ne obećavati 24/7 dežurstvo bez organizacije i sredstava; pilot partner mora znati kako se postupa kada platforma nije dostupna.
+
+### 18.4. Bezbednosno ojačanje — odluke (usvojeno 12.12.2026)
+
+**Osnov.** Bezbednosni pregled specifikacije i koda prijave (12.12.2026). Sopstvena prijava kodom ostaje. U kodu su potvrđene postojeće kontrole: heš koda sa tajnim ključem (HMAC), zaključavanje reda pri proveri koda i linka (istovremeni zahtevi ne prolaze dvaput), zahtevi za istu adresu jedan za drugim, ograničenja iz 16.8, Turnstile na serveru (van razvoja obavezan, a kad Cloudflare nije dostupan, zahtev se odbija), sesije u bazi, `ForwardedHeaders` sa poznatim proxy-jima, trajni Data Protection ključevi, linkovi iz `PublicOrigin`, antiforgery na svim izmenama i `returnUrl` samo na stranice aplikacije.
+
+**Urađeno 12.12.2026:**
+
+- Prijava linkom traži potvrdu dugmetom „Prijavi se“ (16.8).
+- Sesija ističe posle 30 dana nekorišćenja i najkasnije 90 dana posle prijave (`SessionIdleTimeout`, `SessionAbsoluteTimeout`).
+- Nova prijava poništava prethodnu sesiju istog pregledača.
+- Turnstile: van razvoja token važi samo ako je rešen na domenu iz `PublicOrigin` i za formu prijave (`action`); odbijen token se beleži u log.
+- Ograničenja po IP adresi koriste klizni prozor od sat vremena (šest delova po 10 minuta), bez dvostrukog naleta na prelazu fiksnog prozora, i vraćaju stvarno vreme čekanja (`Retry-After`).
+- API prima telo zahteva do 1 MB; odbijen zahtev dobija problem details sa 413.
+
+**Dnevni budžet mejlova — kasnija faza, zajedno sa obaveštenjima.** Brevo besplatno šalje 300 mejlova dnevno, pa aplikacija dobija sopstveni budžet da kodovi za prijavu uvek stignu:
+
+| Parametar | Početna vrednost |
+|---|---:|
+| Ukupno dnevno | 290 |
+| Upozorenje administratoru | 200 |
+| Rezerva za prijavu | poslednjih 50 |
+
+- Brojač u PostgreSQL-u, ažuriran atomski, sa resetom usklađenim sa resetom kvote provajdera. Kad preostane 50, čekaju ili se odbijaju nekritična slanja (pozivi, obaveštenja), a kodovi za prijavu idu. Vrednosti su u podešavanjima API-ja.
+- Ne slati kod koji je u međuvremenu istekao. Ne ponavljati slanje naslepo kad ishod nije poznat, niti preko drugog provajdera ako je prvi već primio poruku.
+- Pratiti greške slanja, bounce i complaint događaje i potrošnju; kritično upozorenje šalje se i drugim kanalom, ne samo mejlom.
+- Budžet štiti od troška i preopterećenja, ali ne i od nekoga ko namerno troši kvotu; za to ostaju ograničenja iz 16.8, Turnstile i praćenje.
+
+**Administracija: dodatna provera passkey-em — pre prvog stvarnog događaja.**
+
+- Obična sesija ostaje ista (30 i 90 dana). Admin portal i admin API traže dodatnu proveru passkey-em (WebAuthn, sa user verification), vezanu za konkretnu sesiju u bazi: važi 30 minuta od poslednjeg korišćenja, a najduže 2 sata. Kad istekne, korisnik ostaje prijavljen za objekte i događaje.
+- Server na svakom admin zahtevu proverava ulogu i važeću proveru; opoziv sesije ili uklanjanje uloge odmah gasi pristup. Osetljive akcije (dodela uloge `Admin`) mogu tražiti svežu proveru.
+- Dodavanje passkey-a i oporavak ne smeju biti mogući samo preko mejla; najmanje dva ključa po adminu i dokumentovan postupak za izgubljen uređaj.
+- Dok passkey ne postoji, a server je javno dostupan, ispred `/admin` i `/api/admin` stoji Cloudflare Access sa MFA, kao dodatni sloj, ne kao zamena za proveru uloge u API-ju.
+
+**Pri postavljanju servera (16.6):**
+
+- Brevo nalog, autentifikacija domena (SPF, DKIM, DMARC) i test isporuke na Gmail i Outlook. Bez praćenja otvaranja i klikova u mejlovima za prijavu. SMTP 587 sa STARTTLS.
+- Cloudflare DNS, WAF i Tunnel; zatvoreni javni 80, 443 i 5432 (i preko IPv6) i proveren direktan pristup IP adresi servera. `KnownProxies`/`KnownNetworks` pokrivaju ceo lanac Cloudflare → Caddy → aplikacija; `X-Forwarded-For` i `CF-Connecting-IP` iz drugih izvora se ne prihvataju. Cloudflare vidi saobraćaj, pa se vodi kao obrađivač u dokumentaciji privatnosti (18.1).
+- Privatni i autentifikacioni odgovori se ne keširaju; `Referrer-Policy` i ostala bezbednosna zaglavlja podešavaju se u Caddy-ju; tokeni ne ulaze u logove Caddy-ja i Cloudflare-a.
+- PostgreSQL: aplikacija radi sa korisnikom bez superuser i DDL prava, a migracije sa posebnim korisnikom.
+- Kontejner aplikacije radi bez root-a, sa ograničenjem CPU-a, memorije i logova. Tajne su odvojene za razvoj i produkciju, a Data Protection ključevi su na trajnom volume-u.
+- Dependabot i skeniranje image-a (Trivy); kasnije OWASP ZAP na posebnom testnom okruženju.
+
+**Ostalo:**
+
+- Zaključavanje adrese posle 10 pogrešnih kodova (16.8) može se zloupotrebiti da se nekome privremeno onemogući prijava. Zasad se prati kroz evidenciju prijava, a progresivno usporavanje uvodi se ako se zloupotreba pojavi.
+- Pretraga gosta (8.9) i doček i kuhinja (16.7.2) dobijaju zahteve iz 18.2 i još: ime se poredi bez obzira na velika i mala slova, dijakritike i transliteraciju (Đorđe = Djordje = Dordje, Ćirić = Ciric) i redosled imena i prezimena; nema liste kandidata; ograničenja ne smeju da blokiraju goste na zajedničkom Wi-Fi-ju restorana (test sa iste IP adrese). Vrednosti ograničenja određuju se pre implementacije tih faza.
+- Mali skup bezbednosnih integration testova (xUnit, Testcontainers, stvarni PostgreSQL): izolacija između korisnika, objekata i događaja, admin API, istovremena provera istog koda, ponovno korišćenje linka, opozvana sesija i lažno proxy zaglavlje. Uvodi se kao izuzetak od privremenog pravila „bez novih testova“ kada vlasnik projekta to odobri.
 
 ## 19. Implementacija, testiranje i kriterijumi prihvatanja
 
@@ -1383,6 +1435,8 @@ Gosti (P1-09) posle rasporeda događaja (usvojeno 12.12.2026), u fazama koje se 
    - Objekat po stolu vidi samo broj gostiju i zauzetih mesta, bez imena, jer po njima postavlja stolice i ne sme da spusti maksimum ispod toga. Sto sa gostima ne može da ukloni, pretvori u orijentir, označi da se ne koristi ni da mu smanji broj mesta ispod zauzetih (editor to ne dozvoljava, API vraća `TABLE_HAS_GUESTS`); pomeranje je uvek dozvoljeno. Salu sa raspoređenim gostima ne preuzima ponovo, ne vraća na šemu sale i ne uklanja (`EVENT_LAYOUT_HAS_GUESTS`). Sto koji se ne koristi ne prima goste (`TABLE_UNUSED`). Migracija `GuestTables`.
 
 Import (P1-10) je odložen i zasad se ne radi.
+
+Ojačanje prijave urađeno je 12.12.2026, posle faze 4 gostiju; odluke i ono što ostaje (dnevni budžet mejlova, passkey za administraciju, postavljanje servera) su u 18.4.
 
 Sopstvena prijava pre faze 3 (usvojeno 8.12.2026). Pošto se baza ionako briše, prijava iz 16.8 radi se pre rasporeda događaja, u fazama koje se pojedinačno proveravaju:
 

@@ -22,8 +22,10 @@ public sealed record AuthSettings
     public int MaxCodesPer15Minutes { get; init; } = 3;
     public int MaxCodesPerDay { get; init; } = 10;
 
-    // The same for every account: 30 days from the last use.
-    public TimeSpan SessionLifetime { get; init; } = TimeSpan.FromDays(30);
+    // The same for every account: a session ends 30 days after its last use, and 90 days after the
+    // sign-in even when it is used every day, so a stolen cookie does not work forever.
+    public TimeSpan SessionIdleTimeout { get; init; } = TimeSpan.FromDays(30);
+    public TimeSpan SessionAbsoluteTimeout { get; init; } = TimeSpan.FromDays(90);
     // How often the last use of a session is written, at most.
     public TimeSpan SessionTouchInterval { get; init; } = TimeSpan.FromMinutes(5);
 }

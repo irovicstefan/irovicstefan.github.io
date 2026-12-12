@@ -73,7 +73,7 @@
   <data name="SIGN_IN_TOO_SOON_Title" xml:space="preserve"><value>Sačekajte malo</value></data>
   <data name="SIGN_IN_TOO_SOON_Detail" xml:space="preserve"><value>Kod je upravo poslat. Sačekajte minut pre nego što zatražite novi.</value></data>
   <data name="RATE_LIMITED_Title" xml:space="preserve"><value>Previše zahteva</value></data>
-  <data name="RATE_LIMITED_Detail" xml:space="preserve"><value>Previše zahteva sa ove mreže. Pokušajte ponovo za sat vremena.</value></data>
+  <data name="RATE_LIMITED_Detail" xml:space="preserve"><value>Previše zahteva sa ove mreže. Pokušajte ponovo malo kasnije.</value></data>
   <data name="SIGN_IN_RATE_LIMITED_Title" xml:space="preserve"><value>Previše zahteva</value></data>
   <data name="SIGN_IN_RATE_LIMITED_Detail" xml:space="preserve"><value>Previše zahteva za prijavu. Pokušajte ponovo kasnije.</value></data>
   <data name="EMAIL_UNAVAILABLE_Title" xml:space="preserve"><value>Mejl nije poslat</value></data>

@@ -1,11 +1,26 @@
 <ng-container *transloco="let t">
   <div>
     <h1>{{ t('auth.signInLink.title') }}</h1>
+    @if (canConfirm()) {
+      <p class="auth-intro">{{ t('auth.signInLink.intro') }}</p>
+    }
   </div>
+
   @if (error(); as problem) {
     <app-error-state [title]="t('auth.signIn.failed')" [description]="problem.message" [traceId]="problem.traceId" />
-    <a matButton="filled" routerLink="/login">{{ t('auth.signInLink.newCode') }}</a>
+  }
+
+  @if (canConfirm()) {
+    <div class="auth-form">
+      <button matButton="filled" type="button" disabledInteractive [disabled]="busy()" [showProgress]="busy()" (click)="confirm()">
+        <mat-spinner progressIndicator />
+        {{ t('auth.signInLink.confirm') }}
+      </button>
+    </div>
+    @if (currentAccount(); as account) {
+      <p class="auth-links">{{ t('auth.signInLink.replaces', { account }) }}</p>
+    }
   } @else {
-    <app-loading-state [label]="t('auth.signInLink.signingIn')" />
+    <a matButton="filled" routerLink="/login">{{ t('auth.signInLink.newCode') }}</a>
   }
 </ng-container>

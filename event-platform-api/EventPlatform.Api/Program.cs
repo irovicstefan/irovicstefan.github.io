@@ -17,6 +17,11 @@ using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// The API takes only small JSON bodies: the largest, a hall layout of 150 items or a bulk action on
+// 1,000 guests, stays far below 100 KB. Kestrel's default of 30 MB would let one request tie up memory
+// for nothing. Uploads (plan 18.2) will raise it for their own endpoints with [RequestSizeLimit].
+builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 1024 * 1024);
+
 // Keep framework request logs quiet when hosting without appsettings.json.
 if (builder.Configuration["Logging:LogLevel:Microsoft.AspNetCore"] is null)
     builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
@@ -31,7 +36,7 @@ builder.Services.AddSingleton(authSettings);
 var publicOrigin = SignInConfiguration.ReadPublicOrigin(builder.Configuration, builder.Environment);
 builder.Services.AddSingleton(publicOrigin);
 builder.Services.AddSingleton(SignInConfiguration.ReadEmailSettings(builder.Configuration, builder.Environment, publicOrigin));
-builder.Services.AddSingleton(SignInConfiguration.ReadTurnstileSettings(builder.Configuration, builder.Environment));
+builder.Services.AddSingleton(SignInConfiguration.ReadTurnstileSettings(builder.Configuration, builder.Environment, publicOrigin));
 builder.Services.AddEventPlatformAuthentication(builder.Environment, authSettings);
 builder.Services.AddEventPlatformRateLimiting();
 builder.Services.AddEventPlatformAuthorization();

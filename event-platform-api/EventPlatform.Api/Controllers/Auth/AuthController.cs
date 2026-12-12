@@ -31,7 +31,7 @@ public sealed class AuthController(
     [AllowAnonymous]
     [HttpGet("options")]
     public ActionResult<SignInOptionsResponse> GetOptions([FromServices] TurnstileSettings turnstile) =>
-        Ok(new SignInOptionsResponse(turnstile.IsEnabled ? turnstile.SiteKey : null, SignInService.CodeLength));
+        Ok(new SignInOptionsResponse(turnstile.IsEnabled ? turnstile.SiteKey : null, SignInService.BotCheckAction, SignInService.CodeLength));
 
     // 202 for every valid address, whether or not it has an account. 429 SIGN_IN_TOO_SOON,
     // SIGN_IN_RATE_LIMITED or SIGN_IN_LOCKED; 400 SIGN_IN_BOT_CHECK; 503 EMAIL_UNAVAILABLE.
@@ -65,7 +65,7 @@ public sealed class AuthController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<SignedInResponse>> VerifyCode(VerifyCodeRequest request, CancellationToken cancellationToken) =>
         origin.Allows(Request)
-            ? await CompleteAsync(await signIn.VerifyCodeAsync(request.Email, request.Code, SignInRequest(), cancellationToken))
+            ? await CompleteAsync(await signIn.VerifyCodeAsync(request.Email, request.Code, SignInRequest(), cancellationToken), cancellationToken)
             : ApiProblems.ToActionResult(HttpContext, AppErrors.AccessDenied);
 
     // 400 SIGN_IN_LINK_INVALID for a used, replaced or expired link.
@@ -76,7 +76,7 @@ public sealed class AuthController(
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<SignedInResponse>> VerifyLink(VerifyLinkRequest request, CancellationToken cancellationToken) =>
         origin.Allows(Request)
-            ? await CompleteAsync(await signIn.VerifyLinkAsync(request.Token, SignInRequest(), cancellationToken))
+            ? await CompleteAsync(await signIn.VerifyLinkAsync(request.Token, SignInRequest(), cancellationToken), cancellationToken)
             : ApiProblems.ToActionResult(HttpContext, AppErrors.AccessDenied);
 
     [HttpGet("me")]
@@ -131,11 +131,15 @@ public sealed class AuthController(
         return NoContent();
     }
 
-    private async Task<ActionResult<SignedInResponse>> CompleteAsync(Result<SignedIn> result)
+    private async Task<ActionResult<SignedInResponse>> CompleteAsync(Result<SignedIn> result, CancellationToken cancellationToken)
     {
         if (!result.IsSuccess)
             return ApiProblems.ToActionResult(HttpContext, result.Error);
 
+        // A sign-in replaces the session this browser had, of another account or the same one, so the
+        // earlier cookie value stops working instead of staying valid next to the new one.
+        if (account.User is { } previous && account.SessionId is { } previousSession)
+            await signIn.SignOutAsync(previous.Id, previousSession, SignInRequest(), cancellationToken);
         await ApiAuthentication.SignInAsync(HttpContext, result.Value);
         return Ok(new SignedInResponse(result.Value.ReturnUrl, result.Value.User.DisplayName is null));
     }

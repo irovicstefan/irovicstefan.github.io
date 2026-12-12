@@ -7,7 +7,8 @@ using EventPlatform.Application.Results;
 namespace EventPlatform.Application.Features.Auth;
 
 // Sign-in without passwords (plan 16.8): a code and a link sent to an email address prove that the
-// person owns it, and a session in the database keeps them signed in for 30 days from the last use.
+// person owns it, and a session in the database keeps them signed in: 30 days from the last use, at
+// most 90 days from the sign-in.
 // The answer to a code request never reveals whether the address has an account. Codes are guarded
 // per code (attempts), per address (resend delay, request limits, lock after wrong codes) and per bot
 // check; the API adds limits per IP address.
@@ -22,6 +23,8 @@ public sealed class SignInService(
     TimeProvider time)
 {
     public const int CodeLength = 6;
+    // The Turnstile action of the code request; the web app renders the widget with it.
+    public const string BotCheckAction = "sign-in";
 
     public async Task<Result<CodeSent>> RequestCodeAsync(
         string? emailAddress, string? returnUrl, string? botToken, CultureInfo culture, SignInRequest request,
@@ -31,7 +34,7 @@ public sealed class SignInService(
             return Result<CodeSent>.Failure(AppErrors.InvalidRequest);
 
         var now = time.GetUtcNow();
-        if (!await botCheck.PassesAsync(botToken, request.IpAddress, cancellationToken))
+        if (!await botCheck.PassesAsync(botToken, BotCheckAction, request.IpAddress, cancellationToken))
             return await RefuseAsync<CodeSent>(email, request, now, AppErrors.SignInBotCheck, cancellationToken);
         if (await IsLockedAsync(email, now, cancellationToken))
             return await RefuseAsync<CodeSent>(email, request, now, AppErrors.SignInLocked, cancellationToken);
@@ -118,7 +121,7 @@ public sealed class SignInService(
     }
 
     // The account of an open session, for every request; the session's last use is written at most
-    // every SessionTouchInterval, and each write moves its expiry 30 days ahead.
+    // every SessionTouchInterval, and each write moves its expiry ahead, up to the absolute timeout.
     public async Task<AppUser?> FindSessionAccountAsync(Guid sessionId, CancellationToken cancellationToken)
     {
         var now = time.GetUtcNow();
@@ -126,8 +129,11 @@ public sealed class SignInService(
             return null;
 
         var (session, user) = found;
+        // Also for sessions whose stored expiry predates the absolute timeout or a shorter setting.
+        if (now >= session.CreatedAtUtc + settings.SessionAbsoluteTimeout)
+            return null;
         if (now - session.LastSeenAtUtc >= settings.SessionTouchInterval)
-            await sessions.TouchAsync(sessionId, now, now + settings.SessionLifetime, cancellationToken);
+            await sessions.TouchAsync(sessionId, now, SessionExpiry(session.CreatedAtUtc, now), cancellationToken);
         return user;
     }
 
@@ -161,11 +167,18 @@ public sealed class SignInService(
             UserId = account.Value.Id,
             CreatedAtUtc = now,
             LastSeenAtUtc = now,
-            ExpiresAtUtc = now + settings.SessionLifetime
+            ExpiresAtUtc = SessionExpiry(now, now)
         };
         await sessions.CreateAsync(session, cancellationToken);
         await RecordAsync(AuthEventKind.SignedIn, email, account.Value.Id, request, now, cancellationToken);
         return Result<SignedIn>.Success(new SignedIn(account.Value, session.Id, returnUrl));
+    }
+
+    private DateTimeOffset SessionExpiry(DateTimeOffset signedInAt, DateTimeOffset lastUse)
+    {
+        var idle = lastUse + settings.SessionIdleTimeout;
+        var absolute = signedInAt + settings.SessionAbsoluteTimeout;
+        return idle < absolute ? idle : absolute;
     }
 
     // Locked after too many wrong codes in 24 hours, until AddressLockDuration after the last one.

@@ -53,6 +53,7 @@ export class SignInPage {
 
   protected readonly options = rxResource({ stream: () => this.api.options() });
   protected readonly siteKey = computed(() => (this.options.hasValue() ? this.options.value().turnstileSiteKey : null));
+  protected readonly turnstileAction = computed(() => (this.options.hasValue() ? this.options.value().turnstileAction : ''));
   private readonly language = inject(LanguageService);
   protected readonly turnstileLanguage = computed(() => (this.language.active() === 'sr-Latn' ? 'sr' : 'en'));
   protected readonly step = signal<Step>('email');

@@ -25,8 +25,10 @@ export default {
       'Sending the code needs a short check that you are not a bot. Check the connection, or turn off an ad blocker for this page, and try again.',
   },
   signInLink: {
-    title: 'Signing in',
-    signingIn: 'Signing you in…',
+    title: 'Sign in',
+    intro: 'Continue to sign in on this device.',
+    confirm: 'Sign in',
+    replaces: 'You are signed in as {{ account }} on this device. Signing in with this link replaces that sign-in.',
     newCode: 'Get a new code',
   },
   signInName: {

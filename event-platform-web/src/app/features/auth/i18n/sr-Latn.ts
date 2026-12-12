@@ -28,7 +28,9 @@ export default {
   },
   signInLink: {
     title: 'Prijava',
-    signingIn: 'Prijavljujemo vas…',
+    intro: 'Nastavite da biste se prijavili na ovom uređaju.',
+    confirm: 'Prijavi se',
+    replaces: 'Na ovom uređaju ste prijavljeni kao {{ account }}. Prijava ovim linkom zamenjuje tu prijavu.',
     newCode: 'Zatraži novi kod',
   },
   signInName: {

@@ -46,11 +46,14 @@ internal static class SignInConfiguration
         return settings with { PublicOrigin = origin.Uri };
     }
 
-    internal static TurnstileSettings ReadTurnstileSettings(IConfiguration configuration, IWebHostEnvironment environment)
+    // Outside Development a token counts only when it was solved on the public host.
+    internal static TurnstileSettings ReadTurnstileSettings(IConfiguration configuration, IWebHostEnvironment environment, PublicOrigin origin)
     {
         var settings = configuration.GetSection(TurnstileSettings.SectionName).Get<TurnstileSettings>() ?? new TurnstileSettings();
-        if (!settings.IsEnabled && !environment.IsDevelopment())
+        if (environment.IsDevelopment())
+            return settings with { ExpectedHostname = null };
+        if (!settings.IsEnabled)
             throw new InvalidOperationException("Turnstile:SiteKey and Turnstile:SecretKey are required outside Development.");
-        return settings;
+        return settings with { ExpectedHostname = origin.Uri.IdnHost };
     }
 }

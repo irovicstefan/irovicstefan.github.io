@@ -29,7 +29,7 @@
       </div>
 
       @if (siteKey(); as key) {
-        <app-turnstile [siteKey]="key" [language]="turnstileLanguage()" (tokenChange)="botToken.set($event)" />
+        <app-turnstile [siteKey]="key" [action]="turnstileAction()" [language]="turnstileLanguage()" (tokenChange)="botToken.set($event)" />
       }
 
       @if (error(); as problem) {
@@ -88,7 +88,7 @@
 
     <!-- A new code needs a fresh bot check, shown once resending is possible. -->
     @if (secondsToResend() === 0 && siteKey(); as key) {
-      <app-turnstile [siteKey]="key" [language]="turnstileLanguage()" (tokenChange)="botToken.set($event)" />
+      <app-turnstile [siteKey]="key" [action]="turnstileAction()" [language]="turnstileLanguage()" (tokenChange)="botToken.set($event)" />
     }
 
     <div class="sign-in-actions">

@@ -9,7 +9,8 @@ namespace EventPlatform.Api.Security;
 
 // The session of the own sign-in (plan 16.8). The cookie carries only the account and the session id;
 // every request checks the session in the database, so sign-out, "sign out everywhere else" and a
-// deactivated account end it at once. It lasts 30 days from the last use, like the session row.
+// deactivated account end it at once. The cookie lasts 30 days from the last use; the session row
+// decides, and also ends 90 days after the sign-in.
 internal static class ApiAuthentication
 {
     internal const string CookieScheme = CookieAuthenticationDefaults.AuthenticationScheme;
@@ -26,7 +27,7 @@ internal static class ApiAuthentication
             options.Cookie.HttpOnly = true;
             options.Cookie.SameSite = SameSiteMode.Lax;
             options.Cookie.SecurePolicy = secure;
-            options.ExpireTimeSpan = settings.SessionLifetime;
+            options.ExpireTimeSpan = settings.SessionIdleTimeout;
             options.SlidingExpiration = true;
             options.Events.OnValidatePrincipal = ValidateSessionAsync;
             options.Events.OnRedirectToLogin = context => ApiProblems.WriteAsync(context.HttpContext, AppErrors.AuthenticationRequired);

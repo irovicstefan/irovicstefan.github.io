@@ -73,7 +73,7 @@
   <data name="SIGN_IN_TOO_SOON_Title" xml:space="preserve"><value>Please wait</value></data>
   <data name="SIGN_IN_TOO_SOON_Detail" xml:space="preserve"><value>A code was sent a moment ago. Wait a minute before asking for a new one.</value></data>
   <data name="RATE_LIMITED_Title" xml:space="preserve"><value>Too many requests</value></data>
-  <data name="RATE_LIMITED_Detail" xml:space="preserve"><value>Too many requests from this network. Try again in an hour.</value></data>
+  <data name="RATE_LIMITED_Detail" xml:space="preserve"><value>Too many requests from this network. Try again a little later.</value></data>
   <data name="SIGN_IN_RATE_LIMITED_Title" xml:space="preserve"><value>Too many requests</value></data>
   <data name="SIGN_IN_RATE_LIMITED_Detail" xml:space="preserve"><value>Too many sign-in requests. Try again later.</value></data>
   <data name="EMAIL_UNAVAILABLE_Title" xml:space="preserve"><value>Email could not be sent</value></data>
