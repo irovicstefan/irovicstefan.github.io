@@ -1,9 +1,9 @@
 Review and improve the Event Platform as it is implemented today: find and fix real problems, improve the UI/UX where there is clear room for it, and refactor or reorganize code where that makes the product better. This is a quality pass on existing functionality, not a new feature.
 
 ## Focus
-Focus for this run: "all functionalities related to uncommitted changes + other functionalities that rely on those uncommitted changes"
+Focus for this run: <describe the area, e.g. "the venue event page and the organizer's seating plan", "all changes since commit X" or "the whole app">
 
-Context: NOCNI_IZVESTAJ.md describes tonight's changes and the decisions already made (date changed by venue/admin only, name by the organizer after acceptance, date email to event owners in the language of whoever changes the date, halls ordered by name, no "change hall"). Do not reopen these; report only if the implementation contradicts them. NOCNI_PLAN.md and NOCNI_IZVESTAJ.md are working notes, not part of the review.
+Decisions already recorded in the plan (chapter 19.1 and the feature chapters) are settled. Do not reopen them; report only where the implementation contradicts them.
 
 ## Before you start
 - Read AGENTS.md (root, event-platform-web/, event-platform-api/) and the web docs (docs/ARCHITECTURE.md, docs/UI_ARCHITECTURE.md). They are binding.
@@ -32,7 +32,7 @@ Improve through the design system. When a pattern is missing, add it once global
 
 ## Refactoring and reorganization
 - You are free to refactor anything that clearly improves correctness, clarity or maintainability: naming, responsibilities, layer boundaries, duplicated logic, dead code, misplaced files, stale comments, outdated docs.
-- Treat the database as if it does not exist yet. There are no production data to protect. If the data model, entity names, constraints or relationships should be different, change them. You may propose replacing the existing migrations with one clean initial migration. Do not create or apply migrations yourself: tell me the exact command to run (from the repo root, with full -p/-s paths). EventHalls is already applied to the dev DB; if you propose one clean initial migration, include the exact steps to reset the dev DB.
+- Treat the database as if it does not exist yet. There are no production data to protect. If the data model, entity names, constraints or relationships should be different, change them. You may propose replacing the existing migrations with one clean initial migration. Do not create or apply migrations yourself: tell me the exact command to run (from the repo root, with full -p/-s paths). The dev DB has all current migrations applied; if you propose one clean initial migration, include the exact steps to reset the dev DB.
 - API contracts between the API and the web app may change too; update both sides together.
 - Follow AGENTS.md: no speculative abstractions, no new layers, stores, facades or generic CRUD without a concrete need. Promote code to shared only when it is reused for real. Keep each refactor scoped to a real benefit, and say what that benefit is.
 
