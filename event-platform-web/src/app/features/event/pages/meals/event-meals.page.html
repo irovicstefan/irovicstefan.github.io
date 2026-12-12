@@ -1,0 +1,146 @@
+<div *transloco="let t" class="ep-page">
+  <header class="ep-page-header">
+    <div>
+      <h1>{{ t('navigation.meals') }}</h1>
+      <p>{{ t('eventPortal.meals.intro') }}</p>
+    </div>
+  </header>
+
+  @if (isDemo()) {
+    <app-empty-state icon="restaurant" [title]="t('eventPortal.meals.prototype')" />
+  } @else if (list.error()) {
+    <app-error-state
+      [title]="t('eventPortal.meals.loadError')"
+      [description]="problem()?.detail || t('common.loadFailed')"
+      [traceId]="problem()?.traceId"
+    >
+      <button matButton="outlined" type="button" (click)="list.reload()">{{ t('common.retry') }}</button>
+    </app-error-state>
+  } @else if (!list.hasValue()) {
+    <app-loading-state />
+  } @else if (!hasGuests()) {
+    <app-empty-state icon="restaurant" [title]="t('eventPortal.meals.empty')" [description]="t('eventPortal.meals.emptyText')">
+      <a matButton="outlined" routerLink="../guests">{{ t('eventPortal.meals.toGuests') }}</a>
+    </app-empty-state>
+  } @else if (counts(); as counts) {
+    <dl class="ep-stat-list">
+      <div class="ep-stat">
+        <dt>{{ t('eventPortal.meals.counts.guestMeals') }}</dt>
+        <dd>{{ guestMeals() }}</dd>
+      </div>
+      <div class="ep-stat">
+        <dt>{{ t('eventPortal.meals.counts.notChosen') }}</dt>
+        <dd>{{ notChosen() }}</dd>
+      </div>
+      <div class="ep-stat">
+        <dt>{{ t('eventPortal.meals.counts.crewMeals') }}</dt>
+        <dd>{{ counts.crewMeals }}</dd>
+      </div>
+      <div class="ep-stat">
+        <dt>{{ t('eventPortal.meals.counts.withoutMeal') }}</dt>
+        <dd>{{ counts.withoutMeal }}</dd>
+      </div>
+    </dl>
+
+    <section class="ep-section" aria-labelledby="meals-by-menu">
+      <h2 id="meals-by-menu">{{ t('eventPortal.meals.byMenu') }}</h2>
+      <p class="m-0 ep-text-muted">{{ t('eventPortal.meals.byMenuText') }}</p>
+      <div class="ep-table-shell">
+        <div class="ep-table-scroll">
+          <table mat-table class="ep-table ep-table-stack" [dataSource]="rows()">
+            <ng-container matColumnDef="meal">
+              <th mat-header-cell *matHeaderCellDef>{{ t('eventPortal.meals.meal') }}</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.meal === 'notChosen') {
+                  @if (row.count) {
+                    <app-status-badge tone="warning" dot>{{ t('eventPortal.guests.meal.notChosen') }}</app-status-badge>
+                  } @else {
+                    <span class="ep-text-muted">{{ t('eventPortal.guests.meal.notChosen') }}</span>
+                  }
+                } @else {
+                  {{ t('eventPortal.guests.meal.' + row.meal) }}
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="count">
+              <th mat-header-cell *matHeaderCellDef class="ep-table-number">{{ t('eventPortal.meals.count') }}</th>
+              <td mat-cell *matCellDef="let row" class="ep-table-number" [attr.data-label]="t('eventPortal.meals.count')">
+                <span [class.ep-text-muted]="!row.count">{{ row.count }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="unsure">
+              <th mat-header-cell *matHeaderCellDef class="ep-table-number">{{ t('eventPortal.meals.unsure') }}</th>
+              <td mat-cell *matCellDef="let row" class="ep-table-number" [attr.data-label]="t('eventPortal.meals.unsure')">
+                <span [class.ep-text-muted]="!row.unsure">{{ row.unsure }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="guests">
+              <th mat-header-cell *matHeaderCellDef class="ep-table-actions">
+                <span class="sr-only">{{ t('eventPortal.meals.guests') }}</span>
+              </th>
+              <td mat-cell *matCellDef="let row" class="ep-table-actions">
+                @if (row.count) {
+                  <a
+                    matButton="text"
+                    class="ep-button-sm"
+                    routerLink="../guests"
+                    [queryParams]="{ meal: row.meal }"
+                    [attr.aria-label]="t('eventPortal.meals.showGuestsOf', { meal: t('eventPortal.guests.meal.' + row.meal) })"
+                  >
+                    {{ t('eventPortal.meals.showGuests') }}
+                  </a>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns"></tr>
+          </table>
+        </div>
+      </div>
+      <!-- The kitchen serves the crew apart (plan 8.6), so their meals are a line of their own. -->
+      <p class="m-0">
+        {{ t('eventPortal.meals.crew', { count: counts.crewMeals }) }}
+        @if (counts.crewMeals) {
+          <a routerLink="../guests" [queryParams]="{ category: 'crew' }">{{ t('eventPortal.meals.showCrew') }}</a>
+        }
+      </p>
+    </section>
+
+    <section class="ep-section" aria-labelledby="meals-other">
+      <h2 id="meals-other">{{ t('eventPortal.meals.other') }}</h2>
+      @if (otherMeals().length) {
+        <div class="ep-table-shell">
+          <div class="ep-table-scroll">
+            <table mat-table class="ep-table ep-table-stack" [dataSource]="otherMeals()">
+              <ng-container matColumnDef="name">
+                <th mat-header-cell *matHeaderCellDef>{{ t('eventPortal.guests.name') }}</th>
+                <td mat-cell *matCellDef="let guest">
+                  {{ guest.name }}
+                  @if (guest.category === 'crew') {
+                    <span class="ep-text-muted">· {{ t('eventPortal.guests.category.crew') }}</span>
+                  }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="note">
+                <th mat-header-cell *matHeaderCellDef>{{ t('eventPortal.guest.mealNote') }}</th>
+                <td mat-cell *matCellDef="let guest">
+                  @if (guest.mealNote) {
+                    {{ guest.mealNote }}
+                  } @else {
+                    <app-status-badge tone="warning" dot>{{ t('eventPortal.meals.noNote') }}</app-status-badge>
+                  }
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="otherColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: otherColumns"></tr>
+            </table>
+          </div>
+        </div>
+      } @else {
+        <p class="m-0 ep-text-muted">{{ t('eventPortal.meals.noOther') }}</p>
+      }
+    </section>
+
+    <p class="m-0 ep-text-muted">{{ t('eventPortal.meals.allergies') }}</p>
+  }
+</div>

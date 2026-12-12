@@ -45,11 +45,12 @@ public sealed class VenueEventsController(VenueAccess access, VenueEventService 
         await access.DenyAsync(this, venueId, ApiAuthorization.ReadVenue, cancellationToken) ??
         (await events.GetAsync(eventId, venueId, cancellationToken)).ToActionResult(this);
 
-    // Only the counts of the guest list, never the names (plan 8.2), for the whole venue team.
+    // Only the totals of the guest list, never the names nor, before activation, the meals (plan 8.2), for
+    // the whole venue team.
     [HttpGet("{eventId:guid}/guest-counts")]
-    public async Task<ActionResult<GuestCounts>> GetGuestCounts(Guid venueId, Guid eventId, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<GuestTotals>> GetGuestCounts(Guid venueId, Guid eventId, CancellationToken cancellationToken) =>
         await access.DenyAsync(this, venueId, ApiAuthorization.ReadVenue, cancellationToken) ??
-        (await guests.GetCountsAsync(eventId, venueId, cancellationToken)).ToActionResult(this);
+        (await guests.GetTotalsAsync(eventId, venueId, cancellationToken)).ToActionResult(this);
 
     // The name and the date (agreed with the venue), also once an organizer owns the event.
     [HttpPut("{eventId:guid}")]

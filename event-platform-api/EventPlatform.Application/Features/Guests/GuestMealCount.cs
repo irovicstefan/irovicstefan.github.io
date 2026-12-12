@@ -1,3 +1,5 @@
 namespace EventPlatform.Application.Features.Guests;
 
-public sealed record GuestMealCount(GuestMeal Meal, int Count);
+// The meals of one menu for the guests coming; `Unsure` of them have not said yet whether they come
+// (status Unknown), so the kitchen sees how firm the number is.
+public sealed record GuestMealCount(GuestMeal Meal, int Count, int Unsure);

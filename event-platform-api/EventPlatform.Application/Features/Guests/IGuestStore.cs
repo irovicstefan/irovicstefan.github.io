@@ -11,6 +11,8 @@ public interface IGuestStore
     Task<GuestChange> UpdateAsync(Guid eventId, Guid guestId, GuestDetails details, CancellationToken cancellationToken);
     Task<GuestChange> SetStatusAsync(
         Guid eventId, IReadOnlyCollection<Guid> guestIds, GuestStatus status, CancellationToken cancellationToken);
+    Task<GuestChange> SetMealAsync(
+        Guid eventId, IReadOnlyCollection<Guid> guestIds, bool needsMeal, GuestMeal meal, CancellationToken cancellationToken);
     Task<GuestChange> DeleteAsync(
         Guid eventId, IReadOnlyCollection<Guid> guestIds, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken);
 }

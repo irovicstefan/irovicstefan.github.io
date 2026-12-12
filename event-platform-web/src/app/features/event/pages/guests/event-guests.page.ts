@@ -44,6 +44,7 @@ type StatusFilter = 'all' | GuestStatus;
 type CategoryFilter = 'all' | GuestCategory;
 // "none": guests who need no meal.
 type MealFilter = 'all' | 'none' | GuestMeal;
+type MealChoice = GuestMeal | 'none';
 
 const statusTones: Record<GuestStatus, StatusBadgeTone> = { expected: 'success', unknown: 'warning', notComing: 'neutral' };
 const statusIcons: Record<GuestStatus, string> = { expected: 'check_circle', unknown: 'help', notComing: 'cancel' };
@@ -85,6 +86,10 @@ export class EventGuestsPage {
   // the example event); the role decides the actions, the API checks them again.
   readonly eventId = input.required<string>();
   readonly event = input.required<Partial<EventSummary>>({ alias: 'workspace' });
+  // Optional query parameters that open the list filtered, e.g. ?meal=notChosen from the meals page.
+  readonly statusParam = input<string>(undefined, { alias: 'status' });
+  readonly categoryParam = input<string>(undefined, { alias: 'category' });
+  readonly mealParam = input<string>(undefined, { alias: 'meal' });
 
   protected readonly isDemo = computed(() => isPrototypeEvent(this.eventId()));
   private readonly realEventId = computed(() => (this.isDemo() ? undefined : this.eventId()));
@@ -106,9 +111,11 @@ export class EventGuestsPage {
   protected readonly statuses = guestStatuses;
   protected readonly search = new FormControl('', { nonNullable: true });
   private readonly query = toSignal(this.search.valueChanges, { initialValue: '' });
-  protected readonly statusFilter = signal<StatusFilter>('all');
-  protected readonly categoryFilter = signal<CategoryFilter>('all');
-  protected readonly mealFilter = signal<MealFilter>('all');
+  protected readonly statusFilter = linkedSignal(() => oneOf(this.statusParam(), this.statusFilters));
+  protected readonly categoryFilter = linkedSignal(() => oneOf(this.categoryParam(), this.categoryFilters));
+  protected readonly mealFilter = linkedSignal(() => oneOf(this.mealParam(), this.mealFilters));
+  // The meals the selection bar offers: a menu, or none at all.
+  protected readonly mealChoices: readonly MealChoice[] = [...guestMeals, 'none'];
   protected readonly filtered = computed(
     () => !!this.query().trim() || this.statusFilter() !== 'all' || this.categoryFilter() !== 'all' || this.mealFilter() !== 'all',
   );
@@ -218,6 +225,14 @@ export class EventGuestsPage {
     );
   }
 
+  protected setMeal(guests: readonly Guest[], choice: MealChoice): void {
+    if (this.running() || !guests.length) return;
+
+    const label = this.translate(choice === 'none' ? 'noMeal' : `meal.${choice}`);
+    const request = this.api.setMeal(this.eventId(), ids(guests), choice !== 'none', choice === 'none' ? 'notChosen' : choice);
+    this.run(request, () => this.translate('mealSetMany', { count: guests.length, meal: label }));
+  }
+
   protected delete(guests: readonly Guest[]): void {
     if (this.running() || !guests.length) return;
 
@@ -266,6 +281,11 @@ export class EventGuestsPage {
   private translate(key: string, params?: Record<string, unknown>): string {
     return this.transloco.translate(`eventPortal.guests.${key}`, params);
   }
+}
+
+// The query parameter when it names a filter option, otherwise every guest.
+function oneOf<T extends string>(value: string | undefined, options: readonly T[]): T {
+  return options.find((option) => option === value) ?? options[0];
 }
 
 function ids(guests: readonly Guest[]): string[] {

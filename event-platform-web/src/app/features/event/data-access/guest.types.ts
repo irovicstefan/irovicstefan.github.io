@@ -31,13 +31,16 @@ export interface Guest extends GuestDetails {
   readonly id: string;
 }
 
+// The meals of one menu for the guests coming; `unsure` of them have not said yet whether they come.
 export interface GuestMealCount {
   readonly meal: GuestMeal;
   readonly count: number;
+  readonly unsure: number;
 }
 
 // Invited are the guests without crew; a guest who is not coming takes no seat and no meal. Crew are
-// counted apart (crew coming, their meals), but their seats are in `seats`.
+// counted apart (crew coming, their meals), but their seats are in `seats`. `meals` lists only the menus
+// someone has, "notChosen" included; `withoutMeal` are guests coming who need none (a baby).
 export interface GuestCounts {
   readonly invited: number;
   readonly expected: number;
@@ -47,6 +50,7 @@ export interface GuestCounts {
   readonly seats: number;
   readonly meals: readonly GuestMealCount[];
   readonly crewMeals: number;
+  readonly withoutMeal: number;
 }
 
 // The whole list ordered by name; every change answers with it.

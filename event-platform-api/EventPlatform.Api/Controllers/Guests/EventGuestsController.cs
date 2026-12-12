@@ -52,6 +52,14 @@ public sealed class EventGuestsController(EventAccess access, GuestService guest
         await access.DenyAsync(this, eventId, ApiAuthorization.EditEvent, cancellationToken) ??
         (await guests.SetStatusAsync(eventId, request.GuestIds!, request.Status!.Value, cancellationToken)).ToActionResult(this);
 
+    [HttpPut("meal")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<ActionResult<GuestList>> SetMeal(Guid eventId, GuestMealRequest request, CancellationToken cancellationToken) =>
+        await access.DenyAsync(this, eventId, ApiAuthorization.EditEvent, cancellationToken) ??
+        (await guests.SetMealAsync(eventId, request.GuestIds!, request.NeedsMeal!.Value, request.Meal!.Value, cancellationToken))
+        .ToActionResult(this);
+
     [HttpPost("delete")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]

@@ -6,7 +6,7 @@ export const eventNavigation: readonly NavigationItem[] = [
   { labelKey: 'navigation.overview', icon: 'space_dashboard', path: '', planned: true },
   { labelKey: 'navigation.guests', icon: 'group', path: 'guests' },
   { labelKey: 'navigation.seating', icon: 'table_restaurant', path: 'seating' },
-  { labelKey: 'navigation.meals', icon: 'restaurant', path: 'meals', planned: true },
+  { labelKey: 'navigation.meals', icon: 'restaurant', path: 'meals' },
   { labelKey: 'navigation.timeline', icon: 'schedule', path: 'timeline', planned: true },
   { labelKey: 'navigation.information', icon: 'info', path: 'information', planned: true },
   { labelKey: 'navigation.appearance', icon: 'palette', path: 'appearance', planned: true },

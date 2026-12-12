@@ -2,7 +2,7 @@ import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, inject } from '@angular/core';
 import { REQUIRES_SESSION } from '../../../core/auth/session-expired.interceptor';
 import { APP_CONFIG } from '../../../core/config/app-config';
-import { GuestDetails, GuestList, GuestStatus } from './guest.types';
+import { GuestDetails, GuestList, GuestMeal, GuestStatus } from './guest.types';
 
 // The event's guest list (plan 8.4): every member reads it, owners and editors change it. Each change
 // answers with the whole list and its counts, so the page never mixes old and new numbers.
@@ -32,6 +32,11 @@ export class GuestsApi {
   // Several guests at once; guests deleted meanwhile are skipped.
   setStatus(eventId: string, guestIds: readonly string[], status: GuestStatus) {
     return this.http.put<GuestList>(`${this.guestsUrl(eventId)}/status`, { guestIds, status }, this.options);
+  }
+
+  // Without a meal the menu becomes "notChosen"; an "other" note stays only for guests who keep "other".
+  setMeal(eventId: string, guestIds: readonly string[], needsMeal: boolean, meal: GuestMeal) {
+    return this.http.put<GuestList>(`${this.guestsUrl(eventId)}/meal`, { guestIds, needsMeal, meal }, this.options);
   }
 
   deleteMany(eventId: string, guestIds: readonly string[]) {

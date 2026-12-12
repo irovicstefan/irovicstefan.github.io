@@ -44,6 +44,21 @@ internal sealed class GuestStore(EventPlatformDbContext db) : IGuestStore
             return GuestChange.Done;
         }, cancellationToken);
 
+    // SQL reads every SET expression from the row as it was, so the note test sees the old meal.
+    public Task<GuestChange> SetMealAsync(
+        Guid eventId, IReadOnlyCollection<Guid> guestIds, bool needsMeal, GuestMeal meal, CancellationToken cancellationToken) =>
+        WriteAsync(eventId, async () =>
+        {
+            await db.Guests.Where(guest => guest.EventId == eventId && guestIds.Contains(guest.Id))
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(guest => guest.NeedsMeal, needsMeal)
+                    .SetProperty(guest => guest.Meal, meal)
+                    .SetProperty(guest => guest.MealNote,
+                        guest => meal == GuestMeal.Other && guest.Meal == GuestMeal.Other ? guest.MealNote : null),
+                    cancellationToken);
+            return GuestChange.Done;
+        }, cancellationToken);
+
     public Task<GuestChange> DeleteAsync(
         Guid eventId, IReadOnlyCollection<Guid> guestIds, Guid actorId, DateTimeOffset now, CancellationToken cancellationToken) =>
         WriteAsync(eventId, async () =>

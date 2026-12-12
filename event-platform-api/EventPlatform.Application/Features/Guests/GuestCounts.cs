@@ -7,6 +7,7 @@ namespace EventPlatform.Application.Features.Guests;
 // - Seats: places needed by everyone coming, crew included.
 // - Meals: by menu, for the guests coming (NotChosen included, so the gap shows); crew meals are a line of
 //   their own, as the kitchen serves them apart (8.6).
+// - WithoutMeal: guests coming who need no meal (a baby), so the people and the meals both add up.
 // The venue and the admin see only these counts (plan 8.2), never the names.
 public sealed record GuestCounts(
     int Invited,
@@ -16,7 +17,8 @@ public sealed record GuestCounts(
     int Crew,
     int Seats,
     IReadOnlyList<GuestMealCount> Meals,
-    int CrewMeals)
+    int CrewMeals,
+    int WithoutMeal)
 {
     public static GuestCounts Of(IReadOnlyCollection<Guest> guests)
     {
@@ -25,7 +27,7 @@ public sealed record GuestCounts(
         var meals = coming.Where(guest => guest.NeedsMeal && guest.Category != GuestCategory.Crew)
             .GroupBy(guest => guest.Meal)
             .OrderBy(group => group.Key)
-            .Select(group => new GuestMealCount(group.Key, group.Count()))
+            .Select(group => new GuestMealCount(group.Key, group.Count(), group.Count(guest => guest.Status == GuestStatus.Unknown)))
             .ToList();
 
         return new GuestCounts(
@@ -36,6 +38,7 @@ public sealed record GuestCounts(
             coming.Count(guest => guest.Category == GuestCategory.Crew),
             coming.Count(guest => guest.NeedsSeat),
             meals,
-            coming.Count(guest => guest.NeedsMeal && guest.Category == GuestCategory.Crew));
+            coming.Count(guest => guest.NeedsMeal && guest.Category == GuestCategory.Crew),
+            coming.Count(guest => !guest.NeedsMeal && guest.Category != GuestCategory.Crew));
     }
 }

@@ -58,8 +58,9 @@ header switcher → venue | event | Administration
 /invite/demo → "Accept invitation" → /events/demo
 Side navigation: Venue, Event, Administration sections (by access), Profile at the bottom; header: theme, language, account menu → Profile | (phone: Theme ▸ | Language ▸) | Sign out
 
-Guest list (plan 8.4):
-/events/:eventId/guests → counts, search, filters (status, category, meal) → "Add guest" ("Add and enter another") | row: name → dialog, ⋮ → edit, copy, status, delete | selection → status, delete (owner, editor; viewer reads)
+Guest list and meals (plan 8.4, 8.6):
+/events/:eventId/guests → counts, search, filters (status, category, meal; also from ?status=, ?category=, ?meal=) → "Add guest" ("Add and enter another") | row: name → dialog, ⋮ → edit, copy, status, delete | selection → status, meal, delete (owner, editor; viewer reads)
+/events/:eventId/meals → meals per menu (of them not sure yet), not chosen, crew apart, "other" meals with notes → "Show guests" → /guests?meal=…
 
 Event layout (plan 8.5):
 /venues/:venueId/events → "New event" → halls (the only one is taken; of several, any number, none = later)

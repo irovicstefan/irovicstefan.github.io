@@ -3,7 +3,7 @@ using EventPlatform.Application.Results;
 namespace EventPlatform.Application.Features.Guests;
 
 // The guest list of an event (plan 8.4, P1-09). Callers authorize first: every member of the event reads
-// it, owners and editors change it; the venue and the admin read only its counts (plan 8.2). Every change
+// it, owners and editors change it; the venue and the admin read only its totals (plan 8.2). Every change
 // answers with the whole list, so the counts always match what the team sees.
 public sealed class GuestService(IGuestStore store, GuestLimits limits, TimeProvider time)
 {
@@ -13,10 +13,10 @@ public sealed class GuestService(IGuestStore store, GuestLimits limits, TimeProv
             : Result<GuestList>.Failure(AppErrors.NotFound);
 
     // `venueId` scopes the event to the venue (null for the admin).
-    public async Task<Result<GuestCounts>> GetCountsAsync(Guid eventId, Guid? venueId, CancellationToken cancellationToken) =>
+    public async Task<Result<GuestTotals>> GetTotalsAsync(Guid eventId, Guid? venueId, CancellationToken cancellationToken) =>
         await store.ListAsync(eventId, venueId, cancellationToken) is { } guests
-            ? Result<GuestCounts>.Success(GuestCounts.Of(guests))
-            : Result<GuestCounts>.Failure(AppErrors.NotFound);
+            ? Result<GuestTotals>.Success(GuestTotals.Of(GuestCounts.Of(guests)))
+            : Result<GuestTotals>.Failure(AppErrors.NotFound);
 
     public async Task<Result<GuestList>> CreateAsync(Guid eventId, GuestDetails details, CancellationToken cancellationToken)
     {
@@ -40,6 +40,16 @@ public sealed class GuestService(IGuestStore store, GuestLimits limits, TimeProv
         Guid eventId, IReadOnlyList<Guid> guestIds, GuestStatus status, CancellationToken cancellationToken) =>
         CheckIds(guestIds) is { } ids && Enum.IsDefined(status)
             ? await ApplyAsync(eventId, await store.SetStatusAsync(eventId, ids, status, cancellationToken), cancellationToken)
+            : Result<GuestList>.Failure(AppErrors.InvalidRequest);
+
+    // One meal for one or several guests (e.g. "standard" for most of the list); without a meal the menu is
+    // "not chosen". The note of an "other" meal stays only for guests who keep "other".
+    public async Task<Result<GuestList>> SetMealAsync(
+        Guid eventId, IReadOnlyList<Guid> guestIds, bool needsMeal, GuestMeal meal, CancellationToken cancellationToken) =>
+        CheckIds(guestIds) is { } ids && Enum.IsDefined(meal)
+            ? await ApplyAsync(eventId,
+                await store.SetMealAsync(eventId, ids, needsMeal, needsMeal ? meal : GuestMeal.NotChosen, cancellationToken),
+                cancellationToken)
             : Result<GuestList>.Failure(AppErrors.InvalidRequest);
 
     // Logical, like every deletion (plan 17.3); guests removed meanwhile are skipped.

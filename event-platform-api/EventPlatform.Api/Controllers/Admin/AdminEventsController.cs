@@ -40,11 +40,11 @@ public sealed class AdminEventsController(VenueEventService events, GuestService
     public async Task<ActionResult<VenueEvent>> Get(Guid eventId, CancellationToken cancellationToken) =>
         (await events.GetAsync(eventId, null, cancellationToken)).ToActionResult(this);
 
-    // Only the counts of the guest list, never the names (plan 8.2): the guest list is the organizer's data.
+    // Only the totals of the guest list, as the venue sees them (plan 8.2): the guest list is the organizer's data.
     [HttpGet("{eventId:guid}/guest-counts")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<GuestCounts>> GetGuestCounts(Guid eventId, CancellationToken cancellationToken) =>
-        (await guests.GetCountsAsync(eventId, null, cancellationToken)).ToActionResult(this);
+    public async Task<ActionResult<GuestTotals>> GetGuestCounts(Guid eventId, CancellationToken cancellationToken) =>
+        (await guests.GetTotalsAsync(eventId, null, cancellationToken)).ToActionResult(this);
 
     // The name and the date, also once an organizer owns the event.
     [HttpPut("{eventId:guid}")]

@@ -141,6 +141,17 @@
               <button
                 matButton="outlined"
                 type="button"
+                class="ep-button-sm"
+                disabledInteractive
+                [disabled]="running()"
+                [matMenuTriggerFor]="mealMenu"
+              >
+                {{ t('eventPortal.guests.changeMeal') }}
+                <mat-icon iconPositionEnd aria-hidden="true" svgIcon="arrow_drop_down"></mat-icon>
+              </button>
+              <button
+                matButton="outlined"
+                type="button"
                 class="ep-button-sm ep-button-danger"
                 disabledInteractive
                 [disabled]="running()"
@@ -310,6 +321,17 @@
         <span>{{ t('eventPortal.guests.delete') }}</span>
       </button>
     </ng-template>
+  </mat-menu>
+
+  <mat-menu #mealMenu="matMenu">
+    @for (choice of mealChoices; track choice) {
+      @if (choice === 'none') {
+        <mat-divider />
+      }
+      <button mat-menu-item type="button" (click)="setMeal(selected(), choice)">
+        {{ t(choice === 'none' ? 'eventPortal.guests.noMeal' : 'eventPortal.guests.meal.' + choice) }}
+      </button>
+    }
   </mat-menu>
 
   <mat-menu #statusMenu="matMenu">

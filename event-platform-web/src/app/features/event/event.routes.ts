@@ -42,6 +42,11 @@ export const eventRoutes: Routes = [
         loadComponent: () => import('./pages/guests/event-guests.page').then(({ EventGuestsPage }) => EventGuestsPage),
       },
       {
+        path: 'meals',
+        title: 'navigation.meals',
+        loadComponent: () => import('./pages/meals/event-meals.page').then(({ EventMealsPage }) => EventMealsPage),
+      },
+      {
         path: 'seating',
         title: 'navigation.seating',
         loadComponent: () => import('./pages/seating/event-seating.page').then(({ EventSeatingPage }) => EventSeatingPage),
