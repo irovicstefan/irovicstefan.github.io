@@ -13,6 +13,12 @@
   color: var(--ep-color-danger);
 }
 
+// A warning next to the choice it concerns (e.g. a table with more guests than seats), with role="alert";
+// unlike .ep-text-danger the action stays allowed.
+.ep-text-warning {
+  color: var(--ep-color-warning);
+}
+
 // Icons
 
 [matIconButton] > mat-icon,

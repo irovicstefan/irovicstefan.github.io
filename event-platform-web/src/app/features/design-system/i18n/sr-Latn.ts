@@ -40,11 +40,11 @@ export default {
   },
   hallScheme: {
     title: 'Šema sale',
-    hint: 'Stolovi i orijentiri na mreži (gridstack, samo u editoru). Prevlačenje, strelice ili izmena u listi; „Broj mesta na stolovima“ prikazuje broj mesta (podrazumevano isključeno); ispod širine tableta šema je mapa za čitanje (CSS grid). Kopija za događaj označava i stolove koje ne koristimo (isprekidano i bledo, van zbira) i prikazuje naziv stola za događaj u spisku i opisu. Čuvanje ovde ostaje na ovoj stranici.',
+    hint: 'Stolovi i orijentiri na mreži (gridstack, samo u editoru). Prevlačenje, strelice ili izmena u listi; „Broj mesta na stolovima“ prikazuje broj mesta (podrazumevano isključeno); ispod širine tableta šema je mapa za čitanje (CSS grid). Kopija za događaj označava i stolove koje ne koristimo (isprekidano i bledo, van zbira) i prikazuje naziv stola za događaj u spisku i opisu. Stolovi sa raspoređenim gostima (1, 2 i 4) prikazuju „zauzeto/najviše“ i ne mogu da se uklone, označe da ih ne koristimo niti dobiju manje mesta nego što gosti zauzimaju; za stolom 2 je više gostiju nego mesta. Čuvanje ovde ostaje na ovoj stranici.',
   },
   hallPick: {
     title: 'Mapa sale sa izabranim stolom',
-    hint: 'Mapa za čitanje (CSS grid, bez biblioteke editora) na kojoj su stolovi dugmad: klik, Enter ili razmak bira sto, a traka izbora (.ep-selection-bar) ispod mape ga imenuje pored njegovih radnji. Klik na prazan deo mape, Escape ili × poništava izbor (iz trake se fokus vraća na sto). Legenda objašnjava oznake koje mapa prikazuje (poseban sto, ne koristimo). Organizator na stranici rasporeda sedenja odatle daje naziv stolu i označava da se ne koristi; iste radnje su i u meniju spiska stolova. Spisak ponavlja mapu kao tekst, pa je zatvoren iza dugmeta za otvaranje (.ep-disclosure: tekstualno dugme sa aria-expanded i strelicom koja se okreće, kao u editoru sale); sto izabran u spisku prikazuje se na mapi.',
+    hint: 'Mapa za čitanje (CSS grid, bez biblioteke editora) na kojoj su stolovi dugmad: klik, Enter ili razmak bira sto, a traka izbora (.ep-selection-bar) ispod mape ga imenuje pored njegovih radnji. Klik na prazan deo mape, Escape ili × poništava izbor (iz trake se fokus vraća na sto). Legenda objašnjava oznake koje mapa prikazuje (poseban sto, ne koristimo, više gostiju nego mesta). Organizator na stranici rasporeda sedenja odatle daje naziv stolu i označava da se ne koristi; iste radnje su i u meniju spiska stolova. Spisak ponavlja mapu kao tekst, pa je zatvoren iza dugmeta za otvaranje (.ep-disclosure: tekstualno dugme sa aria-expanded i strelicom koja se okreće, kao u editoru sale); sto izabran u spisku prikazuje se na mapi.',
     clear: 'Poništi izbor',
     showList: 'Prikaži spisak stolova ({{ count }})',
     list: 'Stolovi primera sale',
@@ -232,6 +232,9 @@ export default {
     showInfo: 'Informacija',
     showWarning: 'Upozorenje',
     showError: 'Greška',
+    inline: 'Poruke uz izbor (.ep-text-danger, .ep-text-warning)',
+    inlineDanger: 'Ovo mesto je van mreže ili prekriva drugu stavku.',
+    inlineWarning: 'Za stolom 3 biće zauzeto 5 od 4 mesta. Goste i dalje možete da rasporedite ovde.',
     successMessage: 'Izmene su sačuvane.',
     infoMessage: 'Restoran je otvorio raspored sedenja.',
     warningMessage: 'Dva gosta još nisu raspoređena za sto.',

@@ -6,6 +6,16 @@
       @if (severalHalls()) {
         <p>{{ t('eventPortal.seating.totals', totals()) }}</p>
       }
+      @if (totals().used && unseated() !== null && guests().length) {
+        <p>
+          @if (unseated()) {
+            {{ t('eventPortal.seating.unseated', { count: unseated() }) }} ·
+            <a routerLink="../guests" [queryParams]="{ seating: 'unseated' }">{{ t('eventPortal.seating.showUnseated') }}</a>
+          } @else {
+            {{ t('eventPortal.seating.allSeated') }}
+          }
+        </p>
+      }
     </div>
   </header>
 
@@ -22,15 +32,28 @@
       >
         <button matButton="outlined" type="button" (click)="layouts.reload()">{{ t('common.retry') }}</button>
       </app-error-state>
-    } @else if (layouts.value(); as current) {
-      @for (layout of current.layouts; track layout.id) {
+    } @else if (layouts.hasValue()) {
+      @if (guestList.error()) {
+        <app-error-state
+          [title]="t('eventPortal.seating.guestsLoadError')"
+          [description]="guestsProblem()?.detail || t('common.loadFailed')"
+          [traceId]="guestsProblem()?.traceId"
+        >
+          <button matButton="outlined" type="button" (click)="guestList.reload()">{{ t('common.retry') }}</button>
+        </app-error-state>
+      }
+      @for (layout of shownLayouts(); track layout.id) {
         <app-event-table-plan
           [layout]="layout"
+          [guests]="guests()"
           [canEdit]="canEdit()"
+          [canSeat]="canEdit() && guestList.hasValue()"
           [hallInNames]="severalHalls()"
           [busy]="saving()"
           (rename)="rename($event)"
           (toggleUse)="toggleUse($event)"
+          (addGuests)="addGuests($event)"
+          (seatGuest)="seatGuest($event)"
         />
       } @empty {
         <section class="ep-surface-shell" aria-labelledby="event-seating-tables">

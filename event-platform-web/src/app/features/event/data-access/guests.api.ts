@@ -39,6 +39,12 @@ export class GuestsApi {
     return this.http.put<GuestList>(`${this.guestsUrl(eventId)}/meal`, { guestIds, needsMeal, meal }, this.options);
   }
 
+  // Seats the guests at a table, or takes them off their table (`tableId` null); guests not coming are
+  // skipped. 409 TABLE_UNUSED for a table marked unused.
+  setTable(eventId: string, guestIds: readonly string[], tableId: string | null) {
+    return this.http.put<GuestList>(`${this.guestsUrl(eventId)}/table`, { guestIds, tableId }, this.options);
+  }
+
   deleteMany(eventId: string, guestIds: readonly string[]) {
     return this.http.post<GuestList>(`${this.guestsUrl(eventId)}/delete`, { guestIds }, this.options);
   }

@@ -367,6 +367,10 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("status");
 
+                    b.Property<Guid?>("TableId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("table_id");
+
                     b.Property<string>("VenueNote")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
@@ -380,6 +384,9 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("EventId")
                         .HasDatabaseName("ix_guests_event_id");
+
+                    b.HasIndex("TableId")
+                        .HasDatabaseName("ix_guests_table_id");
 
                     b.ToTable("guests", (string)null);
                 });
@@ -915,6 +922,12 @@ namespace EventPlatform.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_guests_events_event_id");
+
+                    b.HasOne("EventPlatform.Application.Features.Seating.EventLayoutItem", null)
+                        .WithMany()
+                        .HasForeignKey("TableId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_guests_event_layout_items_table_id");
                 });
 
             modelBuilder.Entity("EventPlatform.Application.Features.Halls.Hall", b =>

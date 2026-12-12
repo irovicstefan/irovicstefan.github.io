@@ -1,0 +1,66 @@
+<!-- Not a form: Enter in the search field must not seat the guests checked so far. -->
+<ng-container *transloco="let t">
+  <h2 mat-dialog-title>{{ t('eventPortal.tableGuests.title', { table: data.tableName }) }}</h2>
+  <mat-dialog-content>
+    <p class="ep-dialog-description">
+      {{ t('eventPortal.tableGuests.intro', { free: free, seats: maxSeats }) }}
+    </p>
+    <div class="ep-dialog-fields">
+      @if (data.candidates.length) {
+        <div class="ep-field">
+          <label class="ep-field-label" for="event-table-guests-search">{{ t('eventPortal.tableGuests.search') }}</label>
+          <mat-form-field>
+            <input id="event-table-guests-search" matInput type="search" autocomplete="off" [formControl]="search" />
+          </mat-form-field>
+        </div>
+        @if (shown().length) {
+          <div class="grid" role="group" [attr.aria-label]="t('eventPortal.tableGuests.list')">
+            @for (guest of shown(); track guest.id) {
+              <mat-checkbox [checked]="isChosen(guest)" (change)="toggle(guest)">
+                {{ guest.name }}
+                @if (!guest.needsSeat) {
+                  <span class="ep-text-muted">· {{ t('eventPortal.guests.noSeat') }}</span>
+                }
+                @if (guest.category === 'crew') {
+                  <span class="ep-text-muted">· {{ t('eventPortal.guests.category.crew') }}</span>
+                }
+              </mat-checkbox>
+            }
+          </div>
+        } @else {
+          <p class="m-0 ep-text-muted">{{ t('eventPortal.tableGuests.noMatches') }}</p>
+        }
+      } @else {
+        <p class="m-0 ep-text-muted">{{ t('eventPortal.tableGuests.none') }}</p>
+      }
+      <!-- What the choice takes, as it changes; more guests than seats is a warning, not a stop. -->
+      <p class="m-0" role="status">
+        @if (chosen().size) {
+          {{ t('eventPortal.tableGuests.chosen', { count: chosen().size, seats: seatsChosen() }) }}
+        }
+      </p>
+      @if (over()) {
+        <p class="m-0 ep-text-warning" role="alert">
+          {{ t('eventPortal.seat.over', { table: data.tableName, taken: data.table.seats + seatsChosen(), seats: maxSeats }) }}
+        </p>
+      }
+      @if (errorMessage(); as message) {
+        <app-error-state [title]="t('eventPortal.seat.error')" [description]="message" [traceId]="traceId()" />
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" mat-dialog-close [disabled]="saving()">{{ t('common.cancel') }}</button>
+    <button
+      matButton="filled"
+      type="button"
+      disabledInteractive
+      [disabled]="saving() || !chosen().size"
+      [showProgress]="saving()"
+      (click)="submit()"
+    >
+      <mat-spinner progressIndicator />
+      {{ t('eventPortal.tableGuests.submit', { count: chosen().size }) }}
+    </button>
+  </mat-dialog-actions>
+</ng-container>

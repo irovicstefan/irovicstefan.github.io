@@ -11,4 +11,5 @@ public sealed record GuestEntry(
     GuestMeal Meal,
     string? MealNote,
     string? VenueNote,
-    string? PrivateNote);
+    string? PrivateNote,
+    Guid? TableId);

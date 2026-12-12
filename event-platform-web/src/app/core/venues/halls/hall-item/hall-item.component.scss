@@ -53,6 +53,17 @@
   color: var(--ep-color-text-muted);
 }
 
+// More guests than seats: a warning, which the seats it always shows also tell in text.
+:host(.is-over) .hall-item-shape {
+  border-color: var(--ep-color-warning);
+  background: var(--ep-color-warning-surface);
+}
+
+:host(.is-over) .hall-item-seats {
+  color: var(--ep-color-warning);
+  font-weight: var(--ep-font-weight-semibold);
+}
+
 :host(.is-selected) .hall-item-shape {
   outline: 3px solid var(--ep-color-focus);
   outline-offset: 1px;

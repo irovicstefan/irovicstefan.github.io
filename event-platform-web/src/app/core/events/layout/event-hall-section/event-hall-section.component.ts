@@ -17,7 +17,7 @@ import { EventHallSummary, EventLayoutClient } from '../event-layout.types';
 
 // The halls of an event on its venue and admin pages (plan 8.5): each hall with its tables and seats in
 // use links to its layout. Owners and the admin add halls of the venue (e.g. both floors) and remove
-// them from the event (⋮ menu, with confirmation). Texts: scope "eventLayout".
+// them from the event (⋮ menu, with confirmation) while no guest is seated in them (plan 8.5). Texts: scope "eventLayout".
 @Component({
   selector: 'app-event-hall-section',
   imports: [MatButtonModule, MatIconModule, MatMenuModule, MatProgressSpinnerModule, RouterLink, TranslocoDirective],
@@ -71,7 +71,7 @@ export class EventHallSectionComponent {
   }
 
   protected remove(hall: EventHallSummary): void {
-    if (this.busy()) return;
+    if (this.busy() || hall.hasGuests) return;
 
     const params = { name: hall.hallName };
     this.confirmation
@@ -100,8 +100,9 @@ export class EventHallSectionComponent {
         },
         error: (error: unknown) => {
           this.notification.error(problemMessage(error, this.transloco));
-          // Removed meanwhile.
-          if (getApiProblemDetails(error)?.status === 404) this.changed.emit();
+          // Removed meanwhile, or guests seated meanwhile.
+          const problem = getApiProblemDetails(error);
+          if (problem?.status === 404 || problem?.code === 'EVENT_LAYOUT_HAS_GUESTS') this.changed.emit();
         },
       });
   }

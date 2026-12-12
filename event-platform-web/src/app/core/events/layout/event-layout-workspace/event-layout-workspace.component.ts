@@ -16,15 +16,21 @@ import { getApiProblemDetails } from '../../../http/api-problem-details';
 import { problemMessage } from '../../../http/problem-message';
 import { HallEditorComponent, HallTableUse } from '../../../venues/halls/hall-editor/hall-editor.component';
 import { HallLayoutRequest } from '../../../venues/halls/hall.types';
-import { EventLayoutClient, EventLayoutDetail, EventLayouts, eventScheme } from '../event-layout.types';
+import { EventLayoutClient, EventLayoutDetail, EventLayouts, eventScheme, layoutHasGuests } from '../event-layout.types';
 
 type LayoutAction = 'retake' | 'reset' | 'layout' | 'table' | 'remove';
+
+// Conflicts the current copy explains once it is loaded again.
+const reloadingCodes = new Set(['EVENT_LAYOUT_CHANGED', 'EVENT_LAYOUT_HAS_GUESTS', 'TABLE_HAS_GUESTS']);
 
 // The venue's screen of one hall of an event (plan 8.5 "Raspored događaja"): the event's copy of the
 // hall's scheme in the scheme editor. Venue owners and the admin change the copy, mark tables unused,
 // take the hall's newer scheme, reset the copy to the hall's scheme and remove the hall from the event
-// (dangerous actions at the bottom); the venue team reads it. A copy changed meanwhile (EVENT_LAYOUT_CHANGED) is loaded again,
-// with a message; a hall removed meanwhile shows that it is gone. Texts: scopes "eventLayout" and "halls".
+// (dangerous actions at the bottom); the venue team reads it. While guests are seated in the hall, the
+// copy is not taken again, reset or removed (plan 8.5): those actions are off and say why, and the editor
+// keeps the seated tables. A copy changed meanwhile (EVENT_LAYOUT_CHANGED) is loaded again, with a
+// message; so is one where guests were seated meanwhile (EVENT_LAYOUT_HAS_GUESTS, TABLE_HAS_GUESTS); a
+// hall removed meanwhile shows that it is gone. Texts: scopes "eventLayout" and "halls".
 @Component({
   selector: 'app-event-layout-workspace',
   imports: [
@@ -67,6 +73,10 @@ export class EventLayoutWorkspaceComponent {
     const layout = this.layout();
     return layout ? eventScheme(layout, this.layouts.value()!.itemLimit) : null;
   });
+  protected readonly hasGuests = computed(() => {
+    const layout = this.layout();
+    return !!layout && layoutHasGuests(layout);
+  });
   protected readonly running = signal<LayoutAction | null>(null);
   private readonly editor = viewChild(HallEditorComponent);
   // A new copy replaces the scheme and removal drops it, so unsaved changes are saved or discarded first.
@@ -81,7 +91,7 @@ export class EventLayoutWorkspaceComponent {
   // event's changes to the copy ('reset', which discards them, so it is confirmed as dangerous). Tables
   // from the same hall item keep the organizer's choices either way.
   protected retake(layout: EventLayoutDetail, action: 'retake' | 'reset'): void {
-    if (this.running() || this.editorDirty()) return;
+    if (this.running() || this.editorDirty() || this.hasGuests()) return;
 
     const params = { name: layout.hall.name };
     this.confirmation
@@ -108,7 +118,7 @@ export class EventLayoutWorkspaceComponent {
 
   // Back to the event page, which lists the halls left.
   protected remove(layout: EventLayoutDetail): void {
-    if (this.running() || this.editorDirty()) return;
+    if (this.running() || this.editorDirty() || this.hasGuests()) return;
 
     const params = { name: layout.hall.name };
     this.confirmation
@@ -155,10 +165,10 @@ export class EventLayoutWorkspaceComponent {
       });
   }
 
-  // A copy changed meanwhile, or a hall or table that is gone, is loaded again.
+  // A copy changed meanwhile, a hall or table that is gone, or guests seated meanwhile: loaded again.
   private fail(error: unknown): void {
     const problem = getApiProblemDetails(error);
     this.notification.error(problemMessage(error, this.transloco));
-    if (problem?.code === 'EVENT_LAYOUT_CHANGED' || problem?.status === 404) this.layouts.reload();
+    if (problem?.status === 404 || (problem?.code && reloadingCodes.has(problem.code))) this.layouts.reload();
   }
 }

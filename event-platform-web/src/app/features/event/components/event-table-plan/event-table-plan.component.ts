@@ -11,14 +11,23 @@ import { readShowSeats, writeShowSeats } from '../../../../core/venues/halls/hal
 import { describeHallItem, hallItemIcons, isHallTable, tableStats } from '../../../../core/venues/halls/hall-rules';
 import { HallItemType, HallSchemeItem } from '../../../../core/venues/halls/hall.types';
 import { StatusBadgeComponent } from '../../../../shared/ui/status-badge/status-badge.component';
+import { Guest } from '../../data-access/guest.types';
+
+// Meals the kitchen prepares apart (plan 8.5 "broj posebnih obroka po stolu").
+const specialMeals = new Set(['vegetarian', 'vegan', 'children', 'other']);
 
 // The organizer's view of the tables of one hall of the event (plan 8.5 "Rad organizatora"): the hall's
-// map, where a table is picked by click or keyboard, the picked table with its actions, and every table
-// in a list (behind "Show the list", as in the hall editor) with the same actions in a menu. With several halls (`hallInNames`) tables are named with
-// their hall ("Terasa · 1"), since labels repeat across halls. Owners and editors (`canEdit`) name a table for the event
-// (`rename`) and mark it as not used or used again (`toggleUse`); the page saves and passes the changed
-// layout back. The venue places the tables and sets their seats, so nothing here moves them. Lean on
-// purpose: the read-only map needs no editor library. Texts: scopes "eventPortal" and "halls".
+// map, where a table is picked by click or keyboard, the picked table with its actions and its guests,
+// and every table in a list (behind "Show the list", as in the hall editor) with the same actions in a
+// menu. With several halls (`hallInNames`) tables are named with their hall ("Terasa · 1"), since labels
+// repeat across halls. The layout comes with the seats its guests take (`guests`, the whole list), so the
+// map and the list show "taken/most" and mark a table with more guests than seats.
+//
+// Owners and editors (`canEdit`) name a table for the event (`rename`), mark it as not used or used again
+// (`toggleUse`; not while guests sit there) and, with the guest list loaded (`canSeat`), seat unseated
+// guests at it (`addGuests`) and move a guest or take them off it (`seatGuest`); the page saves and passes the changed layout and list back. The venue
+// places the tables and sets their seats, so nothing here moves them. Lean on purpose: the read-only map
+// needs no editor library. Texts: scopes "eventPortal" and "halls".
 @Component({
   selector: 'app-event-table-plan',
   imports: [
@@ -42,8 +51,14 @@ export class EventTablePlanComponent {
   readonly hallInNames = input(false, { transform: booleanAttribute });
   // A change is being saved: the actions wait.
   readonly busy = input(false, { transform: booleanAttribute });
+  // Seating guests needs the guest list loaded as well.
+  readonly canSeat = input(false, { transform: booleanAttribute });
+  // The event's whole guest list, for the guests of the picked table.
+  readonly guests = input<readonly Guest[]>([]);
   readonly rename = output<EventLayoutEntry>();
   readonly toggleUse = output<EventLayoutEntry>();
+  readonly addGuests = output<EventLayoutEntry>();
+  readonly seatGuest = output<Guest>();
 
   protected readonly showSeats = signal(readShowSeats());
   // Kept across a changed layout; a table that is gone leaves nothing selected.
@@ -56,6 +71,15 @@ export class EventTablePlanComponent {
       .sort((a, b) => (a.label ?? '').localeCompare(b.label ?? '', undefined, { numeric: true })),
   );
   protected readonly selected = computed(() => this.tables().find(({ id }) => id === this.selectedId()) ?? null);
+  // In the list's order (by name).
+  protected readonly seatedHere = computed(() => {
+    const id = this.selectedId();
+    return id ? this.guests().filter(({ tableId }) => tableId === id) : [];
+  });
+  protected readonly specialMealsHere = computed(
+    () => this.seatedHere().filter(({ needsMeal, meal }) => needsMeal && specialMeals.has(meal)).length,
+  );
+  protected readonly guestColumns = computed(() => (this.canSeat() ? ['name', 'meal', 'actions'] : ['name', 'meal']));
   protected readonly stats = computed(() => tableStats(this.layout().items));
   protected readonly headingId = computed(() => `event-table-plan-${this.layout().id}`);
   protected readonly listId = computed(() => `event-table-plan-list-${this.layout().id}`);
@@ -111,7 +135,20 @@ export class EventTablePlanComponent {
     if (!this.busy()) this.rename.emit(table);
   }
 
+  // Seated guests keep a table in use; the venue's and the API's rule as well.
+  protected keepsInUse(table: EventLayoutEntry): boolean {
+    return !table.isUnused && table.guests > 0;
+  }
+
   protected onToggleUse(table: EventLayoutEntry): void {
-    if (!this.busy()) this.toggleUse.emit(table);
+    if (!this.busy() && !this.keepsInUse(table)) this.toggleUse.emit(table);
+  }
+
+  protected onAddGuests(table: EventLayoutEntry): void {
+    if (!this.busy() && !table.isUnused) this.addGuests.emit(table);
+  }
+
+  protected onSeatGuest(guest: Guest): void {
+    if (!this.busy()) this.seatGuest.emit(guest);
   }
 }

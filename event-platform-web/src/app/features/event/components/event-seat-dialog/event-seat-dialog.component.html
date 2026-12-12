@@ -1,0 +1,88 @@
+<form *transloco="let t" [formGroup]="form" (ngSubmit)="submit()">
+  @let one = data.guests.length === 1;
+  <h2 mat-dialog-title>
+    {{
+      one ? t('eventPortal.seat.titleOne', { name: data.guests[0].name }) : t('eventPortal.seat.titleMany', { count: data.guests.length })
+    }}
+  </h2>
+  <mat-dialog-content>
+    <p class="ep-dialog-description">
+      @if (current) {
+        {{ t(one ? 'eventPortal.seat.currentOne' : 'eventPortal.seat.currentMany', { table: nameOf(current.table.id) }) }}
+      } @else if (seated) {
+        {{ t('eventPortal.seat.someSeated', { count: seated }) }}
+      } @else {
+        {{ t('eventPortal.seat.intro') }}
+      }
+      @if (!one) {
+        {{ t('eventPortal.seat.seatsNeeded', { count: seatsNeeded }) }}
+      }
+      @if (data.skipped) {
+        {{ t('eventPortal.seat.skipped', { count: data.skipped }) }}
+      }
+    </p>
+    <div class="ep-dialog-fields">
+      @if (groups.length) {
+        <div class="ep-field">
+          <span class="ep-field-label" id="event-seat-table">{{ t('eventPortal.seat.table') }}</span>
+          <mat-form-field>
+            <mat-select aria-labelledby="event-seat-table" formControlName="table" [placeholder]="t('eventPortal.seat.placeholder')">
+              @for (group of groups; track group.hallName) {
+                @if (severalHalls) {
+                  <mat-optgroup [label]="group.hallName">
+                    @for (option of group.options; track option.id) {
+                      <mat-option [value]="option.id">{{ option.text }}</mat-option>
+                    }
+                  </mat-optgroup>
+                } @else {
+                  @for (option of group.options; track option.id) {
+                    <mat-option [value]="option.id">{{ option.text }}</mat-option>
+                  }
+                }
+              }
+            </mat-select>
+            <mat-hint>{{ t('eventPortal.seat.hint') }}</mat-hint>
+          </mat-form-field>
+        </div>
+        @if (chosen(); as option) {
+          @if (option.after > option.maxSeats) {
+            <p class="m-0 ep-text-warning" role="alert">
+              {{ t('eventPortal.seat.over', { table: nameOf(option.id), taken: option.after, seats: option.maxSeats }) }}
+            </p>
+          }
+        }
+      } @else {
+        <p class="m-0 ep-text-muted">{{ t('eventPortal.seat.noTables') }}</p>
+      }
+      @if (errorMessage(); as message) {
+        <app-error-state [title]="t('eventPortal.seat.error')" [description]="message" [traceId]="traceId()" />
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="text" type="button" mat-dialog-close [disabled]="saving() !== null">{{ t('common.cancel') }}</button>
+    @if (seated) {
+      <button
+        matButton="text"
+        type="button"
+        disabledInteractive
+        [disabled]="saving() !== null"
+        [showProgress]="saving() === 'unseat'"
+        (click)="unseat()"
+      >
+        <mat-spinner progressIndicator />
+        {{ t(one ? 'eventPortal.seat.unseatOne' : 'eventPortal.seat.unseatMany') }}
+      </button>
+    }
+    <button
+      matButton="filled"
+      type="submit"
+      disabledInteractive
+      [disabled]="saving() !== null || !chosen()"
+      [showProgress]="saving() === 'seat'"
+    >
+      <mat-spinner progressIndicator />
+      {{ t('eventPortal.seat.submit') }}
+    </button>
+  </mat-dialog-actions>
+</form>

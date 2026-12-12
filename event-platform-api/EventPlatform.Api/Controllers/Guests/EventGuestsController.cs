@@ -60,6 +60,15 @@ public sealed class EventGuestsController(EventAccess access, GuestService guest
         (await guests.SetMealAsync(eventId, request.GuestIds!, request.NeedsMeal!.Value, request.Meal!.Value, cancellationToken))
         .ToActionResult(this);
 
+    // 409 TABLE_UNUSED for a table marked unused; 404 for a table that is not one of the event's.
+    [HttpPut("table")]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<GuestList>> SetTable(Guid eventId, GuestTableRequest request, CancellationToken cancellationToken) =>
+        await access.DenyAsync(this, eventId, ApiAuthorization.EditEvent, cancellationToken) ??
+        (await guests.SetTableAsync(eventId, request.GuestIds!, request.TableId, cancellationToken)).ToActionResult(this);
+
     [HttpPost("delete")]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]

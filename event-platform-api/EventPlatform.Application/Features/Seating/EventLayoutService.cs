@@ -12,8 +12,10 @@ namespace EventPlatform.Application.Features.Seating;
 // - event routes pass null after checking the membership: every member reads the layouts; owners and
 //   editors mark tables unused and name them for the event.
 // Both sides change the same layouts. The venue's scheme saves carry the layout's version, so a save
-// based on an older layout is refused instead of overwriting a change made meanwhile. Every change
-// answers with all halls of the event.
+// based on an older layout is refused instead of overwriting a change made meanwhile. Guests seated at
+// the tables keep them (IEventLayoutStore): a hall with guests is not copied again or removed
+// (EVENT_LAYOUT_HAS_GUESTS), a table with guests keeps its place in the event (TABLE_HAS_GUESTS). Every
+// change answers with all halls of the event.
 public sealed class EventLayoutService(IEventLayoutStore store, HallLimits limits, TimeProvider time)
 {
     public async Task<Result<EventLayouts>> GetAsync(Guid eventId, Guid? venueId, CancellationToken cancellationToken) =>
@@ -45,7 +47,6 @@ public sealed class EventLayoutService(IEventLayoutStore store, HallLimits limit
         return await ApplyAsync(eventId, venueId, change, cancellationToken);
     }
 
-    // Seated guests come with P1-11; from then on a hall with seated guests is not removed.
     public async Task<Result<EventLayouts>> RemoveAsync(
         Guid eventId, Guid? venueId, Guid layoutId, Guid actorId, CancellationToken cancellationToken) =>
         await ApplyAsync(eventId, venueId,
@@ -54,9 +55,8 @@ public sealed class EventLayoutService(IEventLayoutStore store, HallLimits limit
     // "We do not use it", and back; for the organizer and the venue.
     public async Task<Result<EventLayouts>> SetTableUnusedAsync(
         Guid eventId, Guid? venueId, Guid tableId, bool isUnused, CancellationToken cancellationToken) =>
-        await store.SetTableUnusedAsync(eventId, venueId, tableId, isUnused, cancellationToken)
-            ? await GetAsync(eventId, venueId, cancellationToken)
-            : Result<EventLayouts>.Failure(AppErrors.NotFound);
+        await ApplyAsync(eventId, venueId,
+            await store.SetTableUnusedAsync(eventId, venueId, tableId, isUnused, cancellationToken), cancellationToken);
 
     // The organizer's name of a table for this event; blank removes it. The venue keeps its label.
     public async Task<Result<EventLayouts>> SetTableNameAsync(
@@ -76,6 +76,8 @@ public sealed class EventLayoutService(IEventLayoutStore store, HallLimits limit
         {
             EventLayoutChange.Done => await GetAsync(eventId, venueId, cancellationToken),
             EventLayoutChange.Changed => Result<EventLayouts>.Failure(AppErrors.EventLayoutChanged),
+            EventLayoutChange.LayoutHasGuests => Result<EventLayouts>.Failure(AppErrors.EventLayoutHasGuests),
+            EventLayoutChange.TableHasGuests => Result<EventLayouts>.Failure(AppErrors.TableHasGuests),
             _ => Result<EventLayouts>.Failure(AppErrors.NotFound)
         };
 }

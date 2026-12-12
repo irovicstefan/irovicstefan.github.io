@@ -19,6 +19,10 @@ export default {
   deleted: 'Deleted from the venue; this event keeps its copy.',
   deletedIntro: 'The hall was deleted from the venue; this event keeps its copy, which you can still adapt.',
   saveFirst: 'Save or discard the layout changes first.',
+  // Guests seated at tables of the hall (plan 8.5).
+  hasGuests: 'Guests are seated at its tables, so it stays in the event.',
+  guestsSeated:
+    'The organizer has seated guests in this hall, so its copy stays: it is not taken again, reset or removed. Tables with guests can still be moved.',
   newer: {
     title: 'The hall scheme was changed',
     action: 'New hall scheme',

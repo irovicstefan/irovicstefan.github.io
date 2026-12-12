@@ -29,6 +29,8 @@ export interface GuestDetails {
 
 export interface Guest extends GuestDetails {
   readonly id: string;
+  // The table (an item of one of the event's halls) the guest sits at; a guest not coming has none.
+  readonly tableId: string | null;
 }
 
 // The meals of one menu for the guests coming; `unsure` of them have not said yet whether they come.
@@ -40,7 +42,8 @@ export interface GuestMealCount {
 
 // Invited are the guests without crew; a guest who is not coming takes no seat and no meal. Crew are
 // counted apart (crew coming, their meals), but their seats are in `seats`. `meals` lists only the menus
-// someone has, "notChosen" included; `withoutMeal` are guests coming who need none (a baby).
+// someone has, "notChosen" included; `withoutMeal` are guests coming who need none (a baby). `unseated`
+// are the seats of guests coming who are at no table yet.
 export interface GuestCounts {
   readonly invited: number;
   readonly expected: number;
@@ -51,6 +54,7 @@ export interface GuestCounts {
   readonly meals: readonly GuestMealCount[];
   readonly crewMeals: number;
   readonly withoutMeal: number;
+  readonly unseated: number;
 }
 
 // The whole list ordered by name; every change answers with it.
@@ -59,6 +63,11 @@ export interface GuestList {
   readonly guests: readonly Guest[];
   readonly counts: GuestCounts;
   readonly guestLimit: number;
+}
+
+// A guest who is not coming has no table (the API takes it away), so they are left out of seating.
+export function canBeSeated(guest: Pick<Guest, 'status'>): boolean {
+  return guest.status !== 'notComing';
 }
 
 // What the app suggests for a category; the organizer changes it (e.g. a baby in a high chair).

@@ -43,11 +43,21 @@
             {{ t('halls.maxSeats') }}<span class="ep-field-required" aria-hidden="true">*</span>
           </label>
           <mat-form-field>
-            <input id="hall-item-seats" matInput type="number" formControlName="maxSeats" min="1" [max]="limits.maxSeats" required />
-            @if (form.controls.maxSeats.invalid) {
+            <input
+              id="hall-item-seats"
+              matInput
+              type="number"
+              formControlName="maxSeats"
+              required
+              [min]="minSeats"
+              [max]="limits.maxSeats"
+            />
+            @if (form.controls.maxSeats.hasError('min') && minSeats > 1) {
+              <mat-error>{{ t('halls.seatsBelowGuests', { count: minSeats }) }}</mat-error>
+            } @else if (form.controls.maxSeats.invalid) {
               <mat-error>{{ t('halls.range', { max: limits.maxSeats }) }}</mat-error>
             }
-            <mat-hint>{{ t('halls.maxSeatsHint') }}</mat-hint>
+            <mat-hint>{{ minSeats > 1 ? t('halls.seatsTakenHint', { count: minSeats }) : t('halls.maxSeatsHint') }}</mat-hint>
           </mat-form-field>
         </div>
         <div class="ep-field self-center">

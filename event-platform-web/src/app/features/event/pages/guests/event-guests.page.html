@@ -62,6 +62,12 @@
           <dt>{{ t('eventPortal.guests.counts.seats') }}</dt>
           <dd>{{ counts.seats }}</dd>
         </div>
+        @if (hasTables()) {
+          <div class="ep-stat">
+            <dt>{{ t('eventPortal.guests.counts.unseated') }}</dt>
+            <dd>{{ counts.unseated }}</dd>
+          </div>
+        }
       </dl>
     }
 
@@ -115,6 +121,15 @@
               [label]="t('eventPortal.guests.mealFilterLabel')"
               [(value)]="mealFilter"
             />
+            @if (hasTables()) {
+              <app-table-filter
+                compact
+                [options]="seatingFilters"
+                labelKeyPrefix="eventPortal.guests.seatingFilter."
+                [label]="t('eventPortal.guests.seatingFilterLabel')"
+                [(value)]="seatingFilter"
+              />
+            }
           </div>
         </div>
 
@@ -149,6 +164,19 @@
                 {{ t('eventPortal.guests.changeMeal') }}
                 <mat-icon iconPositionEnd aria-hidden="true" svgIcon="arrow_drop_down"></mat-icon>
               </button>
+              @if (hasTables()) {
+                <button
+                  matButton="outlined"
+                  type="button"
+                  class="ep-button-sm"
+                  aria-haspopup="dialog"
+                  disabledInteractive
+                  [disabled]="running() || !seatable().length"
+                  (click)="seat(selected())"
+                >
+                  {{ t('eventPortal.guests.seat') }}
+                </button>
+              }
               <button
                 matButton="outlined"
                 type="button"
@@ -212,6 +240,16 @@
                 <th mat-header-cell *matHeaderCellDef>{{ t('eventPortal.guests.statusLabel') }}</th>
                 <td mat-cell *matCellDef="let guest">
                   <app-status-badge dot [tone]="statusTone(guest)">{{ t('eventPortal.guests.status.' + guest.status) }}</app-status-badge>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="table">
+                <th mat-header-cell *matHeaderCellDef>{{ t('eventPortal.guests.tableLabel') }}</th>
+                <td mat-cell *matCellDef="let guest">
+                  @if (guest.tableId) {
+                    {{ tableName(guest) }}
+                  } @else if (canBeSeated(guest)) {
+                    <span class="ep-text-muted">{{ t('eventPortal.guests.noTable') }}</span>
+                  }
                 </td>
               </ng-container>
               <ng-container matColumnDef="meal">
@@ -306,6 +344,12 @@
         <mat-icon aria-hidden="true" svgIcon="content_copy"></mat-icon>
         <span>{{ t('eventPortal.guests.copy') }}</span>
       </button>
+      @if (hasTables() && canBeSeated(guest)) {
+        <button mat-menu-item type="button" aria-haspopup="dialog" (click)="seat([guest])">
+          <mat-icon aria-hidden="true" svgIcon="table_restaurant"></mat-icon>
+          <span>{{ t(guest.tableId ? 'eventPortal.guests.changeTable' : 'eventPortal.guests.seat') }}</span>
+        </button>
+      }
       <mat-divider />
       @for (status of statuses; track status) {
         @if (status !== guest.status) {

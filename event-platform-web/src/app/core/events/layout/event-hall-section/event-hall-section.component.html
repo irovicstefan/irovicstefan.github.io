@@ -34,6 +34,9 @@
                 @if (hall.isHallDeleted) {
                   <span class="ep-link-list-meta">{{ t('eventLayout.deleted') }}</span>
                 }
+                @if (hall.hasGuests) {
+                  <span class="ep-link-list-meta">{{ t('eventLayout.hasGuests') }}</span>
+                }
               </span>
               @if (!canManage()) {
                 <mat-icon class="ep-link-list-chevron" aria-hidden="true" svgIcon="chevron_right"></mat-icon>
@@ -68,7 +71,7 @@
 
   <mat-menu #hallMenu="matMenu" xPosition="before">
     <ng-template matMenuContent let-hall>
-      <button mat-menu-item type="button" class="ep-menu-item-danger" (click)="remove(hall)">
+      <button mat-menu-item type="button" class="ep-menu-item-danger" [disabled]="hall.hasGuests" (click)="remove(hall)">
         <mat-icon aria-hidden="true" svgIcon="delete"></mat-icon>
         <span>{{ t('eventLayout.remove.action') }}</span>
       </button>

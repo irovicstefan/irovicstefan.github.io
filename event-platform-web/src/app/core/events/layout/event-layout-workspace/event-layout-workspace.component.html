@@ -37,7 +37,9 @@
         <div class="ep-surface-header">
           <div>
             <h2 id="event-layout-newer-heading">{{ t('eventLayout.newer.title') }}</h2>
-            @if (editorDirty()) {
+            @if (hasGuests()) {
+              <p>{{ t('eventLayout.guestsSeated') }}</p>
+            } @else if (editorDirty()) {
               <p>{{ t('eventLayout.saveFirst') }}</p>
             }
           </div>
@@ -47,7 +49,7 @@
             [title]="t('eventLayout.newer.action')"
             [description]="t('eventLayout.newer.text')"
             [label]="t('eventLayout.retake.confirm')"
-            [disabled]="running() !== null || editorDirty()"
+            [disabled]="running() !== null || editorDirty() || hasGuests()"
             [running]="running() === 'retake'"
             (action)="retake(current, 'retake')"
           />
@@ -69,7 +71,9 @@
         <div class="ep-surface-header">
           <div>
             <h2 id="event-layout-danger-heading">{{ t('eventLayout.dangerSection') }}</h2>
-            @if (editorDirty()) {
+            @if (hasGuests()) {
+              <p>{{ t('eventLayout.guestsSeated') }}</p>
+            } @else if (editorDirty()) {
               <p>{{ t('eventLayout.saveFirst') }}</p>
             }
           </div>
@@ -82,7 +86,7 @@
               [title]="t('eventLayout.reset.action')"
               [description]="t('eventLayout.reset.text')"
               [label]="t('eventLayout.reset.action')"
-              [disabled]="running() !== null || editorDirty()"
+              [disabled]="running() !== null || editorDirty() || hasGuests()"
               [running]="running() === 'reset'"
               (action)="retake(current, 'reset')"
             />
@@ -92,7 +96,7 @@
             [title]="t('eventLayout.remove.action')"
             [description]="t('eventLayout.remove.text')"
             [label]="t('eventLayout.remove.action')"
-            [disabled]="running() !== null || editorDirty()"
+            [disabled]="running() !== null || editorDirty() || hasGuests()"
             [running]="running() === 'remove'"
             (action)="remove(current)"
           />

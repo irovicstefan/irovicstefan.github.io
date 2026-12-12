@@ -6,11 +6,15 @@ import { HallLayoutRequest, HallScheme, HallSchemeItem, HallSummary } from '../.
 // and /api/events/{id}/layouts.
 
 // A table or landmark of a copy; its id stays the same across saves and new copies of the same hall.
-// Labels are unique within a hall only.
+// Labels are unique within a hall only. `guests` are seated at the table and take `seats` of it (a baby
+// on a lap takes none): counts, never names. A table with guests stays, in use, with at least `seats`
+// seats; moving it is always allowed (TABLE_HAS_GUESTS).
 export interface EventLayoutEntry extends HallSchemeItem {
   readonly id: string;
   readonly name: string | null;
   readonly isUnused: boolean;
+  readonly guests: number;
+  readonly seats: number;
 }
 
 // The hall a copy was taken from. `hasNewerScheme`: the hall's scheme was saved after the copy, so the
@@ -58,12 +62,19 @@ export interface EventHallSummary {
   readonly seatCapacity: number;
   // The venue deleted the hall; the event keeps its copy.
   readonly isHallDeleted: boolean;
+  // Guests are seated at its tables, so it is not removed (EVENT_LAYOUT_HAS_GUESTS).
+  readonly hasGuests: boolean;
 }
 
 // A table's label where tables of several halls meet (the organizer's seating page, messages): labels
 // are unique within a hall only, so the hall comes first ("Terasa · 1"). Without a hall, the label.
 export function tableLabelIn(hallName: string | null, label: string | null): string {
   return hallName ? `${hallName} · ${label ?? ''}` : (label ?? '');
+}
+
+// While guests are seated in a hall, its copy is not taken again, reset or removed (EVENT_LAYOUT_HAS_GUESTS).
+export function layoutHasGuests(layout: EventLayoutDetail): boolean {
+  return layout.items.some(({ guests }) => guests > 0);
 }
 
 // A copy as the scheme editor and the map work on it.

@@ -4,5 +4,7 @@ public enum GuestChange
 {
     Done,
     NotFound,
-    LimitReached
+    LimitReached,
+    // The table is marked "we do not use it", so nobody sits at it.
+    TableUnused
 }

@@ -30,6 +30,9 @@ public static class AppErrors
     public static readonly AppError HallLimitReached = new(AppErrorKind.Conflict, "HALL_LIMIT_REACHED");
     public static readonly AppError HallChanged = new(AppErrorKind.Conflict, "HALL_CHANGED");
     public static readonly AppError EventLayoutChanged = new(AppErrorKind.Conflict, "EVENT_LAYOUT_CHANGED");
+    public static readonly AppError EventLayoutHasGuests = new(AppErrorKind.Conflict, "EVENT_LAYOUT_HAS_GUESTS");
+    public static readonly AppError TableHasGuests = new(AppErrorKind.Conflict, "TABLE_HAS_GUESTS");
+    public static readonly AppError TableUnused = new(AppErrorKind.Conflict, "TABLE_UNUSED");
     public static readonly AppError GuestLimitReached = new(AppErrorKind.Conflict, "GUEST_LIMIT_REACHED");
     public static readonly AppError TeamLimitReached = new(AppErrorKind.Conflict, "TEAM_LIMIT_REACHED");
     public static readonly AppError TeamMemberExists = new(AppErrorKind.Conflict, "TEAM_MEMBER_EXISTS");

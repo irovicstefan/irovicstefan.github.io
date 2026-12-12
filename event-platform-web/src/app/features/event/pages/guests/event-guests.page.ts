@@ -27,13 +27,20 @@ import {
   EventGuestDialogData,
   EventGuestDialogResult,
 } from '../../components/event-guest-dialog/event-guest-dialog.component';
-import { EventSummary } from '../../data-access/events.api';
+import {
+  EventSeatDialogComponent,
+  EventSeatDialogData,
+  EventSeatDialogResult,
+} from '../../components/event-seat-dialog/event-seat-dialog.component';
+import { EventSummary, EventsApi } from '../../data-access/events.api';
+import { seatName, seatTablesOf } from '../../data-access/guest-seating';
 import {
   Guest,
   GuestCategory,
   GuestList,
   GuestMeal,
   GuestStatus,
+  canBeSeated,
   guestCategories,
   guestMeals,
   guestStatuses,
@@ -45,13 +52,18 @@ type CategoryFilter = 'all' | GuestCategory;
 // "none": guests who need no meal.
 type MealFilter = 'all' | 'none' | GuestMeal;
 type MealChoice = GuestMeal | 'none';
+// "unseated": guests coming who need a seat and are at no table (the "unseated" count).
+type SeatingFilter = 'all' | 'unseated' | 'seated';
+const seatingFilters: readonly SeatingFilter[] = ['all', 'unseated', 'seated'];
 
 const statusTones: Record<GuestStatus, StatusBadgeTone> = { expected: 'success', unknown: 'warning', notComing: 'neutral' };
 const statusIcons: Record<GuestStatus, string> = { expected: 'check_circle', unknown: 'help', notComing: 'cancel' };
 
 // The event's guest list (plan 8.4, P1-09). Owners and editors add, copy, change and delete guests, also
-// several at once (status, delete); viewers read them. The counts on top come from the API with every
-// change, so they always match the list. Search and filters apply to the loaded list in the browser.
+// several at once (status, meal, table, delete); viewers read them. The counts on top come from the API
+// with every change, so they always match the list. Search and filters apply to the loaded list in the
+// browser. Once the venue has given the event its halls, every guest shows the table and is seated at
+// one, moved or taken off it from the row menu or for the selected guests (plan 8.5, P1-11).
 @Component({
   selector: 'app-event-guests-page',
   imports: [
@@ -75,6 +87,7 @@ const statusIcons: Record<GuestStatus, string> = { expected: 'check_circle', unk
 })
 export class EventGuestsPage {
   private readonly api = inject(GuestsApi);
+  private readonly eventsApi = inject(EventsApi);
   private readonly confirmation = inject(ConfirmationDialogService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
@@ -90,6 +103,7 @@ export class EventGuestsPage {
   readonly statusParam = input<string>(undefined, { alias: 'status' });
   readonly categoryParam = input<string>(undefined, { alias: 'category' });
   readonly mealParam = input<string>(undefined, { alias: 'meal' });
+  readonly seatingParam = input<string>(undefined, { alias: 'seating' });
 
   protected readonly isDemo = computed(() => isPrototypeEvent(this.eventId()));
   private readonly realEventId = computed(() => (this.isDemo() ? undefined : this.eventId()));
@@ -100,6 +114,10 @@ export class EventGuestsPage {
   protected readonly guests = computed(() => this.list.value()?.guests ?? []);
   protected readonly counts = computed(() => this.list.value()?.counts);
   protected readonly guestLimit = computed(() => this.list.value()?.guestLimit ?? 0);
+  // The event's tables, to name and choose; without them (no hall yet, or not loaded) there is no seating.
+  private readonly layouts = rxResource({ params: this.realEventId, stream: ({ params }) => this.eventsApi.getLayouts(params) });
+  protected readonly tables = computed(() => seatTablesOf(this.layouts.value()));
+  protected readonly hasTables = computed(() => [...this.tables().values()].some(({ table }) => !table.isUnused));
   // Only owners and editors can act on it, so only they are told.
   protected readonly atLimit = computed(() => this.canEdit() && this.list.hasValue() && this.guests().length >= this.guestLimit());
 
@@ -114,22 +132,32 @@ export class EventGuestsPage {
   protected readonly statusFilter = linkedSignal(() => oneOf(this.statusParam(), this.statusFilters));
   protected readonly categoryFilter = linkedSignal(() => oneOf(this.categoryParam(), this.categoryFilters));
   protected readonly mealFilter = linkedSignal(() => oneOf(this.mealParam(), this.mealFilters));
+  protected readonly seatingFilters = seatingFilters;
+  protected readonly seatingFilter = linkedSignal(() => oneOf(this.seatingParam(), seatingFilters));
   // The meals the selection bar offers: a menu, or none at all.
   protected readonly mealChoices: readonly MealChoice[] = [...guestMeals, 'none'];
   protected readonly filtered = computed(
-    () => !!this.query().trim() || this.statusFilter() !== 'all' || this.categoryFilter() !== 'all' || this.mealFilter() !== 'all',
+    () =>
+      !!this.query().trim() ||
+      this.statusFilter() !== 'all' ||
+      this.categoryFilter() !== 'all' ||
+      this.mealFilter() !== 'all' ||
+      this.seatingFilter() !== 'all',
   );
   protected readonly rows = computed(() => {
     const query = this.query();
     const status = this.statusFilter();
     const category = this.categoryFilter();
     const meal = this.mealFilter();
+    const seating = this.hasTables() ? this.seatingFilter() : 'all';
     return this.guests().filter(
       (guest) =>
         (status === 'all' || guest.status === status) &&
         (category === 'all' || guest.category === category) &&
         (meal === 'all' || (meal === 'none' ? !guest.needsMeal : guest.needsMeal && guest.meal === meal)) &&
-        matchesSearch(query, guest.name, guest.mealNote ?? '', guest.venueNote ?? '', guest.privateNote ?? ''),
+        (seating === 'all' || (seating === 'seated' ? !!guest.tableId : !guest.tableId && guest.needsSeat && canBeSeated(guest))) &&
+        // A table is found by its number or its name for the event.
+        matchesSearch(query, guest.name, guest.mealNote ?? '', guest.venueNote ?? '', guest.privateNote ?? '', this.tableName(guest)),
     );
   });
 
@@ -144,15 +172,32 @@ export class EventGuestsPage {
   });
   protected readonly selected = computed(() => this.rows().filter(({ id }) => this.selection().has(id)));
   protected readonly allSelected = computed(() => this.rows().length > 0 && this.selected().length === this.rows().length);
-  protected readonly columns = computed(() =>
-    this.canEdit() ? ['select', 'name', 'category', 'status', 'meal', 'notes', 'actions'] : ['name', 'category', 'status', 'meal', 'notes'],
-  );
+  protected readonly columns = computed(() => {
+    const shown = ['name', 'category', 'status', ...(this.hasTables() ? ['table'] : []), 'meal', 'notes'];
+    return this.canEdit() ? ['select', ...shown, 'actions'] : shown;
+  });
+  // The selected guests a table can be given (a guest who is not coming has none).
+  protected readonly seatable = computed(() => this.selected().filter(canBeSeated));
 
   protected readonly running = signal(false);
 
   // Table cells get their row untyped, so the lookup takes a Guest.
   protected statusTone(guest: Guest): StatusBadgeTone {
     return statusTones[guest.status];
+  }
+
+  // The guest's table as people know it; empty for a guest at no table.
+  protected tableName(guest: Guest): string {
+    return guest.tableId ? this.nameOfTable(guest.tableId) : '';
+  }
+
+  private nameOfTable(tableId: string): string {
+    const seat = this.tables().get(tableId);
+    return seat ? seatName(seat, (key, params) => this.transloco.translate(key, params)) : '';
+  }
+
+  protected canBeSeated(guest: Guest): boolean {
+    return canBeSeated(guest);
   }
 
   protected isSelected(guest: Guest): boolean {
@@ -190,6 +235,7 @@ export class EventGuestsPage {
     this.statusFilter.set('all');
     this.categoryFilter.set('all');
     this.mealFilter.set('all');
+    this.seatingFilter.set('all');
   }
 
   // Shows or edits a guest, or adds one (a copy of `copyOf` when given).
@@ -231,6 +277,38 @@ export class EventGuestsPage {
     const label = this.translate(choice === 'none' ? 'noMeal' : `meal.${choice}`);
     const request = this.api.setMeal(this.eventId(), ids(guests), choice !== 'none', choice === 'none' ? 'notChosen' : choice);
     this.run(request, () => this.translate('mealSetMany', { count: guests.length, meal: label }));
+  }
+
+  // Seats one guest (row menu) or the selected ones at a table, moves them or takes them off their
+  // tables; guests who are not coming are left out, and the dialog says how many.
+  protected seat(chosen: readonly Guest[]): void {
+    const guests = chosen.filter(canBeSeated);
+    if (this.running() || !guests.length) return;
+
+    const eventId = this.eventId();
+    this.dialog
+      .open<EventSeatDialogComponent, EventSeatDialogData, EventSeatDialogResult>(EventSeatDialogComponent, {
+        data: {
+          guests,
+          allGuests: this.guests(),
+          skipped: chosen.length - guests.length,
+          tables: this.tables(),
+          save: (tableId) => this.api.setTable(eventId, ids(guests), tableId),
+        },
+        width: '32rem',
+        maxWidth: 'calc(100vw - 2rem)',
+      })
+      .afterClosed()
+      .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ list, tableId }) => {
+        this.list.set(list);
+        this.clearSelection();
+        const one = guests.length === 1;
+        const params = { name: guests[0].name, count: guests.length, table: tableId ? this.nameOfTable(tableId) : '' };
+        const key = tableId ? (one ? 'seatedOne' : 'seatedMany') : one ? 'unseatedOne' : 'unseatedMany';
+        this.notification.success(this.translate(key, params));
+        this.tableRegion()?.nativeElement.focus();
+      });
   }
 
   protected delete(guests: readonly Guest[]): void {

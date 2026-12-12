@@ -45,6 +45,9 @@ public sealed record GuestDetails(
         guest.MealNote = MealNote;
         guest.VenueNote = VenueNote;
         guest.PrivateNote = PrivateNote;
+        // The table stays as it is (SetTable changes it), except for a guest who is no longer coming.
+        if (Status == GuestStatus.NotComing)
+            guest.TableId = null;
     }
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();

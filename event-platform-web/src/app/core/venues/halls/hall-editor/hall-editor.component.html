@@ -114,12 +114,27 @@
               {{ t('halls.edit') }}
             </button>
             @if (canToggleUse(item)) {
-              <button matButton="text" type="button" class="ep-button-sm" [disabled]="saving()" (click)="toggleUse(item)">
+              <!-- Interactive while seated guests keep the table in use: the click says why. -->
+              <button
+                matButton="text"
+                type="button"
+                class="ep-button-sm"
+                disabledInteractive
+                [disabled]="saving() || (!item.isUnused && hasGuests(item))"
+                (click)="toggleUse(item)"
+              >
                 <mat-icon aria-hidden="true" [svgIcon]="item.isUnused ? 'visibility' : 'visibility_off'"></mat-icon>
                 {{ t(item.isUnused ? 'halls.markUsed' : 'halls.markUnused') }}
               </button>
             }
-            <button matButton="text" type="button" class="ep-button-sm ep-button-danger" (click)="remove(item)">
+            <button
+              matButton="text"
+              type="button"
+              class="ep-button-sm ep-button-danger"
+              disabledInteractive
+              [disabled]="hasGuests(item)"
+              (click)="remove(item)"
+            >
               <mat-icon aria-hidden="true" svgIcon="delete"></mat-icon>
               {{ t('halls.remove') }}
             </button>
@@ -167,6 +182,9 @@
                     <span class="block">{{ item.name }}</span>
                   }
                   <span class="block ep-text-muted">{{ t('halls.types.' + item.type) }}</span>
+                  @if (hasGuests(item)) {
+                    <span class="block ep-text-muted">{{ t('halls.guestsSeated', { guests: item.guests, seats: item.seats }) }}</span>
+                  }
                 </span>
               </span>
             </td>
@@ -234,14 +252,14 @@
         </button>
       }
       @if (canToggleUse(item)) {
-        <button mat-menu-item type="button" (click)="toggleUse(item)">
+        <button mat-menu-item type="button" [disabled]="!item.isUnused && hasGuests(item)" (click)="toggleUse(item)">
           <mat-icon aria-hidden="true" [svgIcon]="item.isUnused ? 'visibility' : 'visibility_off'"></mat-icon>
           <span>{{ t(item.isUnused ? 'halls.markUsed' : 'halls.markUnused') }}</span>
         </button>
       }
       @if (canEdit()) {
         <mat-divider />
-        <button mat-menu-item type="button" class="ep-menu-item-danger" (click)="remove(item)">
+        <button mat-menu-item type="button" class="ep-menu-item-danger" [disabled]="hasGuests(item)" (click)="remove(item)">
           <mat-icon aria-hidden="true" svgIcon="delete"></mat-icon>
           <span>{{ t('halls.remove') }}</span>
         </button>

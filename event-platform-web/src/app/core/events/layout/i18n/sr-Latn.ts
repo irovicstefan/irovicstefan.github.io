@@ -19,6 +19,9 @@ export default {
   deleted: 'Obrisana iz objekta; ovaj događaj zadržava kopiju.',
   deletedIntro: 'Sala je obrisana iz objekta; ovaj događaj zadržava svoju kopiju, koju i dalje možete da prilagodite.',
   saveFirst: 'Prvo sačuvajte ili odbacite izmene rasporeda.',
+  hasGuests: 'Za njene stolove su raspoređeni gosti, pa ostaje u događaju.',
+  guestsSeated:
+    'Organizator je rasporedio goste u ovoj sali, pa njena kopija ostaje: ne preuzima se ponovo, ne vraća na šemu sale i ne uklanja. Stolove sa gostima i dalje možete da pomerite.',
   newer: {
     title: 'Šema sale je izmenjena',
     action: 'Nova šema sale',

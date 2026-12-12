@@ -39,11 +39,11 @@ export default {
   },
   hallScheme: {
     title: 'Hall scheme',
-    hint: 'Tables and landmarks on a grid (gridstack, editor only). Drag, use the arrow keys, or edit in the list; "Seats on tables" shows the seats (off by default); below the tablet width the scheme is the read-only CSS grid map. An event\'s copy also marks tables as not used (dashed and faded, left out of the totals) and shows a table\'s name for the event in the list and the tooltip. Saving here stays on this page.',
+    hint: 'Tables and landmarks on a grid (gridstack, editor only). Drag, use the arrow keys, or edit in the list; "Seats on tables" shows the seats (off by default); below the tablet width the scheme is the read-only CSS grid map. An event\'s copy also marks tables as not used (dashed and faded, left out of the totals) and shows a table\'s name for the event in the list and the tooltip. Tables with seated guests (1, 2 and 4) show "taken/most" and cannot be removed, marked as not used or given fewer seats than their guests take; table 2 has more guests than seats. Saving here stays on this page.',
   },
   hallPick: {
     title: 'Hall map with a picked table',
-    hint: "The read-only map (CSS grid, no editor library) where tables are buttons: click, Enter or Space picks one, and the selection bar (.ep-selection-bar) under the map names it next to its actions. A click on an empty part of the map, Escape or × clears the selection (from the bar the focus goes back to the table). The legend explains the marks the map shows (special, not used). The organizer's seating page names tables and marks them as not used from there; the same actions are in the table list's menu. The list repeats the map as text, so it is closed behind a disclosure (.ep-disclosure: a text button with aria-expanded and a turning chevron, as in the hall editor); a table picked there is shown on the map.",
+    hint: "The read-only map (CSS grid, no editor library) where tables are buttons: click, Enter or Space picks one, and the selection bar (.ep-selection-bar) under the map names it next to its actions. A click on an empty part of the map, Escape or × clears the selection (from the bar the focus goes back to the table). The legend explains the marks the map shows (special, not used, more guests than seats). The organizer's seating page names tables and marks them as not used from there; the same actions are in the table list's menu. The list repeats the map as text, so it is closed behind a disclosure (.ep-disclosure: a text button with aria-expanded and a turning chevron, as in the hall editor); a table picked there is shown on the map.",
     clear: 'Clear the selection',
     showList: 'Show the list of tables ({{ count }})',
     list: 'Tables of the sample hall',
@@ -231,6 +231,9 @@ export default {
     showInfo: 'Information',
     showWarning: 'Warning',
     showError: 'Error',
+    inline: 'Messages next to a choice (.ep-text-danger, .ep-text-warning)',
+    inlineDanger: 'This place is outside the grid or covers another item.',
+    inlineWarning: 'Table 3 will have 5 seats taken of 4. You can still seat them here.',
     successMessage: 'Changes saved.',
     infoMessage: 'The venue has opened the seating plan.',
     warningMessage: 'Two guests are not assigned to a table yet.',

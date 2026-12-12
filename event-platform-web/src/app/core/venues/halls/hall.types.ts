@@ -23,12 +23,16 @@ export interface HallLayoutItem {
 }
 
 // A table or landmark as the scheme screens show it: a hall item, or an event's copy of one, which
-// the organizer may leave unused or name for the event (plan 8.5). Hall items have neither.
+// the organizer may leave unused or name for the event and seat guests at (plan 8.5). Hall items have
+// none of these.
 export interface HallSchemeItem extends HallLayoutItem {
   // Tables only: the organizer's name for the event; the label stays the venue's number.
   readonly name?: string | null;
   // Tables only: "we do not use it"; it stays on the scheme without seats for the event.
   readonly isUnused?: boolean;
+  // Tables only: the guests seated at it and the seats they take (a baby on a lap takes none).
+  readonly guests?: number;
+  readonly seats?: number;
 }
 
 // What the scheme editor and the map work on: a hall's scheme, or an event's copy of it. `id` and

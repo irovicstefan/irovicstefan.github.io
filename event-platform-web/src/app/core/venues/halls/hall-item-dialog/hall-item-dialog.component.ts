@@ -29,6 +29,8 @@ export interface HallItemDialogData {
   readonly otherTableLabels: readonly string[];
   readonly columns: number;
   readonly rows: number;
+  // Seats taken by the guests seated at an event's table; the most seats do not go lower.
+  readonly minSeats?: number;
   // A new item that is named before it is placed ("other"), rather than an item on the scheme.
   readonly adding?: boolean;
 }
@@ -67,6 +69,7 @@ export class HallItemDialogComponent {
   private readonly maxSize = (axis: number) => (this.isTable ? Math.min(hallLimits.maxTableSize, axis) : axis);
   protected readonly maxWidth = this.maxSize(this.data.columns);
   protected readonly maxHeight = this.maxSize(this.data.rows);
+  protected readonly minSeats = Math.max(1, this.data.minSeats ?? 0);
 
   protected readonly form = new FormGroup({
     type: new FormControl(this.data.item.type, { nonNullable: true }),
@@ -76,7 +79,7 @@ export class HallItemDialogComponent {
     }),
     maxSeats: new FormControl(this.data.item.maxSeats ?? 10, {
       nonNullable: true,
-      validators: [Validators.required, Validators.min(1), Validators.max(hallLimits.maxSeats)],
+      validators: [Validators.required, Validators.min(this.minSeats), Validators.max(hallLimits.maxSeats)],
     }),
     isSpecial: new FormControl(this.data.item.isSpecial, { nonNullable: true }),
     // Shown from 1, stored from 0.

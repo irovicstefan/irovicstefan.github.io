@@ -1,6 +1,6 @@
 import { Component, ElementRef, booleanAttribute, computed, inject, input, output } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { describeHallItem, isHallTable, tableStats } from '../hall-rules';
+import { describeHallItem, isHallTable, isOverSeated, tableStats } from '../hall-rules';
 import { HallSchemeItem } from '../hall.types';
 import { HallItemComponent } from '../hall-item/hall-item.component';
 
@@ -14,7 +14,8 @@ import { HallItemComponent } from '../hall-item/hall-item.component';
 // brings a table picked elsewhere (a list) into view. A click on an empty part of the map (or on a
 // landmark) and Escape anywhere in the map ask to clear the selection (`clear`), as in the hall editor;
 // the focus stays where it was. `legend` explains the marks the map uses (plan 8.5),
-// drawn with the same items: a special table and, in an event's copy, an unused one.
+// drawn with the same items: a special table and, in an event's copy, an unused one and one with more
+// guests than seats.
 const legendSample = { id: null, label: null, x: 0, y: 0, width: 1, height: 1, maxSeats: null } as const;
 const legendEntries: readonly {
   readonly sample: HallSchemeItem;
@@ -26,6 +27,11 @@ const legendEntries: readonly {
     sample: { ...legendSample, type: 'roundTable', isSpecial: false, isUnused: true },
     labelKey: 'halls.legendUnused',
     shows: (table) => !!table.isUnused,
+  },
+  {
+    sample: { ...legendSample, type: 'roundTable', isSpecial: false, maxSeats: 1, seats: 2 },
+    labelKey: 'halls.legendOver',
+    shows: isOverSeated,
   },
 ];
 

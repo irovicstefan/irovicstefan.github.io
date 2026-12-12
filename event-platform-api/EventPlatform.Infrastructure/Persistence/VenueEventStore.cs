@@ -160,7 +160,8 @@ internal sealed class VenueEventStore(EventPlatformDbContext db) : IVenueEventSt
                      db.EventLayoutItems.Count(table => table.EventLayoutId == layout.Id && !table.IsUnused && HallItemTypes.Tables.Contains(table.Type)),
                      db.EventLayoutItems.Where(table => table.EventLayoutId == layout.Id && !table.IsUnused && HallItemTypes.Tables.Contains(table.Type))
                          .Sum(table => table.MaxSeats ?? 0),
-                     false))
+                     false,
+                     db.Guests.Any(guest => db.EventLayoutItems.Any(table => table.Id == guest.TableId && table.EventLayoutId == layout.Id))))
                     .ToList(),
                 (from membership in db.EventMemberships
                  where membership.EventId == item.Id && membership.IsActive && membership.Role == EventRole.Owner

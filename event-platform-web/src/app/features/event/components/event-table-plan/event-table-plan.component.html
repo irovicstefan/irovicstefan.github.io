@@ -48,19 +48,100 @@
           <span class="font-semibold">{{ describe(table) }}</span>
           <div class="flex flex-wrap items-center gap-1">
             @if (canEdit()) {
+              @if (canSeat() && !table.isUnused) {
+                <button
+                  matButton="text"
+                  type="button"
+                  class="ep-button-sm"
+                  aria-haspopup="dialog"
+                  [disabled]="busy()"
+                  (click)="onAddGuests(table)"
+                >
+                  <mat-icon aria-hidden="true" svgIcon="group_add"></mat-icon>
+                  {{ t('eventPortal.seating.addGuests') }}
+                </button>
+              }
               <button matButton="text" type="button" class="ep-button-sm" [disabled]="busy()" (click)="onRename(table)">
                 <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
                 {{ t(table.name ? 'eventPortal.seating.changeName' : 'eventPortal.seating.addName') }}
               </button>
-              <button matButton="text" type="button" class="ep-button-sm" [disabled]="busy()" (click)="onToggleUse(table)">
-                <mat-icon aria-hidden="true" [svgIcon]="table.isUnused ? 'visibility' : 'visibility_off'"></mat-icon>
-                {{ t(table.isUnused ? 'halls.markUsed' : 'halls.markUnused') }}
-              </button>
+              @if (!keepsInUse(table)) {
+                <button matButton="text" type="button" class="ep-button-sm" [disabled]="busy()" (click)="onToggleUse(table)">
+                  <mat-icon aria-hidden="true" [svgIcon]="table.isUnused ? 'visibility' : 'visibility_off'"></mat-icon>
+                  {{ t(table.isUnused ? 'halls.markUsed' : 'halls.markUnused') }}
+                </button>
+              }
             }
             <button matIconButton type="button" [attr.aria-label]="t('eventPortal.seating.clearSelection')" (click)="clearFromBar(table)">
               <mat-icon aria-hidden="true" svgIcon="close"></mat-icon>
             </button>
           </div>
+        </div>
+
+        <!-- The guests of the picked table: who sits there, their meals, and moving them. -->
+        <div class="grid gap-2">
+          <h3 class="m-0" [id]="headingId() + '-guests'">{{ t('eventPortal.seating.guestsAt', { table: labelOf(table) }) }}</h3>
+          @if (seatedHere().length) {
+            <p class="m-0 ep-text-muted">
+              {{ t('eventPortal.seating.taken', { guests: table.guests, taken: table.seats, seats: table.maxSeats }) }}
+              @if (specialMealsHere()) {
+                · {{ t('eventPortal.seating.specialMeals', { count: specialMealsHere() }) }}
+              }
+            </p>
+            <div class="ep-table-scroll" tabindex="0" role="region" [attr.aria-labelledby]="headingId() + '-guests'">
+              <table mat-table class="ep-table ep-table-stack" [dataSource]="seatedHere()">
+                <ng-container matColumnDef="name">
+                  <th mat-header-cell *matHeaderCellDef>{{ t('eventPortal.guests.name') }}</th>
+                  <td mat-cell *matCellDef="let guest">
+                    {{ guest.name }}
+                    @if (!guest.needsSeat) {
+                      <span class="ep-text-muted">· {{ t('eventPortal.guests.noSeat') }}</span>
+                    }
+                    @if (guest.category === 'crew') {
+                      <span class="ep-text-muted">· {{ t('eventPortal.guests.category.crew') }}</span>
+                    }
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="meal">
+                  <th mat-header-cell *matHeaderCellDef>{{ t('eventPortal.guests.mealLabel') }}</th>
+                  <td mat-cell *matCellDef="let guest">
+                    @if (!guest.needsMeal) {
+                      <span class="ep-text-muted">{{ t('eventPortal.guests.noMeal') }}</span>
+                    } @else {
+                      {{ t('eventPortal.guests.meal.' + guest.meal) }}
+                      @if (guest.meal === 'other' && guest.mealNote) {
+                        <span class="ep-text-muted">· {{ guest.mealNote }}</span>
+                      }
+                    }
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef class="ep-table-actions">
+                    <span class="sr-only">{{ t('halls.actions') }}</span>
+                  </th>
+                  <td mat-cell *matCellDef="let guest" class="ep-table-actions">
+                    <button
+                      matButton="text"
+                      type="button"
+                      class="ep-button-sm"
+                      aria-haspopup="dialog"
+                      [disabled]="busy()"
+                      [attr.aria-label]="t('eventPortal.seating.moveGuestFor', { name: guest.name })"
+                      (click)="onSeatGuest(guest)"
+                    >
+                      {{ t('eventPortal.seating.moveGuest') }}
+                    </button>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="guestColumns()"></tr>
+                <tr mat-row *matRowDef="let row; columns: guestColumns()"></tr>
+              </table>
+            </div>
+          } @else {
+            <p class="m-0 ep-text-muted">
+              {{ t(table.isUnused ? 'eventPortal.seating.noGuestsUnused' : 'eventPortal.seating.noGuests') }}
+            </p>
+          }
         </div>
       }
     </div>
@@ -110,9 +191,15 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="seats">
-          <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap ep-table-number">{{ t('halls.maxSeats') }}</th>
-          <td mat-cell *matCellDef="let table" class="ep-table-nowrap ep-table-number" [attr.data-label]="t('halls.maxSeats')">
-            {{ table.maxSeats }}
+          <th mat-header-cell *matHeaderCellDef class="ep-table-nowrap ep-table-number">{{ t('eventPortal.seating.seats') }}</th>
+          <td mat-cell *matCellDef="let table" class="ep-table-nowrap ep-table-number" [attr.data-label]="t('eventPortal.seating.seats')">
+            <!-- Taken of the most seats; more guests than seats is also said in words. -->
+            <span [class.ep-text-warning]="table.seats > table.maxSeats">{{
+              t('halls.seatsTaken', { taken: table.seats, count: table.maxSeats })
+            }}</span>
+            @if (table.seats > table.maxSeats) {
+              <span class="block ep-text-warning">{{ t('halls.legendOver') }}</span>
+            }
           </td>
         </ng-container>
         <ng-container matColumnDef="actions">
@@ -142,14 +229,22 @@
 
   <mat-menu #tableMenu="matMenu" xPosition="before">
     <ng-template matMenuContent let-table="table">
+      @if (canSeat() && !table.isUnused) {
+        <button mat-menu-item type="button" aria-haspopup="dialog" (click)="onAddGuests(table)">
+          <mat-icon aria-hidden="true" svgIcon="group_add"></mat-icon>
+          <span>{{ t('eventPortal.seating.addGuests') }}</span>
+        </button>
+      }
       <button mat-menu-item type="button" (click)="onRename(table)">
         <mat-icon aria-hidden="true" svgIcon="edit"></mat-icon>
         <span>{{ t(table.name ? 'eventPortal.seating.changeName' : 'eventPortal.seating.addName') }}</span>
       </button>
-      <button mat-menu-item type="button" (click)="onToggleUse(table)">
-        <mat-icon aria-hidden="true" [svgIcon]="table.isUnused ? 'visibility' : 'visibility_off'"></mat-icon>
-        <span>{{ t(table.isUnused ? 'halls.markUsed' : 'halls.markUnused') }}</span>
-      </button>
+      @if (!keepsInUse(table)) {
+        <button mat-menu-item type="button" (click)="onToggleUse(table)">
+          <mat-icon aria-hidden="true" [svgIcon]="table.isUnused ? 'visibility' : 'visibility_off'"></mat-icon>
+          <span>{{ t(table.isUnused ? 'halls.markUsed' : 'halls.markUnused') }}</span>
+        </button>
+      }
     </ng-template>
   </mat-menu>
 </section>

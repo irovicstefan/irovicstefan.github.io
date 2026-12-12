@@ -120,6 +120,11 @@ export function tableStats(items: readonly HallSchemeItem[]): { readonly tables:
 // the event's name of a table, kind and seats of a table, its place, "special table" and "not used".
 // The place (column and row) is for moving items and finding them by ear; `withPlace: false` leaves it
 // out where people only look at a table (the organizer's selection).
+// An event's table with more guests than seats: allowed, but shown as a warning (plan 8.5).
+export function isOverSeated(item: HallSchemeItem): boolean {
+  return isHallTable(item.type) && (item.seats ?? 0) > (item.maxSeats ?? 0);
+}
+
 export function describeHallItem(
   item: HallSchemeItem,
   t: (key: string, params?: Record<string, unknown>) => string,
@@ -130,7 +135,15 @@ export function describeHallItem(
   const place = withPlace ? t('halls.place', { column: item.x + 1, row: item.y + 1 }) : null;
   if (!isHallTable(item.type)) return [name, place].filter(Boolean).join(', ');
 
-  const table = t('halls.describeTable', { name, type: t(`halls.types.${item.type}`), seats: item.maxSeats });
-  const states = [item.isSpecial ? t('halls.specialTable') : null, item.isUnused ? t('halls.unused') : null];
+  const type = t(`halls.types.${item.type}`);
+  const table =
+    item.seats === undefined
+      ? t('halls.describeTable', { name, type, seats: item.maxSeats })
+      : t('halls.describeSeated', { name, type, taken: item.seats, seats: item.maxSeats });
+  const states = [
+    item.isSpecial ? t('halls.specialTable') : null,
+    item.isUnused ? t('halls.unused') : null,
+    isOverSeated(item) ? t('halls.overSeated') : null,
+  ];
   return [table, place, ...states].filter(Boolean).join(', ');
 }

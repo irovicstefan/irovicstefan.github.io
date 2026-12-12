@@ -35,7 +35,8 @@ public sealed class GuestService(IGuestStore store, GuestLimits limits, TimeProv
             ? await ApplyAsync(eventId, await store.UpdateAsync(eventId, guestId, normalized, cancellationToken), cancellationToken)
             : Result<GuestList>.Failure(AppErrors.InvalidRequest);
 
-    // For one or several guests at once; guests removed meanwhile are skipped.
+    // For one or several guests at once; guests removed meanwhile are skipped. Guests no longer coming lose
+    // their table.
     public async Task<Result<GuestList>> SetStatusAsync(
         Guid eventId, IReadOnlyList<Guid> guestIds, GuestStatus status, CancellationToken cancellationToken) =>
         CheckIds(guestIds) is { } ids && Enum.IsDefined(status)
@@ -50,6 +51,16 @@ public sealed class GuestService(IGuestStore store, GuestLimits limits, TimeProv
             ? await ApplyAsync(eventId,
                 await store.SetMealAsync(eventId, ids, needsMeal, needsMeal ? meal : GuestMeal.NotChosen, cancellationToken),
                 cancellationToken)
+            : Result<GuestList>.Failure(AppErrors.InvalidRequest);
+
+    // Seats one or several guests at a table of one of the event's halls, or takes them off their table
+    // (`tableId` null); moving is seating at another table. A table over its most seats is allowed: the
+    // organizer sees the warning and decides (plan 8.5). Guests who are not coming are skipped, as they
+    // have no table; an unused table is refused (TABLE_UNUSED), another event's table is not found.
+    public async Task<Result<GuestList>> SetTableAsync(
+        Guid eventId, IReadOnlyList<Guid> guestIds, Guid? tableId, CancellationToken cancellationToken) =>
+        CheckIds(guestIds) is { } ids && tableId != Guid.Empty
+            ? await ApplyAsync(eventId, await store.SetTableAsync(eventId, ids, tableId, cancellationToken), cancellationToken)
             : Result<GuestList>.Failure(AppErrors.InvalidRequest);
 
     // Logical, like every deletion (plan 17.3); guests removed meanwhile are skipped.
@@ -70,6 +81,7 @@ public sealed class GuestService(IGuestStore store, GuestLimits limits, TimeProv
         {
             GuestChange.Done => await GetAsync(eventId, cancellationToken),
             GuestChange.LimitReached => Result<GuestList>.Failure(AppErrors.GuestLimitReached),
+            GuestChange.TableUnused => Result<GuestList>.Failure(AppErrors.TableUnused),
             _ => Result<GuestList>.Failure(AppErrors.NotFound)
         };
 
@@ -80,7 +92,7 @@ public sealed class GuestService(IGuestStore store, GuestLimits limits, TimeProv
                 .OrderBy(guest => guest.Name, StringComparer.CurrentCultureIgnoreCase)
                 .ThenBy(guest => guest.CreatedAtUtc)
                 .Select(guest => new GuestEntry(guest.Id, guest.Name, guest.Category, guest.Status, guest.NeedsSeat, guest.NeedsMeal,
-                    guest.Meal, guest.MealNote, guest.VenueNote, guest.PrivateNote))
+                    guest.Meal, guest.MealNote, guest.VenueNote, guest.PrivateNote, guest.TableId))
                 .ToList(),
             GuestCounts.Of(guests),
             limits.GuestsPerEvent);

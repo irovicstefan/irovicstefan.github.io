@@ -1,5 +1,6 @@
 using EventPlatform.Application.Features.Events;
 using EventPlatform.Application.Features.Guests;
+using EventPlatform.Application.Features.Seating;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -17,6 +18,8 @@ internal sealed class GuestConfiguration : IEntityTypeConfiguration<Guest>
         builder.Property(guest => guest.VenueNote).HasMaxLength(Guest.MaxNoteLength);
         builder.Property(guest => guest.PrivateNote).HasMaxLength(Guest.MaxNoteLength);
         builder.HasOne<Event>().WithMany().HasForeignKey(guest => guest.EventId).OnDelete(DeleteBehavior.Restrict);
+        // Tables are only soft-deleted, and not while guests are seated at them (EventLayoutStore).
+        builder.HasOne<EventLayoutItem>().WithMany().HasForeignKey(guest => guest.TableId).OnDelete(DeleteBehavior.Restrict);
         builder.IsSoftDeletable();
     }
 }

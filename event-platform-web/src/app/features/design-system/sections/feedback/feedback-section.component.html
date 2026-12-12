@@ -60,6 +60,12 @@
           <button matButton="outlined" type="button" (click)="notify('error')">{{ t('designSystem.feedback.showError') }}</button>
         </div>
       </app-ds-example>
+
+      <!-- In a dialog they carry role="alert"; here they are static, so nothing is announced on load. -->
+      <app-ds-example [label]="t('designSystem.feedback.inline')">
+        <p class="m-0 ep-text-danger">{{ t('designSystem.feedback.inlineDanger') }}</p>
+        <p class="m-0 ep-text-warning">{{ t('designSystem.feedback.inlineWarning') }}</p>
+      </app-ds-example>
     </div>
   </app-ds-section>
 </ng-container>

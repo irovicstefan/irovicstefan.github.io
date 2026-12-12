@@ -87,7 +87,9 @@ export interface HallTableUse {
 //
 // For an event's copy (`canMarkUnused`), the list and the selection also mark a saved table as not
 // used or used again (`markUnused`), right away; the parent passes the changed copy back, and the
-// draft takes over the change without losing its own edits.
+// draft takes over the change without losing its own edits. A table with seated guests stays, in use,
+// with at least the seats they take (plan 8.5): it is not removed or marked unused, and its dialog
+// keeps the seats from going lower; it still moves freely. The API refuses the same (TABLE_HAS_GUESTS).
 //
 // Not encapsulated: gridstack builds part of its DOM itself, so its stylesheet and the editor's
 // styles (all under .hall-editor) must reach it.
@@ -208,8 +210,12 @@ export class HallEditorComponent {
     this.items.update((items) =>
       items.map((item) => {
         const current = item.id ? saved.get(item.id) : undefined;
-        return current && (current.name !== item.name || current.isUnused !== item.isUnused)
-          ? { ...item, name: current.name, isUnused: current.isUnused }
+        return current &&
+          (current.name !== item.name ||
+            current.isUnused !== item.isUnused ||
+            current.guests !== item.guests ||
+            current.seats !== item.seats)
+          ? { ...item, name: current.name, isUnused: current.isUnused, guests: current.guests, seats: current.seats }
           : item;
       }),
     );
@@ -252,8 +258,17 @@ export class HallEditorComponent {
     return this.canMarkUnused() && !!item.id && isHallTable(item.type);
   }
 
+  // Seated guests keep the table in use.
   protected toggleUse(item: DraftItem): void {
+    if (!item.isUnused && this.hasGuests(item)) {
+      this.announce('halls.keepsGuests', { name: this.name(item) });
+      return;
+    }
     if (item.id && !this.saving()) this.markUnused.emit({ id: item.id, isUnused: !item.isUnused });
+  }
+
+  protected hasGuests(item: HallSchemeItem): boolean {
+    return (item.guests ?? 0) > 0;
   }
 
   protected onGridChange({ nodes }: nodesCB): void {
@@ -338,6 +353,10 @@ export class HallEditorComponent {
   }
 
   protected remove(item: DraftItem): void {
+    if (this.hasGuests(item)) {
+      this.announce('halls.keepsGuests', { name: this.name(item) });
+      return;
+    }
     this.items.update((items) => items.filter(({ key }) => key !== item.key));
     this.selectedKey.set(null);
     this.rebuild();
@@ -425,6 +444,7 @@ export class HallEditorComponent {
             .map(({ label }) => label ?? ''),
           columns: this.columns(),
           rows: this.rows(),
+          minSeats: item.seats ?? 0,
           adding,
         },
         width: '36rem',

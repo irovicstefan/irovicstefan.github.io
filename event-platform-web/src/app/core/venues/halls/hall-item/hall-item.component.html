@@ -3,8 +3,14 @@
   <div class="hall-item-shape" [matTooltip]="iconOnly() ? name : (item().name ?? '')">
     @if (isTable()) {
       <span class="hall-item-label">{{ item().label }}</span>
-      @if (showSeats()) {
-        <span class="hall-item-seats">{{ t('halls.seatsShort', { count: item().maxSeats }) }}</span>
+      @if (showSeats() || over()) {
+        <span class="hall-item-seats">
+          @if (item().seats === undefined) {
+            {{ t('halls.seatsShort', { count: item().maxSeats }) }}
+          } @else {
+            {{ t('halls.seatsTaken', { taken: item().seats, count: item().maxSeats }) }}
+          }
+        </span>
       }
     } @else {
       <mat-icon class="hall-item-icon" aria-hidden="true" [svgIcon]="icon()"></mat-icon>

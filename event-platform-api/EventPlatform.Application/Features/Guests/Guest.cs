@@ -24,6 +24,10 @@ public sealed class Guest : ISoftDeletable
     public GuestMeal Meal { get; set; }
     // Only with GuestMeal.Other: a short description for the kitchen, not a medical record (plan 8.6).
     public string? MealNote { get; set; }
+    // The table of one of the event's halls (EventLayoutItem) the guest sits at (plan 8.5): a table, not a
+    // chair. A guest who is not coming has none, so every seated guest takes a seat (a baby on a lap at the
+    // parents' table excepted, NeedsSeat false) and no hidden assignment keeps a table from the venue.
+    public Guid? TableId { get; set; }
     // For the venue (seating, service); shown to the venue once it sees the guest list.
     public string? VenueNote { get; set; }
     // For the event's team only; never shown to the venue.
